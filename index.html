@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F3864">
+<title>안심쇼핑 탐정단 — 소비자교육 게임 모음</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:160px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>안심쇼핑 탐정단</h1>
+  <p class="sub">전자상거래 소비자교육 게임 모음</p>
+  <div class="games">
+    <!-- 게임 1 -->
+    <div class="game">
+      <div class="thumb" style="background-image:url(real-or-fake/assets/bg_title.webp)"></div>
+      <div class="body">
+        <h2>진짜일까? 가짜일까?</h2>
+        <p>광고·문자·중고거래·결제 화면 10개를 보고 안전한지 위험한지 고르는 사기 구별 게임 (약 5분)</p>
+        <div class="links"><a href="real-or-fake/pc.html">🖥️ PC·교실용</a><a class="mo" href="real-or-fake/mobile.html">📱 모바일용</a></div>
+      </div>
+    </div>
+    <!-- 다음 게임은 여기에 같은 모양으로 추가 -->
+    <div class="soon">다음 게임 준비 중…</div>
+  </div>
+</div>
+</body>
+</html>

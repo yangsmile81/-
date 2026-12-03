@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<title>진짜일까? 가짜일까? — 모바일</title>
+<link rel="stylesheet" href="common/core.css">
+<style>
+/* =========================================================
+   모바일 버전: 세로 화면, 한 손 조작
+   - 답 버튼은 화면 아래 고정(엄지 위치), 해설은 아래에서 올라오는 시트
+   - 문제 속 화면은 휴대폰 테두리 없이 카드로 (이미 휴대폰이니까)
+   - PC에서 열면 가운데 휴대폰 폭(480px)으로 보임
+   ========================================================= */
+html{background:#0f1b33}
+body{max-width:480px;margin:0 auto;min-height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.fx{position:fixed;left:0;right:0;margin:0 auto;max-width:480px}
+.screen{display:none;min-height:100dvh;position:relative}
+.screen.on{display:block}
+.bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center}
+.bg::after{content:"";position:absolute;inset:0}
+#bgTitle{background-color:#1F3864;background-position:62% center}
+#bgTitle::after{background:linear-gradient(180deg,rgba(12,18,48,.15) 0%,rgba(12,18,48,.35) 40%,rgba(12,18,48,.9) 72%)}
+#bgGame{background-color:#eef3fb}
+#bgGame::after{background:rgba(255,255,255,.35)}
+#bgResult{background-color:#1F3864}
+#bgResult::after{background:rgba(12,18,48,.3)}
+.layer{position:relative;z-index:1}
+.mute{top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;font-size:18px;border-width:2px}
+.mute.fx{left:auto;right:max(10px, calc(50% - 230px))}
+
+/* ---------- 타이틀 ---------- */
+#title .layer{min-height:100dvh;display:flex;flex-direction:column;padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+.title-char{display:block;height:44dvh;max-height:400px;width:auto;margin:calc(18px + env(safe-area-inset-top)) auto -6px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.t-text{text-align:center;margin-top:auto}
+.kicker{display:inline-block;background:var(--orange);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px}
+h1.logo{color:#fff;font-size:52px;margin:12px 0 8px;text-shadow:0 5px 0 rgba(0,0,0,.28)}
+h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.lead{color:#fff;font-size:16px;line-height:1.6;margin:0 0 14px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.rules{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.rules span{background:rgba(12,18,48,.72);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+.btn{border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+#startBtn{width:100%;font-size:24px;padding:18px}
+
+/* ---------- 문제 화면 ---------- */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 62px 10px 12px;background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(31,56,100,.1)}
+.qno{background:var(--navy);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px}
+.progress{flex:1;height:10px;background:#d8e0ee;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#f6a96e);transition:width .4s}
+.score{color:var(--navy);font-size:15px;white-space:nowrap}
+.qcard{margin:12px 12px 0;background:#fff;border-radius:22px;padding:14px 16px 12px;box-shadow:0 6px 18px rgba(31,56,100,.1)}
+.qcat{display:inline-block;background:#fde7d8;color:#a24a10;border-radius:8px;padding:4px 10px;font-size:13px}
+.qtext{font-size:20px;color:var(--navy);margin:8px 0 0;line-height:1.45}
+.guide{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.guide img,.guide .ph{width:74px;height:111px;object-fit:contain;flex:none}
+.guide .ph{font-size:8px;padding:2px;border-width:2px}
+.bubble{position:relative;flex:1;background:#fff;border:2.5px solid var(--navy);border-radius:16px;padding:9px 12px;font-size:19px;margin-bottom:14px}
+.bubble::after{content:"";position:absolute;left:-12px;bottom:14px;border:8px solid transparent;border-right-color:var(--navy)}
+.mock-wrap{margin:14px 12px 0;scroll-margin-top:70px}
+/* 문제 속 화면: 휴대폰 테두리 제거, 카드형 */
+.phone{width:100%;background:none;padding:0;border-radius:0;box-shadow:none}
+.screen-in{min-height:0;border-radius:22px;border:1px solid #dbe2ee;box-shadow:0 8px 22px rgba(31,56,100,.12)}
+.status{display:none}
+.feed-img{height:190px}
+.feed-img b{font-size:38px}
+.live{width:100%;min-height:0}
+.live-video{height:220px}
+.browser .page{padding:14px}
+.villain{width:120px;height:120px;right:-6px;bottom:-30px}
+.spacer{height:calc(110px + env(safe-area-inset-bottom))}
+#game.answered .spacer{height:62dvh}
+
+/* 아래 고정 답 버튼 */
+.answers{bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.96) 30%)}
+.ans{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:20px;height:72px;font-size:23px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.ans:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ans img,.ans .ph{width:42px;height:42px;object-fit:contain}
+.ans .ph{font-size:7px;padding:1px;border-width:2px}
+.ans.safe{background:var(--ok)} .ans.danger{background:var(--bad)}
+#game.answered .answers{display:none}
+
+/* 해설: 아래에서 올라오는 시트 */
+#feedback{position:fixed;left:0;right:0;margin:0 auto;max-width:480px}
+.feedback{display:none;bottom:0;z-index:40;max-height:66dvh;overflow:auto;border-radius:26px 26px 0 0 !important;border-bottom:0 !important;padding:8px 18px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.feedback.on{display:block;animation:sheet .32s ease}
+.grab{display:block;width:44px;height:5px;border-radius:9px;background:rgba(0,0,0,.18);margin:2px auto 6px}
+.fb-head{display:flex;align-items:center;gap:8px;font-size:25px;cursor:pointer}
+.fb-head .tag{font-size:.62em}
+.fb-owl{width:58px;height:58px;margin:-6px 0 -6px -4px}
+.fold{margin-left:auto;font-family:var(--f-ui);font-weight:700;font-size:13px;color:var(--navy);background:rgba(255,255,255,.8);border-radius:99px;padding:6px 10px;white-space:nowrap}
+.fb-list{margin:6px 0 0;padding:0;list-style:none}
+.fb-list li{position:relative;padding-left:26px;margin:7px 0;font-size:16px;line-height:1.55}
+.fb-list li::before{content:"!";position:absolute;left:0;top:3px;width:19px;height:19px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.fb-list.good li::before{content:"✓";background:var(--ok)}
+.fb-step{display:flex;align-items:center;gap:10px;margin-top:10px;background:#fff;border-radius:14px;padding:8px 12px;font-size:15px}
+.fb-step img,.fb-step .ph{width:42px;height:42px;object-fit:contain}
+.next{width:100%;margin-top:12px;font-size:22px;padding:16px}
+.feedback.folded .fb-list,.feedback.folded .fb-step{display:none}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---------- 결과 ---------- */
+#result .layer{padding:calc(96px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+.result-card{background:#fff;border-radius:28px;padding:22px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:pop .4s ease}
+.result-card .badge{width:150px;height:150px;object-fit:contain;display:block;margin:-70px auto 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.result-card h2{font-size:32px;margin:6px 0 2px;color:var(--navy)}
+.big{font-size:56px;color:var(--orange);line-height:1}
+#rankMsg{font-size:17px;line-height:1.6;margin:12px 0 0}
+.r-sub{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:16px;margin:18px 0 8px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.steps div{background:#f3f5f9;border-radius:12px;padding:8px 2px;color:var(--navy);font-size:11.5px;line-height:1.3}
+.steps img,.steps .ph{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto 4px}
+.steps .ph{font-size:6px;padding:1px;border-width:2px}
+.calls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.call{display:block;text-decoration:none;background:var(--navy);color:#fff;border-radius:16px;padding:10px 4px;font-family:var(--f-ui);font-weight:700;font-size:12px;line-height:1.35}
+.call b{display:block;font-size:24px;color:#ffb27a}
+.call-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.btns .btn{font-size:19px;padding:15px 6px}
+</style>
+</head>
+<body data-mode="mobile">
+<button id="muteBtn" class="mute fx" aria-label="효과음 켜기/끄기">🔊</button>
+
+<!-- ===== TITLE ===== -->
+<section id="title" class="screen on">
+  <div class="bg" id="bgTitle" data-bg="bg_title"></div>
+  <div class="layer">
+    <div data-asset="char_guide_default" data-class="title-char" data-label="안내 캐릭터 (기본)"></div>
+    <div class="t-text">
+      <span class="kicker">안심쇼핑 탐정단 · 전자상거래 소비자교육</span>
+      <h1 class="logo">진짜일까?<br><em>가짜일까?</em></h1>
+      <p class="lead">광고, 문자, 중고거래 채팅, 결제 화면…<br>사기를 찾아내는 눈을 길러 봐요!</p>
+      <div class="rules"><span>문제 10개</span><span>안전 / 위험 고르기</span><span>약 5분</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section id="game" class="screen">
+  <div class="bg" id="bgGame" data-bg="bg_game"></div>
+  <div class="layer">
+    <div class="topbar">
+      <span class="qno" id="qno">1 / 10</span>
+      <div class="progress"><i id="bar"></i></div>
+      <span class="score" id="score">점수 0</span>
+    </div>
+    <div class="qcard">
+      <span class="qcat" id="qcat"></span>
+      <p class="qtext" id="qtext"></p>
+      <div class="guide">
+        <div id="guideSlot"></div>
+        <div class="bubble" id="bubble"></div>
+      </div>
+    </div>
+    <div class="mock-wrap" id="mockWrap">
+      <div id="mock"></div>
+      <div id="villainSlot"></div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+  <div class="answers fx">
+    <button class="ans safe" id="btnSafe"><span data-asset="icon_safe" data-label="안전"></span>안전해요</button>
+    <button class="ans danger" id="btnDanger"><span data-asset="icon_danger" data-label="위험"></span>위험해요</button>
+  </div>
+  <div class="feedback" id="feedback">
+    <span class="grab"></span>
+    <div class="fb-head" id="fbHead"></div>
+    <ul class="fb-list" id="fbList"></ul>
+    <div class="fb-step" id="fbStep"></div>
+    <button class="btn primary next" id="nextBtn">다음 문제</button>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="result" class="screen">
+  <div class="bg" id="bgResult" data-bg="bg_result"></div>
+  <div class="layer">
+    <div class="result-card">
+      <div id="badgeSlot"></div>
+      <h2 id="rankName"></h2>
+      <div class="big" id="finalScore"></div>
+      <p id="rankMsg"></p>
+      <div class="r-sub">꼭 기억해요! 안심쇼핑 5단계</div>
+      <div class="steps" id="steps"></div>
+      <div class="calls">
+        <a class="call" href="tel:1372"><b>1372</b>소비자상담센터</a>
+        <a class="call" href="tel:112"><b>112</b>돈 보냈다면<br>지급정지</a>
+        <a class="call" href="tel:118"><b>118</b>스미싱<br>신고·상담</a>
+      </div>
+      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
+      <div class="btns">
+        <button class="btn primary" id="retryBtn">다시 도전</button>
+        <button class="btn ghost" id="homeBtn" style="border:2px solid var(--navy)">처음으로</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="common/data.js"></script>
+<script src="common/engine.js"></script>
+<script>
+/* 모바일 전용 동작 */
+const fb = document.getElementById('feedback');
+const foldLabel = () => fb.classList.contains('folded') ? '▲ 해설 보기' : '▼ 화면 보기';
+function addFold(){
+  const head = document.getElementById('fbHead');
+  if (!head.querySelector('.fold')) head.insertAdjacentHTML('beforeend', `<span class="fold">${foldLabel()}</span>`);
+}
+// 답을 고르면: 문제 화면을 위로 올려 빨간/초록 표시가 보이게 하고, 시트에 접기 버튼 추가
+['btnSafe','btnDanger'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+  fb.classList.remove('folded'); addFold();
+  setTimeout(() => document.getElementById('mockWrap').scrollIntoView({behavior:'smooth', block:'start'}), 60);
+}));
+// 시트 제목을 누르면 접기/펼치기 → 뒤의 문제 화면을 크게 볼 수 있음
+document.getElementById('fbHead').addEventListener('click', () => {
+  fb.classList.toggle('folded');
+  const f = fb.querySelector('.fold'); if (f) f.textContent = foldLabel();
+});
+</script>
+</body>
+</html>

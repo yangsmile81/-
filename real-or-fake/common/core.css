@@ -1,0 +1,125 @@
+/* 공통 스타일: 폰트, 색, 문제 속 화면(목업), 위험/안전 표시, 해설 */
+/* ---------- fonts (game/fonts) ---------- */
+@font-face{font-family:'Yangjin';src:url('../fonts/Yangjin.ttf') format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../fonts/GmarketSans-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700 900;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('../fonts/NanumSquareNeo-Rg.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('../fonts/NanumSquareNeo-Bd.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('../fonts/NanumSquareNeo-Eb.ttf') format('truetype');font-weight:800 900;font-display:swap}
+@font-face{font-family:'NanumHuman';src:url('../fonts/NanumHuman-Regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'NanumHuman';src:url('../fonts/NanumHuman-Bold.woff') format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:'Seongsil';src:url('../fonts/NanumSeongsil.ttf') format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url('../fonts/MaruBuri-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url('../fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700 900;font-display:swap}
+:root{
+  --navy:#1F3864; --navy2:#2E4A7D; --orange:#ED7D31; --ok:#2E9E5B; --bad:#D83A3A;
+  --ink:#1d2433; --muted:#6b7280; --card:#ffffff; --line:#e3e8f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{
+  --f-display:'Yangjin','GmarketSans',"Malgun Gothic",sans-serif;   /* 로고·정답 판정·등급 */
+  --f-ui:'GmarketSans',"Malgun Gothic",sans-serif;                  /* 버튼·문제·라벨 */
+  --f-body:'NanumSquareNeo',"Malgun Gothic",sans-serif;             /* 설명·해설 */
+  --f-hand:'Seongsil','NanumSquareNeo',"Malgun Gothic",sans-serif;  /* 캐릭터 말풍선 */
+  --f-serif:'MaruBuri',"Batang",serif;                              /* 결과 응원 메시지 */
+  --f-phone:'NanumHuman','NanumSquareNeo',"Malgun Gothic",sans-serif; /* 문제 속 휴대폰·웹 화면 */
+}
+body{font-family:var(--f-body);word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);background:#0f1b33;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+/* ---------- asset placeholders ---------- */
+.ph{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:24px;
+  background:repeating-linear-gradient(45deg,rgba(237,125,49,.18) 0 12px,rgba(31,56,100,.12) 12px 24px);
+  border:3px dashed rgba(237,125,49,.7);color:#7a3d12;font-weight:700;font-size:13px;padding:8px;word-break:break-all}
+.ph.round{border-radius:50%}
+.btn{border:0;font-weight:800;transition:transform .08s}
+.btn:active{transform:translateY(4px)}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy)}
+
+/* feedback (공통 부분) */
+.feedback.right{background:#e7f6ee;border:3px solid var(--ok)}
+.feedback.wrong{background:#fdeaea;border:3px solid var(--bad)}
+.fb-head{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.2vw,26px);font-weight:900}
+.fb-owl{width:72px;height:72px;object-fit:contain;flex:none;margin:-10px 0 -6px -4px;animation:pop .4s ease}
+.fb-owl.ph{font-size:8px;padding:2px;border-width:2px}
+.fb-head .tag{color:#fff;border-radius:10px;padding:4px 10px;font-size:.7em}
+.fb-list{margin:10px 0 0;padding-left:0;list-style:none}
+.fb-list li{position:relative;padding-left:26px;margin:6px 0;font-size:clamp(15px,1.6vw,18px);line-height:1.5}
+.fb-list li::before{content:"!";position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.fb-list.good li::before{content:"✓";background:var(--ok)}
+.fb-step{display:flex;align-items:center;gap:10px;margin-top:12px;background:#fff;border-radius:14px;padding:10px 12px;font-size:clamp(14px,1.5vw,17px)}
+.fb-step img,.fb-step .ph{width:46px;height:46px;object-fit:contain;flex:none}
+.fb-step .ph{font-size:8px;padding:2px;border-width:2px}
+.villain{position:absolute;right:-24px;bottom:-36px;width:190px;height:190px;object-fit:contain;animation:pop .4s ease;z-index:2;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+.villain.ph{font-size:10px}
+.mock-wrap{position:relative}
+/* ---------- mockups ---------- */
+.phone{width:min(100%,380px);margin:0 auto;background:#111;border-radius:42px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.screen-in{background:#fff;border-radius:32px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:13px;font-weight:700;color:#111}
+.apphead{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #eee;font-weight:800;font-size:16px}
+.apphead .dot{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
+.feed-img{height:230px;background:linear-gradient(135deg,#2b2b2b,#5a4a3a);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px}
+.feed-img b{font-size:46px;color:#ffd166;letter-spacing:-1px}
+.feed-img small{font-size:15px;opacity:.9}
+.feed-body{padding:12px 16px;font-size:14px;line-height:1.55}
+.cta{margin:4px 16px 14px;background:#3897f0;color:#fff;border-radius:8px;padding:10px;text-align:center;font-weight:800}
+.sponsored{font-size:12px;color:#888;font-weight:500}
+.sms-head{text-align:center;padding:12px;border-bottom:1px solid #eee}
+.sms-head b{display:block;font-size:16px}
+.sms-head span{font-size:12px;color:#888}
+.sms-body{padding:16px;flex:1;background:#f7f7f9}
+.sms{background:#e9e9eb;border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:15px;line-height:1.6;max-width:88%}
+.sms a,.link{color:#1a5fd1;text-decoration:underline;word-break:break-all}
+.time{font-size:11px;color:#999;margin:6px 4px}
+.chat-body{padding:14px;flex:1;background:#eef1f6;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5}
+.msg.them{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.msg.me{background:#ffe08a;align-self:flex-end;border-top-right-radius:4px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #eee}
+.item .thumb{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#cfd8e6,#9fb0c9)}
+.item b{display:block;font-size:15px}
+.item span{font-size:14px;color:var(--orange);font-weight:800}
+.browser{width:100%;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);border:1px solid #dde3ec}
+.bar{display:flex;align-items:center;gap:8px;background:#eef1f6;padding:10px 12px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block}
+.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.url{flex:1;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{padding:18px}
+.page h3{margin:0 0 6px;font-size:20px}
+.rowx{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e2e2e2;font-size:15px}
+.paybox{margin-top:12px;border:2px solid #e5e7eb;border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
+.paybtn{margin-top:12px;background:var(--navy);color:#fff;text-align:center;border-radius:10px;padding:12px;font-weight:800}
+.biz{margin-top:14px;background:#f6f7f9;border-radius:10px;padding:10px 12px;font-size:12px;color:#555;line-height:1.7}
+.fine{font-size:10.5px;color:#9aa0a6;line-height:1.5}
+.live{background:#111;border-radius:22px;overflow:hidden;position:relative;min-height:470px;width:min(100%,380px);margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.live-video{height:300px;background:linear-gradient(160deg,#6b4f7a,#c58a76);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:800;font-size:22px;padding-bottom:16px}
+.live-badge{position:absolute;left:12px;top:12px;background:#e53935;color:#fff;font-weight:900;font-size:13px;border-radius:6px;padding:3px 8px}
+.live-chat{padding:12px;display:flex;flex-direction:column;gap:6px}
+.live-chat div{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:7px 10px;font-size:14px;width:fit-content;max-width:95%}
+.live-chat .host{background:var(--orange)}
+/* red-flag highlight */
+.flag{transition:box-shadow .2s, background .2s;border-radius:6px}
+.reveal .flag{box-shadow:0 0 0 3px var(--bad);background:rgba(216,58,58,.08);animation:blink 1s ease 2}
+.reveal .good{box-shadow:0 0 0 3px var(--ok);background:rgba(46,158,91,.08);border-radius:6px}
+.mute{position:fixed;z-index:50;border-radius:50%;border:3px solid #fff;background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+/* ---------- typography roles ---------- */
+h1.logo{font-family:var(--f-display);font-weight:400;letter-spacing:0;line-height:1.12}
+.kicker,.btn,.qno,.score,.qcat,.ans,.rules span,.steps div,.hotline,.fb-head .tag{font-family:var(--f-ui);font-weight:700}
+.qtext{font-family:var(--f-ui);font-weight:700;letter-spacing:-.3px;line-height:1.5}
+.lead{font-family:var(--f-body);font-weight:700}
+.bubble{font-family:var(--f-hand);font-size:clamp(19px,2vw,23px);line-height:1.4;letter-spacing:-.2px}
+.fb-head{font-family:var(--f-display);font-weight:400}
+.fb-list li{font-family:var(--f-body)}
+.fb-step{font-family:var(--f-body)}
+.result-card h2{font-family:var(--f-display);font-weight:400}
+.big{font-family:var(--f-display);font-weight:400}
+#rankMsg{font-family:var(--f-serif);font-weight:700;color:#3a4256}
+.phone,.browser,.live{font-family:var(--f-phone)}
+.feed-img b{font-family:var(--f-ui);font-weight:700}
+.feed-img small,.page h3,.paybtn,.cta,.live-video{font-family:var(--f-ui);font-weight:700}
+.ph{font-family:var(--f-body)}
+
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes blink{50%{box-shadow:0 0 0 6px rgba(216,58,58,.35)}}

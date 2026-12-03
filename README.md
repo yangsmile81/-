@@ -1,0 +1,15 @@
+# 안심쇼핑 탐정단 — 전자상거래 소비자교육 게임 모음
+
+게임마다 폴더 하나씩 저장합니다. 웹 주소는 `https://yangsmile81.github.io/-/폴더이름/` 입니다.
+
+| 폴더 | 게임 | PC·교실용 | 모바일용 |
+|---|---|---|---|
+| `real-or-fake` | 진짜일까? 가짜일까? (사기 구별 게임, 10문제) | [pc.html](https://yangsmile81.github.io/-/real-or-fake/pc.html) | [mobile.html](https://yangsmile81.github.io/-/real-or-fake/mobile.html) |
+
+## 게임 폴더 구성 (real-or-fake 기준)
+- `pc.html` — PC·빔프로젝터용 (16:9 한 화면, 키보드 1·2·Enter)
+- `mobile.html` — 휴대폰용 (아래 고정 버튼, 진동, 신고 번호 바로 전화)
+- `index.html` — 버전 선택 화면
+- `common/data.js` — 문제 내용 (문제 수정은 이 파일만)
+- `common/engine.js` — 게임 진행·점수·효과음 / `common/core.css` — 공통 디자인
+- `assets/` 이미지 · `fonts/` 글꼴 · `sfx/` 효과음
