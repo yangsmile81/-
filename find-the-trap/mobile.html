@@ -241,7 +241,8 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
 /* 정리 시트 접기: 놓친 함정(점선)을 화면에서 직접 확인 */
 const sum = document.getElementById('summary'), foldBtn = document.getElementById('foldBtn');
 document.getElementById('sumTop').onclick = () => { sum.classList.toggle('folded'); foldBtn.textContent = sum.classList.contains('folded') ? '▲ 정리 보기' : '▼ 화면 보기'; };
-new MutationObserver(() => { if (!sum.classList.contains('on')){ sum.classList.remove('folded'); foldBtn.textContent = '▼ 화면 보기'; } }).observe(sum, {attributes:true, attributeFilter:['class']});
+// 정리 시트가 닫히면 접힘 상태 초기화. 'folded'가 있을 때만 지움(없는 걸 지워도 class 변경이 기록돼 무한 반복됨)
+new MutationObserver(() => { if (!sum.classList.contains('on') && sum.classList.contains('folded')){ sum.classList.remove('folded'); foldBtn.textContent = '▼ 화면 보기'; } }).observe(sum, {attributes:true, attributeFilter:['class']});
 </script>
 </body>
 </html>
