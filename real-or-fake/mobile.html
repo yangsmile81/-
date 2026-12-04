@@ -32,8 +32,12 @@ body{max-width:480px;margin:0 auto;min-height:100dvh;-webkit-tap-highlight-color
 
 /* ---------- 타이틀 ---------- */
 #title .layer{min-height:100dvh;display:flex;flex-direction:column;padding:0 20px calc(22px + env(safe-area-inset-bottom))}
-.title-char{display:block;height:44dvh;max-height:400px;width:auto;margin:calc(18px + env(safe-area-inset-top)) auto -6px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
-.t-text{text-align:center;margin-top:auto}
+/* 캐릭터: 화면 폭보다 조금 크게 확대, 위쪽 기준으로 자르고 아래는 서서히 투명 → 그림의 잘린 아랫단이 보이지 않음 */
+.char-frame{position:relative;margin:calc(8px + env(safe-area-inset-top)) -20px 0;height:clamp(250px, calc(100dvh - 350px), 540px);overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%)}
+.title-char{display:block;width:112%;max-width:none;height:auto;margin:0 0 0 -6%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.char-frame .ph{width:100%;height:100%}
+.t-text{position:relative;text-align:center;margin-top:-44px}
 .kicker{display:inline-block;background:var(--orange);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px}
 h1.logo{color:#fff;font-size:52px;margin:12px 0 8px;text-shadow:0 5px 0 rgba(0,0,0,.28)}
 h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
@@ -128,7 +132,7 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
 <section id="title" class="screen on">
   <div class="bg" id="bgTitle" data-bg="bg_title"></div>
   <div class="layer">
-    <div data-asset="char_guide_default" data-class="title-char" data-label="안내 캐릭터 (기본)"></div>
+    <div class="char-frame"><div data-asset="char_guide_default" data-class="title-char" data-label="안내 캐릭터 (기본)"></div></div>
     <div class="t-text">
       <span class="kicker">안심쇼핑 탐정단 · 전자상거래 소비자교육</span>
       <h1 class="logo">진짜일까?<br><em>가짜일까?</em></h1>
