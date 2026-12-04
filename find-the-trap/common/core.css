@@ -21,7 +21,7 @@ html,body{margin:0;height:100%}
   --f-display:'Yangjin','GmarketSans',"Malgun Gothic",sans-serif;   /* 로고·정답 판정·등급 */
   --f-ui:'GmarketSans',"Malgun Gothic",sans-serif;                  /* 버튼·문제·라벨 */
   --f-body:'NanumSquareNeo',"Malgun Gothic",sans-serif;             /* 설명·해설 */
-  --f-hand:'Seongsil','NanumSquareNeo',"Malgun Gothic",sans-serif;  /* 캐릭터 말풍선 */
+  --f-hand:'NanumSquareNeo',"Malgun Gothic",sans-serif;  /* 캐릭터 말풍선 (가독성 위해 손글씨체 대신 나눔스퀘어 네오) */
   --f-serif:'MaruBuri',"Batang",serif;                              /* 결과 응원 메시지 */
   --f-phone:'NanumHuman','NanumSquareNeo',"Malgun Gothic",sans-serif; /* 문제 속 휴대폰·웹 화면 */
 }
@@ -109,7 +109,7 @@ h1.logo{font-family:var(--f-display);font-weight:400;letter-spacing:0;line-heigh
 .kicker,.btn,.qno,.score,.qcat,.ans,.rules span,.steps div,.hotline,.fb-head .tag{font-family:var(--f-ui);font-weight:700}
 .qtext{font-family:var(--f-ui);font-weight:700;letter-spacing:-.3px;line-height:1.5}
 .lead{font-family:var(--f-body);font-weight:700}
-.bubble{font-family:var(--f-hand);font-size:clamp(19px,2vw,23px);line-height:1.4;letter-spacing:-.2px}
+.bubble{font-family:var(--f-hand);font-weight:700;font-size:clamp(19px,2vw,23px);line-height:1.45;letter-spacing:-.3px}
 .fb-head{font-family:var(--f-display);font-weight:400}
 .fb-list li{font-family:var(--f-body)}
 .fb-step{font-family:var(--f-body)}

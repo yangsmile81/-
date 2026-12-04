@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `real-or-fake` | 진짜일까? 가짜일까? (사기 구별 게임, 10문제) | [pc.html](https://yangsmile81.github.io/-/real-or-fake/pc.html) | [mobile.html](https://yangsmile81.github.io/-/real-or-fake/mobile.html) |
 | `find-the-trap` | 함정을 찾아라! (숨은 함정 찾기, 6스테이지·함정 25개) | [pc.html](https://yangsmile81.github.io/-/find-the-trap/pc.html) | [mobile.html](https://yangsmile81.github.io/-/find-the-trap/mobile.html) |
+| `chat-defense` | 사기 채팅을 막아라! (채팅 시뮬레이션, 대화 5개·사기 신호 15개) | [pc.html](https://yangsmile81.github.io/-/chat-defense/pc.html) | [mobile.html](https://yangsmile81.github.io/-/chat-defense/mobile.html) |
 
 ## 게임 폴더 구성 (real-or-fake 기준)
 - `pc.html` — PC·빔프로젝터용 (16:9 한 화면, 키보드 1·2·Enter)
@@ -15,7 +16,7 @@
 - `common/engine.js` — 게임 진행·점수·효과음 / `common/core.css` — 공통 디자인
 - `assets/` 이미지 · `fonts/` 글꼴 · `sfx/` 효과음
 
-※ `find-the-trap`은 글꼴과 일부 그림을 `real-or-fake` 폴더에서 함께 씁니다. 두 폴더를 같이 두세요.
+※ `find-the-trap`은 글꼴과 일부 그림을 `real-or-fake` 폴더에서 함께 씁니다. 두 폴더를 같이 두세요. `chat-defense`는 `real-or-fake`(글꼴·그림)와 `find-the-trap`(그림·배경음악)을 함께 씁니다.
 
 ※ `find-the-trap/bgm/` 배경음악: MintoDog, "Cozy Puzzle Title" · "Cozy Puzzle In-Game 1" (OpenGameArt.org, CC0 퍼블릭 도메인)
   - https://opengameart.org/content/cozy-puzzle-title

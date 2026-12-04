@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사기 채팅을 막아라! — PC·교실 화면용</title>
+<link rel="stylesheet" href="common/core.css">
+<link rel="stylesheet" href="common/chat.css">
+<style>
+/* =========================================================
+   PC 버전: 1600×900(16:9) 무대를 창 크기에 맞춰 통째로 확대·축소
+   왼쪽: 휴대폰 채팅 화면 / 오른쪽: 답장 고르기·코치 피드백
+   ========================================================= */
+html,body{overflow:hidden;background:#0b1430}
+#backdrop{position:fixed;inset:-40px;background:#0b1430}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;border-radius:6px;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.screen{display:none;position:absolute;inset:0}
+.screen.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bg::after{content:"";position:absolute;inset:0}
+#bgTitle{background-color:#1F3864}
+#bgTitle::after{background:linear-gradient(90deg,rgba(12,18,48,.9) 0%,rgba(12,18,48,.68) 42%,rgba(12,18,48,0) 66%)}
+#bgGame{background-color:#eef3fb}
+#bgGame::after{background:rgba(255,255,255,.3)}
+#bgResult{background-color:#1F3864}
+#bgResult::after{background:rgba(12,18,48,.3)}
+.layer{position:absolute;inset:0}
+
+/* ---------- 타이틀 ---------- */
+.t-text{position:absolute;left:110px;top:130px;width:820px}
+.kicker{display:inline-block;background:var(--orange);color:#fff;padding:9px 20px;border-radius:999px;font-size:22px}
+h1.logo{color:#fff;font-size:120px;margin:26px 0 18px;text-shadow:0 8px 0 rgba(0,0,0,.28)}
+h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.lead{color:#fff;font-size:30px;line-height:1.6;margin:0 0 30px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.t-rules{display:flex;gap:12px;margin-bottom:40px}
+.t-rules span{font-family:var(--f-ui);font-weight:700;background:rgba(12,18,48,.72);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:10px 18px;font-size:21px}
+.btn{border-radius:22px;box-shadow:0 7px 0 rgba(0,0,0,.22)}
+#startBtn{font-size:36px;padding:22px 60px}
+.t-key{color:#dbe4f5;font-size:20px;margin-top:22px;font-family:var(--f-body);font-weight:700}
+kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em;line-height:1;padding:5px 8px 4px;border-radius:7px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);vertical-align:middle;margin-left:6px}
+.btn kbd{background:rgba(0,0,0,.15)}
+.title-char{position:absolute;right:60px;bottom:-20px;height:880px;width:auto;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
+
+/* ---------- 게임 화면 ---------- */
+.topbar{position:absolute;left:40px;right:278px;top:26px;height:66px;display:flex;align-items:center;gap:18px;padding:0 22px;background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 18px rgba(31,56,100,.12)}
+.qno{background:var(--navy);color:#fff;border-radius:12px;padding:9px 16px;font-size:20px}
+.ep-name{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:26px;white-space:nowrap}
+.step{font-family:var(--f-ui);font-weight:700;color:#6b7280;font-size:19px;background:#eef1f6;border-radius:10px;padding:6px 12px}
+.shield{margin-left:auto}
+.shield i{font-size:30px}
+.sh-lbl{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:18px}
+.score{color:var(--orange);font-size:22px;white-space:nowrap}
+.left{position:absolute;left:40px;top:108px;width:540px;height:770px;display:flex;align-items:center;justify-content:center}
+.phone{width:430px;zoom:1.24;padding:10px}
+.phone .screen-in{height:584px;min-height:0;border-radius:30px}
+.phone .msg .b{font-size:16px}
+.phone .act{font-size:14px}
+.phone .chat-app{flex:1}
+.panel{position:absolute;left:610px;right:40px;top:108px;height:770px;background:rgba(255,255,255,.96);border-radius:30px;box-shadow:0 12px 34px rgba(31,56,100,.14);padding:26px 30px;display:flex;flex-direction:column}
+.guide{display:flex;gap:14px;align-items:flex-end}
+.guide-img{height:170px;width:120px;object-fit:contain;flex:none}
+.guide .ph{height:170px;width:120px;font-size:9px}
+.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:14px 18px;font-size:27px;margin-bottom:22px}
+.bubble::after{content:"";position:absolute;left:-15px;bottom:20px;border:11px solid transparent;border-right-color:var(--navy)}
+.p-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;margin-top:10px}
+.choices-head{font-size:24px;margin-bottom:4px}
+.choice{font-size:25px;padding:18px 20px;border-radius:20px}
+.choice .k{width:40px;height:40px;font-size:20px}
+.fb{padding:20px 24px;max-height:100%;overflow:auto}
+.fb-char{width:110px;height:110px}
+.fb-top .ph{width:110px;height:110px;font-size:9px}
+.fb-title{font-size:44px}
+.fb-coach{font-size:25px}
+.fb-flag{font-size:21px;margin-top:12px}
+.fb-why{font-size:21px}
+.fb-safe{font-size:19px}
+.fb-btn{font-size:28px;padding:16px}
+.fb-btn kbd{font-size:17px}
+.wait-note{font-family:var(--f-ui);font-weight:700;color:#97a0b2;font-size:20px;text-align:center}
+.wait-note small{display:block;font-size:16px;margin-top:6px;font-family:var(--f-body)}
+body:not([data-phase="playing"]) .wait-note{display:none}
+.quit{position:absolute;left:28px;bottom:16px;background:none;border:0;color:#97a0b2;font-family:var(--f-ui);font-weight:700;font-size:16px}
+/* 대화 정리: 오른쪽 패널을 덮음 */
+.summary{display:none;position:absolute;inset:0;background:#fff;border-radius:30px;padding:26px 30px;flex-direction:column;animation:pop .35s ease;z-index:3}
+.summary.on{display:flex}
+.sum-top{display:flex;align-items:center;gap:14px}
+.sum-char{width:130px;height:130px;object-fit:contain;flex:none}
+.sum-top .ph{width:130px;height:130px;font-size:10px}
+.sum-title{font-size:52px;line-height:1.1}
+.sum-sub{font-size:21px;margin-top:6px}
+.sum-list{flex:1;min-height:0;overflow:auto;margin:16px 0 0;padding:6px 4px;display:flex;flex-direction:column;gap:12px}
+.sum-list .tcard b{font-size:22px}
+.sum-list .tcard p{font-size:18px}
+.next{margin-top:14px;width:100%;font-size:30px;padding:16px}
+.next kbd{font-size:18px}
+/* 대화 소개 */
+.intro-card{width:780px;padding:40px 50px}
+.intro-no{font-size:24px;padding:8px 22px}
+.intro-icon,.intro-card .ph{width:150px;height:150px;margin:18px auto 4px}
+.intro-name{font-size:62px}
+.intro-app{font-size:21px;padding:8px 16px}
+.intro-mission{font-size:27px;margin:16px 0 14px}
+.intro-rule{font-size:20px;margin:0 0 24px}
+#introGo{font-size:32px;padding:18px 70px}
+
+/* ---------- 결과 ---------- */
+.result-card{position:absolute;left:110px;right:110px;top:60px;bottom:60px;background:#fff;border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;grid-template-columns:420px 1fr;overflow:hidden;animation:pop .4s ease}
+.r-left{background:linear-gradient(160deg,#fff6ee,#fde7d8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.r-left .badge{width:260px;height:260px;object-fit:contain}
+.r-left h2{font-size:46px;color:var(--navy);margin:10px 0 6px}
+.r-left .lbl{font-family:var(--f-ui);font-weight:700;color:#a24a10;font-size:22px;margin:6px 0 10px}
+.big{font-size:96px;color:var(--orange);line-height:1}
+.r-right{padding:30px 40px;display:flex;flex-direction:column}
+#rankMsg{font-size:24px;line-height:1.55;margin:0}
+.r-sub{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:22px;margin:16px 0 10px}
+.r-sub small{font-size:15px;color:#6b7280;margin-left:6px}
+.dex span{font-size:15px;padding:4px 10px}
+.rules{gap:12px}
+.rules div{padding:14px 8px}
+.rules img,.rules .ph{width:74px;height:74px;margin-bottom:8px}
+.rules b{font-size:20px}
+.rules span{font-size:16px;margin-top:4px}
+.hotline{font-family:var(--f-ui);font-weight:700;background:var(--navy);color:#fff;border-radius:18px;padding:12px 20px;font-size:19px;margin:16px 0 14px;line-height:1.5}
+.hotline b{color:#ffb27a}
+.btns{display:flex;gap:16px;margin-top:auto}
+.btns .btn{flex:1;font-size:28px;padding:18px}
+
+/* 조작 버튼 */
+.mute{position:absolute;top:26px;right:40px;width:66px;height:66px;font-size:28px}
+#bgmBtn{right:118px}
+#fsBtn{right:196px}
+.mute.off{opacity:.5;text-decoration:line-through}
+</style>
+</head>
+<body data-mode="pc">
+<div id="backdrop"></div>
+
+<div id="stage">
+<button id="muteBtn" class="mute" aria-label="효과음 켜기/끄기" style="z-index:60">🔊</button>
+<button id="bgmBtn" class="mute" aria-label="배경음악 켜기/끄기" style="z-index:60">🎵</button>
+<button id="fsBtn" class="mute" title="전체 화면" aria-label="전체 화면" style="z-index:60">⛶</button>
+
+<!-- ===== TITLE ===== -->
+<section id="title" class="screen on">
+  <div class="bg" id="bgTitle" data-bg="bg_title_chat|bg_title_trap|bg_title"></div>
+  <div class="layer">
+    <div data-asset="char_guide_phone|char_guide_point|char_guide_default" data-class="title-char" data-label="안내 캐릭터"></div>
+    <div class="t-text">
+      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
+      <h1 class="logo">사기 채팅을<br><em>막아라!</em></h1>
+      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
+      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>대화마다 방어막 3개</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
+      <div class="t-key">답장 고르기 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · 시작/다음 <kbd>Enter</kbd></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section id="game" class="screen">
+  <div class="bg" id="bgGame" data-bg="bg_game_chat|bg_game_trap|bg_game"></div>
+  <div class="layer">
+    <div class="topbar">
+      <span class="qno" id="epNo">1 / 5</span>
+      <span class="ep-name" id="epName"></span>
+      <span class="step">메시지 <span id="stepNo">1 / 3</span></span>
+      <span class="sh-lbl" style="margin-left:auto">방어막</span><div class="shield" id="shield" style="margin-left:0"></div>
+      <span class="score" id="score">막은 사기 0</span>
+    </div>
+    <div class="left">
+      <div class="phone"><div class="screen-in">
+        <div class="chat-app" id="chatApp">
+          <div class="app-bar"><span class="app-ico">💬</span><span id="appName"></span></div>
+          <div class="chat-head"><span class="back">‹</span><span class="av" id="whoAv"></span><div class="who"><b id="whoName"></b><small id="whoSub"></small></div></div>
+          <div class="chat-body" id="chat"></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="panel">
+      <div class="guide"><div id="guideSlot"></div><div class="bubble" id="bubble"></div></div>
+      <div class="p-body">
+        <p class="wait-note">상대가 메시지를 보내는 중…<small>휴대폰 화면을 누르거나 Enter를 누르면 빨리 넘어가요</small></p>
+        <div class="choices" id="choices" hidden></div>
+        <div class="fb" id="fb" hidden>
+          <div class="fb-top"><div id="fbChar"></div><div><div class="fb-title" id="fbTitle"></div><div class="fb-coach" id="fbCoach"></div></div></div>
+          <div class="fb-flag" id="fbFlag"></div>
+          <p class="fb-why" id="fbWhy"></p>
+          <div class="fb-safe" id="fbSafe"></div>
+          <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
+        </div>
+      </div>
+      <span id="choicesHead" hidden></span>
+      <div class="summary" id="summary">
+        <div class="sum-top"><div id="sumChar"></div><div id="sumHead"></div></div>
+        <ul class="sum-list" id="sumList"></ul>
+        <button class="btn primary next" id="nextBtn">다음 대화</button>
+      </div>
+    </div>
+    <button class="quit" id="quitBtn">← 처음으로</button>
+  </div>
+  <div class="intro" id="intro">
+    <div class="intro-card">
+      <span class="intro-no" id="introNo">대화 1</span>
+      <div id="introIcon"></div>
+      <div class="intro-name" id="introName"></div>
+      <span class="intro-app" id="introApp"></span>
+      <p class="intro-mission" id="introMission"></p>
+      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b> · 고른 뒤엔 왜 위험한지 알려 줘요</p>
+      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="result" class="screen">
+  <div class="bg" id="bgResult" data-bg="bg_result"></div>
+  <div class="layer">
+    <div class="result-card">
+      <div class="r-left">
+        <div id="badgeSlot"></div>
+        <h2 id="rankName"></h2>
+        <div class="lbl">막아낸 사기</div>
+        <div class="big" id="finalScore"></div>
+      </div>
+      <div class="r-right">
+        <p id="rankMsg"></p>
+        <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
+        <div class="rules" id="rules"></div>
+        <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
+        <div class="dex" id="dex"></div>
+        <div class="hotline">돈을 보냈다면 <b>112</b> 지급정지 · 스미싱 문자 신고 <b>118</b> · 소비자 피해 상담 <b>1372</b></div>
+        <div class="btns">
+          <button class="btn primary" id="retryBtn">다시 도전</button>
+          <button class="btn ghost" id="homeBtn" style="border:3px solid var(--navy)">처음으로</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="common/data.js"></script>
+<script src="common/engine.js"></script>
+<script>
+function fitStage(){ const s = Math.min(innerWidth / 1600, innerHeight / 900); document.documentElement.style.setProperty('--s', s); }
+addEventListener('resize', fitStage); fitStage();
+document.getElementById('fsBtn').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+};
+</script>
+</body>
+</html>

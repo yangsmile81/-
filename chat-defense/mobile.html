@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<title>사기 채팅을 막아라! — 모바일</title>
+<link rel="stylesheet" href="common/core.css">
+<link rel="stylesheet" href="common/chat.css">
+<style>
+/* =========================================================
+   모바일 버전: 화면 전체가 채팅 앱
+   - 위: 대화 번호·방어막 / 가운데: 채팅 / 아래: 답장 고르기
+   - 답을 고르면 아래에서 코치 피드백 카드가 올라옴
+   ========================================================= */
+html{background:#0f1b33}
+body{max-width:480px;margin:0 auto;min-height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.fx{position:fixed;left:0;right:0;margin:0 auto;max-width:480px}
+.screen{display:none;min-height:100dvh;position:relative}
+.screen.on{display:block}
+.bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center}
+.bg::after{content:"";position:absolute;inset:0}
+#bgTitle{background-color:#1F3864;background-position:62% center}
+#bgTitle::after{background:linear-gradient(180deg,rgba(12,18,48,.15) 0%,rgba(12,18,48,.35) 40%,rgba(12,18,48,.9) 72%)}
+#bgResult{background-color:#1F3864}
+#bgResult::after{background:rgba(12,18,48,.3)}
+.layer{position:relative;z-index:1}
+.mute{top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;font-size:18px;border-width:2px}
+.mute.fx{left:auto;right:max(10px, calc(50% - 230px))}
+.mute.fx.bgm{right:calc(max(10px, calc(50% - 230px)) + 50px)}
+.mute.off{opacity:.5}
+body[data-screen="game"] .mute{top:calc(8px + env(safe-area-inset-top));width:36px;height:36px;font-size:15px}
+body[data-screen="game"] .mute.fx.bgm{right:calc(max(10px, calc(50% - 230px)) + 42px)}
+.btn{border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+
+/* ---------- 타이틀 ---------- */
+#title .layer{min-height:100dvh;display:flex;flex-direction:column;padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+.char-frame{position:relative;margin:calc(8px + env(safe-area-inset-top)) -20px 0;height:clamp(250px, calc(100dvh - 370px), 560px);overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 74%,transparent 100%)}
+.title-char{display:block;width:112%;max-width:none;height:auto;margin:0 0 0 -6%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.char-frame .ph{width:100%;height:100%}
+.t-text{position:relative;text-align:center;margin-top:-44px}
+.kicker{display:inline-block;background:var(--orange);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px}
+h1.logo{color:#fff;font-size:48px;margin:12px 0 8px;text-shadow:0 5px 0 rgba(0,0,0,.28)}
+h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.lead{color:#fff;font-size:16px;line-height:1.6;margin:0 0 14px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.t-rules{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.t-rules span{font-family:var(--f-ui);font-weight:700;background:rgba(12,18,48,.72);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:6px 9px;font-size:12.5px}
+#startBtn{width:100%;font-size:24px;padding:18px}
+
+/* ---------- 게임 화면: 화면 전체 채팅 ---------- */
+#game{height:100dvh;min-height:0;background:#e9eef6}
+#game.on{display:flex;flex-direction:column}
+.topbar{flex:none;z-index:20;display:flex;align-items:center;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 96px 8px 10px;background:var(--navy);color:#fff}
+.qno{background:#fff;color:var(--navy);border-radius:8px;padding:3px 8px;font-size:12.5px}
+.ep-name{font-family:var(--f-ui);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.shield i{font-size:17px}
+.score{display:none}
+#chatApp{flex:1;min-height:0}
+.chat-head{padding:8px 12px}
+.app-bar{padding:5px 12px}
+.chat-body{padding:12px 10px 14px}
+.dock{flex:none;z-index:30;background:#fff;box-shadow:0 -6px 20px rgba(31,56,100,.14);border-radius:20px 20px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.wait-note{font-family:var(--f-ui);font-weight:700;color:#97a0b2;font-size:13px;text-align:center;margin:4px 0}
+body:not([data-phase="playing"]):not([data-phase="feedback-wait"]) .wait-note{display:none}
+.choices{gap:8px}
+.choices-head{font-size:14px}
+.choice{font-size:15.5px;padding:12px 12px;border-radius:14px;border-width:2px;touch-action:manipulation}
+.choice .k{width:26px;height:26px;font-size:13px}
+.quit{position:absolute;left:10px;bottom:4px;display:none}
+.dock .quit-row{display:flex;justify-content:center}
+.quit-btn{background:none;border:0;color:#9aa1ae;font-family:var(--f-ui);font-weight:700;font-size:12px;margin-top:6px}
+body[data-phase="choose"] .quit-btn,body[data-phase="feedback"] .quit-btn{display:none}
+
+/* 피드백 시트 */
+.fb{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;z-index:45;border-radius:24px 24px 0 0;border-width:3px 3px 0;max-height:72dvh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:sheet .3s ease}
+.fb-char{width:64px;height:64px}
+.fb-top .ph{width:64px;height:64px;font-size:7px}
+.fb-title{font-size:27px}
+.fb-coach{font-size:15px}
+.fb-flag{font-size:14px;margin-top:10px;padding:4px 10px}
+.fb-why{font-size:14.5px}
+.fb-safe{font-size:14px}
+.fb-btn{font-size:20px;padding:14px;position:sticky;bottom:0}
+
+/* 대화 정리 시트 */
+#summary{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;z-index:46;display:none;max-height:80dvh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+#summary.on{display:block;animation:sheet .32s ease}
+.grab{display:block;width:44px;height:5px;border-radius:9px;background:rgba(0,0,0,.18);margin:2px auto 8px}
+.sum-top{display:flex;align-items:center;gap:10px}
+.sum-char{width:72px;height:72px;object-fit:contain;flex:none}
+.sum-top .ph{width:72px;height:72px;font-size:7px}
+.sum-title{font-size:28px;line-height:1.1}
+.sum-sub{font-size:14px;margin-top:4px;line-height:1.45}
+.sum-list{margin:10px 0 0;padding:4px 2px;display:flex;flex-direction:column;gap:8px}
+.sum-list .tcard b{font-size:15.5px}
+.sum-list .tcard p{font-size:14px}
+.next{width:100%;margin-top:12px;font-size:22px;padding:16px;position:sticky;bottom:0}
+body.ep-over .dock{visibility:hidden}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+
+/* 대화 소개 */
+.intro{position:fixed;padding:20px}
+.intro-card{width:100%;max-width:420px;padding:24px 20px}
+.intro-no{font-size:15px;padding:5px 14px}
+.intro-icon,.intro-card .ph{width:96px;height:96px;margin:12px auto 2px}
+.intro-name{font-size:34px}
+.intro-app{font-size:13.5px;padding:5px 12px}
+.intro-mission{font-size:16.5px;margin:12px 0 10px}
+.intro-rule{font-size:13.5px;margin:0 0 18px}
+#introGo{width:100%;font-size:22px;padding:16px}
+#introGo kbd{display:none}
+
+/* ---------- 결과 ---------- */
+#result .layer{padding:calc(96px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+.result-card{background:#fff;border-radius:28px;padding:22px 16px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:pop .4s ease}
+.result-card .badge{width:150px;height:150px;object-fit:contain;display:block;margin:-70px auto 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.result-card h2{font-family:var(--f-display);font-weight:400;font-size:30px;margin:6px 0 2px;color:var(--navy)}
+.r-lbl{font-family:var(--f-ui);font-weight:700;color:#a24a10;font-size:14px;margin-top:4px}
+.big{font-size:56px;color:var(--orange);line-height:1}
+#rankMsg{font-size:16.5px;line-height:1.6;margin:12px 0 0}
+.r-sub{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:16px;margin:18px 0 8px}
+.r-sub small{display:block;font-size:12px;color:#6b7280;margin-top:3px}
+.rules{grid-template-columns:1fr;gap:6px;text-align:left}
+.rules div{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;padding:8px 10px;text-align:left}
+.rules img,.rules .ph{width:44px;height:44px;grid-row:span 2;margin:0}
+.rules .ph{font-size:6px;padding:1px;border-width:2px}
+.rules b{font-size:15px}
+.rules span{font-size:13px}
+.dex{justify-content:center}
+.dex span{font-size:12px;padding:4px 8px}
+.calls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:16px}
+.call{display:block;text-decoration:none;background:var(--navy);color:#fff;border-radius:14px;padding:9px 2px;font-family:var(--f-ui);font-weight:700;font-size:11.5px;line-height:1.35}
+.call b{display:block;font-size:22px;color:#ffb27a}
+.call-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.btns .btn{font-size:19px;padding:15px 6px}
+</style>
+</head>
+<body data-mode="mobile">
+<button id="muteBtn" class="mute fx" aria-label="효과음 켜기/끄기">🔊</button>
+<button id="bgmBtn" class="mute fx bgm" aria-label="배경음악 켜기/끄기">🎵</button>
+
+<!-- ===== TITLE ===== -->
+<section id="title" class="screen on">
+  <div class="bg" id="bgTitle" data-bg="bg_title_chat|bg_title_trap|bg_title"></div>
+  <div class="layer">
+    <div class="char-frame"><div data-asset="char_guide_phone|char_guide_point|char_guide_default" data-class="title-char" data-label="안내 캐릭터"></div></div>
+    <div class="t-text">
+      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
+      <h1 class="logo">사기 채팅을 <em>막아라!</em></h1>
+      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
+      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>방어막 3개</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <span class="qno" id="epNo">1 / 5</span>
+    <span class="ep-name" id="epName"></span>
+    <div class="shield" id="shield"></div>
+    <span class="score" id="score"></span>
+  </div>
+  <div class="chat-app" id="chatApp">
+    <div class="app-bar"><span class="app-ico">💬</span><span id="appName"></span></div>
+    <div class="chat-head"><span class="back">‹</span><span class="av" id="whoAv"></span><div class="who"><b id="whoName"></b><small id="whoSub"></small></div></div>
+    <div class="chat-body" id="chat"></div>
+  </div>
+  <div class="dock">
+    <p class="wait-note">상대가 입력 중… 채팅을 누르면 빨리 넘어가요</p>
+    <div class="choices" id="choices" hidden></div>
+    <div class="quit-row"><button class="quit-btn" id="quitBtn">← 처음으로</button></div>
+  </div>
+  <span id="choicesHead" hidden></span>
+  <div class="fb" id="fb" hidden>
+    <span class="grab"></span>
+    <div class="fb-top"><div id="fbChar"></div><div><div class="fb-title" id="fbTitle"></div><div class="fb-coach" id="fbCoach"></div></div></div>
+    <div class="fb-flag" id="fbFlag"></div>
+    <p class="fb-why" id="fbWhy"></p>
+    <div class="fb-safe" id="fbSafe"></div>
+    <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
+  </div>
+  <div id="summary">
+    <span class="grab"></span>
+    <div class="sum-top"><div id="sumChar"></div><div id="sumHead"></div></div>
+    <ul class="sum-list" id="sumList"></ul>
+    <button class="btn primary next" id="nextBtn">다음 대화</button>
+  </div>
+  <div class="intro" id="intro">
+    <div class="intro-card">
+      <span class="intro-no" id="introNo">대화 1</span>
+      <div id="introIcon"></div>
+      <div class="intro-name" id="introName"></div>
+      <span class="intro-app" id="introApp"></span>
+      <p class="intro-mission" id="introMission"></p>
+      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b><br>고른 뒤엔 왜 위험한지 알려 줘요</p>
+      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="result" class="screen">
+  <div class="bg" id="bgResult" data-bg="bg_result"></div>
+  <div class="layer">
+    <div class="result-card">
+      <div id="badgeSlot"></div>
+      <h2 id="rankName"></h2>
+      <div class="r-lbl">막아낸 사기</div>
+      <div class="big" id="finalScore"></div>
+      <p id="rankMsg"></p>
+      <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
+      <div class="rules" id="rules"></div>
+      <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
+      <div class="dex" id="dex"></div>
+      <div class="calls">
+        <a class="call" href="tel:112"><b>112</b>돈 보냈다면<br>지급정지</a>
+        <a class="call" href="tel:118"><b>118</b>스미싱 문자<br>신고·상담</a>
+        <a class="call" href="tel:1372"><b>1372</b>소비자 피해<br>상담센터</a>
+      </div>
+      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
+      <div class="btns">
+        <button class="btn primary" id="retryBtn">다시 도전</button>
+        <button class="btn ghost" id="homeBtn" style="border:2px solid var(--navy)">처음으로</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="common/data.js"></script>
+<script src="common/engine.js"></script>
+</body>
+</html>
