@@ -5,6 +5,7 @@
 | 폴더 | 게임 | PC·교실용 | 모바일용 |
 |---|---|---|---|
 | `real-or-fake` | 진짜일까? 가짜일까? (사기 구별 게임, 10문제) | [pc.html](https://yangsmile81.github.io/-/real-or-fake/pc.html) | [mobile.html](https://yangsmile81.github.io/-/real-or-fake/mobile.html) |
+| `find-the-trap` | 함정을 찾아라! (숨은 함정 찾기, 6스테이지·함정 25개) | [pc.html](https://yangsmile81.github.io/-/find-the-trap/pc.html) | [mobile.html](https://yangsmile81.github.io/-/find-the-trap/mobile.html) |
 
 ## 게임 폴더 구성 (real-or-fake 기준)
 - `pc.html` — PC·빔프로젝터용 (16:9 한 화면, 키보드 1·2·Enter)
@@ -13,3 +14,5 @@
 - `common/data.js` — 문제 내용 (문제 수정은 이 파일만)
 - `common/engine.js` — 게임 진행·점수·효과음 / `common/core.css` — 공통 디자인
 - `assets/` 이미지 · `fonts/` 글꼴 · `sfx/` 효과음
+
+※ `find-the-trap`은 글꼴과 일부 그림을 `real-or-fake` 폴더에서 함께 씁니다. 두 폴더를 같이 두세요.

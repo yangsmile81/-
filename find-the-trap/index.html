@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F3864">
+<title>함정을 찾아라! — 버전 선택</title>
+<link rel="stylesheet" href="common/core.css">
+<style>
+body{min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;padding:24px 16px}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.72)}
+.wrap{position:relative;max-width:900px;width:100%;text-align:center}
+h1{font-family:var(--f-display);font-weight:400;color:#fff;font-size:clamp(40px,8vw,72px);line-height:1.1;margin:0 0 8px;text-shadow:0 6px 0 rgba(0,0,0,.28)}
+h1 em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.sub{color:#dbe4f5;font-size:clamp(15px,2vw,19px);margin:0 0 28px;font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+a.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;background:#fff;border-radius:26px;padding:26px 20px 22px;color:var(--ink);box-shadow:0 10px 0 rgba(0,0,0,.22);transition:transform .12s}
+a.card:hover{transform:translateY(-4px)}
+a.card:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.ico{font-size:64px;line-height:1}
+.card b{font-family:var(--f-ui);font-size:28px;color:var(--navy)}
+.card p{margin:0;font-size:16px;line-height:1.6;color:#3a4256}
+.card .go{margin-top:8px;font-family:var(--f-ui);font-weight:700;font-size:19px;color:#fff;background:var(--orange);border-radius:14px;padding:12px 26px}
+.card.rec{outline:5px solid #ffb27a}
+.rec-tag{display:none;position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-family:var(--f-ui);font-weight:700;font-size:14px;border-radius:99px;padding:6px 14px;white-space:nowrap}
+.card.rec .rec-tag{display:block}
+.note{color:#c9d3ea;font-size:14px;margin-top:22px;line-height:1.7}
+@media (max-width:640px){ .cards{grid-template-columns:1fr} .ico{font-size:48px} .card b{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>함정을<br><em>찾아라!</em></h1>
+  <p class="sub">어디에서 플레이하나요?</p>
+  <div class="cards">
+    <a class="card" id="pcCard" href="pc.html">
+      <span class="rec-tag">지금 기기에 추천</span>
+      <span class="ico">🖥️</span>
+      <b>PC · 교실 화면용</b>
+      <p>빔프로젝터 · TV · 노트북<br>16:9 한 화면에 꽉 차게 · 전체 화면 버튼<br>마우스로 클릭 · 강사 진행용 키보드 (Enter · H)</p>
+      <span class="go">PC 버전 시작</span>
+    </a>
+    <a class="card" id="moCard" href="mobile.html">
+      <span class="rec-tag">지금 기기에 추천</span>
+      <span class="ico">📱</span>
+      <b>모바일용</b>
+      <p>교육생 각자 휴대폰으로<br>손가락으로 콕 누르기 · 아래쪽 힌트 버튼 · 진동<br>결과 화면에서 1372 · 112 바로 전화</p>
+      <span class="go">모바일 버전 시작</span>
+    </a>
+  </div>
+  <p class="note">두 버전의 스테이지와 함정 25개는 같습니다. 화면 오른쪽 위 🔊 버튼으로 효과음을 끌 수 있어요.</p>
+</div>
+<script>
+const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 768;
+document.getElementById(isPhone ? 'moCard' : 'pcCard').classList.add('rec');
+</script>
+</body>
+</html>

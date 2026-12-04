@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>함정을 찾아라! — PC·교실 화면용</title>
+<link rel="stylesheet" href="common/core.css">
+<link rel="stylesheet" href="common/trap.css">
+<style>
+/* =========================================================
+   PC 버전: 1600×900(16:9) 무대를 창 크기에 맞춰 통째로 확대·축소
+   ========================================================= */
+html,body{overflow:hidden;background:#0b1430}
+#backdrop{position:fixed;inset:-40px;background:#0b1430 center/cover no-repeat;filter:blur(24px) brightness(.45)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;border-radius:6px;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.screen{display:none;position:absolute;inset:0}
+.screen.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bg::after{content:"";position:absolute;inset:0}
+#bgTitle{background-color:#1F3864}
+#bgTitle::after{background:linear-gradient(90deg,rgba(12,18,48,.88) 0%,rgba(12,18,48,.66) 42%,rgba(12,18,48,0) 66%)}
+#bgGame{background-color:#eef3fb}
+#bgGame::after{background:rgba(255,255,255,.25)}
+#bgResult{background-color:#1F3864}
+#bgResult::after{background:rgba(12,18,48,.3)}
+.layer{position:absolute;inset:0}
+
+/* ---------- 타이틀 ---------- */
+.t-text{position:absolute;left:110px;top:130px;width:800px}
+.kicker{display:inline-block;background:var(--orange);color:#fff;padding:9px 20px;border-radius:999px;font-size:22px}
+h1.logo{color:#fff;font-size:128px;margin:26px 0 18px;text-shadow:0 8px 0 rgba(0,0,0,.28)}
+h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.lead{color:#fff;font-size:30px;line-height:1.6;margin:0 0 30px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.t-rules{display:flex;gap:12px;margin-bottom:40px}
+.t-rules span{font-family:var(--f-ui);font-weight:700;background:rgba(12,18,48,.72);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;padding:10px 18px;font-size:21px}
+.btn{border-radius:22px;box-shadow:0 7px 0 rgba(0,0,0,.22)}
+#startBtn{font-size:36px;padding:22px 60px}
+.t-key{color:#dbe4f5;font-size:20px;margin-top:22px;font-family:var(--f-body);font-weight:700}
+kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em;line-height:1;padding:5px 8px 4px;border-radius:7px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);vertical-align:middle;margin-left:6px}
+.btn kbd{background:rgba(0,0,0,.15)}
+.title-char{position:absolute;right:70px;bottom:-20px;height:880px;width:auto;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
+
+/* ---------- 게임 화면 ---------- */
+.topbar{position:absolute;left:40px;right:200px;top:26px;height:66px;display:flex;align-items:center;gap:18px;padding:0 22px;background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 18px rgba(31,56,100,.12)}
+.qno{background:var(--navy);color:#fff;border-radius:12px;padding:9px 16px;font-size:20px}
+.stage-name{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:24px;white-space:nowrap}
+.timer{flex:1;margin-left:10px}
+.timer .ttext{font-size:28px}
+.ticon,.timer .ph{width:38px;height:38px;object-fit:contain;flex:none}
+.timer .ph{font-size:8px;padding:0;border-width:2px}
+.score{color:var(--navy);font-size:22px;white-space:nowrap}
+.left{position:absolute;left:40px;top:112px;width:800px;height:760px;display:flex;align-items:center;justify-content:center}
+.left .mock-wrap{width:740px}
+/* 교실 화면에서 잘 보이게 문제 화면을 조금 확대 */
+.browser{width:600px;zoom:1.22;margin:0 auto}
+.browser .page{padding:16px 18px}
+.phone{width:390px;zoom:1.12}
+.screen-in{min-height:600px}
+.panel{position:absolute;left:870px;right:40px;top:112px;height:760px;background:rgba(255,255,255,.96);border-radius:30px;box-shadow:0 12px 34px rgba(31,56,100,.14);padding:24px 28px;display:flex;flex-direction:column}
+.mission{font-family:var(--f-ui);font-weight:700;font-size:25px;line-height:1.45;color:var(--navy);margin:0}
+.p-row{display:flex;align-items:center;gap:14px;margin-top:14px}
+.p-row .lbl{font-family:var(--f-ui);font-weight:700;font-size:20px;color:#a24a10;background:#fde7d8;border-radius:10px;padding:6px 12px}
+.p-row .cnt{font-family:var(--f-display);font-size:30px;color:var(--bad)}
+.dots i{width:22px;height:22px;border-width:3px}
+.hint{margin-left:auto;display:flex;align-items:center;gap:6px;border:0;border-radius:16px;background:#ffc107;color:#5a3d00;font-family:var(--f-ui);font-weight:700;font-size:20px;padding:8px 14px 8px 8px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.hint img,.hint .ph{width:40px;height:40px;object-fit:contain}
+.hint .ph{font-size:7px;padding:1px;border-width:2px}
+.hint b{background:#fff;border-radius:99px;padding:1px 9px}
+.hint:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+.hint kbd{font-size:15px;background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.2)}
+.guide{display:flex;gap:12px;align-items:flex-end;margin-top:12px}
+.guide-img{height:150px;width:100px;object-fit:contain;flex:none}
+.guide .ph{height:150px;width:100px;font-size:9px}
+.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:12px 16px;font-size:25px;margin-bottom:18px}
+.bubble::after{content:"";position:absolute;left:-15px;bottom:18px;border:11px solid transparent;border-right-color:var(--navy)}
+.found-wrap{flex:1;min-height:0;overflow:auto;margin-top:12px;padding:6px 4px 4px}
+.found-list{margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.found-list .tcard b{font-size:21px}
+.found-list .tcard p{font-size:17px}
+.found-empty{font-family:var(--f-body);color:#97a0b2;font-size:19px;text-align:center;margin-top:30px}
+.found-list:not(:empty) + .found-empty{display:none}
+.quit{position:absolute;left:28px;bottom:22px;background:none;border:0;color:#97a0b2;font-family:var(--f-ui);font-weight:700;font-size:16px}
+/* 정리(스테이지 끝): 오른쪽 패널을 덮음 */
+.summary{display:none;position:absolute;inset:0;background:#fff;border-radius:30px;padding:24px 28px;flex-direction:column;animation:pop .35s ease;z-index:3}
+.summary.on{display:flex}
+.sum-top{display:flex;align-items:center;gap:14px}
+.sum-char{width:120px;height:120px;object-fit:contain;flex:none}
+.sum-top .ph{width:120px;height:120px;font-size:10px}
+.sum-title{font-size:50px;line-height:1.1}
+.sum-sub{font-size:20px;margin-top:6px}
+.sum-list{flex:1;min-height:0;overflow:auto;margin:14px 0 0;padding:6px 4px;display:flex;flex-direction:column;gap:10px}
+.sum-list .tcard b{font-size:20px}
+.sum-list .tcard p{font-size:16.5px}
+.next{margin-top:14px;width:100%;font-size:30px;padding:16px}
+.next kbd{font-size:18px}
+/* 스테이지 소개 */
+.intro-card{width:760px;padding:40px 50px}
+.intro-no{font-size:24px;padding:8px 22px}
+.intro-icon,.intro-card .ph{width:150px;height:150px;margin:18px auto 4px}
+.intro-name{font-size:60px}
+.intro-mission{font-size:27px;margin:6px 0 16px}
+.intro-rule{font-size:20px;margin:0 0 24px}
+#introGo{font-size:32px;padding:18px 70px}
+/* 토스트 (무대 기준 위쪽 가운데) */
+.toast{position:absolute;top:auto;bottom:40px;left:1215px;width:640px;font-size:19px;line-height:1.5}
+.toast.found{display:none} /* PC는 오른쪽 목록에 바로 쌓이므로 생략 */
+.toast b{font-size:22px}
+
+/* ---------- 결과 ---------- */
+.result-card{position:absolute;left:120px;right:120px;top:70px;bottom:70px;background:#fff;border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;grid-template-columns:420px 1fr;overflow:hidden;animation:pop .4s ease}
+.r-left{background:linear-gradient(160deg,#fff6ee,#fde7d8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.r-left .badge{width:260px;height:260px;object-fit:contain}
+.r-left h2{font-size:50px;color:var(--navy);margin:10px 0 6px}
+.r-left .lbl{font-family:var(--f-ui);font-weight:700;color:#a24a10;font-size:22px;margin:6px 0 10px}
+.big{font-size:96px;color:var(--orange);line-height:1}
+.r-right{padding:32px 40px;display:flex;flex-direction:column}
+#rankMsg{font-size:24px;line-height:1.55;margin:0}
+.r-sub{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:22px;margin:18px 0 10px}
+.dex span{font-size:15px;padding:4px 10px}
+.rules{gap:12px}
+.rules div{padding:14px 8px}
+.rules img,.rules .ph{width:74px;height:74px;margin-bottom:8px}
+.rules b{font-size:20px}
+.rules span{font-size:16px;margin-top:4px}
+.hotline{font-family:var(--f-ui);font-weight:700;background:var(--navy);color:#fff;border-radius:18px;padding:12px 20px;font-size:20px;margin:16px 0 14px;line-height:1.5}
+.hotline b{color:#ffb27a}
+.btns{display:flex;gap:16px;margin-top:auto}
+.btns .btn{flex:1;font-size:28px;padding:18px}
+
+/* 조작 버튼 */
+.mute{position:absolute;top:26px;right:40px;width:66px;height:66px;font-size:28px}
+#fsBtn{right:118px}
+</style>
+</head>
+<body data-mode="pc">
+<div id="backdrop"></div>
+
+<div id="stage">
+<button id="muteBtn" class="mute" aria-label="효과음 켜기/끄기" style="z-index:60">🔊</button>
+<button id="fsBtn" class="mute" title="전체 화면" aria-label="전체 화면" style="z-index:60">⛶</button>
+
+<!-- ===== TITLE ===== -->
+<section id="title" class="screen on">
+  <div class="bg" id="bgTitle" data-bg="bg_title_trap|bg_title"></div>
+  <div class="layer">
+    <div data-asset="char_guide_magnifier|char_guide_default" data-class="title-char" data-label="안내 캐릭터 (돋보기)"></div>
+    <div class="t-text">
+      <span class="kicker">안심쇼핑 탐정단 · 두 번째 사건</span>
+      <h1 class="logo">함정을<br><em>찾아라!</em></h1>
+      <p class="lead">쇼핑몰, 결제 화면, 구독 해지, 후기…<br>화면 곳곳에 숨은 함정을 콕 집어내요!</p>
+      <div class="t-rules"><span>스테이지 6개</span><span>숨은 함정 25개</span><span>돋보기 힌트 3번</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
+      <div class="t-key">마우스로 수상한 곳을 클릭 · 시작/다음 <kbd>Enter</kbd> · 힌트 <kbd>H</kbd></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section id="game" class="screen">
+  <div class="bg" id="bgGame" data-bg="bg_game_trap|bg_game"></div>
+  <div class="layer">
+    <div class="topbar">
+      <span class="qno" id="stageNo">1 / 6</span>
+      <span class="stage-name" id="stageName"></span>
+      <div class="timer" id="timer"><span data-asset="icon_timer" data-class="ticon" data-label="⏱"></span><div class="tbar"><i id="timeBar"></i></div><span class="ttext" id="timeText">60</span></div>
+      <span class="score" id="score">찾은 함정 0</span>
+    </div>
+    <div class="left">
+      <div class="mock-wrap" id="mockWrap"><div id="mock"></div></div>
+    </div>
+    <div class="panel">
+      <p class="mission" id="mission"></p>
+      <div class="p-row">
+        <span class="lbl">찾은 함정</span><span class="cnt" id="foundCount">0 / 0</span><div class="dots" id="dots"></div>
+        <button class="hint" id="hintBtn" title="힌트 (H)"><span data-asset="icon_hint|icon_step2_check" data-label="힌트"></span>힌트 <b>3</b><kbd>H</kbd></button>
+      </div>
+      <div class="guide"><div id="guideSlot"></div><div class="bubble" id="bubble"></div></div>
+      <div class="found-wrap"><ul class="found-list" id="foundList"></ul><p class="found-empty">찾은 함정이 여기에 쌓여요.<br>함정이 아닌 곳을 누르면 3초가 줄어들어요!</p></div>
+      <div class="summary" id="summary">
+        <div class="sum-top"><div id="sumChar"></div><div id="sumHead"></div></div>
+        <ul class="sum-list" id="sumList"></ul>
+        <button class="btn primary next" id="nextBtn">다음 스테이지</button>
+      </div>
+    </div>
+    <button class="quit" id="quitBtn">← 처음으로</button>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="intro" id="intro">
+    <div class="intro-card">
+      <span class="intro-no" id="introNo">STAGE 1</span>
+      <div id="introIcon"></div>
+      <div class="intro-name" id="introName"></div>
+      <p class="intro-mission" id="introMission"></p>
+      <p class="intro-rule">함정이 아닌 곳을 누르면 <b>3초 감점</b> · 막히면 돋보기 힌트!</p>
+      <button class="btn primary" id="introGo">찾기 시작 <kbd>Enter</kbd></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="result" class="screen">
+  <div class="bg" id="bgResult" data-bg="bg_result"></div>
+  <div class="layer">
+    <div class="result-card">
+      <div class="r-left">
+        <div id="badgeSlot"></div>
+        <h2 id="rankName"></h2>
+        <div class="lbl">찾은 함정</div>
+        <div class="big" id="finalScore"></div>
+      </div>
+      <div class="r-right">
+        <p id="rankMsg"></p>
+        <div class="r-sub">함정을 피하는 5가지 습관</div>
+        <div class="rules" id="rules"></div>
+        <div class="r-sub">함정 도감 <small>빨간색 = 찾은 함정</small></div>
+        <div class="dex" id="dex"></div>
+        <div class="hotline">환불·해지를 거부당하면 <b>1372</b> 소비자상담센터 · 돈을 보냈다면 <b>112</b> 지급정지</div>
+        <div class="btns">
+          <button class="btn primary" id="retryBtn">다시 도전</button>
+          <button class="btn ghost" id="homeBtn" style="border:3px solid var(--navy)">처음으로</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="common/data.js"></script>
+<script src="common/engine.js"></script>
+<script>
+function fitStage(){ const s = Math.min(innerWidth / 1600, innerHeight / 900); document.documentElement.style.setProperty('--s', s); }
+addEventListener('resize', fitStage); fitStage();
+document.getElementById('fsBtn').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+};
+</script>
+</body>
+</html>
