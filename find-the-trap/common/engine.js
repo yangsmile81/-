@@ -76,6 +76,31 @@ function setMute(m){
   $('muteBtn').textContent = m ? '🔇' : '🔊'; $('muteBtn').title = m ? '효과음 켜기' : '효과음 끄기';
   if (m) sfxStopAll();
 }
+/* ============ 배경음악 (bgm 폴더 · CC0, MintoDog / OpenGameArt) ============ */
+const BGM_FILES = { title: 'bgm/title.mp3', game: 'bgm/ingame.mp3' };
+const BGM_VOL = { title: .28, game: .2 };
+const bgmEls = {};
+let bgmOff = localStorage.getItem('bgmOff') === '1', bgmWant = null, bgmCur = null;
+function bgmEl(k){
+  if (!bgmEls[k]){ const a = new Audio(BGM_FILES[k]); a.loop = true; a.volume = BGM_VOL[k]; bgmEls[k] = a; }
+  return bgmEls[k];
+}
+function bgmSync(){
+  for (const [k, a] of Object.entries(bgmEls)) if (bgmOff || k !== bgmWant) a.pause();
+  if (bgmOff || !bgmWant) return;
+  const a = bgmEl(bgmWant);
+  if (bgmCur !== bgmWant){ a.currentTime = 0; bgmCur = bgmWant; }
+  if (a.paused) a.play().catch(() => {}); // 첫 클릭 전에는 브라우저가 막음 → 아래 첫 입력 때 다시 시도
+}
+function bgm(k){ bgmWant = k; bgmSync(); }
+function setBgmOff(off){
+  bgmOff = off; localStorage.setItem('bgmOff', off ? '1' : '0');
+  const b = $('bgmBtn'); if (!b) return;
+  b.classList.toggle('off', off); b.title = off ? '배경음악 켜기' : '배경음악 끄기';
+  bgmSync();
+}
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, bgmSync, {once: true, capture: true}));
+
 function buzz(pattern){ if (MODE === 'mobile' && !muted && navigator.vibrate) navigator.vibrate(pattern); }
 
 /* ============ 게임 상태 ============ */
@@ -288,6 +313,7 @@ function finish(){
     STAGES.forEach((st, s) => st.traps.forEach((t, i) => dex.insertAdjacentHTML('beforeend', `<span class="${foundLog.has(s + '-' + i) ? 'on' : ''}">${t.name}</span>`)));
   }
   show('result');
+  bgm(null); setTimeout(() => { if ($('result').classList.contains('on')) bgm('title'); }, ratio >= .88 ? 5200 : 2600);
   if (ratio >= .88){ sfx('tada'); sfx('cheer', {delay: 700, maxMs: 4500}); buzz([60, 40, 60, 40, 120]); }
   else if (ratio >= .6) sfx('tada');
   else sfx('tryAgain');
@@ -295,9 +321,9 @@ function finish(){
 
 function start(){
   si = 0; totalFound = 0; hintsLeft = HINTS; foundLog = new Set();
-  sfx('start'); show('game'); renderStage();
+  sfx('start'); show('game'); renderStage(); bgm('game');
 }
-function home(){ sfxStopAll(); playing = false; clearInterval(timerId); clearInterval(fakeTimerId); sfx('click'); show('title'); }
+function home(){ sfxStopAll(); playing = false; clearInterval(timerId); clearInterval(fakeTimerId); sfx('click'); show('title'); bgm('title'); }
 
 $('startBtn').onclick = start;
 $('retryBtn').onclick = start;
@@ -309,6 +335,8 @@ $('nextBtn').onclick = nextStage;
 $('mock').addEventListener('click', onMockTap);
 $('muteBtn').onclick = () => { setMute(!muted); sfx('click'); };
 setMute(muted);
+if ($('bgmBtn')) $('bgmBtn').onclick = () => { setBgmOff(!bgmOff); sfx('click'); };
+setBgmOff(bgmOff); bgm('title');
 document.body.dataset.screen = 'title';
 document.addEventListener('keydown', e => {
   const k = e.key;

@@ -29,6 +29,8 @@ body{max-width:480px;margin:0 auto;min-height:100dvh;-webkit-tap-highlight-color
 .layer{position:relative;z-index:1}
 .mute{top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;font-size:18px;border-width:2px}
 .mute.fx{left:auto;right:max(10px, calc(50% - 230px))}
+.mute.fx.bgm{right:calc(max(10px, calc(50% - 230px)) + 50px)}
+.mute.off{opacity:.5}
 .btn{border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
 
 /* ---------- 타이틀 ---------- */
@@ -47,11 +49,11 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
 #startBtn{width:100%;font-size:24px;padding:18px}
 
 /* ---------- 게임 화면 ---------- */
-.topbar{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) 60px 8px 12px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(31,56,100,.1)}
+.topbar{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) 108px 8px 12px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(31,56,100,.1)}
 .tb1{display:flex;align-items:center;gap:8px}
 .qno{background:var(--navy);color:#fff;border-radius:9px;padding:4px 9px;font-size:13px}
 .stage-name{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.score{color:var(--navy);font-size:13px;white-space:nowrap}
+.score{display:none} /* 아래 도크의 '함정 N/M'과 중복 → 숨김(배경음악 버튼 자리 확보) */
 .timer{margin-top:6px}
 .timer .tbar{height:10px}
 .timer .ttext{font-size:17px}
@@ -148,6 +150,7 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
 </head>
 <body data-mode="mobile">
 <button id="muteBtn" class="mute fx" aria-label="효과음 켜기/끄기">🔊</button>
+<button id="bgmBtn" class="mute fx bgm" aria-label="배경음악 켜기/끄기">🎵</button>
 
 <!-- ===== TITLE ===== -->
 <section id="title" class="screen on">

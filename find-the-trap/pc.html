@@ -41,7 +41,7 @@ kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em
 .title-char{position:absolute;right:70px;bottom:-20px;height:880px;width:auto;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
 
 /* ---------- 게임 화면 ---------- */
-.topbar{position:absolute;left:40px;right:200px;top:26px;height:66px;display:flex;align-items:center;gap:18px;padding:0 22px;background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 18px rgba(31,56,100,.12)}
+.topbar{position:absolute;left:40px;right:278px;top:26px;height:66px;display:flex;align-items:center;gap:18px;padding:0 22px;background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 18px rgba(31,56,100,.12)}
 .qno{background:var(--navy);color:#fff;border-radius:12px;padding:9px 16px;font-size:20px}
 .stage-name{font-family:var(--f-ui);font-weight:700;color:var(--navy);font-size:24px;white-space:nowrap}
 .timer{flex:1;margin-left:10px}
@@ -129,7 +129,9 @@ kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em
 
 /* 조작 버튼 */
 .mute{position:absolute;top:26px;right:40px;width:66px;height:66px;font-size:28px}
-#fsBtn{right:118px}
+#bgmBtn{right:118px}
+#fsBtn{right:196px}
+.mute.off{opacity:.5;text-decoration:line-through}
 </style>
 </head>
 <body data-mode="pc">
@@ -137,6 +139,7 @@ kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em
 
 <div id="stage">
 <button id="muteBtn" class="mute" aria-label="효과음 켜기/끄기" style="z-index:60">🔊</button>
+<button id="bgmBtn" class="mute" aria-label="배경음악 켜기/끄기" style="z-index:60">🎵</button>
 <button id="fsBtn" class="mute" title="전체 화면" aria-label="전체 화면" style="z-index:60">⛶</button>
 
 <!-- ===== TITLE ===== -->

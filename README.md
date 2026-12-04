@@ -16,3 +16,7 @@
 - `assets/` 이미지 · `fonts/` 글꼴 · `sfx/` 효과음
 
 ※ `find-the-trap`은 글꼴과 일부 그림을 `real-or-fake` 폴더에서 함께 씁니다. 두 폴더를 같이 두세요.
+
+※ `find-the-trap/bgm/` 배경음악: MintoDog, "Cozy Puzzle Title" · "Cozy Puzzle In-Game 1" (OpenGameArt.org, CC0 퍼블릭 도메인)
+  - https://opengameart.org/content/cozy-puzzle-title
+  - https://opengameart.org/content/cozy-puzzle-in-game-1
