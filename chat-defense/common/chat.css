@@ -81,7 +81,7 @@
 /* ---------- 방어막 ---------- */
 .shield{display:flex;gap:4px;align-items:center}
 .shield i{font-style:normal;line-height:1;transition:transform .3s,filter .3s}
-.shield i::before{content:"🛡️"}
+.shield i::before{content:"";display:block;width:1.15em;height:1.15em;background:url(../assets/icon_shield.png) center/contain no-repeat}
 .shield i.broken{filter:grayscale(1) opacity(.35);transform:scale(.85) rotate(-12deg)}
 .shield i.hit{animation:hit .5s ease}
 
