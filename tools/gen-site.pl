@@ -89,6 +89,19 @@ die "extract failed" unless @vids == 9 && @newsE == 6 && $dpCard;
 my @dpVids = grep { />다크패턴</ } @vids;
 my ($mlVid) = grep { />불법 다단계</ } @vids;
 
+# ---------- 공듀 30초 쇼츠 (shorts/<id>.mp4 가 있으면 동영상 목록 맨 앞에) ----------
+my %SHORT = (
+ multilevel  => ['가입하려면 물건부터 사라고?', '다단계 판매원 가입비 한도와 등록 업체 확인 방법을 25초로 알려 줘요.'],
+ franchise   => ['계약 전에 이 서류 받았나요?', '정보공개서를 받고 14일 숙려기간이 지나야 계약할 수 있어요.'],
+ ecommerce   => ['단순 변심도 환불될까?', '온라인 쇼핑 청약철회 7일, 포장을 뜯어도 반품할 수 있는지 25초로 알려 줘요.'],
+ advertising => ['그 후기, 광고였다고?', '대가를 받은 후기라면 첫 줄이나 제목에 광고임을 밝혀야 해요.'],
+ subcontract => ['계약서 없이 일부터?', '하도급은 일을 시작하기 전에 서면 계약서, 대금은 받은 날부터 60일 안에!'],
+ darkpattern => ['무료 체험, 언제 유료가 됐지?', '무료→유료 전환 동의와 해지 방해 금지, 다크패턴 규제를 25초로 알려 줘요.'],
+ installment => ['할부로 산 물건, 취소될까?', '할부계약서를 받은 날부터 7일 안에 서면으로 청약철회할 수 있어요.'],
+);
+sub shortblk { my $id = shift; my $t = $SHORT{$id}; return '' unless $t && -e "shorts/$id.mp4";
+  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">🆕 공듀 30초 쇼츠</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
+
 my $T1 = '#7B3FC4'; my $T2 = '#1d9a8a'; my $T3 = '#ED7D31';
 my @S = (
  { id=>'multilevel',  nm=>'다단계 판매', ic=>'🔺', law=>'방문판매법',  c1=>'#4c1d95', c2=>'#8b5cf6', rimg=>'r_03.jpg', cimg=>'c_03.png', rcap=>'체크공듀',
@@ -281,7 +294,7 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
 
 # ================= 루트: 공듀 메인 (밝은 테마 + 실사 공듀) =================
 {
-  my $tiles = '';
+  my $tiles = ''; my ($sitems, $sslides, $nshort) = ('', '', 0);
   for my $s (@S) {
     my $tot = 0; $tot += $s->{cnt}{$_} for keys %{ $s->{cnt} };
     my $stats = join '', map { my $n = $s->{cnt}{$_->{k}}; qq{<span class="st@{[ $n ? '' : ' z' ]}" title="$_->{n}">$_->{ic}<b>$n</b><small>@{[ $_->{sn} // $_->{n} ]}</small></span>} } @CAT;
@@ -289,6 +302,11 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
       ? qq{style="background-image:linear-gradient(160deg,rgba(30,58,138,.25),rgba(15,23,60,.65)),url(real-or-fake/assets/bg_title.webp)"} : '';
     my $ser = $s->{series} ? qq{<span class="ser">🔍 $s->{series}</span>} : '';
     my $flag = $tot ? '' : '<span class="prep">준비 중</span>';
+    if (-e "shorts/$s->{id}.mp4" && $SHORT{$s->{id}}) {
+      my $i = $nshort++;
+      $sitems .= qq{    <button class="sc" data-i="$i" style="--c1:$s->{c1}"><img src="shorts/$s->{id}.jpg" alt="" loading="lazy"><span class="pl">▶</span><span class="sn">$s->{ic} $s->{nm}</span><b>$SHORT{$s->{id}}[0]</b></button>\n};
+      $sslides .= qq{    <section class="sl" style="--c1:$s->{c1}"><video src="shorts/$s->{id}.mp4" poster="shorts/$s->{id}.jpg" playsinline loop preload="none"></video><div class="cap"><span>$s->{ic} $s->{nm}</span><b>$SHORT{$s->{id}}[0]</b><p>$SHORT{$s->{id}}[1]</p><a href="$s->{id}/videos.html">$s->{nm} 영상 더 보기 →</a></div><button class="snd" aria-label="소리 켜기/끄기">🔇</button></section>\n};
+    }
     $tiles .= <<"T";
     <a class="sec" href="$s->{id}/" style="--c1:$s->{c1};--c2:$s->{c2}">
       <div class="band" $band><span class="emo">$s->{ic}</span><img class="bgd" src="$GI$s->{cimg}" alt=""><span class="law">$s->{law}</span>$flag$ser</div>
@@ -301,6 +319,77 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
     </a>
 T
   }
+  # 공듀 쇼츠: 맨 위 가로 띠(넘겨 보기) + 누르면 전체 화면 세로 피드(릴스처럼 위아래로 넘김)
+  my $shortsCss = <<'CSS';
+.shorts{margin:16px 0 6px}
+.shorts h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#1F3864;font-family:'Yangjin',sans-serif;font-weight:400;font-size:22px}
+.shorts h2 small{font-family:"Malgun Gothic",sans-serif;font-size:13px;color:#6b7488}
+.srow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sc{position:relative;flex:0 0 auto;width:150px;aspect-ratio:9/16;border:0;padding:0;border-radius:18px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:#000;box-shadow:0 6px 16px rgba(31,56,100,.22);font-family:inherit;text-align:left;transition:transform .15s}
+.sc:hover{transform:translateY(-4px)}
+.sc img{width:100%;height:100%;object-fit:cover;display:block}
+.sc::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.sc .pl{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);color:#c0306e;display:grid;place-items:center;font-size:17px;z-index:2}
+.sc .sn{position:absolute;left:8px;top:8px;background:var(--c1);color:#fff;font-size:11px;border-radius:99px;padding:4px 8px;z-index:2}
+.sc b{position:absolute;left:10px;right:8px;bottom:10px;color:#fff;font-size:14px;line-height:1.35;z-index:2;font-weight:400}
+.feed{position:fixed;inset:0;z-index:100;background:#000;display:none}
+.feed.on{display:block}
+.feed .fs{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed .fs::-webkit-scrollbar{display:none}
+.sl{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center}
+.sl video{height:100%;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}
+.sl .cap{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,calc(100vh*9/16));padding:60px 18px 26px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none;font-family:"Malgun Gothic",sans-serif}
+.sl .cap span{display:inline-block;background:var(--c1);border-radius:99px;padding:4px 10px;font-size:12px}
+.sl .cap b{display:block;font-family:'GmarketSans',sans-serif;font-size:19px;margin:8px 0 4px}
+.sl .cap p{margin:0 0 8px;font-size:13px;line-height:1.5;opacity:.9}
+.sl .cap a{pointer-events:auto;color:#ffd34d;font-size:13px;text-decoration:none}
+.sl .snd,.feed .x,.feed .nv{position:absolute;border:0;border-radius:50%;width:46px;height:46px;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
+.sl .snd{right:calc(50% - min(50vw,calc(100vh*9/32)) + 12px);bottom:120px}
+.feed .x{top:14px;right:14px;z-index:3;font-size:22px}
+.feed .nv{right:18px;z-index:3}.feed .up{top:calc(50% - 54px)}.feed .dn{top:calc(50% + 8px)}
+.feed .hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:3;color:#fff;font-size:13px;background:rgba(0,0,0,.4);border-radius:99px;padding:6px 12px;font-family:"Malgun Gothic",sans-serif}
+.sl .tap{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:34px;display:none;place-items:center;pointer-events:none}
+.sl.paused .tap{display:grid}
+@media(max-width:700px){.sc{width:132px}.feed .nv{display:none}.shorts h2{flex-wrap:wrap;row-gap:2px;font-size:20px}.shorts h2 small{flex-basis:100%;font-size:12px}.sl .cap{padding:24px 14px 14px}.sl .cap p{display:none}.sl .cap b{font-size:16px;margin:6px 0 2px}.sl .snd{bottom:90px;right:12px}}
+CSS
+  my $shortsJs = <<'JS';
+(function(){
+  var feed=document.getElementById('feed'),fs=feed.querySelector('.fs'),sl=[].slice.call(fs.querySelectorAll('.sl')),muted=true,cur=-1;
+  function vids(){return sl.map(function(s){return s.querySelector('video')})}
+  function setMute(){vids().forEach(function(v){v.muted=muted});sl.forEach(function(s){s.querySelector('.snd').textContent=muted?'🔇':'🔊'})}
+  function play(i){vids().forEach(function(v,j){if(j!==i){v.pause();sl[j].classList.remove('paused')}});var v=vids()[i];if(!v)return;cur=i;v.muted=muted;if(v.preload!=='auto')v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){muted=true;setMute();v.play().catch(function(){})})}
+  sl.forEach(function(s){var t=document.createElement('span');t.className='tap';t.textContent='▶';s.appendChild(t);
+    s.querySelector('video').addEventListener('click',function(){var v=this;if(v.paused){v.play();s.classList.remove('paused')}else{v.pause();s.classList.add('paused')}});
+    s.querySelector('.snd').addEventListener('click',function(e){e.stopPropagation();muted=!muted;setMute();if(!muted&&cur>=0)vids()[cur].play()})});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.6&&feed.classList.contains('on'))play(sl.indexOf(e.target))})},{root:fs,threshold:[.6]});
+  sl.forEach(function(s){io.observe(s)});
+  function go(i){if(i<0||i>=sl.length)return;fs.scrollTo({top:sl[i].offsetTop,behavior:'smooth'})}
+  function open(i){feed.classList.add('on');document.body.style.overflow='hidden';muted=false;setMute();fs.scrollTop=sl[i].offsetTop;play(i)}
+  function close(){feed.classList.remove('on');document.body.style.overflow='';vids().forEach(function(v){v.pause()});cur=-1}
+  [].forEach.call(document.querySelectorAll('.sc'),function(b){b.addEventListener('click',function(){open(+b.dataset.i)})});
+  feed.querySelector('.x').addEventListener('click',close);
+  feed.querySelector('.up').addEventListener('click',function(){go(cur-1)});
+  feed.querySelector('.dn').addEventListener('click',function(){go(cur+1)});
+  document.addEventListener('keydown',function(e){if(!feed.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowUp'){e.preventDefault();go(cur-1)}});
+})();
+JS
+  my $shortsHtml = $nshort ? <<"SH" : '';
+  <section class="shorts" aria-label="공듀 30초 쇼츠">
+    <h2>🎬 공듀 30초 쇼츠 <small>옆으로 넘겨 보고, 누르면 전체 화면으로 위아래로 넘겨 봐요</small></h2>
+    <div class="srow">
+$sitems    </div>
+  </section>
+SH
+  my $feedHtml = $nshort ? <<"FD" : '';
+<div class="feed" id="feed" role="dialog" aria-label="공듀 쇼츠 보기">
+  <span class="hint">위아래로 넘겨 보세요</span>
+  <button class="x" aria-label="닫기">✕</button><button class="nv up" aria-label="이전 영상">▲</button><button class="nv dn" aria-label="다음 영상">▼</button>
+  <div class="fs">
+$sslides  </div>
+</div>
+<script>
+$shortsJs</script>
+FD
   my $html = <<"H";
 <!doctype html>
 <html lang="ko">
@@ -395,12 +484,12 @@ html{scroll-behavior:smooth}
   .jump{display:inline-block}
 }
 \@media(max-width:480px){.grid{grid-template-columns:1fr}.band{height:140px}.stage{height:370px}.desc{font-size:15px}}
-</style>
+$shortsCss</style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><img src="common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()"><a href="tel:1372">📞 1372 소비자상담</a></div>
-  <header class="hero">
+$shortsHtml  <header class="hero">
     <div class="ttl">
       <span class="tag">⚖️ 공정위 교육 · 공정위 에듀</span>
       <h1 class="logo" style="position:relative"><span class="l1">공정위 에듀</span><span class="l2">공듀</span></h1>
@@ -429,7 +518,7 @@ $tiles    <div class="help">
     </div>
   </div>
 @{[ fill($FOOT, '') ]}</div>
-</body>
+$feedHtml</body>
 </html>
 H
   spit('index.html', $html);
@@ -600,7 +689,7 @@ sub listpage {
   </header>
 B
     my $soon = qq{    <div class="soon"><big>$c->{ic}</big>$s->{nm} $c->{n}@{[ @$items ? ' 더' : '' ]} 준비 중이에요<br><small>공듀가 곧 가져올게요!</small></div>\n};
-    my $grid = qq{  <div class="games">\n    <!-- $c->{n} 카드는 여기에 같은 모양으로 추가 -->\n} . join('', @$items) . $soon . qq{  </div>\n};
+    my $grid = qq{  <div class="games">\n    <!-- $c->{n} 카드는 여기에 같은 모양으로 추가 -->\n} . join('', ($c->{k} eq 'video' ? shortblk($id) : ''), @$items) . $soon . qq{  </div>\n};
     if ($c->{own}) { my $b = ownbody($s, $c); $items = [1] if $b; $grid = $b ? $b . $OWNJS : qq{  <div class="games">\n$soon  </div>\n}; }
     my $t = $tpl;
     $t =~ s{<title>.*?</title>}{<title>공듀 · $s->{nm} — $c->{n}</title>}s;
