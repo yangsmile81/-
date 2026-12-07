@@ -13,95 +13,93 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:'Neo',"Malgun Gothic",sans-serif;font-weight:700;background:#141a3a url(../../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;word-break:keep-all;padding:16px 12px 40px}
 body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.84);z-index:-1}
-.top{max-width:600px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{max-width:640px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top a{color:#dbe4f5;text-decoration:none;font-size:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 14px}
 .top span{color:#c9d3ea;font-size:13px}
 
 /* ===== 뷰어 ===== */
-.viewer{position:relative;max-width:600px;margin:0 auto}
+.viewer{position:relative;max-width:640px;margin:0 auto}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .track::-webkit-scrollbar{display:none}
-.card{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1;position:relative;overflow:hidden;container-type:inline-size;padding:7cqw 7cqw 6cqw}
+.card{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;position:relative;overflow:hidden;container-type:inline-size;padding:7cqw 7cqw 6cqw}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1F3864;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:5}
 .nav.prev{left:-56px}.nav.next{right:-56px}
 .nav:disabled{opacity:.25;cursor:default}
-@media(max-width:740px){.nav.prev{left:6px}.nav.next{right:6px}.nav{width:36px;height:36px;font-size:18px;background:rgba(255,255,255,.75)}}
+@media(max-width:740px){body{padding-left:6px;padding-right:6px}.nav{top:auto;bottom:-58px;transform:none;width:42px;height:42px}.nav.prev{left:4px}.nav.next{right:4px}.dots{margin-top:22px}}
 .dots{display:flex;justify-content:center;gap:8px;margin:16px 0 6px}
 .dots button{width:10px;height:10px;border-radius:99px;border:0;background:rgba(255,255,255,.35);padding:0;cursor:pointer;transition:width .2s}
 .dots button.on{width:28px;background:#ffd34d}
 .hint{text-align:center;color:#c9d3ea;font-size:13px;margin:0}
 
-/* ===== 카드 공통 ===== */
-.hd{position:absolute;left:6cqw;right:6cqw;top:4.2cqw;display:flex;justify-content:space-between;font-size:2.6cqw;font-weight:800;opacity:.8;z-index:3}
+/* ===== 카드 공통 (어르신도 잘 보이게: 세로 4:5, 큰 글씨) ===== */
+.hd{position:absolute;left:6cqw;right:6cqw;top:4cqw;display:flex;justify-content:space-between;font-size:3.4cqw;font-weight:800;opacity:.85;z-index:3}
 .hd b{font-weight:800}
-.kicker{display:inline-block;font-size:3cqw;font-weight:800;border-radius:99px;padding:.45em 1em;margin-top:4cqw}
-h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-height:1.18;font-size:7.4cqw;position:relative;z-index:2}
-.txt{font-size:3.5cqw;line-height:1.6;margin:2.6cqw 0 0;position:relative;z-index:2}
-.txt em{font-style:normal;background:linear-gradient(transparent 55%,rgba(255,211,77,.65) 55%)}
+.kicker{display:inline-block;font-size:4.4cqw;font-weight:800;border-radius:99px;padding:.4em 1em;margin-top:5cqw;position:relative;z-index:2}
+h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:3cqw 0 0;line-height:1.2;font-size:9.4cqw;position:relative;z-index:2}
+.txt{font-size:5.2cqw;line-height:1.55;margin:3.4cqw 0 0;position:relative;z-index:2}
+.txt em{font-style:normal;background:linear-gradient(transparent 55%,rgba(255,211,77,.7) 55%)}
 .ch{position:absolute;pointer-events:none;filter:drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.35));z-index:1}
-.law{position:absolute;left:6cqw;right:6cqw;bottom:5cqw;z-index:3;border-radius:3cqw;padding:2.6cqw 3.4cqw;font-size:3.1cqw;line-height:1.5;background:#1F3864;color:#fff}
+.law{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;z-index:3;border-radius:3.4cqw;padding:3.4cqw 4cqw;font-size:5cqw;line-height:1.45;background:#1F3864;color:#fff}
 .law b{color:#ffd34d}
-.num{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#e0457b;color:#fff;font-family:'Neo';font-weight:900;font-size:.8em;margin-right:.3em;vertical-align:.08em}
+.num{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:50%;background:#e0457b;color:#fff;font-family:'Neo';font-weight:900;font-size:.85em;margin-right:.35em;flex:0 0 auto}
 
 /* 1. 표지 */
-.c1{background:radial-gradient(circle at 70% 75%,#7c3aed 0,#3b1a78 45%,#160c38 80%);color:#fff;text-align:left}
+.c1{background:radial-gradient(circle at 70% 80%,#7c3aed 0,#3b1a78 45%,#160c38 80%);color:#fff;text-align:left}
 .c1 .kicker{background:#e0457b;color:#fff}
-.c1 .big{font-size:10.5cqw;line-height:1.08;margin-top:4cqw;text-shadow:0 .08em 0 #6d28d9,0 .14em .2em rgba(0,0,0,.4)}
+.c1 .big{font-size:14.5cqw;line-height:1.08;margin-top:5cqw;text-shadow:0 .08em 0 #6d28d9,0 .14em .2em rgba(0,0,0,.4)}
 .c1 .big span{color:#ffd34d}
-.c1 .subt{font-size:4.2cqw;margin:3cqw 0 0;color:#dcd2ff}
-.c1 .ch{right:-4cqw;bottom:-3cqw;width:58cqw}
-.c1 .stamp{position:absolute;left:6cqw;bottom:7cqw;z-index:3;font-size:3.2cqw;background:#fff;color:#3b1a78;border-radius:99px;padding:.6em 1.2em;box-shadow:0 1cqw 0 rgba(0,0,0,.25)}
-.c1 .spark{position:absolute;color:#ffd34d;font-size:6cqw;animation:tw 1.6s infinite}
+.c1 .subt{font-size:6cqw;line-height:1.45;margin:4cqw 0 0;color:#e6defe;position:relative;z-index:2}
+.c1 .ch{right:-6cqw;bottom:-3cqw;width:70cqw}
+.c1 .stamp{position:absolute;left:6cqw;bottom:7cqw;z-index:3;font-size:4.6cqw;background:#fff;color:#3b1a78;border-radius:99px;padding:.6em 1.1em;box-shadow:0 1cqw 0 rgba(0,0,0,.25)}
+.c1 .spark{position:absolute;color:#ffd34d;font-size:7cqw;animation:tw 1.6s infinite}
 @keyframes tw{50%{opacity:.3;transform:scale(.7) rotate(45deg)}}
 
 /* 2. 다크패턴이란 */
 .c2{background:#fff8ec}
 .c2 .kicker{background:#1F3864;color:#fff}
-.c2 .ch{right:-2cqw;bottom:16cqw;width:36cqw}
-.c2 .six{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw;margin-top:3.4cqw;width:62cqw;position:relative;z-index:2}
-.c2 .six div{background:#fff;border:.5cqw solid #1F3864;border-radius:2.4cqw;padding:1.6cqw 2cqw;font-size:3.1cqw}
+.c2 .ch{right:-3cqw;bottom:-2cqw;width:30cqw}
+.c2 .six{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-top:5cqw;position:relative;z-index:2;width:74cqw}
+.c2 .six div{display:flex;align-items:center;background:#fff;border:.6cqw solid #1F3864;border-radius:2.6cqw;padding:2.4cqw 2.4cqw;font-size:4.6cqw;line-height:1.25}
 
 /* 3~6 유형 카드 */
 .ty{background:#eef4ff}
 .ty .kicker{background:#e0457b;color:#fff}
-.mock{position:relative;z-index:2;margin-top:3.6cqw;background:#fff;border-radius:3cqw;box-shadow:0 1.2cqw 0 rgba(31,56,100,.18);padding:3cqw 3.4cqw;font-size:3.2cqw;width:64cqw}
-.mock .row{display:flex;justify-content:space-between;padding:.6em 0;border-bottom:.3cqw dashed #cfd7e6}
+.mock{position:relative;z-index:2;margin-top:4.4cqw;background:#fff;border-radius:3.4cqw;box-shadow:0 1.2cqw 0 rgba(31,56,100,.18);padding:3.4cqw 4cqw;font-size:4.8cqw;width:76cqw}
+.mock .row{display:flex;justify-content:space-between;gap:2cqw;padding:.55em 0;border-bottom:.35cqw dashed #cfd7e6}
 .mock .row:last-child{border:0}
 .mock .bad{color:#d43b5c}
-.mock small{display:block;font-size:2.6cqw;color:#8a92a3;font-weight:400}
-.flow{display:flex;align-items:center;gap:2cqw;margin-top:3.6cqw;position:relative;z-index:2}
-.flow .box{background:#fff;border-radius:3cqw;padding:2.6cqw 3cqw;font-size:3.3cqw;text-align:center;box-shadow:0 1.2cqw 0 rgba(31,56,100,.18)}
+.mock small{display:block;font-size:3.6cqw;color:#8a92a3;font-weight:700}
+.flow{display:flex;align-items:center;gap:1.6cqw;margin-top:4.4cqw;position:relative;z-index:2}
+.flow .box{background:#fff;border-radius:3cqw;padding:3cqw 2.6cqw;font-size:4.6cqw;line-height:1.35;text-align:center;box-shadow:0 1.2cqw 0 rgba(31,56,100,.18)}
 .flow .box.bad{background:#ffe6ea;color:#c0264b}
-.flow .arr{font-size:5cqw;color:#e0457b}
-.ty .ch{right:-3cqw;bottom:15cqw;width:36cqw}
-.chk{display:flex;align-items:center;gap:.6em}
-.chk i{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;border-radius:.3em;background:#e0457b;color:#fff;font-style:normal;font-size:.9em}
-.btnbig{display:block;text-align:center;background:#7B3FC4;color:#fff;border-radius:2cqw;padding:1em;font-size:3.6cqw;margin-top:2cqw}
-.btntiny{display:block;text-align:center;color:#b3b9c6;font-size:2.2cqw;margin-top:1.4cqw;text-decoration:underline;font-weight:400}
-.pops{position:relative;height:26cqw;margin-top:4cqw;z-index:2}
-.pop{position:absolute;background:#fff;border:.5cqw solid #1F3864;border-radius:2.4cqw;padding:2cqw 3cqw;font-size:3cqw;box-shadow:0 1cqw 0 rgba(0,0,0,.15);z-index:2;width:44cqw}
+.flow .arr{font-size:6cqw;color:#e0457b}
+.ty .ch{right:-2cqw;bottom:26cqw;width:30cqw}
+.chk{display:flex;align-items:flex-start;gap:.5em;line-height:1.35}
+.chk i{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;border-radius:.3em;background:#e0457b;color:#fff;font-style:normal;font-size:.9em;flex:0 0 auto}
+.btnbig{display:block;text-align:center;background:#7B3FC4;color:#fff;border-radius:2.4cqw;padding:.8em .4em;font-size:5cqw}
+.btntiny{display:block;text-align:center;color:#b3b9c6;font-size:3cqw;margin-top:2cqw;text-decoration:underline;font-weight:400}
+.pops{position:relative;height:34cqw;margin-top:5cqw;z-index:2}
+.pop{position:absolute;background:#fff;border:.6cqw solid #1F3864;border-radius:2.6cqw;padding:2.6cqw 3.6cqw;font-size:4.8cqw;box-shadow:0 1cqw 0 rgba(0,0,0,.15);z-index:2;width:74cqw}
 .pop b{color:#d43b5c}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin-top:3cqw;position:relative;z-index:2}
-.two h3{margin:0 0 1.4cqw;font-size:4cqw;color:#1F3864}
-.two p{margin:0;font-size:3cqw;line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin-top:4.4cqw;position:relative;z-index:2}
 
 /* 7. 체크리스트 */
 .c7{background:#e9fbf5}
 .c7 .kicker{background:#1d9a8a;color:#fff}
-.list{list-style:none;padding:0;margin:3cqw 0 0;position:relative;z-index:2;width:70cqw}
-.list li{display:flex;gap:2cqw;align-items:flex-start;background:#fff;border-radius:2.4cqw;padding:2cqw 2.6cqw;margin-bottom:1.6cqw;font-size:3.2cqw;line-height:1.45;box-shadow:0 .8cqw 0 rgba(29,154,138,.2)}
-.list li::before{content:"✔";color:#fff;background:#1d9a8a;border-radius:50%;flex:0 0 1.5em;height:1.5em;display:flex;align-items:center;justify-content:center;font-size:.85em}
-.c7 .ch{right:-4cqw;bottom:-2cqw;width:33cqw}
+.list{list-style:none;padding:0;margin:4cqw 0 0;position:relative;z-index:2}
+.list li{display:flex;gap:2.4cqw;align-items:center;background:#fff;border-radius:2.8cqw;padding:2.8cqw 3.4cqw;margin-bottom:2.2cqw;font-size:5cqw;line-height:1.35;box-shadow:0 .8cqw 0 rgba(29,154,138,.2)}
+.list li::before{content:"✔";color:#fff;background:#1d9a8a;border-radius:50%;flex:0 0 1.4em;height:1.4em;display:flex;align-items:center;justify-content:center;font-size:.8em}
+.list b{color:#0f766e}
+.c7 .ch{right:3cqw;top:12cqw;width:18cqw}
 
 /* 8. 신고 */
 .c8{background:radial-gradient(circle at 30% 80%,#2e4a7d,#1F3864 50%,#121a3d);color:#fff}
 .c8 .kicker{background:#ffd34d;color:#1F3864}
-.calls{display:grid;gap:2.2cqw;margin-top:3.6cqw;width:62cqw;position:relative;z-index:2}
-.calls a{display:flex;align-items:center;gap:3cqw;background:#fff;color:#1F3864;text-decoration:none;border-radius:3cqw;padding:2.4cqw 3cqw;font-size:3.1cqw}
-.calls a b{font-family:'Yangjin',sans-serif;font-weight:400;font-size:6cqw;color:#e0457b;min-width:1.9em}
-.c8 .ch.g{right:-2cqw;bottom:-2cqw;width:40cqw}
-.c8 .ch.o{right:26cqw;bottom:2cqw;width:15cqw}
-.c8 .end{position:absolute;left:6cqw;bottom:5cqw;font-size:3cqw;color:#c9d3ea;z-index:3}
+.calls{display:grid;gap:3cqw;margin-top:5cqw;position:relative;z-index:2;width:80cqw}
+.calls a{display:flex;align-items:center;gap:4cqw;background:#fff;color:#1F3864;text-decoration:none;border-radius:3.4cqw;padding:3.4cqw 4cqw;font-size:4.8cqw;line-height:1.35}
+.calls a b{font-family:'Yangjin',sans-serif;font-weight:400;font-size:9cqw;color:#e0457b;min-width:2.1em}
+.c8 .ch.g{right:-2cqw;bottom:-2cqw;width:46cqw}
+.c8 .end{position:absolute;left:6cqw;bottom:6cqw;font-size:4cqw;line-height:1.5;color:#c9d3ea;z-index:3}
 </style>
 </head>
 <body>
@@ -117,7 +115,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
       <span class="kicker">🔍 사건 파일 #1 · 구독 함정</span>
       <div class="big">무료라더니<br><span>결제됐다?!</span></div>
       <p class="subt">해지는 못 하게, 결제는 몰래…<br>구독 함정 ‘다크패턴’ 6가지</p>
-      <span class="spark" style="left:58cqw;top:22cqw">✦</span><span class="spark" style="left:84cqw;top:40cqw;animation-delay:.7s">✦</span>
+      <span class="spark" style="left:76cqw;top:24cqw">✦</span><span class="spark" style="left:86cqw;top:52cqw;animation-delay:.7s">✦</span>
       <img class="ch" src="../../find-the-trap/assets/char_villain_trap.webp" alt="사기냥">
       <span class="stamp">옆으로 넘겨 보세요 →</span>
     </section>
@@ -127,7 +125,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
       <div class="hd"><b>안심쇼핑 탐정단 카드뉴스</b><span>2 / 8</span></div>
       <span class="kicker">다크패턴이 뭐예요?</span>
       <h2>소비자의 착각과 실수를<br>노린 ‘눈속임 설계’</h2>
-      <p class="txt" style="width:60cqw">원치 않는 결제·가입을 하게 만드는 화면 구성이에요.<br><em>2025년 2월 14일부터</em> 전자상거래법으로 6가지 유형이 금지됐어요.</p>
+      <p class="txt">원치 않는 결제·가입을 하게 만드는 화면이에요.<br><em>2025년 2월 14일부터</em> 법으로 금지됐어요.</p>
       <div class="six">
         <div><span class="num">1</span>숨은 갱신</div><div><span class="num">2</span>순차공개 가격</div>
         <div><span class="num">3</span>옵션 사전선택</div><div><span class="num">4</span>잘못된 계층구조</div>
@@ -146,7 +144,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
         <div class="box bad">💳 매달 9,900원<br>자동결제</div><div class="arr">➜</div>
         <div class="box bad">🔕 알림<br>없음</div>
       </div>
-      <p class="txt" style="width:64cqw">가격을 올릴 때도 슬쩍 바꿔 버리는 수법이에요.</p>
+      <p class="txt" style="width:66cqw">가격을 올릴 때도 슬쩍 바꿔 버리는 수법이에요.</p>
       <img class="ch" src="../../real-or-fake/assets/char_villain_default.webp" alt="사기냥">
       <div class="law">⚖️ 무료→유료 전환·가격 인상은 <b>30일 전까지 알리고 동의</b>를 받아야 해요.</div>
     </section>
@@ -181,7 +179,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
           <span class="btntiny">해지할래요</span>
         </div>
       </div>
-      <p class="txt" style="width:62cqw">유료 옵션은 <em>미리 체크</em>, ‘계속하기’는 크고 화려하게, ‘해지’는 작고 흐리게.</p>
+      <p class="txt" style="width:66cqw">유료 옵션은 <em>미리 체크</em>, ‘계속하기’는 크고 화려하게, ‘해지’는 작고 흐리게.</p>
       <img class="ch" src="../../real-or-fake/assets/char_guide_warning.webp" alt="안심이">
       <div class="law">⚖️ 선택 항목을 <b>미리 골라 두거나</b>, 특정 항목만 <b>눈에 띄게</b> 하면 안 돼요.</div>
     </section>
@@ -197,10 +195,10 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
       </div>
       <div class="pops">
       <div class="pop" style="left:0;top:0;transform:rotate(-1deg);opacity:.7">다시 한번 생각해 보세요…</div>
-      <div class="pop" style="left:10cqw;top:7.5cqw;transform:rotate(2deg);opacity:.85">지금 해지하면 <b>혜택 소멸!</b></div>
-      <div class="pop" style="left:4cqw;top:15cqw;transform:rotate(-3deg)">정말 떠나실 건가요? <b>😢</b></div>
+      <div class="pop" style="left:12cqw;top:11cqw;transform:rotate(2deg);opacity:.85">지금 해지하면 <b>혜택 소멸!</b></div>
+      <div class="pop" style="left:4cqw;top:22cqw;transform:rotate(-3deg)">정말 떠나실 건가요? <b>😢</b></div>
       </div>
-      <img class="ch" src="../../real-or-fake/assets/char_villain_default.webp" alt="사기냥" style="bottom:22cqw;width:32cqw">
+      <img class="ch" src="../../real-or-fake/assets/char_villain_default.webp" alt="사기냥">
       <div class="law">⚖️ 해지를 <b>가입보다 어렵게</b> 하거나, 팝업으로 <b>계속 조르면</b> 안 돼요.</div>
     </section>
 
@@ -208,13 +206,13 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
     <section class="card c7">
       <div class="hd"><b>안심쇼핑 탐정단 카드뉴스</b><span>7 / 8</span></div>
       <span class="kicker">탐정단 수칙</span>
-      <h2>구독 함정, 이렇게 피하자!</h2>
+      <h2>구독 함정,<br>이렇게 피하자!</h2>
       <ul class="list">
-        <li><span>무료체험 시작한 날, 끝나기 전날로 <b>해지 알림</b> 설정</span></li>
-        <li><span>결제 버튼 누르기 전 <b>최종 총액</b> 한 번 더 확인</span></li>
-        <li><span>미리 체크된 <b>유료 옵션</b>이 없는지 살펴보기</span></li>
-        <li><span>카드·간편결제 앱에서 <b>정기결제 내역</b> 매달 점검</span></li>
-        <li><span>안 쓰는 구독은 바로 해지, <b>해지 완료 화면</b>은 캡처</span></li>
+        <li><span>무료체험 끝나기 전 <b>해지 알림</b> 맞추기</span></li>
+        <li><span>결제 전 <b>최종 금액</b> 다시 보기</span></li>
+        <li><span>미리 체크된 <b>유료 옵션</b> 풀기</span></li>
+        <li><span><b>정기결제 내역</b> 매달 확인</span></li>
+        <li><span>해지 후 <b>완료 화면</b> 캡처</span></li>
       </ul>
       <img class="ch" src="../../find-the-trap/assets/char_guide_magnifier.webp" alt="안심이">
     </section>
@@ -229,7 +227,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:2.4cqw 0 0;line-
         <a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정위</b>다크패턴 위반 신고<br>(공정거래위원회 누리집)</a>
       </div>
       <img class="ch g" src="../../real-or-fake/assets/char_guide_happy.webp" alt="안심이">
-      <p class="end">안심쇼핑 탐정단 · 공정거래위원회 조사교육과</p>
+      <p class="end">안심쇼핑 탐정단<br>공정거래위원회 조사교육과</p>
     </section>
 
   </div>
