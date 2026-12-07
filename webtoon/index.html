@@ -12,6 +12,9 @@
   --f-body:'NanumSquareNeo',"Malgun Gothic",sans-serif;--f-display:'Yangjin','NanumSquareNeo',"Malgun Gothic",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:#2b2f3a}
+.backbtn{position:fixed;left:12px;top:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 12px;border-radius:99px;background:rgba(20,18,60,.82);color:#fff;text-decoration:none;font:800 15px/1 "NanumSquareNeo","Malgun Gothic",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.backbtn:hover{background:rgba(91,60,143,.95)}
+.backbtn b{font-size:20px;line-height:.8}
 body{font-family:var(--f-body);color:#1d2433}
 .wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh}
 
@@ -103,6 +106,7 @@ body{font-family:var(--f-body);color:#1d2433}
 </style>
 </head>
 <body>
+<a class="backbtn" href="../webtoons.html" aria-label="웹툰 목록으로 돌아가기"><b>‹</b> 목록</a>
 <div class="wrap">
   <header class="cover">
     <span class="tag">온라인 쇼핑 사기 수사 웹툰</span>
