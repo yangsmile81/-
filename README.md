@@ -1,6 +1,27 @@
-# 안심쇼핑 탐정단 — 전자상거래 소비자교육 게임·웹툰
+# 공듀 — 공정거래위원회 공정거래 교육
 
-첫 화면(`index.html`)에서 **게임**(`games.html`)과 **웹툰**(`webtoons.html`) 목록으로 나뉩니다. 새 게임은 `games.html`, 새 웹툰 화는 `webtoons.html`에 카드를 추가하세요.
+첫 화면(`index.html`)은 교육 캐릭터 **공듀**의 메인 페이지이고, 7개 분야 폴더로 나뉩니다.
+각 분야에는 똑같이 허브(`index.html`)와 게임·웹툰·카드뉴스·동영상·뉴스 목록(`games.html`, `webtoons.html`, `cardnews.html`, `videos.html`, `news.html`)이 있습니다.
+
+| 폴더 | 분야 |
+|---|---|
+| `multilevel` | 다단계 판매 |
+| `franchise` | 가맹사업 |
+| `ecommerce` | 전자상거래 (안심쇼핑 탐정단 · 손으로 관리) |
+| `advertising` | 표시광고 |
+| `subcontract` | 하도급 |
+| `darkpattern` | 다크패턴 |
+| `installment` | 할부거래 |
+
+- 공듀 이미지: `common/gongdu/gongdu.webp` (없으면 `placeholder.svg`가 대신 보임)
+- 6개 분야 페이지는 `tools/gen-site.pl`로 만듭니다 (`perl tools/gen-site.pl`, github 폴더에서 실행). 내용을 추가하면 이 스크립트의 분야 목록을 고친 뒤 다시 실행하세요. `ecommerce/`는 스크립트가 건드리지 않습니다.
+- 예전 주소(`games.html`, `m.html` 등)는 `ecommerce/`로 자동 이동합니다.
+
+---
+
+## 전자상거래 · 안심쇼핑 탐정단
+
+전자상거래 허브(`ecommerce/index.html`)에서 **게임**(`ecommerce/games.html`)과 **웹툰**(`ecommerce/webtoons.html`) 목록으로 나뉩니다. 새 게임은 `games.html`, 새 웹툰 화는 `webtoons.html`에 카드를 추가하세요.
 
 게임마다 폴더 하나씩 저장합니다. 웹 주소는 `https://yangsmile81.github.io/-/폴더이름/` 입니다.
 

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#854d0e">
+<title>공듀 · 할부거래 — 웹툰</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:280px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 할부거래 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#4c1d95,#7c3aed 60%,#c4b5fd)">
+    <span class="bicon">❝</span>
+    <div class="btxt">
+      <span class="btag">💳 할부거래 · 📖 공듀 만화방</span>
+      <h1>📖 웹툰</h1>
+      <p class="bslogan">이야기로 보는 <em>할부거래</em></p>
+      <p class="bdesc">실제 사례를 바탕으로 한 세로 스크롤 웹툰으로 공듀와 함께 따라가 봐요.</p>
+      <div class="chips"><span>#청약철회</span><span>#항변권</span><span>#상조</span><span>#해약환급금</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/gongdu.webp" alt="공듀" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'">
+  </header>
+  <div class="games">
+    <!-- 웹툰 카드는 여기에 같은 모양으로 추가 -->
+    <div class="soon"><big>📖</big>할부거래 웹툰 준비 중이에요<br><small>공듀가 곧 가져올게요!</small></div>
+  </div>
+</div>
+</body>
+</html>
