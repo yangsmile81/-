@@ -7,6 +7,9 @@
 | `real-or-fake` | 진짜일까? 가짜일까? (사기 구별 게임, 10문제) | [pc.html](https://yangsmile81.github.io/-/real-or-fake/pc.html) | [mobile.html](https://yangsmile81.github.io/-/real-or-fake/mobile.html) |
 | `find-the-trap` | 함정을 찾아라! (숨은 함정 찾기, 6스테이지·함정 25개) | [pc.html](https://yangsmile81.github.io/-/find-the-trap/pc.html) | [mobile.html](https://yangsmile81.github.io/-/find-the-trap/mobile.html) |
 | `chat-defense` | 사기 채팅을 막아라! (채팅 시뮬레이션, 대화 5개·사기 신호 15개) | [pc.html](https://yangsmile81.github.io/-/chat-defense/pc.html) | [mobile.html](https://yangsmile81.github.io/-/chat-defense/mobile.html) |
+| `webtoon` | 웹툰 · 30만 원의 유혹 (중고거래 사기, 세로 스크롤 40컷) | [웹툰 보기](https://yangsmile81.github.io/-/webtoon/) | (같은 주소) |
+
+※ `webtoon/`: 대사·말풍선 위치는 `script.js`, 그림은 `panels/p01.jpg`~`p40.jpg`(ChatGPT 이미지 생성), 표지는 `panels/cover.jpg`입니다. 글꼴은 `real-or-fake/fonts/`를 씁니다.
 
 ## 게임 폴더 구성 (real-or-fake 기준)
 - `pc.html` — PC·빔프로젝터용 (16:9 한 화면, 키보드 1·2·Enter)
