@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#854d0e">
+<title>공듀 · 할부거래 — 자주 묻는 질문</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:260px;height:110%}
+.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
+.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
+.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
+.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
+.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
+.idx button:disabled{opacity:.3;cursor:default}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
+.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
+.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
+.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
+.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
+.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
+.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
+.qa[open] summary::after{content:"－"}
+.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
+.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
+.qa .a-mark{background:#0e7490}
+.qa .ans div{flex:1;min-width:0}
+.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
+.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
+.qa .src a{color:#0e5aa7;word-break:break-all}
+.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
+.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
+@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 할부거래 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#9d174d,#db2777 60%,#f9a8d4)">
+    <span class="bicon">Q</span>
+    <div class="btxt">
+      <span class="btag">💳 할부거래 · ❓ 공듀 상담실</span>
+      <h1>❓ 자주 묻는 질문</h1>
+      <p class="bslogan">궁금한 것, <em>공식 자료</em>로 답해요</p>
+      <p class="bdesc">사람들이 실제로 많이 묻는 할부거래 질문에 공정위·정부 누리집 자료로만 답했어요.</p>
+      <div class="chips"><span>#청약철회</span><span>#항변권</span><span>#상조</span><span>#해약환급금</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/c_04.png" alt="공듀">
+  </header>
+  <div class="tool"><input id="q" type="search" placeholder="🔍 궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="all" id="all">모두 펼치기</button></div>
+  <div class="qas">
+    <details class="qa" data-k="어떤 거래가 할부거래예요? 물건값이나 서비스 대금을 2개월 이상의 기간에 걸쳐 3회 이상 나눠 내는 계약이에요. 신용카드 할부처럼 카드사가 먼저 돈을 내 주는 간접할부도 포함돼요."><summary><span class="q">Q</span><span>어떤 거래가 할부거래예요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>물건값이나 서비스 대금을 <b>2개월 이상</b>의 기간에 걸쳐 <b>3회 이상</b> 나눠 내는 계약이에요. 신용카드 할부처럼 카드사가 먼저 돈을 내 주는 간접할부도 포함돼요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제2조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="할부로 산 물건, 취소할 수 있는 기간이 있나요? 계약서를 받은 날부터 7일 안에 청약철회를 할 수 있어요(계약서보다 물건을 늦게 받았다면 물건을 받은 날부터 7일). 철회 의사는 서면으로 보내야 하고, 보낸 날에 효력이 생겨요."><summary><span class="q">Q</span><span>할부로 산 물건, 취소할 수 있는 기간이 있나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p><b>계약서를 받은 날부터 7일</b> 안에 청약철회를 할 수 있어요(계약서보다 물건을 늦게 받았다면 물건을 받은 날부터 7일). 철회 의사는 <b>서면으로 보내야</b> 하고, 보낸 날에 효력이 생겨요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/3558.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제8조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="카드 할부로 결제했는데 업체가 문을 닫아 물건을 못 받았어요. 물건을 받지 못했거나 계약이 취소·해제된 경우 등에는 카드사에 남은 할부금을 내지 않겠다고 항변할 수 있어요. 신용카드 할부는 할부가격 20만 원 이상일 때 쓸 수 있고, 카드사에 서면으로 알려야 해요.
+
+카드사가 항변을 받아들이지 않더라도, 항변 사유가 맞다면 소비자는 남은 할부금 지급을 거절할 수 있어요."><summary><span class="q">Q</span><span>카드 할부로 결제했는데 업체가 문을 닫아 물건을 못 받았어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>물건을 받지 못했거나 계약이 취소·해제된 경우 등에는 카드사에 <b>남은 할부금을 내지 않겠다고 항변</b>할 수 있어요. 신용카드 할부는 <b>할부가격 20만 원 이상</b>일 때 쓸 수 있고, 카드사에 <b>서면으로</b> 알려야 해요.</p><p>카드사가 항변을 받아들이지 않더라도, 항변 사유가 맞다면 소비자는 남은 할부금 지급을 거절할 수 있어요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2973.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제16조 ↗</a> · <a href="https://www.law.go.kr/법령/할부거래에관한법률시행령" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 시행령 제11조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="할부금을 한 번 밀리면 남은 돈을 다 내야 하나요? 아니에요. 할부금을 연속 2회 이상 내지 않았고, 밀린 금액이 할부가격의 10%를 넘을 때 남은 할부금을 한꺼번에 내라고 요구받을 수 있어요(기한이익 상실)."><summary><span class="q">Q</span><span>할부금을 한 번 밀리면 남은 돈을 다 내야 하나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>아니에요. 할부금을 <b>연속 2회 이상</b> 내지 않았고, 밀린 금액이 <b>할부가격의 10%를 넘을 때</b> 남은 할부금을 한꺼번에 내라고 요구받을 수 있어요(기한이익 상실).</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제13조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="상조에 가입했는데 마음이 바뀌었어요. 상조 같은 선불식 할부계약은 계약서를 받은 날부터 14일 안에 청약철회를 할 수 있어요."><summary><span class="q">Q</span><span>상조에 가입했는데 마음이 바뀌었어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>상조 같은 선불식 할부계약은 <b>계약서를 받은 날부터 14일</b> 안에 청약철회를 할 수 있어요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2966.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제24조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="상조를 해약하면 얼마를 돌려받나요? 공정위가 고시한 해약환급금 산정 기준보다 적게 주면 안 돼요. 예를 들어 만기까지 다 낸 뒤 해약하면 낸 돈의 85% 이상을 돌려받아요.
+
+'내상조 찾아줘' 누리집에서 예상 환급금을 계산해 볼 수 있어요."><summary><span class="q">Q</span><span>상조를 해약하면 얼마를 돌려받나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>공정위가 고시한 <b>해약환급금 산정 기준</b>보다 적게 주면 안 돼요. 예를 들어 <b>만기까지 다 낸 뒤</b> 해약하면 낸 돈의 <b>85% 이상</b>을 돌려받아요.</p><p>'내상조 찾아줘' 누리집에서 예상 환급금을 계산해 볼 수 있어요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2971.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.mysangjo.or.kr/web/sangjo/refund.do" target="_blank" rel="noopener">내상조 찾아줘 · 해약환급금 계산 ↗</a></p></div></div></details>
+    <details class="qa" data-k="상조를 해약했는데 환급금을 안 줘요. 상조회사는 해약한 날부터 3영업일 안에 해약환급금을 줘야 하고, 늦으면 지연배상금도 줘야 해요. 주지 않으면 공정위에 신고할 수 있어요."><summary><span class="q">Q</span><span>상조를 해약했는데 환급금을 안 줘요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>상조회사는 해약한 날부터 <b>3영업일 안에</b> 해약환급금을 줘야 하고, 늦으면 <b>지연배상금</b>도 줘야 해요. 주지 않으면 공정위에 신고할 수 있어요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2970.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a></p></div></div></details>
+    <details class="qa" data-k="상조회사가 폐업했어요. 낸 돈은 어떻게 되나요? 상조회사는 받은 선수금의 50%를 은행 예치나 공제조합 가입 등으로 보전해야 해요. 회사가 폐업하면 보전된 돈에서 피해보상금을 받을 수 있어요.
+
+피해보상금 대신 다른 상조회사의 서비스를 이어서 받는 '내상조 그대로' 서비스도 있어요. 신청 기한이 있으니 공지를 확인해 바로 신청하세요."><summary><span class="q">Q</span><span>상조회사가 폐업했어요. 낸 돈은 어떻게 되나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>상조회사는 받은 선수금의 <b>50%</b>를 은행 예치나 공제조합 가입 등으로 <b>보전</b>해야 해요. 회사가 폐업하면 보전된 돈에서 <b>피해보상금</b>을 받을 수 있어요.</p><p>피해보상금 대신 다른 상조회사의 서비스를 이어서 받는 <b>'내상조 그대로'</b> 서비스도 있어요. 신청 기한이 있으니 공지를 확인해 바로 신청하세요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2930.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/할부거래에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 할부거래법 제27조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="내가(부모님이) 어느 상조에 가입했는지 모르겠어요. '내상조 찾아줘' 누리집에서 가입한 상조회사와 납입한 금액, 선수금이 제대로 보전되고 있는지 한 번에 조회할 수 있어요."><summary><span class="q">Q</span><span>내가(부모님이) 어느 상조에 가입했는지 모르겠어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p><b>'내상조 찾아줘'</b> 누리집에서 가입한 상조회사와 납입한 금액, 선수금이 제대로 보전되고 있는지 한 번에 조회할 수 있어요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/2967.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=148891886" target="_blank" rel="noopener">대한민국 정책브리핑 · 내상조 찾아줘 ↗</a></p></div></div></details>
+  </div>
+  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>
+  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>
+<script>
+(function(){
+  var CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+  function cho(s){ for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c>=0xAC00&&c<=0xD7A3){ var k=CH[Math.floor((c-0xAC00)/588)]; return MAP[k]||k; } } return '#'; }
+  var items=[].slice.call(document.querySelectorAll('[data-k]')), inp=document.getElementById('q'), cnt=document.getElementById('cnt'), none=document.getElementById('none'), idx=document.getElementById('idx'), cur='';
+  items.forEach(function(e){ var h=e.querySelector('h2,summary'); e.dataset.c=cho(h.textContent.replace(/^Q/,'')); var b=e.querySelector('.cho'); if(b) b.textContent=e.dataset.c; });
+  if(idx){ var have={}; items.forEach(function(e){have[e.dataset.c]=1;});
+    ['전체'].concat('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('')).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; if(k==='전체') b.className='on'; else if(!have[k]) b.disabled=true;
+      b.onclick=function(){ cur=k==='전체'?'':k; [].forEach.call(idx.children,function(x){x.classList.toggle('on',x===b);}); run(); }; idx.appendChild(b); }); }
+  function run(){ var q=(inp.value||'').replace(/\s+/g,'').toLowerCase(), n=0;
+    items.forEach(function(e){ var ok=(!q||e.dataset.k.replace(/\s+/g,'').toLowerCase().indexOf(q)>=0)&&(!cur||e.dataset.c===cur); e.style.display=ok?'':'none'; if(ok){n++; if(q&&e.tagName==='DETAILS') e.open=true;} });
+    cnt.textContent=n+'개'; none.style.display=n?'none':'block'; }
+  inp.addEventListener('input',run); run();
+  var all=document.getElementById('all'); if(all) all.onclick=function(){ var open=all.dataset.o!=='1'; items.forEach(function(e){e.open=open;}); all.dataset.o=open?'1':''; all.textContent=open?'모두 접기':'모두 펼치기'; };
+})();
+</script>
+</div>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>

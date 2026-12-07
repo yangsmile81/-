@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#312e81">
+<title>공듀 · 다크패턴 — 자주 묻는 질문</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:260px;height:110%}
+.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
+.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
+.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
+.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
+.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
+.idx button:disabled{opacity:.3;cursor:default}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
+.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
+.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
+.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
+.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
+.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
+.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
+.qa[open] summary::after{content:"－"}
+.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
+.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
+.qa .a-mark{background:#0e7490}
+.qa .ans div{flex:1;min-width:0}
+.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
+.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
+.qa .src a{color:#0e5aa7;word-break:break-all}
+.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
+.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
+@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 다크패턴 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#9d174d,#db2777 60%,#f9a8d4)">
+    <span class="bicon">Q</span>
+    <div class="btxt">
+      <span class="btag">🕳️ 다크패턴 · ❓ 공듀 상담실</span>
+      <h1>❓ 자주 묻는 질문</h1>
+      <p class="bslogan">궁금한 것, <em>공식 자료</em>로 답해요</p>
+      <p class="bdesc">사람들이 실제로 많이 묻는 다크패턴 질문에 공정위·정부 누리집 자료로만 답했어요.</p>
+      <div class="chips"><span>#숨은갱신</span><span>#순차공개가격</span><span>#사전선택</span><span>#취소방해</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/c_02.png" alt="공듀">
+  </header>
+  <div class="tool"><input id="q" type="search" placeholder="🔍 궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="all" id="all">모두 펼치기</button></div>
+  <div class="qas">
+    <details class="qa" data-k="다크패턴이 뭐예요? 불법인가요? 소비자가 원하지 않는 결제나 가입을 하도록 화면을 교묘하게 설계하는 것을 말해요.
+
+2025년 2월 14일부터 개정 전자상거래법이 숨은 갱신, 순차공개 가격책정, 특정 옵션 사전선택, 잘못된 계층구조, 취소·탈퇴 방해, 반복 간섭의 6가지를 금지하고 있어요."><summary><span class="q">Q</span><span>다크패턴이 뭐예요? 불법인가요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>소비자가 원하지 않는 결제나 가입을 하도록 화면을 교묘하게 설계하는 것을 말해요.</p><p><b>2025년 2월 14일</b>부터 개정 전자상거래법이 <b>숨은 갱신, 순차공개 가격책정, 특정 옵션 사전선택, 잘못된 계층구조, 취소·탈퇴 방해, 반복 간섭</b>의 6가지를 금지하고 있어요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제13조·제21조의2 ↗</a> · <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784349" target="_blank" rel="noopener">대한민국 정책브리핑 · 공정위 다크패턴 가이드라인 ↗</a></p></div></div></details>
+    <details class="qa" data-k="무료 체험이 끝나자 말도 없이 유료로 결제됐어요. 정기결제 금액이 오르거나 무료에서 유료로 바뀔 때, 사업자는 그 전에 바뀌는 날짜, 바뀌기 전후 가격, 결제 방법에 대해 소비자의 동의를 받아야 해요. 취소·해지하는 방법도 알려야 해요.
+
+동의 없이 결제됐다면 결제 내역을 캡처해 두고 사업자에게 취소를 요구하세요."><summary><span class="q">Q</span><span>무료 체험이 끝나자 말도 없이 유료로 결제됐어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>정기결제 금액이 오르거나 <b>무료에서 유료로 바뀔 때</b>, 사업자는 그 전에 바뀌는 날짜, 바뀌기 전후 가격, 결제 방법에 대해 <b>소비자의 동의</b>를 받아야 해요. 취소·해지하는 방법도 알려야 해요.</p><p>동의 없이 결제됐다면 결제 내역을 캡처해 두고 사업자에게 취소를 요구하세요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제13조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="결제 마지막 단계에서 갑자기 수수료가 붙었어요. 가격을 보여 주는 첫 화면에서 꼭 내야 하는 총금액 중 일부만 보여 주고 소비자를 끌어들이는 것은 금지돼요(순차공개 가격책정). 필수로 붙는 비용까지 더한 총금액을 처음부터 보여 줘야 해요."><summary><span class="q">Q</span><span>결제 마지막 단계에서 갑자기 수수료가 붙었어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>가격을 보여 주는 <b>첫 화면</b>에서 꼭 내야 하는 <b>총금액 중 일부만</b> 보여 주고 소비자를 끌어들이는 것은 금지돼요(<b>순차공개 가격책정</b>). 필수로 붙는 비용까지 더한 총금액을 처음부터 보여 줘야 해요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="다른 상품 구매나 가입이 이미 체크돼 있었어요. 구매나 가입 도중에 다른 상품 구매·가입 여부를 물을 때, 소비자가 고르기 전에 미리 '하겠다'로 선택해 두는 것은 금지돼요(특정 옵션 사전선택)."><summary><span class="q">Q</span><span>다른 상품 구매나 가입이 이미 체크돼 있었어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>구매나 가입 도중에 다른 상품 구매·가입 여부를 물을 때, 소비자가 고르기 전에 <b>미리 '하겠다'로 선택해 두는 것</b>은 금지돼요(<b>특정 옵션 사전선택</b>).</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="&quot;구독하기&quot;는 크고 화려한데 &quot;다음에&quot;는 작고 흐려요. 선택 버튼들 사이에 크기·모양·색깔을 눈에 띄게 다르게 해서 특정 항목만 고를 수 있거나 꼭 골라야 하는 것처럼 착각하게 하는 것은 금지돼요(잘못된 계층구조)."><summary><span class="q">Q</span><span>"구독하기"는 크고 화려한데 "다음에"는 작고 흐려요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>선택 버튼들 사이에 크기·모양·색깔을 <b>눈에 띄게 다르게</b> 해서 특정 항목만 고를 수 있거나 꼭 골라야 하는 것처럼 착각하게 하는 것은 금지돼요(<b>잘못된 계층구조</b>).</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="가입은 한 번에 됐는데 해지는 너무 어려워요. 정당한 사유 없이 가입보다 해지·탈퇴 절차를 복잡하게 만들거나, 가입과 다른 방법으로만 해지할 수 있게 제한하는 것은 금지돼요(취소·탈퇴 방해)."><summary><span class="q">Q</span><span>가입은 한 번에 됐는데 해지는 너무 어려워요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>정당한 사유 없이 <b>가입보다 해지·탈퇴 절차를 복잡하게</b> 만들거나, 가입과 <b>다른 방법으로만</b> 해지할 수 있게 제한하는 것은 금지돼요(<b>취소·탈퇴 방해</b>).</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="거절했는데도 같은 팝업이 계속 떠요. 소비자가 이미 선택·결정한 것을 바꾸라고 팝업 등으로 반복해서 요구하는 것은 금지돼요(반복 간섭). 다만 일정 기간 그런 요구를 받지 않도록 선택할 수 있게 했다면 예외예요."><summary><span class="q">Q</span><span>거절했는데도 같은 팝업이 계속 떠요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>소비자가 이미 선택·결정한 것을 바꾸라고 <b>팝업 등으로 반복해서 요구</b>하는 것은 금지돼요(<b>반복 간섭</b>). 다만 일정 기간 그런 요구를 받지 않도록 선택할 수 있게 했다면 예외예요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="&quot;마감 임박&quot;, &quot;지금 ○명이 보는 중&quot;이 거짓이면요? 사실과 다르다면 전자상거래법이 금지하는 거짓·과장된 사실을 알리거나 기만적인 방법으로 소비자를 꾀는 행위에 해당할 수 있어요."><summary><span class="q">Q</span><span>"마감 임박", "지금 ○명이 보는 중"이 거짓이면요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>사실과 다르다면 전자상거래법이 금지하는 <b>거짓·과장된 사실을 알리거나 기만적인 방법으로 소비자를 꾀는 행위</b>에 해당할 수 있어요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 전자상거래법 제21조 ↗</a></p></div></div></details>
+  </div>
+  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>
+  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>
+<script>
+(function(){
+  var CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+  function cho(s){ for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c>=0xAC00&&c<=0xD7A3){ var k=CH[Math.floor((c-0xAC00)/588)]; return MAP[k]||k; } } return '#'; }
+  var items=[].slice.call(document.querySelectorAll('[data-k]')), inp=document.getElementById('q'), cnt=document.getElementById('cnt'), none=document.getElementById('none'), idx=document.getElementById('idx'), cur='';
+  items.forEach(function(e){ var h=e.querySelector('h2,summary'); e.dataset.c=cho(h.textContent.replace(/^Q/,'')); var b=e.querySelector('.cho'); if(b) b.textContent=e.dataset.c; });
+  if(idx){ var have={}; items.forEach(function(e){have[e.dataset.c]=1;});
+    ['전체'].concat('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('')).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; if(k==='전체') b.className='on'; else if(!have[k]) b.disabled=true;
+      b.onclick=function(){ cur=k==='전체'?'':k; [].forEach.call(idx.children,function(x){x.classList.toggle('on',x===b);}); run(); }; idx.appendChild(b); }); }
+  function run(){ var q=(inp.value||'').replace(/\s+/g,'').toLowerCase(), n=0;
+    items.forEach(function(e){ var ok=(!q||e.dataset.k.replace(/\s+/g,'').toLowerCase().indexOf(q)>=0)&&(!cur||e.dataset.c===cur); e.style.display=ok?'':'none'; if(ok){n++; if(q&&e.tagName==='DETAILS') e.open=true;} });
+    cnt.textContent=n+'개'; none.style.display=n?'none':'block'; }
+  inp.addEventListener('input',run); run();
+  var all=document.getElementById('all'); if(all) all.onclick=function(){ var open=all.dataset.o!=='1'; items.forEach(function(e){e.open=open;}); all.dataset.o=open?'1':''; all.textContent=open?'모두 접기':'모두 펼치기'; };
+})();
+</script>
+</div>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>

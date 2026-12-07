@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#115e59">
+<title>공듀 · 하도급 — 용어사전</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:260px;height:110%}
+.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
+.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
+.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
+.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
+.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
+.idx button:disabled{opacity:.3;cursor:default}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
+.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
+.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
+.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
+.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
+.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
+.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
+.qa[open] summary::after{content:"－"}
+.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
+.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
+.qa .a-mark{background:#0e7490}
+.qa .ans div{flex:1;min-width:0}
+.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
+.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
+.qa .src a{color:#0e5aa7;word-break:break-all}
+.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
+.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
+@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 하도급 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#155e75,#0891b2 60%,#67e8f9)">
+    <span class="bicon">가</span>
+    <div class="btxt">
+      <span class="btag">🏗️ 하도급 · 📚 공듀 사전</span>
+      <h1>📚 용어사전</h1>
+      <p class="bslogan">어려운 말, <em>쉽게</em> 풀었어요</p>
+      <p class="bdesc">하도급에서 자주 나오는 어려운 용어를 쉬운 말로 풀고, 공듀 한마디로 정리했어요.</p>
+      <div class="chips"><span>#서면발급</span><span>#하도급대금</span><span>#부당감액</span><span>#기술유용</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/c_06.png" alt="공듀">
+  </header>
+  <div class="tool"><input id="q" type="search" placeholder="🔍 용어나 뜻으로 찾기 (예: 청약철회)" aria-label="용어 검색"><span class="cnt" id="cnt"></span><div class="idx" id="idx" aria-label="첫 글자로 찾기"></div></div>
+  <div class="terms" style="--cc:#115e59">
+    <article class="term" data-k="60일 지급 원칙 원사업자는 물건이나 일을 받은 날부터 60일 안에 하도급대금을 줘야 해요. 늦으면 지연이자를 함께 줘야 해요."><h2><span class="cho"></span>60일 지급 원칙</h2><p>원사업자는 물건이나 일을 받은 날부터 60일 안에 하도급대금을 줘야 해요. 늦으면 지연이자를 함께 줘야 해요.</p><p class="tip"><b>💡 공듀 한마디</b>납품일과 대금 받은 날을 기록해 두면 계산이 쉬워요.</p></article>
+    <article class="term" data-k="기술자료 유용 수급사업자의 설계도, 노하우 같은 기술자료를 요구하거나 빼돌려서 쓰는 거예요. 꼭 필요하면 서면으로 요청해야 해요."><h2><span class="cho"></span>기술자료 유용</h2><p>수급사업자의 설계도, 노하우 같은 기술자료를 요구하거나 빼돌려서 쓰는 거예요. 꼭 필요하면 서면으로 요청해야 해요.</p><p class="tip"><b>💡 공듀 한마디</b>자료를 주기 전에 비밀유지계약부터 맺으세요.</p></article>
+    <article class="term" data-k="대금 조정 신청 원가가 올라 대금이 부족해지면 원사업자에게 하도급대금을 올려 달라고 요청할 수 있어요. 조합을 통해서도 신청할 수 있어요."><h2><span class="cho"></span>대금 조정 신청</h2><p>원가가 올라 대금이 부족해지면 원사업자에게 하도급대금을 올려 달라고 요청할 수 있어요. 조합을 통해서도 신청할 수 있어요.</p><p class="tip"><b>💡 공듀 한마디</b>원사업자는 정당한 이유 없이 협의를 거부하면 안 돼요.</p></article>
+    <article class="term" data-k="부당 감액 정당한 이유 없이 처음 정한 하도급대금을 깎는 거예요."><h2><span class="cho"></span>부당 감액</h2><p>정당한 이유 없이 처음 정한 하도급대금을 깎는 거예요.</p><p class="tip"><b>💡 공듀 한마디</b>"다음 일감 줄게"라며 깎는 것도 위반이 될 수 있어요.</p></article>
+    <article class="term" data-k="부당 반품 받아 간 물건을 정당한 이유 없이 돌려보내는 거예요."><h2><span class="cho"></span>부당 반품</h2><p>받아 간 물건을 정당한 이유 없이 돌려보내는 거예요.</p><p class="tip"><b>💡 공듀 한마디</b>검사 기준과 결과를 서면으로 받아 두세요.</p></article>
+    <article class="term" data-k="부당한 위탁취소 일을 맡겼다가 수급사업자 잘못이 없는데도 일방적으로 취소하는 거예요."><h2><span class="cho"></span>부당한 위탁취소</h2><p>일을 맡겼다가 수급사업자 잘못이 없는데도 일방적으로 취소하는 거예요.</p><p class="tip"><b>💡 공듀 한마디</b>이미 들어간 재료비·인건비 기록을 잘 남겨 두세요.</p></article>
+    <article class="term" data-k="서면 발급 의무 원사업자는 수급사업자가 일을 시작하기 전에 일의 내용, 대금, 납기 등을 적은 계약서를 줘야 해요."><h2><span class="cho"></span>서면 발급 의무</h2><p>원사업자는 수급사업자가 일을 시작하기 전에 일의 내용, 대금, 납기 등을 적은 계약서를 줘야 해요.</p><p class="tip"><b>💡 공듀 한마디</b>말로 받은 지시도 문자·메일로 남겨 두세요.</p></article>
+    <article class="term" data-k="수급사업자 일을 맡아서 하는 중소기업이에요."><h2><span class="cho"></span>수급사업자</h2><p>일을 맡아서 하는 중소기업이에요.</p><p class="tip"><b>💡 공듀 한마디</b>불공정한 일을 겪으면 조정원 분쟁조정이나 공정위 신고를 할 수 있어요.</p></article>
+    <article class="term" data-k="원사업자 일을 맡기는 쪽 회사예요."><h2><span class="cho"></span>원사업자</h2><p>일을 맡기는 쪽 회사예요.</p><p class="tip"><b>💡 공듀 한마디</b>대금 지급, 서면 발급 같은 의무는 원사업자에게 있어요.</p></article>
+    <article class="term" data-k="징벌적 손해배상 부당 감액·위탁취소·반품 같은 위반은 실제 손해의 최대 3배, 기술자료 유용은 최대 5배까지 배상하게 하는 제도예요."><h2><span class="cho"></span>징벌적 손해배상</h2><p>부당 감액·위탁취소·반품 같은 위반은 실제 손해의 최대 3배, 기술자료 유용은 최대 5배까지 배상하게 하는 제도예요.</p><p class="tip"><b>💡 공듀 한마디</b>피해를 입었다면 증거를 모아 두는 게 중요해요.</p></article>
+    <article class="term" data-k="하도급거래 큰 회사(원사업자)가 맡은 제조·수리·건설·용역 일을 중소기업(수급사업자)에게 다시 맡기는 거래예요."><h2><span class="cho"></span>하도급거래</h2><p>큰 회사(원사업자)가 맡은 제조·수리·건설·용역 일을 중소기업(수급사업자)에게 다시 맡기는 거래예요.</p><p class="tip"><b>💡 공듀 한마디</b>하도급법은 힘이 약한 수급사업자를 보호해요.</p></article>
+    <article class="term" data-k="하도급대금 수급사업자가 일을 해 주고 받는 돈이에요."><h2><span class="cho"></span>하도급대금</h2><p>수급사업자가 일을 해 주고 받는 돈이에요.</p><p class="tip"><b>💡 공듀 한마디</b>단가와 지급일을 계약서에 꼭 적어요.</p></article>
+    <article class="term" data-k="하도급대금 연동 주요 원재료나 에너지 비용 값이 양쪽이 미리 정한 비율(10% 이내) 이상 오르거나 내리면, 그만큼 하도급대금도 따라서 조정하는 제도예요."><h2><span class="cho"></span>하도급대금 연동</h2><p>주요 원재료나 에너지 비용 값이 양쪽이 미리 정한 비율(10% 이내) 이상 오르거나 내리면, 그만큼 하도급대금도 따라서 조정하는 제도예요.</p><p class="tip"><b>💡 공듀 한마디</b>원재료 비중이 큰 거래라면 계약할 때 연동 약정을 넣어 보세요.</p></article>
+    <article class="term" data-k="하도급대금 지급보증 건설 하도급에서 원사업자가 대금을 못 줄 경우에 대비해 보증기관을 통해 지급을 보증하는 거예요."><h2><span class="cho"></span>하도급대금 지급보증</h2><p>건설 하도급에서 원사업자가 대금을 못 줄 경우에 대비해 보증기관을 통해 지급을 보증하는 거예요.</p><p class="tip"><b>💡 공듀 한마디</b>보증서를 받았는지 공사 시작 전에 확인하세요.</p></article>
+  </div>
+  <p class="none" id="none">찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>
+  <p class="note">용어 풀이는 이해를 돕기 위해 쉬운 말로 줄여 쓴 것이에요. 정확한 내용은 법령(국가법령정보센터)과 공정거래위원회 누리집을 확인하세요.</p>
+<script>
+(function(){
+  var CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+  function cho(s){ for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c>=0xAC00&&c<=0xD7A3){ var k=CH[Math.floor((c-0xAC00)/588)]; return MAP[k]||k; } } return '#'; }
+  var items=[].slice.call(document.querySelectorAll('[data-k]')), inp=document.getElementById('q'), cnt=document.getElementById('cnt'), none=document.getElementById('none'), idx=document.getElementById('idx'), cur='';
+  items.forEach(function(e){ var h=e.querySelector('h2,summary'); e.dataset.c=cho(h.textContent.replace(/^Q/,'')); var b=e.querySelector('.cho'); if(b) b.textContent=e.dataset.c; });
+  if(idx){ var have={}; items.forEach(function(e){have[e.dataset.c]=1;});
+    ['전체'].concat('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('')).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; if(k==='전체') b.className='on'; else if(!have[k]) b.disabled=true;
+      b.onclick=function(){ cur=k==='전체'?'':k; [].forEach.call(idx.children,function(x){x.classList.toggle('on',x===b);}); run(); }; idx.appendChild(b); }); }
+  function run(){ var q=(inp.value||'').replace(/\s+/g,'').toLowerCase(), n=0;
+    items.forEach(function(e){ var ok=(!q||e.dataset.k.replace(/\s+/g,'').toLowerCase().indexOf(q)>=0)&&(!cur||e.dataset.c===cur); e.style.display=ok?'':'none'; if(ok){n++; if(q&&e.tagName==='DETAILS') e.open=true;} });
+    cnt.textContent=n+'개'; none.style.display=n?'none':'block'; }
+  inp.addEventListener('input',run); run();
+  var all=document.getElementById('all'); if(all) all.onclick=function(){ var open=all.dataset.o!=='1'; items.forEach(function(e){e.open=open;}); all.dataset.o=open?'1':''; all.textContent=open?'모두 접기':'모두 펼치기'; };
+})();
+</script>
+</div>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>

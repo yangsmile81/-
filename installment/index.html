@@ -47,6 +47,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .cats{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
 .cat{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
 .cat.big{grid-column:span 3}
+.cat.c-dict,.cat.c-faq{grid-column:span 3}
 .cat:hover{transform:translateY(-5px);box-shadow:0 15px 0 rgba(0,0,0,.25)}
 .thumb{height:170px;position:relative;overflow:hidden}
 .cat.big .thumb{height:210px}
@@ -136,6 +137,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
         <h2>📰 뉴스</h2>
         <p>방송 뉴스로 보도된 제재 사례와 피해 주의보, 제도 변화 소식을 모았어요.</p>
         <span class="go" style="background:#1F3864">뉴스 보기 →</span>
+      </div>
+    </a>
+    <a class="cat c-dict" href="terms.html">
+      <div class="thumb" style="background-image:linear-gradient(135deg,#67e8f9,#155e75)"><span class="temo">📚</span><img class="tgd" src="../common/gongdu/c_04.png" alt=""><span class="badge">13개</span></div>
+      <div class="cbody">
+        <h2>📚 용어사전</h2>
+        <p>할부거래에서 자주 나오는 어려운 용어를 쉬운 말로 풀고, 공듀 한마디로 정리했어요.</p>
+        <span class="go" style="background:#0e7490">용어사전 보기 →</span>
+      </div>
+    </a>
+    <a class="cat c-faq" href="faq.html">
+      <div class="thumb" style="background-image:linear-gradient(135deg,#f9a8d4,#9d174d)"><span class="temo">❓</span><img class="tgd" src="../common/gongdu/c_04.png" alt=""><span class="badge">9개</span></div>
+      <div class="cbody">
+        <h2>❓ 자주 묻는 질문</h2>
+        <p>사람들이 실제로 많이 묻는 할부거래 질문에 공정위·정부 누리집 자료로만 답했어요.</p>
+        <span class="go" style="background:#be185d">질문 보러 가기 →</span>
       </div>
     </a>
   </div>

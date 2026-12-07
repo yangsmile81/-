@@ -22,7 +22,14 @@ my @CAT = (
    tag=>'🎬 공듀 상영관', sl=>'<em>짧은 영상</em>으로 핵심 파악!', ds=>'공정거래위원회 공식 유튜브 「공정거래위원회 TV」의 교육·홍보 영상을 모았어요.', go=>'동영상 보기 →' },
  { k=>'news',  f=>'news',     ic=>'📰', n=>'뉴스',    col=>'#1F3864', g=>'#60a5fa,#1e3a8a', b=>'linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)', bic=>'!',
    tag=>'🚨 공정거래 소식', sl=>'꼭 알아야 할 <em>%N%</em> 소식', ds=>'방송 뉴스로 보도된 제재 사례와 피해 주의보, 제도 변화 소식을 모았어요.', go=>'뉴스 보기 →' },
+ { k=>'dict',  f=>'terms',    ic=>'📚', n=>'용어사전', sn=>'용어', col=>'#0e7490', g=>'#67e8f9,#155e75', b=>'linear-gradient(120deg,#155e75,#0891b2 60%,#67e8f9)', bic=>'가',
+   tag=>'📚 공듀 사전', sl=>'어려운 말, <em>쉽게</em> 풀었어요', ds=>'%N%에서 자주 나오는 어려운 용어를 쉬운 말로 풀고, 공듀 한마디로 정리했어요.', go=>'용어사전 보기 →', own=>1 },
+ { k=>'faq',   f=>'faq',      ic=>'❓', n=>'자주 묻는 질문', sn=>'FAQ', col=>'#be185d', g=>'#f9a8d4,#9d174d', b=>'linear-gradient(120deg,#9d174d,#db2777 60%,#f9a8d4)', bic=>'Q',
+   tag=>'❓ 공듀 상담실', sl=>'궁금한 것, <em>공식 자료</em>로 답해요', ds=>'사람들이 실제로 많이 묻는 %N% 질문에 공정위·정부 누리집 자료로만 답했어요.', go=>'질문 보러 가기 →', own=>1 },
 );
+my %TERMS = %{ do './tools/terms.pl' or die "terms.pl: $@ $!" };
+my %FAQ   = -e 'tools/faq.pl' ? %{ do './tools/faq.pl' or die "faq.pl: $@ $!" } : ();
+sub owncnt { my ($id, $k) = @_; scalar @{ ($k eq 'dict' ? $TERMS{$id} : $FAQ{$id}) // [] } }
 
 # ---------- 카드 만들기 ----------
 my %CH = ('YTN'=>'#e60012', '연합뉴스TV'=>'#0a5bd3', 'KBS'=>'#0b3d91', 'SBS'=>'#00a0e9', 'MBC'=>'#1a1a1a');
@@ -129,7 +136,7 @@ my @S = (
              news('YpeUrzSsGFg','YTN','2023.12.01','사모펀드 프랜차이즈 갑질 논란에 공정위 "직권조사"','가맹점에 부담을 떠넘긴다는 논란에 공정위가 직권조사에 나섰어요.'),
              news('CIoMMhe2pH4','YTN','2023.05.09','이것도 필수 저것도 필수…공정위, 필수품목에 선전포고','가맹점이 본부에서 꼭 사야 하는 필수품목 제도를 공정위가 손보기로 했어요.') ] } },
  { id=>'ecommerce',   nm=>'전자상거래', ic=>'🛒', law=>'전자상거래법', c1=>'#1e3a8a', c2=>'#3b82f6', cimg=>'c_02.png',
-   sh=>'온라인 쇼핑 사기, 중고거래, 청약철회', series=>'안심쇼핑 탐정단',
+   sh=>'온라인 쇼핑 사기, 중고거래, 청약철회', series=>'안심쇼핑 탐정단', chips=>['#청약철회','#안전결제','#중고거래','#사업자정보'],
    cnt=>{ game=>3, toon=>1, card=>1, video=>9, news=>6 } },
  { id=>'advertising', nm=>'표시광고',   ic=>'📢', law=>'표시광고법',  c1=>'#9f1239', c2=>'#f43f5e', rimg=>'r_01.jpg', cimg=>'c_01.png', rcap=>'공듀',
    sl=>'광고 속 <em>과장·거짓</em>을 가려내요', ds=>'거짓·과장·기만 광고와 뒷광고를 구별하는 똑똑한 소비자가 되어 봐요.',
@@ -182,7 +189,82 @@ my @S = (
              news('v_Xx_awMqEw','YTN','2021.08.19','\'상조 해약 환급금\' 간편 계산…"곧바로 신고도 가능"','\'내 상조 찾아줘\'에서 환급금을 계산하고, 적게 받으면 바로 신고할 수 있어요.'),
              news('9CqXlniVYcM','KBS','2019.07.21','\'만기 10년 지나야 환급\' 상조상품 피해 주의보','납입이 끝나도 오래 기다려야 전액 환급되는 상조 상품에 주의하라는 보도예요.') ] } },
 );
-for my $s (@S) { next if $s->{cnt}; $s->{cnt} = { map { $_->{k} => scalar(@{ $s->{c}{$_->{k}} // [] }) } @CAT } }
+for my $s (@S) {
+  $s->{cnt} //= { map { $_->{k} => scalar(@{ $s->{c}{$_->{k}} // [] }) } @CAT };
+  $s->{cnt}{$_} = owncnt($s->{id}, $_) for qw(dict faq);
+}
+
+# ---------- 용어사전 · 자주 묻는 질문 페이지 본문 ----------
+sub esc { my $t = shift; $t =~ s/&/&amp;/g; $t =~ s/</&lt;/g; $t =~ s/>/&gt;/g; $t =~ s/"/&quot;/g; $t }
+my $OWNCSS = <<'X';
+.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
+.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
+.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
+.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
+.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
+.idx button:disabled{opacity:.3;cursor:default}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
+.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
+.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
+.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
+.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
+.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
+.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
+.qa[open] summary::after{content:"－"}
+.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
+.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
+.qa .a-mark{background:#0e7490}
+.qa .ans div{flex:1;min-width:0}
+.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
+.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
+.qa .src a{color:#0e5aa7;word-break:break-all}
+.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
+.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
+@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
+X
+my $OWNJS = <<'X';
+<script>
+(function(){
+  var CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+  function cho(s){ for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c>=0xAC00&&c<=0xD7A3){ var k=CH[Math.floor((c-0xAC00)/588)]; return MAP[k]||k; } } return '#'; }
+  var items=[].slice.call(document.querySelectorAll('[data-k]')), inp=document.getElementById('q'), cnt=document.getElementById('cnt'), none=document.getElementById('none'), idx=document.getElementById('idx'), cur='';
+  items.forEach(function(e){ var h=e.querySelector('h2,summary'); e.dataset.c=cho(h.textContent.replace(/^Q/,'')); var b=e.querySelector('.cho'); if(b) b.textContent=e.dataset.c; });
+  if(idx){ var have={}; items.forEach(function(e){have[e.dataset.c]=1;});
+    ['전체'].concat('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('')).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; if(k==='전체') b.className='on'; else if(!have[k]) b.disabled=true;
+      b.onclick=function(){ cur=k==='전체'?'':k; [].forEach.call(idx.children,function(x){x.classList.toggle('on',x===b);}); run(); }; idx.appendChild(b); }); }
+  function run(){ var q=(inp.value||'').replace(/\s+/g,'').toLowerCase(), n=0;
+    items.forEach(function(e){ var ok=(!q||e.dataset.k.replace(/\s+/g,'').toLowerCase().indexOf(q)>=0)&&(!cur||e.dataset.c===cur); e.style.display=ok?'':'none'; if(ok){n++; if(q&&e.tagName==='DETAILS') e.open=true;} });
+    cnt.textContent=n+'개'; none.style.display=n?'none':'block'; }
+  inp.addEventListener('input',run); run();
+  var all=document.getElementById('all'); if(all) all.onclick=function(){ var open=all.dataset.o!=='1'; items.forEach(function(e){e.open=open;}); all.dataset.o=open?'1':''; all.textContent=open?'모두 접기':'모두 펼치기'; };
+})();
+</script>
+X
+sub ownbody {
+  my ($s, $c) = @_;
+  if ($c->{k} eq 'dict') {
+    my @t = @{ $TERMS{$s->{id}} // [] }; return '' unless @t;
+    my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="🔍 용어나 뜻으로 찾기 (예: 청약철회)" aria-label="용어 검색"><span class="cnt" id="cnt"></span><div class="idx" id="idx" aria-label="첫 글자로 찾기"></div></div>\n  <div class="terms" style="--cc:$s->{c1}">\n};
+    for (sort { $a->[0] cmp $b->[0] } @t) { my ($w, $d, $tip) = @$_;
+      $h .= qq{    <article class="term" data-k="@{[ esc("$w $d") ]}"><h2><span class="cho"></span>$w</h2><p>$d</p>@{[ $tip ? qq{<p class="tip"><b>💡 공듀 한마디</b>$tip</p>} : '' ]}</article>\n} }
+    return $h . qq{  </div>\n  <p class="none" id="none">찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">용어 풀이는 이해를 돕기 위해 쉬운 말로 줄여 쓴 것이에요. 정확한 내용은 법령(국가법령정보센터)과 공정거래위원회 누리집을 확인하세요.</p>\n};
+  }
+  my @f = @{ $FAQ{$s->{id}} // [] }; return '' unless @f;
+  my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="🔍 궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="all" id="all">모두 펼치기</button></div>\n  <div class="qas">\n};
+  for (@f) { my ($q, $a, @src) = @$_;
+    my $ap = join '', map { "<p>$_</p>" } split /\n\n/, $a;
+    my $sl = join ' · ', map { my ($n, $u) = split /\|/, $_, 2; qq{<a href="$u" target="_blank" rel="noopener">$n ↗</a>} } @src;
+    (my $plain = "$q $a") =~ s/<[^>]+>//g;
+    $h .= qq{    <details class="qa" data-k="@{[ esc($plain) ]}"><summary><span class="q">Q</span><span>$q</span></summary><div class="ans"><span class="a-mark">A</span><div>$ap<p class="src">📎 출처: $sl</p></div></div></details>\n} }
+  return $h . qq{  </div>\n  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>\n};
+}
 
 my $FONTS = <<'F';
 @font-face{font-family:'Yangjin';src:url('%P%real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
@@ -202,7 +284,7 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
   my $tiles = '';
   for my $s (@S) {
     my $tot = 0; $tot += $s->{cnt}{$_} for keys %{ $s->{cnt} };
-    my $stats = join '', map { my $n = $s->{cnt}{$_->{k}}; qq{<span class="st@{[ $n ? '' : ' z' ]}" title="$_->{n}">$_->{ic}<b>$n</b><small>$_->{n}</small></span>} } @CAT;
+    my $stats = join '', map { my $n = $s->{cnt}{$_->{k}}; qq{<span class="st@{[ $n ? '' : ' z' ]}" title="$_->{n}">$_->{ic}<b>$n</b><small>@{[ $_->{sn} // $_->{n} ]}</small></span>} } @CAT;
     my $band = $s->{id} eq 'ecommerce'
       ? qq{style="background-image:linear-gradient(160deg,rgba(30,58,138,.25),rgba(15,23,60,.65)),url(real-or-fake/assets/bg_title.webp)"} : '';
     my $ser = $s->{series} ? qq{<span class="ser">🔍 $s->{series}</span>} : '';
@@ -323,8 +405,8 @@ html{scroll-behavior:smooth}
       <span class="tag">⚖️ 공정위 교육 · 공정위 에듀</span>
       <h1 class="logo" style="position:relative"><span class="l1">공정위 에듀</span><span class="l2">공듀</span></h1>
       <div class="slogan">공정한 거래, <em>공듀</em>와 함께 배워요!</div>
-      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를 <br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스로 쉽고 재미있게 배워요.</p>
-      <div class="kinds"><span>🎮 게임</span><span>📖 웹툰</span><span>🗂️ 카드뉴스</span><span>🎬 동영상</span><span>📰 뉴스</span></div>
+      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를 <br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스 · 용어사전 · FAQ로 쉽고 재미있게 배워요.</p>
+      <div class="kinds"><span>🎮 게임</span><span>📖 웹툰</span><span>🗂️ 카드뉴스</span><span>🎬 동영상</span><span>📰 뉴스</span><span>📚 용어사전</span><span>❓ FAQ</span></div>
       <a class="jump" href="#fields">👇 7개 분야 바로 고르기</a>
     </div>
     <div class="stage">
@@ -428,6 +510,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .cats{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
 .cat{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
 .cat.big{grid-column:span 3}
+.cat.c-dict,.cat.c-faq{grid-column:span 3}
 .cat:hover{transform:translateY(-5px);box-shadow:0 15px 0 rgba(0,0,0,.25)}
 .thumb{height:170px;position:relative;overflow:hidden}
 .cat.big .thumb{height:210px}
@@ -490,8 +573,14 @@ $cats  </div>
 H
   spit("$id/index.html", $hub);
 
-  # ---- 목록 페이지 5종 ----
-  for my $c (@CAT) {
+  # ---- 목록 페이지 ----
+  listpage($s, $_, $chips) for @CAT;
+}
+# 전자상거래는 허브를 손으로 관리하지만 용어사전·FAQ 페이지는 여기서 만듦
+for my $s (grep { $_->{id} eq 'ecommerce' } @S) { listpage($s, $_, join '', map { "<span>$_</span>" } @{ $s->{chips} }) for grep { $_->{own} } @CAT }
+
+sub listpage {
+    my ($s, $c, $chips) = @_; my $id = $s->{id};
     my $tpl = slurp($c->{k} eq 'video' ? 'ecommerce/videos.html' : $c->{k} eq 'news' ? 'ecommerce/news.html' : 'ecommerce/cardnews.html');
     my $items = $s->{c}{$c->{k}} // [];
     my $sl = $c->{sl}; $sl =~ s/%N%/$s->{nm}/g;
@@ -512,16 +601,16 @@ H
 B
     my $soon = qq{    <div class="soon"><big>$c->{ic}</big>$s->{nm} $c->{n}@{[ @$items ? ' 더' : '' ]} 준비 중이에요<br><small>공듀가 곧 가져올게요!</small></div>\n};
     my $grid = qq{  <div class="games">\n    <!-- $c->{n} 카드는 여기에 같은 모양으로 추가 -->\n} . join('', @$items) . $soon . qq{  </div>\n};
+    if ($c->{own}) { my $b = ownbody($s, $c); $items = [1] if $b; $grid = $b ? $b . $OWNJS : qq{  <div class="games">\n$soon  </div>\n}; }
     my $t = $tpl;
     $t =~ s{<title>.*?</title>}{<title>공듀 · $s->{nm} — $c->{n}</title>}s;
     $t =~ s{<meta name="theme-color" content="[^"]*">}{<meta name="theme-color" content="$s->{c1}">};
     $t =~ s{  <a class="back" href="\./">.*?</header>\n}{$banner}s or die "banner $id $c->{k}";
     $t =~ s{  <div class="games">.*?\n  </div>\n}{$grid}s or die "grid $id $c->{k}";
-    $t =~ s{  <p class="src">.*?</p>\n}{}s unless @$items;
-    $t =~ s{</style>}{.soon small{font-size:14px;opacity:.8}\n.bch{max-height:260px;height:110%}\n</style>};
+    $t =~ s{  <p class="src">.*?</p>\n}{}s if !@$items || $c->{own};
+    $t =~ s{</style>}{.soon small{font-size:14px;opacity:.8}\n.bch{max-height:260px;height:110%}\n@{[ $c->{own} ? $OWNCSS : '' ]}</style>};
     $t =~ s{</body>}{<script src="../common/fx/gongdu-fx.js"></script>\n</body>};
     spit("$id/$c->{f}.html", $t);
-  }
 }
 
 # ================= 분야별 카드뉴스 =================
@@ -564,7 +653,7 @@ my %CN = (
    def=>['다단계 판매가 뭐예요?', '판매원이 판매원을 모집해<br>3단계 이상 이어지는 판매', '합법 다단계는 <em>시·도에 등록</em>하고 <em>소비자피해보상보험</em>에 가입해야 해요.',
          ['등록 업체?','피해보상보험?','가입비 1만원 이하','청약철회 가능'], 'c_main.png'],
    pts=>[ ['확인 ① 등록·보험', '등록 안 된 업체는<br>불법 다단계!', [['🔎','공정위 누리집<br>업체 조회'],['📄','등록증<br>확인'],['🛡️','피해보상<br>보험 확인']], '공정위 누리집의 <b>다단계판매사업자 정보</b>에서 등록·보험 가입 여부를 꼭 조회하세요.', 'c_03.png'],
-          ['확인 ② 가입 조건', '가입하려면 물건부터<br>사라고 한다면?', [['💰','가입비·교육비'],['📦','물건 사재기'],['🏦','대출 권유','bad']], '판매원 등록을 조건으로 <b>1만원을 넘는 비용</b>이나 물건 구매를 강요하면 안 돼요.', 'c_02.png'],
+          ['확인 ② 가입 조건', '가입하려면 물건부터<br>사라고 한다면?', [['💰','가입비·교육비'],['📦','물건 사재기'],['🏦','대출 권유','bad']], '가입비는 <b>1만 원</b>까지, 교육비·물품 등 부담은 모두 합쳐 <b>연 5만 원</b>을 넘으면 안 돼요.', 'c_02.png'],
           ['확인 ③ 수당·환불', '"월 천만 원 보장"은<br>거짓말일 가능성 커요', [['📈','고수익<br>보장','bad'],['➜',''],['⚖️','후원수당은<br>매출의 35% 이내']], '산 물건은 소비자는 <b>14일</b>, 판매원은 <b>3개월</b> 안에 청약철회할 수 있어요.', 'c_04.png'] ],
    chk=>['가입 전, <b>등록·보험</b> 조회하기', '<b>고수익 보장</b>은 일단 의심하기', '가입 조건 <b>물건 구매</b>는 거절', '<b>합숙·대출</b> 권유는 바로 그만', '계약서·영수증 <b>보관</b>하기'],
    calls=>[['1372','소비자상담센터<br>상담·피해구제','tel:1372'],['112','불법 피라미드·사기<br>경찰 신고','tel:112'],['공정위','다단계판매사업자<br>정보 조회 ↗','https://www.ftc.go.kr']] },

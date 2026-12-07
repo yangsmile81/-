@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#115e59">
+<title>공듀 · 하도급 — 자주 묻는 질문</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:260px;height:110%}
+.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
+.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
+.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
+.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
+.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
+.idx button:disabled{opacity:.3;cursor:default}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
+.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
+.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
+.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
+.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
+.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
+.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
+.qa[open] summary::after{content:"－"}
+.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
+.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
+.qa .a-mark{background:#0e7490}
+.qa .ans div{flex:1;min-width:0}
+.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
+.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
+.qa .src a{color:#0e5aa7;word-break:break-all}
+.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
+.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
+@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 하도급 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#9d174d,#db2777 60%,#f9a8d4)">
+    <span class="bicon">Q</span>
+    <div class="btxt">
+      <span class="btag">🏗️ 하도급 · ❓ 공듀 상담실</span>
+      <h1>❓ 자주 묻는 질문</h1>
+      <p class="bslogan">궁금한 것, <em>공식 자료</em>로 답해요</p>
+      <p class="bdesc">사람들이 실제로 많이 묻는 하도급 질문에 공정위·정부 누리집 자료로만 답했어요.</p>
+      <div class="chips"><span>#서면발급</span><span>#하도급대금</span><span>#부당감액</span><span>#기술유용</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/c_06.png" alt="공듀">
+  </header>
+  <div class="tool"><input id="q" type="search" placeholder="🔍 궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="all" id="all">모두 펼치기</button></div>
+  <div class="qas">
+    <details class="qa" data-k="계약서 없이 일부터 시작하라고 해요. 원사업자는 수급사업자가 일을 시작하기 전에 위탁 내용, 하도급대금, 지급 방법과 기일 등을 적은 서면(계약서)을 줘야 해요. 말로만 맡기는 것은 위반이에요."><summary><span class="q">Q</span><span>계약서 없이 일부터 시작하라고 해요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자는 수급사업자가 <b>일을 시작하기 전에</b> 위탁 내용, 하도급대금, 지급 방법과 기일 등을 적은 <b>서면(계약서)</b>을 줘야 해요. 말로만 맡기는 것은 위반이에요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제3조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="하도급대금은 언제까지 받아야 해요? 원사업자는 물건이나 일의 결과를 받은 날부터 60일 안에 하도급대금을 줘야 해요. 늦으면 공정위가 정한 이율의 지연이자도 함께 줘야 해요."><summary><span class="q">Q</span><span>하도급대금은 언제까지 받아야 해요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자는 물건이나 일의 결과를 <b>받은 날부터 60일 안에</b> 하도급대금을 줘야 해요. 늦으면 공정위가 정한 이율의 <b>지연이자</b>도 함께 줘야 해요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제13조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="납품했는데 검사를 미루면서 대금을 안 줘요. 원사업자는 정당한 사유가 없으면 물건을 받은 날부터 10일 안에 검사 결과를 서면으로 알려야 해요. 이 기간 안에 알리지 않으면 검사에 합격한 것으로 봐요."><summary><span class="q">Q</span><span>납품했는데 검사를 미루면서 대금을 안 줘요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자는 정당한 사유가 없으면 물건을 <b>받은 날부터 10일 안에</b> 검사 결과를 서면으로 알려야 해요. 이 기간 안에 알리지 않으면 <b>검사에 합격한 것으로</b> 봐요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/3020.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제9조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="일 다 끝났는데 대금을 깎겠대요. 원사업자는 정당한 사유 없이 하도급대금을 깎을 수 없어요.
+
+예를 들어 단가를 내리기로 합의하기 전에 맡긴 일까지 새 단가를 소급해 적용하거나, 위탁할 때 정하지 않은 사유로 나중에 깎는 것은 부당한 감액이에요."><summary><span class="q">Q</span><span>일 다 끝났는데 대금을 깎겠대요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자는 <b>정당한 사유 없이 하도급대금을 깎을 수 없어요.</b></p><p>예를 들어 단가를 내리기로 합의하기 <b>전에 맡긴 일까지 새 단가를 소급</b>해 적용하거나, 위탁할 때 정하지 않은 사유로 나중에 깎는 것은 부당한 감액이에요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제11조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="원사업자가 우리 회사 설계도면을 달래요. 원사업자는 원칙적으로 수급사업자에게 기술자료를 요구할 수 없어요.
+
+정당한 사유가 있어 요구할 때는 요구 목적, 권리 귀속, 대가 등을 미리 협의해 정한 뒤 서면으로 요청해야 하고, 비밀유지계약도 맺어야 해요."><summary><span class="q">Q</span><span>원사업자가 우리 회사 설계도면을 달래요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자는 원칙적으로 수급사업자에게 <b>기술자료를 요구할 수 없어요.</b></p><p>정당한 사유가 있어 요구할 때는 요구 목적, 권리 귀속, 대가 등을 미리 협의해 정한 뒤 <b>서면으로</b> 요청해야 하고, <b>비밀유지계약</b>도 맺어야 해요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제12조의3 ↗</a> · <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/3599.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a></p></div></div></details>
+    <details class="qa" data-k="원재료값이 크게 올랐는데 대금을 올려 달라고 할 수 있나요? 네. 원가가 올라 대금 조정이 필요하면 원사업자에게 하도급대금 조정을 신청할 수 있고, 중소기업협동조합을 통해서도 신청할 수 있어요. 원사업자는 신청을 받은 날부터 10일 안에 협의를 시작해야 하고, 정당한 사유 없이 거부하면 안 돼요.
+
+계약할 때 주요 원재료 값 변동에 따라 대금을 조정하는 하도급대금 연동을 약정해 두는 방법도 있어요."><summary><span class="q">Q</span><span>원재료값이 크게 올랐는데 대금을 올려 달라고 할 수 있나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>네. 원가가 올라 대금 조정이 필요하면 원사업자에게 <b>하도급대금 조정을 신청</b>할 수 있고, 중소기업협동조합을 통해서도 신청할 수 있어요. 원사업자는 신청을 받은 날부터 <b>10일 안에 협의를 시작</b>해야 하고, 정당한 사유 없이 거부하면 안 돼요.</p><p>계약할 때 주요 원재료 값 변동에 따라 대금을 조정하는 <b>하도급대금 연동</b>을 약정해 두는 방법도 있어요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제16조의2 ↗</a></p></div></div></details>
+    <details class="qa" data-k="원사업자가 부도나서 대금을 못 받았어요. 원사업자의 지급 정지·파산 등으로 대금을 줄 수 없게 된 경우, 발주자·원사업자·수급사업자가 직접 지급하기로 합의한 경우 등에는 발주자가 수급사업자에게 직접 대금을 줘야 해요."><summary><span class="q">Q</span><span>원사업자가 부도나서 대금을 못 받았어요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자의 <b>지급 정지·파산</b> 등으로 대금을 줄 수 없게 된 경우, 발주자·원사업자·수급사업자가 <b>직접 지급하기로 합의</b>한 경우 등에는 <b>발주자가 수급사업자에게 직접</b> 대금을 줘야 해요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제14조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="원사업자가 받은 선급금을 우리한테는 안 나눠 줘요. 원사업자가 발주자에게서 선급금을 받았다면, 받은 내용과 비율에 맞춰 받은 날부터 15일 안에 수급사업자에게도 선급금을 줘야 해요."><summary><span class="q">Q</span><span>원사업자가 받은 선급금을 우리한테는 안 나눠 줘요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>원사업자가 발주자에게서 선급금을 받았다면, 받은 내용과 비율에 맞춰 <b>받은 날부터 15일 안에</b> 수급사업자에게도 선급금을 줘야 해요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/3041.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제6조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="신고하면 거래를 끊겠다고 협박해요. 공정위 신고, 분쟁조정 신청, 조사 협조 등을 이유로 거래를 끊거나 물량을 줄이는 등 불이익을 주는 것은 보복조치로 금지돼요."><summary><span class="q">Q</span><span>신고하면 거래를 끊겠다고 협박해요.</span></summary><div class="ans"><span class="a-mark">A</span><div><p>공정위 신고, 분쟁조정 신청, 조사 협조 등을 이유로 <b>거래를 끊거나 물량을 줄이는 등 불이익</b>을 주는 것은 <b>보복조치</b>로 금지돼요.</p><p class="src">📎 출처: <a href="https://www.consumer.go.kr/user/bbs/consumer/380/940/bbsDataView/3602.do" target="_blank" rel="noopener">소비자24 · 공정위 자주 묻는 질문 ↗</a> · <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제19조 ↗</a></p></div></div></details>
+    <details class="qa" data-k="하도급법을 어겨서 손해를 봤어요. 배상은 얼마나 받나요? 부당 감액, 부당 위탁취소·반품 등으로 손해를 입었다면 실제 손해의 최대 3배, 기술자료 유용은 최대 5배까지 배상 책임이 있어요."><summary><span class="q">Q</span><span>하도급법을 어겨서 손해를 봤어요. 배상은 얼마나 받나요?</span></summary><div class="ans"><span class="a-mark">A</span><div><p>부당 감액, 부당 위탁취소·반품 등으로 손해를 입었다면 <b>실제 손해의 최대 3배</b>, 기술자료 유용은 <b>최대 5배</b>까지 배상 책임이 있어요.</p><p class="src">📎 출처: <a href="https://www.law.go.kr/법령/하도급거래공정화에관한법률" target="_blank" rel="noopener">국가법령정보센터 · 하도급법 제35조 ↗</a></p></div></div></details>
+  </div>
+  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>
+  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>
+<script>
+(function(){
+  var CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+  function cho(s){ for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c>=0xAC00&&c<=0xD7A3){ var k=CH[Math.floor((c-0xAC00)/588)]; return MAP[k]||k; } } return '#'; }
+  var items=[].slice.call(document.querySelectorAll('[data-k]')), inp=document.getElementById('q'), cnt=document.getElementById('cnt'), none=document.getElementById('none'), idx=document.getElementById('idx'), cur='';
+  items.forEach(function(e){ var h=e.querySelector('h2,summary'); e.dataset.c=cho(h.textContent.replace(/^Q/,'')); var b=e.querySelector('.cho'); if(b) b.textContent=e.dataset.c; });
+  if(idx){ var have={}; items.forEach(function(e){have[e.dataset.c]=1;});
+    ['전체'].concat('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('')).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; if(k==='전체') b.className='on'; else if(!have[k]) b.disabled=true;
+      b.onclick=function(){ cur=k==='전체'?'':k; [].forEach.call(idx.children,function(x){x.classList.toggle('on',x===b);}); run(); }; idx.appendChild(b); }); }
+  function run(){ var q=(inp.value||'').replace(/\s+/g,'').toLowerCase(), n=0;
+    items.forEach(function(e){ var ok=(!q||e.dataset.k.replace(/\s+/g,'').toLowerCase().indexOf(q)>=0)&&(!cur||e.dataset.c===cur); e.style.display=ok?'':'none'; if(ok){n++; if(q&&e.tagName==='DETAILS') e.open=true;} });
+    cnt.textContent=n+'개'; none.style.display=n?'none':'block'; }
+  inp.addEventListener('input',run); run();
+  var all=document.getElementById('all'); if(all) all.onclick=function(){ var open=all.dataset.o!=='1'; items.forEach(function(e){e.open=open;}); all.dataset.o=open?'1':''; all.textContent=open?'모두 접기':'모두 펼치기'; };
+})();
+</script>
+</div>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>
