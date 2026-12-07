@@ -21,7 +21,7 @@ body{font-family:var(--f-body);color:#1d2433}
 .cover .start{position:absolute;left:0;right:0;bottom:16px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .cover .tag{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px}
 .cover h1{position:relative;font-family:var(--f-display);font-weight:400;margin:10px 0 12px;line-height:.98;font-size:clamp(54px,14.5vw,104px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
-.logo span{display:block;background-clip:text;-webkit-background-clip:text;color:transparent;
+.logo span{display:block;padding:.12em .06em;margin:-.12em 0;background-clip:text;-webkit-background-clip:text;color:transparent;
   filter:drop-shadow(.035em 0 0 #1b1446) drop-shadow(-.035em 0 0 #1b1446) drop-shadow(0 .035em 0 #1b1446) drop-shadow(0 -.035em 0 #1b1446) drop-shadow(0 .09em 0 #6d28d9) drop-shadow(0 .14em .12em rgba(0,0,0,.45))}
 .logo .l1{font-size:.72em;letter-spacing:.04em;background-image:linear-gradient(180deg,#fff 30%,#d9ccff 70%,#a78bfa)}
 .logo .l2{font-size:1.18em;margin-top:-.02em;background-image:linear-gradient(180deg,#fff8c4 8%,#ffd34d 45%,#ff9a1f 75%,#ff6a3d);background-size:100% 100%}
@@ -54,15 +54,16 @@ body{font-family:var(--f-body);color:#1d2433}
 .panel.in .bb:nth-of-type(3){transition-delay:.7s}
 .panel.in .bb:nth-of-type(4){transition-delay:1.05s}
 .say,.think,.shout{background:#fff;color:#1d2433;border:max(2px,.45cqw) solid #1d2433;border-radius:1.6em;padding:.55em .9em;text-align:center}
-.say::after{content:"";position:absolute;bottom:-.75em;left:22%;width:1.1em;height:.9em;background:#fff;border:inherit;border-top:0;border-left:0;
+.say::after{content:"";position:absolute;bottom:-.75em;left:calc(var(--tl,22%) - .55em);width:1.1em;height:.9em;background:#fff;border:inherit;border-top:0;border-left:0;
   transform:skewX(-28deg);border-radius:0 0 .3em 0}
-.say.tr::after{left:auto;right:22%;transform:skewX(28deg) scaleX(-1)}
+.say.tr::after{transform:skewX(28deg) scaleX(-1)}
 .say.up::after{bottom:auto;top:-.75em;transform:skewX(-28deg) scaleY(-1)}
 .say.up.tr::after{transform:skewX(28deg) scale(-1,-1)}
 .think{border-style:dashed;border-radius:2em}
 .think::before,.think::after{content:"";position:absolute;background:#fff;border:max(2px,.4cqw) solid #1d2433;border-radius:50%}
-.think::before{width:.75em;height:.75em;bottom:-1.05em;left:20%}
-.think::after{width:.45em;height:.45em;bottom:-1.7em;left:15%}
+.think::before{width:.75em;height:.75em;bottom:-1.05em;left:calc(var(--tl,20%) - .37em)}
+.think::after{width:.45em;height:.45em;bottom:-1.7em;left:calc(var(--tl2,15%) - .22em)}
+.think.up::before{bottom:auto;top:-1.05em}.think.up::after{bottom:auto;top:-1.7em}
 .shout{background:#fff8c9;border-radius:.4em;font-size:max(13px,3.5cqw);transform-origin:center;
   box-shadow:.25em .25em 0 #1d2433}
 .panel.in .shout{transform:rotate(-2deg)}
@@ -143,11 +144,19 @@ WEBTOON.panels.forEach((p, i) => {
       if (!b.me && !b.from && b.t.startsWith('⚠')) cls += ' alert';
       if (b.from) body = `<b>${esc(b.from)}</b>` + body;
     }
-    if (b.type === 'say' && b.x > 50) cls += ' tr';
     // 아래쪽 말풍선(y≥60)은 컷 밑단 기준으로 붙여서 넘치지 않게 하고, 꼬리를 위로 돌린다.
     const pos = b.y >= 60 ? `bottom:${Math.max(3, 100 - b.y - 12)}%` : `top:${b.y}%`;
-    if (b.y >= 60 && b.type === 'say') cls += ' up';
-    return `<div class="${cls}" style="left:${b.x}%;${pos};width:${b.type === "sfx" ? b.w : Math.min(Math.max(b.w, 30), 98 - b.x)}%">${body}</div>`;
+    const w = b.type === "sfx" ? b.w : Math.min(Math.max(b.w, 30), 98 - b.x);
+    // 꼬리: tx = 말하는 인물의 가로 위치(컷 기준 %), td = "up"(인물이 위) / "down"(인물이 아래)
+    let tail = "";
+    if (b.type === "say" || b.type === "think") {
+      const tl = b.tx == null ? (b.x > 50 ? 78 : 22) : Math.max(12, Math.min(88, (b.tx - b.x) / w * 100));
+      const dir = b.td || (b.y >= 60 ? "up" : "down");
+      if (b.type === "say" && tl > 50) cls += " tr";
+      if (dir === "up") cls += " up";
+      tail = `;--tl:${tl}%;--tl2:${tl + (tl > 50 ? 5 : -5)}%`;
+    }
+    return `<div class="${cls}" style="left:${b.x}%;${pos};width:${w}%${tail}">${body}</div>`;
   }).join('');
   strip.insertAdjacentHTML('beforeend',
     `<figure class="panel" id="c${no}" style="margin-left:0;margin-right:0">` +
