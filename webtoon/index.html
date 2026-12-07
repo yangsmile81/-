@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>웹툰 · 30만 원의 유혹 — 안심쇼핑 탐정단</title>
+<title>안심쇼핑 탐정단 제1화 · 30만 원의 유혹</title>
 <style>
 @font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Bd.ttf) format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Eb.ttf) format('truetype');font-weight:800 900;font-display:swap}
@@ -19,10 +19,21 @@ body{font-family:var(--f-body);color:#1d2433}
 .cover{position:relative;padding:7% 24px 0;text-align:center;color:#fff;overflow:hidden;aspect-ratio:2/3;
   background:linear-gradient(180deg,rgba(20,18,60,.55),rgba(20,18,60,0) 38%),url(panels/cover.jpg) center/cover,linear-gradient(160deg,#2a2f6b,#5b3c8f 55%,#f08a24)}
 .cover .start{position:absolute;left:0;right:0;bottom:16px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.cover h1{-webkit-text-stroke:2px #241b52;paint-order:stroke fill}
 .cover .tag{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px}
-.cover h1{font-family:var(--f-display);font-weight:400;font-size:clamp(38px,9vw,64px);margin:16px 0 6px;line-height:1.1;text-shadow:0 4px 0 rgba(0,0,0,.25)}
-.cover h1 em{font-style:normal;color:#ffd34d}
+.cover h1{position:relative;font-family:var(--f-display);font-weight:400;margin:10px 0 12px;line-height:.98;font-size:clamp(54px,14.5vw,104px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
+.logo span{display:block;background-clip:text;-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(.035em 0 0 #1b1446) drop-shadow(-.035em 0 0 #1b1446) drop-shadow(0 .035em 0 #1b1446) drop-shadow(0 -.035em 0 #1b1446) drop-shadow(0 .09em 0 #6d28d9) drop-shadow(0 .14em .12em rgba(0,0,0,.45))}
+.logo .l1{font-size:.72em;letter-spacing:.04em;background-image:linear-gradient(180deg,#fff 30%,#d9ccff 70%,#a78bfa)}
+.logo .l2{font-size:1.18em;margin-top:-.02em;background-image:linear-gradient(180deg,#fff8c4 8%,#ffd34d 45%,#ff9a1f 75%,#ff6a3d);background-size:100% 100%}
+.logo::before,.logo::after{content:"✦";position:absolute;color:#fff6b0;font-family:var(--f-body);text-shadow:0 0 12px #ffd34d,0 0 24px #ff9a1f;animation:twinkle 1.6s ease-in-out infinite}
+.logo::before{font-size:.42em;left:8%;top:38%}
+.logo::after{font-size:.3em;right:9%;top:2%;animation-delay:.8s}
+.cover h1 + .ep{animation:epIn .9s .25s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes logoIn{from{opacity:0;transform:rotate(-4deg) scale(.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes epIn{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.cover .ep{display:inline-flex;align-items:center;gap:.5em;font-family:var(--f-display);font-size:clamp(20px,5vw,34px);background:rgba(20,16,56,.72);border:2px solid #ffd34d;border-radius:99px;padding:.25em .9em .25em .35em;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cover .ep b{font-weight:400;font-size:.62em;background:#f08a24;color:#fff;border-radius:99px;padding:.3em .7em}
 .cover p{margin:0;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 2px #000}
 .cover .start{margin-top:18px;font-weight:800;font-size:14px;opacity:.85;animation:bob 1.4s ease-in-out infinite}
 
@@ -93,8 +104,9 @@ body{font-family:var(--f-body);color:#1d2433}
 <body>
 <div class="wrap">
   <header class="cover">
-    <span class="tag">안심쇼핑 탐정단 웹툰 · 중고거래 사기 편</span>
-    <h1>30만 원의<br><em>유혹</em></h1>
+    <span class="tag">온라인 쇼핑 사기 수사 웹툰</span>
+    <h1 class="logo"><span class="l1">안심쇼핑</span><span class="l2">탐정단</span></h1>
+    <div class="ep"><b>제1화</b>30만 원의 유혹</div>
     <p>품절된 게임기를 반값에 판다는 글이 올라왔다!</p>
     <div class="start">▼ 아래로 내려서 보기</div>
   </header>
