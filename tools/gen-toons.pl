@@ -48,6 +48,7 @@ for my $e (@EP) {
   # 캐릭터별 말풍선 색 (공듀 연보라, 호위조사관 남색 계열)
   $t =~ s{</style>}{.who-gongdu.say,.who-gongdu.shout,.who-gongdu.think{background:#f6eeff}.who-gongdu.say::after{background:#f6eeff}
 .who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
+.who-hero.say,.who-hero.shout,.who-hero.think{background:#fff6dc}.who-hero.say::after{background:#fff6dc}
 </style>};
   mkdir "webtoon-$id" unless -d "webtoon-$id";
   mkdir "webtoon-$id/panels" unless -d "webtoon-$id/panels";
