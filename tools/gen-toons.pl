@@ -1,0 +1,55 @@
+#!/usr/bin/perl
+# 웹툰 「공듀와 호위조사관」 분야별 회차 페이지 만들기
+#   webtoon/index.html(안심쇼핑 탐정단)의 화면·말풍선 엔진을 그대로 쓰고, 글자만 바꿔 webtoon-<분야>/index.html 생성
+#   대본은 webtoon-<분야>/script.js (WEBTOON 객체), 그림은 webtoon-<분야>/panels/cover.jpg, p01.jpg ~
+#   실행: github 폴더에서  perl tools/gen-toons.pl
+use strict; use warnings; use utf8;
+binmode STDOUT, ':utf8';
+sub slurp { my $f = shift; open my $h, '<:utf8', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
+sub spit  { my ($f, $s) = @_; open my $h, '>:utf8', $f or die "$f: $!"; print $h $s; close $h; print "wrote $f\n" }
+
+my @EP = (
+ { id=>'multilevel',  nm=>'다단계 판매', no=>1, ep=>'부자 되는 지름길?',   tag=>'다단계 판매 웹툰',
+   p=>'친구가 내민 화장품 세트, 정말 사야만 판매원이 될 수 있을까?', c=>['#4c1d95','#8b5cf6'] },
+ { id=>'franchise',   nm=>'가맹사업',   no=>2, ep=>'오늘만 할인되는 계약', tag=>'가맹사업 웹툰',
+   p=>'꿈에 그리던 치킨집, 오늘 계약해야만 할인이라는데…?', c=>['#9a3412','#f97316'] },
+ { id=>'advertising', nm=>'표시광고',   no=>3, ep=>'인생템의 비밀',       tag=>'표시광고 웹툰',
+   p=>'"내 돈 내산 인생템!" 그 후기, 정말 광고가 아니었을까?', c=>['#9f1239','#f43f5e'] },
+ { id=>'subcontract', nm=>'하도급',     no=>4, ep=>'계약서는 나중에?',    tag=>'하도급 웹툰',
+   p=>'큰 주문을 받은 공듀 공방, 계약서 없이 일부터 시작했는데…', c=>['#115e59','#14b8a6'] },
+ { id=>'darkpattern', nm=>'다크패턴',   no=>5, ep=>'무료 체험의 함정',    tag=>'다크패턴 웹툰',
+   p=>'첫 달 무료라더니, 한 달 뒤 날아온 결제 알림!', c=>['#3730a3','#8b5cf6'] },
+ { id=>'installment', nm=>'할부거래',   no=>6, ep=>'할부의 유혹',         tag=>'할부거래 웹툰',
+   p=>'"한 달에 커피 몇 잔 값!" 12개월 할부로 산 안마의자, 되돌릴 수 있을까?', c=>['#854d0e','#eab308'] },
+);
+
+my $tpl = slurp('webtoon/index.html');
+for my $e (@EP) {
+  my $t = $tpl; my $id = $e->{id}; my ($c1, $c2) = @{ $e->{c} };
+  $t =~ s{<title>.*?</title>}{<title>공듀와 호위조사관 · $e->{nm} 편 — $e->{ep}</title>}s;
+  $t =~ s{href="\.\./ecommerce/webtoons\.html"}{href="../$id/webtoons.html"};
+  $t =~ s{linear-gradient\(160deg,#2a2f6b,#5b3c8f 55%,#f08a24\)}{linear-gradient(160deg,$c1,$c2)};
+  $t =~ s{<span class="tag">.*?</span>}{<span class="tag">$e->{tag}</span>};
+  $t =~ s{<h1 class="logo">.*?</h1>}{<h1 class="logo"><span class="l1">공듀와</span><span class="l2">호위조사관</span></h1>}s;
+  $t =~ s{<div class="ep"><b>.*?</b>.*?</div>}{<div class="ep"><b>$e->{nm} 편</b>$e->{ep}</div>};
+  $t =~ s{(<div class="ep">.*?</div>\s*)<p>.*?</p>}{$1<p>$e->{p}</p>}s;
+  $t =~ s{<h2>중고거래 안전 수칙 3</h2>}{<h2>$e->{nm} 핵심 수칙 3</h2>};
+  $t =~ s{<p class="lead">.*?</p>}{<p class="lead">공듀처럼 당황하지 않도록, 이것만 기억해요!</p>};
+  $t =~ s{<div class="calls">.*?</div>}{<div class="calls">
+      <a href="tel:1372"><b>1372</b><span>소비자상담센터</span></a>
+      <a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정위</b><span>누리집 신고·정보공개 ↗</span></a>
+    </div>}s;
+  $t =~ s{<div class="btns">.*?</div>}{<div class="btns">
+      <a class="btn alt" href="../$id/games.html">게임으로 연습하기 ▶</a>
+      <a class="btn" href="../$id/">$e->{nm} 처음으로</a>
+    </div>}s;
+  $t =~ s{<p class="credit">.*?</p>}{<p class="credit">그림: ChatGPT 이미지 생성 · 대본·편집: 공정위 에듀 공듀 · 법 내용은 공정위 누리집·법령 원문 기준</p>};
+  $t =~ s{const PARTS = \{.*?\};}{const PARTS = WEBTOON.parts || {};}s or die "parts $id";
+  # 캐릭터별 말풍선 색 (공듀 연보라, 호위조사관 남색 계열)
+  $t =~ s{</style>}{.who-gongdu.say,.who-gongdu.shout,.who-gongdu.think{background:#f6eeff}.who-gongdu.say::after{background:#f6eeff}
+.who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
+</style>};
+  mkdir "webtoon-$id" unless -d "webtoon-$id";
+  mkdir "webtoon-$id/panels" unless -d "webtoon-$id/panels";
+  spit("webtoon-$id/index.html", $t);
+}

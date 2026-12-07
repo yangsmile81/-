@@ -3,167 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#312e81">
-<title>공듀 — 다크패턴 교육</title>
+<meta name="theme-color" content="#08060f">
+<title>EP.06 무료 체험의 함정 — 공듀와 호위조사관 · 다크패턴</title>
 <style>
 @font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-:root{--c1:#312e81;--c2:#6366f1}
-body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;color:#1d2433;padding:22px 16px 50px;word-break:keep-all;overflow-x:hidden;
-  background:radial-gradient(ellipse at 80% 10%,color-mix(in srgb,var(--c2) 55%,transparent),transparent 50%),linear-gradient(160deg,#121a3e,var(--c1) 55%,#0d1430);background-attachment:fixed}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;background-image:radial-gradient(circle,rgba(255,255,255,.55) 1px,transparent 1.6px);background-size:46px 46px}
-.wrap{max-width:1040px;margin:0 auto}
-.home{display:inline-block;color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 16px}
-.home:hover{background:rgba(255,255,255,.24)}
-.hero{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:10px 0 30px;text-align:center}
-.hero .ttl{grid-column:2;padding:0 6px 8px;position:relative;z-index:2}
-.tag{display:inline-block;color:#fff;font-size:13px;letter-spacing:1px;background:linear-gradient(90deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 16px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.logo{position:relative;font-family:'Yangjin',sans-serif;font-weight:400;margin:14px 0 16px;line-height:.98;font-size:clamp(52px,9vw,100px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
-.logo span{display:block;padding:.12em .06em;margin:-.12em 0;background-clip:text;-webkit-background-clip:text;color:transparent;
-  filter:drop-shadow(.035em 0 0 #0b1236) drop-shadow(-.035em 0 0 #0b1236) drop-shadow(0 .035em 0 #0b1236) drop-shadow(0 -.035em 0 #0b1236) drop-shadow(0 .09em 0 var(--c1)) drop-shadow(0 .14em .12em rgba(0,0,0,.45))}
-.logo .l1{font-size:.5em;letter-spacing:.06em;background-image:linear-gradient(180deg,#fff 35%,#dbe4f5)}
-.logo .l2{font-size:1em;margin-top:.02em;background-image:linear-gradient(180deg,#fff8c4 8%,#ffd34d 45%,#ff9a1f 75%,#ff6a3d)}
-.slogan{display:inline-block;font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(17px,2.6vw,24px);background:rgba(10,16,48,.72);border:2px solid #ffd34d;border-radius:99px;padding:.35em 1.1em;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:epIn .9s .25s cubic-bezier(.3,1.5,.5,1) both}
-.slogan em{font-style:normal;color:#ffd34d}
-.desc{color:#e5ebf7;font-size:15px;margin:12px 0 8px;line-height:1.6;font-family:"Malgun Gothic",sans-serif}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.chips span{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
-.photo{justify-self:end;position:relative;width:clamp(150px,21vw,230px);aspect-ratio:4/5;margin:0 6px 14px 0;border-radius:22px;border:6px solid #fff;background:#f3eefb center 15%/cover no-repeat;box-shadow:0 12px 0 rgba(0,0,0,.25),0 0 0 3px #ffd34d;transform:rotate(-4deg);animation:bob 3.4s ease-in-out infinite}
-.photo span{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%) rotate(3deg);background:#f0609a;color:#fff;font-size:14px;border-radius:99px;padding:6px 14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.emb{justify-self:start;position:relative;width:clamp(120px,18vw,200px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,9vw,100px);
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),transparent 55%),linear-gradient(135deg,var(--c2),var(--c1));border:5px solid #ffd34d;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 40px color-mix(in srgb,var(--c2) 60%,transparent);margin-bottom:16px;animation:bob 3.6s ease-in-out infinite reverse}
-.emb::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px dashed rgba(255,211,77,.55);animation:spin 18s linear infinite}
-.emb small{position:absolute;bottom:-14px;background:#ffd34d;color:#3a2150;font-size:13px;border-radius:99px;padding:5px 12px;white-space:nowrap}
-.emb img{position:absolute;right:-30%;bottom:-12%;width:62%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.bubble{position:absolute;left:0;top:4px;background:#fff;color:#1F3864;border-radius:16px;padding:8px 13px;font-size:clamp(12px,1.4vw,15px);box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap;z-index:4}
-.bubble::after{content:"";position:absolute;bottom:-8px;right:34px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
-@keyframes logoIn{from{opacity:0;transform:rotate(-4deg) scale(.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
-@keyframes epIn{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes bob{50%{translate:0 -10px}}
-@keyframes spin{to{transform:rotate(360deg)}}
-.sec-title{display:flex;align-items:center;gap:12px;color:#fff;font-family:'Yangjin',sans-serif;font-size:22px;margin:0 0 14px}
-.sec-title::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(255,211,77,.8),transparent)}
-.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
-.cat{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
+:root{--c1:#312e81;--c2:#6366f1;--gold:#e9c47c}
+html{background:#08060f}
+body{margin:0;min-height:100vh;font-family:"Malgun Gothic",sans-serif;color:#efeaf8;word-break:keep-all;overflow-x:hidden;background:#08060f}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,4vw,48px);background:rgba(8,6,15,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.bar .brand{font-family:'Yangjin',sans-serif;font-size:18px;color:#fff;text-decoration:none;white-space:nowrap}
+.bar .brand em{font-style:normal;color:var(--gold)}
+.bar .call{margin-left:auto;text-decoration:none;font-size:13px;border:1px solid rgba(233,196,124,.6);color:var(--gold);border-radius:99px;padding:6px 13px;white-space:nowrap}
+.hero{position:relative;min-height:min(82vh,760px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-2;background:url(../world/art/poster_darkpattern.jpg) right 25%/auto 125% no-repeat;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{to{background-position:right 10%}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08060f 30%,rgba(8,6,15,.75) 50%,rgba(8,6,15,.05) 78%),linear-gradient(0deg,#08060f 2%,rgba(8,6,15,0) 35%)}
+.hero .copy{padding:60px clamp(18px,5vw,72px) 54px;max-width:720px}
+.ep{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.16em;color:var(--gold)}
+.ep i{font-style:normal;letter-spacing:0;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px;padding:3px 11px;font-size:12px}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;font-size:clamp(44px,7vw,92px);line-height:1.05;margin:14px 0 10px;background:linear-gradient(180deg,#fff 35%,#e5d9ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
+.starring{font-family:'MaruBuri',serif;font-size:clamp(17px,1.9vw,22px);color:#fff;margin:0 0 14px}
+.starring b{color:var(--gold)}
+.starring span{display:block;color:#b9b0cc;font-size:.72em;margin-top:4px;font-family:"Malgun Gothic",sans-serif}
+.logline{font-size:16px;line-height:1.8;color:#ddd5ee;margin:0 0 14px;max-width:560px}
+.quote{font-family:'MaruBuri',serif;font-size:18px;color:#fff;border-left:3px solid var(--gold);padding-left:14px;margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:12.5px;color:#e8e1f6;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:5px 11px}
+.meta .aud{border-color:rgba(233,196,124,.5);color:var(--gold)}
+.lesson{max-width:1180px;margin:0 auto;padding:10px clamp(18px,5vw,72px) 0}
+.lesson .sl{font-family:'Yangjin',sans-serif;font-size:clamp(20px,2.6vw,28px);color:#fff;margin:0 0 6px}
+.lesson .sl em{font-style:normal;color:var(--gold)}
+.lesson p{margin:0;color:#b9b0cc;line-height:1.7}
+.sec-title{display:flex;align-items:center;gap:12px;font-family:'MaruBuri',serif;color:#fff;font-size:26px;margin:44px 0 18px}
+.sec-title small{font-family:"Malgun Gothic",sans-serif;font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,196,124,.6),transparent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,5vw,72px) 30px}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cat{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;background:#130f1e;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s}
 .cat.big{grid-column:span 3}
 .cat.c-dict,.cat.c-faq{grid-column:span 3}
-.cat:hover{transform:translateY(-5px);box-shadow:0 15px 0 rgba(0,0,0,.25)}
-.thumb{height:170px;position:relative;overflow:hidden}
-.cat.big .thumb{height:210px}
-.temo{position:absolute;left:18px;bottom:6px;font-size:84px;line-height:1;opacity:.9;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.tgd{position:absolute;right:10px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:transform .2s}
-.cat:hover .tgd{transform:translateY(-6px)}
-.badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:6px 13px;font-size:13px}
-.badge.soon{background:#fff;color:#1F3864}
-.cbody{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
-.cat h2{margin:0 0 6px;color:#1F3864;font-size:24px}
-.cat p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif;flex:1}
-.go{display:block;text-align:center;color:#fff;border-radius:14px;padding:12px 6px;font-size:16px}
-.cat.empty .go{opacity:.75}
-.others{margin:34px 0 0}
-.others nav{display:flex;flex-wrap:wrap;gap:8px}
-.others a{color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:8px 14px}
-.others a:hover{background:rgba(255,255,255,.24)}
-.others a.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
-.foot{margin:40px auto 0;padding:22px 16px 0;border-top:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:16px;color:#dbe4f5;text-align:left}
-.foot img{height:52px;width:auto;background:#fff;border-radius:10px;padding:6px 10px}
-.foot b{display:block;color:#fff;font-size:18px}
-.foot span{font-size:13px;opacity:.8}
-@media(max-width:820px){.cats{grid-template-columns:1fr 1fr}.cat,.cat.big{grid-column:span 1}.cat.c-news{grid-column:1/-1}}
+.cat:hover{transform:translateY(-5px);border-color:rgba(233,196,124,.5)}
+.thumb{height:150px;position:relative;overflow:hidden;background:#1a1428}
+.cat.big .thumb{height:200px}
+.thumb::before{content:"";position:absolute;inset:0;background:url(../world/art/poster_darkpattern.jpg) center var(--py,40%)/cover;opacity:.8;transition:transform .6s}
+.cat:hover .thumb::before{transform:scale(1.06)}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#130f1e 4%,rgba(19,15,30,.35) 60%,rgba(19,15,30,.1))}
+.thumb{border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--tg)) 1}
+.temo{position:absolute;left:16px;bottom:8px;z-index:2;font-size:64px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.badge{position:absolute;right:12px;top:12px;z-index:2;background:rgba(8,6,15,.7);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:12.5px}
+.badge.soon{color:#b9b0cc}
+.cbody{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}
+.cat h2{margin:0 0 6px;color:#fff;font-size:21px;font-family:'GmarketSans',sans-serif}
+.cat p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#b9b0cc;flex:1}
+.go{display:block;text-align:center;color:#1a1206;border-radius:8px;padding:11px 6px;font-size:15px;font-family:'GmarketSans',sans-serif;background:var(--gold)}
+.cat.empty .go{background:#3a3350;color:#b9b0cc}
+.eps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.eps a{display:flex;flex-direction:column;gap:2px;text-decoration:none;font-size:13px;color:#d8d0ea;background:#130f1e;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.eps a b{font-family:'MaruBuri',serif;color:var(--gold);font-size:12px}
+.eps a:hover{border-color:rgba(233,196,124,.5)}
+.eps a.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-color:transparent}
+.eps a.on b{color:#fff}
+.foot{margin:40px auto 0;padding:26px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;gap:16px;color:#9f95b8;text-align:left}
+.foot img{height:46px;width:auto;background:#fff;border-radius:8px;padding:6px 10px}
+.foot b{display:block;color:#efeaf8;font-size:16px}
+.foot span{font-size:13px}
+@media (prefers-reduced-motion:reduce){.hero .bg{animation:none}}
+@media(max-width:900px){.cats{grid-template-columns:1fr 1fr}.cat,.cat.big,.cat.c-dict,.cat.c-faq{grid-column:span 1}.cat.c-news{grid-column:1/-1}.eps{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){
-  .hero{grid-template-columns:1fr 1fr}
-  .hero .ttl{grid-column:1/-1;grid-row:1}
-  .photo{justify-self:center;width:130px;margin:10px 0 18px}.emb{justify-self:center;width:110px;font-size:56px}
-  .bubble{display:none}
+  .hero{min-height:640px}
+  .hero .bg{background-position:center 0;background-size:cover}
+  .hero::before{background:linear-gradient(0deg,#08060f 30%,rgba(8,6,15,.8) 55%,rgba(8,6,15,0) 85%)}
+  .hero .copy{padding:40px 18px 30px}
   .cats{grid-template-columns:1fr}.cat,.cat.big,.cat.c-news{grid-column:auto}
-  .thumb,.cat.big .thumb{height:160px}
+  .eps{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
 <body>
+<nav class="bar"><a class="brand" href="../">공듀<em>와</em> 호위조사관</a><a class="call" href="tel:1372">📞 1372 신문고</a></nav>
+<header class="hero">
+  <div class="bg" role="img" aria-label="서진, 공듀, 호위조사관 윤결"></div>
+  <div class="copy">
+    <span class="ep">EP.06 <i>🕳️ 다크패턴 · 전자상거래법</i></span>
+    <h1>무료 체험의 함정</h1>
+    <p class="starring">주연 <b>서진</b> × 공듀 × 윤결<span>서진 31세 · 사역원 역관 · 어느새 구독 일곱 개</span></p>
+    <p class="logline">무료 체험이 끝나자 날아온 결제 알림. 공듀가 서진의 손을 잡고 구독 미로를 빠져나온다.</p>
+    <p class="quote">“다음, 다음, 확인… 어라?”</p>
+    <div class="meta"><span class="aud">🎯 이 에피소드를 꼭 봐야 할 사람 · 30대 바쁜 직장인 (구독 서비스 이용자)</span><span>#숨은갱신</span><span>#순차공개가격</span><span>#사전선택</span><span>#취소방해</span></div>
+  </div>
+</header>
+<section class="lesson">
+  <p class="sl">눈속임 설계, <em>클릭 전에</em> 멈춰!</p>
+  <p>숨은 갱신, 순차공개 가격, 취소 방해처럼 소비자를 속이는 온라인 설계를 알아봐요.</p>
+</section>
 <div class="wrap">
-  <a class="home" href="../">🏠 공듀 홈 · 공정거래 교육 7개 분야</a>
-  <header class="hero">
-    <span class="bubble">그 버튼, 누르기 전에 잠깐!</span>
-    <div class="photo" style="background-image:url(../common/gongdu/r_02.jpg)" role="img" aria-label="공듀"><span>👑 소비공듀</span></div>
-    <div class="ttl">
-      <span class="tag">🕳️ 전자상거래법 · 공듀의 공정거래 교실</span>
-      <h1 class="logo"><span class="l1">공듀와 함께 배우는</span><span class="l2">다크패턴</span></h1>
-      <div class="slogan">눈속임 설계, <em>클릭 전에</em> 멈춰!</div>
-      <p class="desc">숨은 갱신, 순차공개 가격, 취소 방해처럼 소비자를 속이는 온라인 설계를 알아봐요.</p>
-      <div class="chips"><span>#숨은갱신</span><span>#순차공개가격</span><span>#사전선택</span><span>#취소방해</span></div>
-    </div>
-    <div class="emb">🕳️<small>전자상거래법</small><img src="../common/gongdu/c_02.png" alt=""></div>
-  </header>
-
-  <h2 class="sec-title">학습 자료 열기</h2>
+  <h2 class="sec-title">이번 화 보기 <small>CONTENTS</small></h2>
   <div class="cats">
-    <a class="cat c-game big empty" href="games.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#fdba74,#c2410c)"><span class="temo">🎮</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge soon">준비 중</span></div>
+    <a class="cat c-game big" href="games.html">
+      <div class="thumb" style="--tg:#fdba74,#c2410c"><span class="temo">🎮</span><span class="badge">1개</span></div>
       <div class="cbody">
         <h2>🎮 게임</h2>
         <p>다크패턴 상황을 게임과 체험 도구로 직접 겪어 보며 배워요.</p>
-        <span class="go" style="background:#9aa3b5">⏳ 준비 중이에요</span>
+        <span class="go">게임 하러 가기 →</span>
       </div>
     </a>
-    <a class="cat c-toon big empty" href="webtoons.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#c4b5fd,#5b21b6)"><span class="temo">📖</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge soon">준비 중</span></div>
+    <a class="cat c-toon big" href="webtoons.html">
+      <div class="thumb" style="--tg:#c4b5fd,#5b21b6"><span class="temo">📖</span><span class="badge">1화</span></div>
       <div class="cbody">
         <h2>📖 웹툰</h2>
         <p>실제 사례를 바탕으로 한 세로 스크롤 웹툰으로 공듀와 함께 따라가 봐요.</p>
-        <span class="go" style="background:#9aa3b5">⏳ 준비 중이에요</span>
+        <span class="go">웹툰 보러 가기 →</span>
       </div>
     </a>
     <a class="cat c-card" href="cardnews.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#5eead4,#0f766e)"><span class="temo">🗂️</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge">1개</span></div>
+      <div class="thumb" style="--tg:#5eead4,#0f766e"><span class="temo">🗂️</span><span class="badge">1개</span></div>
       <div class="cbody">
         <h2>🗂️ 카드뉴스</h2>
         <p>꼭 알아야 할 내용만 뽑아 한 장씩 넘겨 보는 카드로 정리했어요.</p>
-        <span class="go" style="background:#1d9a8a">카드뉴스 보기 →</span>
+        <span class="go">카드뉴스 보기 →</span>
       </div>
     </a>
     <a class="cat c-video" href="videos.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#fb7185,#9f1239)"><span class="temo">🎬</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge">4개</span></div>
+      <div class="thumb" style="--tg:#fb7185,#9f1239"><span class="temo">🎬</span><span class="badge">4개</span></div>
       <div class="cbody">
         <h2>🎬 동영상</h2>
         <p>공정거래위원회 공식 유튜브 「공정거래위원회 TV」의 교육·홍보 영상을 모았어요.</p>
-        <span class="go" style="background:#d43b5c">동영상 보기 →</span>
+        <span class="go">동영상 보기 →</span>
       </div>
     </a>
     <a class="cat c-news" href="news.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#60a5fa,#1e3a8a)"><span class="temo">📰</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge">6개</span></div>
+      <div class="thumb" style="--tg:#60a5fa,#1e3a8a"><span class="temo">📰</span><span class="badge">6개</span></div>
       <div class="cbody">
         <h2>📰 뉴스</h2>
         <p>방송 뉴스로 보도된 제재 사례와 피해 주의보, 제도 변화 소식을 모았어요.</p>
-        <span class="go" style="background:#1F3864">뉴스 보기 →</span>
+        <span class="go">뉴스 보기 →</span>
       </div>
     </a>
     <a class="cat c-dict" href="terms.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#67e8f9,#155e75)"><span class="temo">📚</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge">9개</span></div>
+      <div class="thumb" style="--tg:#67e8f9,#155e75"><span class="temo">📚</span><span class="badge">9개</span></div>
       <div class="cbody">
         <h2>📚 용어사전</h2>
         <p>다크패턴에서 자주 나오는 어려운 용어를 쉬운 말로 풀고, 공듀 한마디로 정리했어요.</p>
-        <span class="go" style="background:#0e7490">용어사전 보기 →</span>
+        <span class="go">용어사전 보기 →</span>
       </div>
     </a>
     <a class="cat c-faq" href="faq.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#f9a8d4,#9d174d)"><span class="temo">❓</span><img class="tgd" src="../common/gongdu/c_02.png" alt=""><span class="badge">8개</span></div>
+      <div class="thumb" style="--tg:#f9a8d4,#9d174d"><span class="temo">❓</span><span class="badge">8개</span></div>
       <div class="cbody">
         <h2>❓ 자주 묻는 질문</h2>
         <p>사람들이 실제로 많이 묻는 다크패턴 질문에 공정위·정부 누리집 자료로만 답했어요.</p>
-        <span class="go" style="background:#be185d">질문 보러 가기 →</span>
+        <span class="go">질문 보러 가기 →</span>
       </div>
     </a>
   </div>
-  <section class="others">
-    <h2 class="sec-title">다른 분야 보기</h2>
-    <nav><a href="../multilevel/">🔺 다단계 판매</a><a href="../franchise/">🏪 가맹사업</a><a href="../ecommerce/">🛒 전자상거래</a><a href="../advertising/">📢 표시광고</a><a href="../subcontract/">🏗️ 하도급</a><a class="on" href="../darkpattern/">🕳️ 다크패턴</a><a href="../installment/">💳 할부거래</a></nav>
-  </section>
+  <h2 class="sec-title">다른 에피소드 <small>EPISODES</small></h2>
+  <nav class="eps"><a href="../ecommerce/"><b>EP.01</b> 전자상거래</a><a href="../multilevel/"><b>EP.02</b> 다단계 판매</a><a href="../franchise/"><b>EP.03</b> 가맹사업</a><a href="../advertising/"><b>EP.04</b> 표시광고</a><a href="../subcontract/"><b>EP.05</b> 하도급</a><a class="on" href="../darkpattern/"><b>EP.06</b> 다크패턴</a><a href="../installment/"><b>EP.07</b> 할부거래</a></nav>
+</div>
   <footer class="foot">
     <img src="../common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
     <div><b>조사교육과</b><span>공정거래위원회 교육 · 공듀</span></div>
   </footer>
-</div>
 </body>
 </html>

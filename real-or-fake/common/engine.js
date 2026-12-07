@@ -1,6 +1,16 @@
 /* 게임 엔진 — PC·모바일 공통 (화면 배치만 각 HTML/CSS가 다름)
    body[data-mode="pc" | "mobile"] 로 버전을 구분합니다. */
 const MODE = document.body.dataset.mode || 'pc';
+/* 다른 분야 게임이 이 엔진을 함께 쓰도록 문구·경로를 바꿀 수 있게 함: data.js 에서 const GAME = { base:'../real-or-fake/', ... } */
+const G = Object.assign({
+  base: '',
+  okDanger: '정답! 사기를 정확히 잡아냈어요!', okSafe: '정답! 안전한 거래를 잘 구별했어요!',
+  badDanger: '앗, 이건 사기였어요! 빨간 표시를 확인해 봐요.', badSafe: '이건 안전한 경우였어요. 초록 표시를 봐요.',
+  stepLine: n => `안심쇼핑 5단계 중 <b>‘${n}’</b>를 기억하세요!`,
+  ranks: [[9, 'badge_gold', '안심쇼핑 마스터', '사기꾼도 도망갈 실력이에요! 주변 사람들에게도 오늘 배운 방법을 알려 주세요.'],
+          [6, 'badge_silver', '똑똑한 소비자', '잘했어요! 틀린 문제의 위험 신호를 한 번 더 확인하면 완벽해요.'],
+          [0, 'badge_bronze', '새내기 탐정', '괜찮아요, 지금부터 시작이에요! 아래 안심쇼핑 5단계를 꼭 기억해 주세요.']]
+}, typeof GAME === 'object' ? GAME : {});
 
 /* ============ asset loader: assets/<name>.webp → .png → placeholder ============ */
 const EXTS = ['webp','png'];
@@ -11,14 +21,14 @@ function assetEl(name, cls='', label='', round=false){
   let i = 0;
   img.onerror = () => {
     i++;
-    if (i < EXTS.length) { img.src = `assets/${name}.${EXTS[i]}`; return; }
+    if (i < EXTS.length) { img.src = `${G.base}assets/${name}.${EXTS[i]}`; return; }
     const ph = document.createElement('div');
     ph.className = 'ph' + (round ? ' round' : '') + (cls ? ' ' + cls : '');
     ph.textContent = label ? `${label}\n(${name})` : name;
     ph.style.whiteSpace = 'pre-line';
     img.replaceWith(ph);
   };
-  img.src = `assets/${name}.${EXTS[0]}`;
+  img.src = `${G.base}assets/${name}.${EXTS[0]}`;
   return img;
 }
 function fillAssets(root=document){
@@ -30,9 +40,9 @@ function fillAssets(root=document){
 function loadBg(el){
   const name = el.dataset.bg; let i = 0;
   const probe = new Image();
-  probe.onload = () => { el.style.backgroundImage = `url(assets/${name}.${EXTS[i]})`; };
-  probe.onerror = () => { i++; if (i < EXTS.length) probe.src = `assets/${name}.${EXTS[i]}`; };
-  probe.src = `assets/${name}.${EXTS[0]}`;
+  probe.onload = () => { el.style.backgroundImage = `url(${G.base}assets/${name}.${EXTS[i]})`; };
+  probe.onerror = () => { i++; if (i < EXTS.length) probe.src = `${G.base}assets/${name}.${EXTS[i]}`; };
+  probe.src = `${G.base}assets/${name}.${EXTS[0]}`;
 }
 document.querySelectorAll('[data-bg]').forEach(loadBg);
 fillAssets();
@@ -46,7 +56,7 @@ const SFX_FILES = {
 };
 const SFX_VOL = { click:.5, start:.6, question:.5, next:.45, correct:.7, wrong:.5, villainCaught:.7, villainLaugh:.6, tada:.6, cheer:.45, tryAgain:.6 };
 const sfxBank = {};
-for (const [k, f] of Object.entries(SFX_FILES)){ const a = new Audio(`sfx/${f}`); a.preload = 'auto'; sfxBank[k] = a; }
+for (const [k, f] of Object.entries(SFX_FILES)){ const a = new Audio(`${G.base}sfx/${f}`); a.preload = 'auto'; sfxBank[k] = a; }
 let muted = localStorage.getItem('sfxMuted') === '1';
 let sfxPending = [];
 function sfxCancel(){ sfxPending.forEach(clearTimeout); sfxPending = []; }
@@ -110,8 +120,8 @@ function pick(choice){
   buzz(ok ? 40 : [90, 60, 90]);
   if (isDanger) sfx(ok ? 'villainCaught' : 'villainLaugh', {delay: 550});
   setSlot('guideSlot', ok ? 'char_guide_happy' : 'char_guide_warning', '', ok ? '안내 캐릭터 (기쁨)' : '안내 캐릭터 (경고)');
-  $('bubble').textContent = ok ? (isDanger ? '정답! 사기를 정확히 잡아냈어요!' : '정답! 안전한 거래를 잘 구별했어요!')
-                               : (isDanger ? '앗, 이건 사기였어요! 빨간 표시를 확인해 봐요.' : '이건 안전한 경우였어요. 초록 표시를 봐요.');
+  $('bubble').textContent = ok ? (isDanger ? G.okDanger : G.okSafe)
+                               : (isDanger ? G.badDanger : G.badSafe);
   if (isDanger){
     const v = $('villainSlot'); v.innerHTML = '';
     const el = assetEl(ok ? 'char_villain_caught' : 'char_villain_default', 'villain', ok ? '사기꾼 (들킴)' : '사기꾼 (기본)');
@@ -125,7 +135,7 @@ function pick(choice){
   const st = STEPS[d.step];
   $('fbStep').innerHTML = '';
   $('fbStep').appendChild(assetEl(st.icon, '', st.name, true));
-  $('fbStep').insertAdjacentHTML('beforeend', `<span>안심쇼핑 5단계 중 <b>‘${st.name}’</b>를 기억하세요!</span>`);
+  $('fbStep').insertAdjacentHTML('beforeend', `<span>${G.stepLine(st.name)}</span>`);
   $('feedback').className = 'feedback on ' + (ok ? 'right' : 'wrong');
   $('feedback').scrollTop = 0;
   $('nextBtn').innerHTML = (idx === Q.length - 1 ? '결과 보기' : '다음 문제') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
@@ -139,9 +149,7 @@ function next(){
 function finish(){
   $('bar').style.width = '100%'; sfxCancel();
   let badge, name, msg;
-  if (score >= 9){ badge='badge_gold'; name='안심쇼핑 마스터'; msg='사기꾼도 도망갈 실력이에요! 주변 사람들에게도 오늘 배운 방법을 알려 주세요.'; }
-  else if (score >= 6){ badge='badge_silver'; name='똑똑한 소비자'; msg='잘했어요! 틀린 문제의 위험 신호를 한 번 더 확인하면 완벽해요.'; }
-  else { badge='badge_bronze'; name='새내기 탐정'; msg='괜찮아요, 지금부터 시작이에요! 아래 안심쇼핑 5단계를 꼭 기억해 주세요.'; }
+  [, badge, name, msg] = G.ranks.find(r => score >= r[0]);
   setSlot('badgeSlot', badge, 'badge', '결과 배지', true);
   $('rankName').textContent = name;
   $('finalScore').textContent = `${score} / ${Q.length}`;

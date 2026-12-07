@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공듀와 호위조사관 · 다단계 판매 편 — 부자 되는 지름길?</title>
+<style>
+@font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Bd.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Eb.ttf) format('truetype');font-weight:800 900;font-display:swap}
+@font-face{font-family:'Yangjin';src:url(../real-or-fake/fonts/Yangjin.ttf) format('truetype');font-display:swap}
+:root{--navy:#1F3864;--orange:#f08a24;--bad:#e5484d;--ok:#2fa868;
+  --f-body:'NanumSquareNeo',"Malgun Gothic",sans-serif;--f-display:'Yangjin','NanumSquareNeo',"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#2b2f3a}
+.backbtn{position:fixed;left:12px;top:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 12px;border-radius:99px;background:rgba(20,18,60,.82);color:#fff;text-decoration:none;font:800 15px/1 "NanumSquareNeo","Malgun Gothic",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.backbtn:hover{background:rgba(91,60,143,.95)}
+.backbtn b{font-size:20px;line-height:.8}
+body{font-family:var(--f-body);color:#1d2433}
+.wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh}
+
+/* 표지 */
+.cover{position:relative;padding:7% 24px 0;text-align:center;color:#fff;overflow:hidden;aspect-ratio:2/3;
+  background:linear-gradient(180deg,rgba(20,18,60,.55),rgba(20,18,60,0) 38%),url(panels/cover.jpg) center/cover,linear-gradient(160deg,#4c1d95,#8b5cf6)}
+.cover .start{position:absolute;left:0;right:0;bottom:16px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.cover .tag{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px}
+.cover h1{position:relative;font-family:var(--f-display);font-weight:400;margin:10px 0 12px;line-height:.98;font-size:clamp(54px,14.5vw,104px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
+.logo span{display:block;padding:.12em .06em;margin:-.12em 0;background-clip:text;-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(.035em 0 0 #1b1446) drop-shadow(-.035em 0 0 #1b1446) drop-shadow(0 .035em 0 #1b1446) drop-shadow(0 -.035em 0 #1b1446) drop-shadow(0 .09em 0 #6d28d9) drop-shadow(0 .14em .12em rgba(0,0,0,.45))}
+.logo .l1{font-size:.72em;letter-spacing:.04em;background-image:linear-gradient(180deg,#fff 30%,#d9ccff 70%,#a78bfa)}
+.logo .l2{font-size:1.18em;margin-top:-.02em;background-image:linear-gradient(180deg,#fff8c4 8%,#ffd34d 45%,#ff9a1f 75%,#ff6a3d);background-size:100% 100%}
+.logo::before,.logo::after{content:"✦";position:absolute;color:#fff6b0;font-family:var(--f-body);text-shadow:0 0 12px #ffd34d,0 0 24px #ff9a1f;animation:twinkle 1.6s ease-in-out infinite}
+.logo::before{font-size:.42em;left:8%;top:38%}
+.logo::after{font-size:.3em;right:9%;top:2%;animation-delay:.8s}
+.cover h1 + .ep{animation:epIn .9s .25s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes logoIn{from{opacity:0;transform:rotate(-4deg) scale(.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes epIn{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.cover .ep{display:inline-flex;align-items:center;gap:.5em;font-family:var(--f-display);font-size:clamp(20px,5vw,34px);background:rgba(20,16,56,.72);border:2px solid #ffd34d;border-radius:99px;padding:.25em .9em .25em .35em;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cover .ep b{font-weight:400;font-size:.62em;background:#f08a24;color:#fff;border-radius:99px;padding:.3em .7em}
+.cover p{margin:0;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 2px #000}
+.cover .start{margin-top:18px;font-weight:800;font-size:14px;opacity:.85;animation:bob 1.4s ease-in-out infinite}
+
+/* 컷 */
+.strip{padding:28px 0 10px}
+.panel{position:relative;container-type:inline-size;margin:0 0 28px;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.panel.in{opacity:1;transform:none}
+.panel img.art{display:block;width:100%;height:auto}
+.panel .ph{aspect-ratio:3/2;background:repeating-linear-gradient(45deg,#f3f5f9 0 14px,#e9edf4 14px 28px);display:flex;align-items:center;justify-content:center;color:#8a92a3;font-weight:800;font-size:5cqw}
+.part{font-family:var(--f-display);color:var(--navy);text-align:center;font-size:22px;margin:18px 0 22px;letter-spacing:1px}
+.part small{display:block;font-family:var(--f-body);font-weight:800;font-size:12px;color:var(--orange);letter-spacing:3px;margin-bottom:4px}
+
+/* 말풍선 */
+.bb{position:absolute;font-weight:800;line-height:1.38;letter-spacing:-.02em;font-size:max(12px,3.05cqw);word-break:keep-all;white-space:pre-line;
+  opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.panel.in .bb{opacity:1;transform:none}
+.panel.in .bb:nth-of-type(2){transition-delay:.35s}
+.panel.in .bb:nth-of-type(3){transition-delay:.7s}
+.panel.in .bb:nth-of-type(4){transition-delay:1.05s}
+.say,.think,.shout{background:#fff;color:#1d2433;border:max(2px,.45cqw) solid #1d2433;border-radius:1.6em;padding:.55em .9em;text-align:center}
+.say::after{content:"";position:absolute;bottom:-.75em;left:calc(var(--tl,22%) - .55em);width:1.1em;height:.9em;background:#fff;border:inherit;border-top:0;border-left:0;
+  transform:skewX(-28deg);border-radius:0 0 .3em 0}
+.say.tr::after{transform:skewX(28deg) scaleX(-1)}
+.say.up::after{bottom:auto;top:-.75em;transform:skewX(-28deg) scaleY(-1)}
+.say.up.tr::after{transform:skewX(28deg) scale(-1,-1)}
+.think{border-style:dashed;border-radius:2em}
+.think::before,.think::after{content:"";position:absolute;background:#fff;border:max(2px,.4cqw) solid #1d2433;border-radius:50%}
+.think::before{width:.75em;height:.75em;bottom:-1.05em;left:calc(var(--tl,20%) - .37em)}
+.think::after{width:.45em;height:.45em;bottom:-1.7em;left:calc(var(--tl2,15%) - .22em)}
+.think.up::before{bottom:auto;top:-1.05em}.think.up::after{bottom:auto;top:-1.7em}
+.shout{background:#fff8c9;border-radius:.4em;font-size:max(13px,3.5cqw);transform-origin:center;
+  box-shadow:.25em .25em 0 #1d2433}
+.panel.in .shout{transform:rotate(-2deg)}
+.narr{background:var(--navy);color:#fff;border-radius:.3em;padding:.4em .75em;font-size:max(12px,3.1cqw);box-shadow:0 .2em 0 rgba(0,0,0,.2)}
+.sfx{font-family:var(--f-display);font-weight:400;font-size:max(22px,6cqw);color:#ffd34d;text-align:center;line-height:1;
+  -webkit-text-stroke:max(1.5px,.4cqw) #1d2433;paint-order:stroke fill;text-shadow:.06em .08em 0 #1d2433}
+.panel.in .sfx{transform:rotate(-8deg)}
+.chat{border-radius:1em;padding:.55em .85em;font-size:max(11.5px,2.9cqw);font-weight:700;background:#fff;color:#1d2433;
+  box-shadow:0 .3em .9em rgba(0,0,0,.25);border:1.5px solid #dfe4ee}
+.chat b{display:block;font-size:.78em;color:#8a92a3;margin-bottom:.15em}
+.chat.me{background:#ffe08a;border-color:#f3cc5c}
+.chat.alert{background:#fff1f1;border:max(2px,.45cqw) solid var(--bad);color:var(--bad);font-size:max(14px,4.2cqw);font-weight:800;text-align:center}
+.who-cat.say,.who-cat.shout{background:#efe6ff}
+.who-cat.say::after{background:#efe6ff}
+.who-ansim.say{background:#eaf7ff}.who-ansim.say::after{background:#eaf7ff}
+.who-boogi.say{background:#fff3e6}.who-boogi.say::after{background:#fff3e6}
+
+/* 마무리 */
+.end{padding:34px 22px 40px;background:#f4f6fb;text-align:center}
+.end h2{font-family:var(--f-display);font-weight:400;color:var(--navy);font-size:28px;margin:0 0 6px}
+.end .lead{font-weight:700;color:#4a5163;margin:0 0 20px}
+.rules{display:grid;gap:12px;text-align:left;list-style:none;padding:0;margin:0 0 24px}
+.rules li{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:14px 16px;border:2px solid #bfe5cf}
+.rules .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;font:800 18px/35px var(--f-body);text-align:center}
+.rules b{display:block;font-size:17px;color:var(--navy)}
+.rules span{display:block;font-weight:700;color:#4a5163;margin-top:3px;line-height:1.5}
+.calls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.calls a{flex:1;min-width:140px;text-decoration:none;background:#fff;border-radius:14px;padding:12px;border:2px solid #d6dcea;color:var(--navy)}
+.calls a b{display:block;font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--bad)}
+.calls a span{font-weight:700;font-size:13px;color:#4a5163}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:99px;padding:13px 22px;background:var(--navy);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn.alt{background:var(--orange)}
+.credit{font-size:12px;color:#8a92a3;margin-top:22px;font-weight:700}
+@keyframes bob{50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.panel,.bb{transition:none!important;opacity:1!important;transform:none!important}}
+.who-gongdu.say,.who-gongdu.shout,.who-gongdu.think{background:#f6eeff}.who-gongdu.say::after{background:#f6eeff}
+.who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
+</style>
+</head>
+<body>
+<a class="backbtn" href="../multilevel/webtoons.html" aria-label="웹툰 목록으로 돌아가기"><b>‹</b> 목록</a>
+<div class="wrap">
+  <header class="cover">
+    <span class="tag">다단계 판매 웹툰</span>
+    <h1 class="logo"><span class="l1">공듀와</span><span class="l2">호위조사관</span></h1>
+    <div class="ep"><b>다단계 판매 편</b>부자 되는 지름길?</div>
+    <p>친구가 내민 화장품 세트, 정말 사야만 판매원이 될 수 있을까?</p>
+    <div class="start">▼ 아래로 내려서 보기</div>
+  </header>
+  <main class="strip" id="strip"></main>
+  <section class="end">
+    <h2>다단계 판매 핵심 수칙 3</h2>
+    <p class="lead">공듀처럼 당황하지 않도록, 이것만 기억해요!</p>
+    <ol class="rules" id="rules"></ol>
+    <div class="calls">
+      <a href="tel:1372"><b>1372</b><span>소비자상담센터</span></a>
+      <a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정위</b><span>누리집 신고·정보공개 ↗</span></a>
+    </div>
+    <div class="btns">
+      <a class="btn alt" href="../multilevel/games.html">게임으로 연습하기 ▶</a>
+      <a class="btn" href="../multilevel/">다단계 판매 처음으로</a>
+    </div>
+    <p class="credit">그림: ChatGPT 이미지 생성 · 대본·편집: 공정위 에듀 공듀 · 법 내용은 공정위 누리집·법령 원문 기준</p>
+  </section>
+</div>
+<script src="script.js"></script>
+<script>
+const PARTS = WEBTOON.parts || {};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const strip = document.getElementById('strip');
+WEBTOON.panels.forEach((p, i) => {
+  if (PARTS[i]) { const [n, t] = PARTS[i].split(' · ');
+    strip.insertAdjacentHTML('beforeend', `<div class="part"><small>${n}</small>${t}</div>`); }
+  const no = String(i + 1).padStart(2, '0');
+  const bubbles = (p.b || []).map(b => {
+    let cls = 'bb ' + b.type + (b.who ? ' who-' + b.who : ''), body = esc(b.t);
+    if (b.type === 'chat') {
+      if (b.me) cls += ' me';
+      if (!b.me && !b.from && b.t.startsWith('⚠')) cls += ' alert';
+      if (b.from) body = `<b>${esc(b.from)}</b>` + body;
+    }
+    // 아래쪽 말풍선(y≥60)은 컷 밑단 기준으로 붙여서 넘치지 않게 하고, 꼬리를 위로 돌린다.
+    const pos = b.y >= 60 ? `bottom:${Math.max(3, 100 - b.y - 12)}%` : `top:${b.y}%`;
+    const w = b.type === "sfx" ? b.w : Math.min(Math.max(b.w, 30), 98 - b.x);
+    // 꼬리: tx = 말하는 인물의 가로 위치(컷 기준 %), td = "up"(인물이 위) / "down"(인물이 아래)
+    let tail = "";
+    if (b.type === "say" || b.type === "think") {
+      const tl = b.tx == null ? (b.x > 50 ? 78 : 22) : Math.max(12, Math.min(88, (b.tx - b.x) / w * 100));
+      const dir = b.td || (b.y >= 60 ? "up" : "down");
+      if (b.type === "say" && tl > 50) cls += " tr";
+      if (dir === "up") cls += " up";
+      tail = `;--tl:${tl}%;--tl2:${tl + (tl > 50 ? 5 : -5)}%`;
+    }
+    return `<div class="${cls}" style="left:${b.x}%;${pos};width:${w}%${tail}">${body}</div>`;
+  }).join('');
+  strip.insertAdjacentHTML('beforeend',
+    `<figure class="panel" id="c${no}" style="margin-left:0;margin-right:0">` +
+    `<img class="art" src="panels/p${no}.jpg" alt="${esc(p.scene)}" loading="lazy" ` +
+    `onerror="this.outerHTML='<div class=ph>컷 ${i + 1}</div>'">${bubbles}</figure>`);
+});
+document.getElementById('rules').innerHTML = WEBTOON.rules.map((r, i) =>
+  `<li><span class="no">${i + 1}</span><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div></li>`).join('');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+  {threshold: .35});
+document.querySelectorAll('.panel').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
