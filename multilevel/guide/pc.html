@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko" data-mode="pc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
+<meta name="description" content="다단계판매 소비자·판매원·사업자 교육 웹서비스 시제품(공정거래위원회 조사교육과)">
+<title>다단계 바로알기 (PC 웹)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --pri:#4F46E5; --pri-d:#3730A3; --pri-l:#EEF0FF;
+  --ink:#191F28; --ink2:#4E5968; --ink3:#626C7A; --line:#E9ECF1; --bg:#F4F5F8; --card:#fff;
+  --red:#E5484D; --red-l:#FDECEC; --grn:#12A150; --grn-l:#E6F7EE; --yel:#E8A100; --yel-l:#FFF5DB; --sky:#0B8BD9; --sky-l:#E6F4FD;
+  --fs:1;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px * var(--fs))}
+body{font-family:Pretendard,"Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);letter-spacing:-.02em;-webkit-font-smoothing:antialiased;line-height:1.55}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #8B85FF;outline-offset:2px;border-radius:6px}
+h1[tabindex="-1"]:focus,main:focus{outline:none}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:100;border-radius:0 0 8px 0}
+.skip:focus{left:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- frame ---------- */
+.app{min-height:100vh;background:var(--bg)}
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.3rem;letter-spacing:-.6px;white-space:nowrap}
+.logo .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6366F1,#4338CA);display:grid;place-items:center;color:#fff;font-size:1rem}
+.logo b{color:var(--pri)}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:9px 12px;color:var(--ink3);min-width:0}
+.search input{border:0;background:none;outline:none;width:100%;color:var(--ink)}
+.tbtn{font-size:.8rem;font-weight:700;color:var(--ink2);background:var(--bg);padding:7px 10px;border-radius:9px;white-space:nowrap}
+.tbtn[aria-pressed=true]{background:var(--pri-l);color:var(--pri-d)}
+.gnav{display:flex;gap:4px}
+.gnav a{padding:9px 13px;border-radius:10px;font-weight:700;color:var(--ink2);font-size:.95rem}
+.gnav a.on{background:var(--pri-l);color:var(--pri-d)}
+.gnav a{white-space:nowrap}
+.tabbar{display:none}
+@media (max-width:1100px){
+  [data-mode=pc] .top-in{flex-wrap:wrap}
+  [data-mode=pc] .gnav{order:5;width:100%;overflow-x:auto}
+  [data-mode=pc] .cols{grid-template-columns:minmax(0,1fr)}
+  [data-mode=pc] .goals{grid-template-columns:repeat(4,minmax(0,1fr))}
+  [data-mode=pc] .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  [data-mode=pc] .wrap{padding:16px 16px 48px}
+  [data-mode=pc] .g3,[data-mode=pc] .g2{grid-template-columns:minmax(0,1fr)}
+  [data-mode=pc] .search.pc{display:none}
+  [data-mode=pc] .hero{padding:22px 20px}[data-mode=pc] .hero h1{font-size:1.45rem}
+  [data-mode=pc] h1.pt{font-size:1.4rem}
+  [data-mode=pc] .goal{font-size:.74rem}
+}
+main{outline:none}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 24px 60px}
+.foot{border-top:1px solid var(--line);background:#fff;color:var(--ink3);font-size:.8rem;padding:18px 24px 26px;line-height:1.7}
+.foot .in{max-width:1120px;margin:0 auto}
+.foot a{text-decoration:underline}
+
+/* mobile mode */
+@media (min-width:480px){[data-mode=mobile] body{background:#DADDE5}}
+[data-mode=mobile] h2.st .more{display:none}
+[data-mode=mobile] main{overflow-x:hidden}
+[data-mode=mobile] .app{max-width:440px;margin:0 auto;box-shadow:0 0 40px rgba(0,0,0,.12);position:relative}
+[data-mode=mobile] .gnav,[data-mode=mobile] .search.pc{display:none}
+[data-mode=mobile] .wrap{padding:14px 16px 100px}
+[data-mode=mobile] .tabbar{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:700;color:var(--ink3);padding:4px 0}
+.tabbar a .i{font-size:1.25rem;line-height:1.2;filter:grayscale(1);opacity:.6}
+.tabbar a.on{color:var(--pri)}
+.tabbar a.on .i{filter:none;opacity:1}
+[data-mode=mobile] .foot{padding-bottom:96px}
+[data-mode=pc] .search.mo{display:none}
+[data-mode=mobile] .search.mo{margin:0 16px 10px}
+
+/* ---------- typography ---------- */
+h1.pt{font-size:1.9rem;font-weight:800;letter-spacing:-.8px;line-height:1.3;margin:4px 0 6px}
+[data-mode=mobile] h1.pt{font-size:1.35rem}
+.lead{color:var(--ink2);font-size:1rem;margin-bottom:18px}
+h2.st{font-size:1.2rem;font-weight:800;margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+[data-mode=mobile] h2.st{font-size:1.06rem;margin:22px 0 10px}
+h2.st .more{margin-left:auto;font-size:.82rem;color:var(--ink3);font-weight:600}
+.crumb{font-size:.82rem;color:var(--ink3);margin-bottom:4px}
+.crumb a{text-decoration:underline}
+.muted{color:var(--ink3)}
+.small{font-size:.82rem}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+[data-mode=mobile] .card{padding:16px;border-radius:16px}
+.card+.card{margin-top:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-mode=mobile] .g3,[data-mode=mobile] .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-mode=mobile] .g2.m1{grid-template-columns:minmax(0,1fr)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+[data-mode=mobile] .cols{grid-template-columns:minmax(0,1fr);gap:0}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--pri-l);color:var(--pri-d);white-space:nowrap}
+.chip.red{background:var(--red-l);color:#B4232A}.chip.grn{background:var(--grn-l);color:#0B7A3B}.chip.yel{background:var(--yel-l);color:#8A5A00}.chip.gray{background:var(--bg);color:var(--ink2)}.chip.sky{background:var(--sky-l);color:#06629A}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--pri);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px}
+.btn:hover{background:var(--pri-d)}
+.btn.sub{background:var(--pri-l);color:var(--pri-d)}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.full{width:100%}
+.btn.sm{padding:8px 12px;font-size:.85rem;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#4F46E5 0%,#3730A3 70%);color:#fff;border-radius:22px;padding:30px 32px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero h1{font-size:2rem;line-height:1.3;font-weight:800;letter-spacing:-1px;margin:6px 0 10px}
+.hero p{opacity:.88;max-width:560px}
+.hero .k{font-size:.82rem;font-weight:700;background:rgba(255,255,255,.16);display:inline-block;padding:4px 10px;border-radius:99px}
+.hero .row{margin-top:18px}
+.hero .btn{background:#fff;color:var(--pri-d)}
+.hero .btn.sub{background:rgba(255,255,255,.16);color:#fff}
+[data-mode=mobile] .hero{padding:22px 20px;border-radius:18px}
+[data-mode=mobile] .hero h1{font-size:1.4rem}
+
+/* goal shortcuts */
+.goals{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+[data-mode=mobile] .goals{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.goal{background:#fff;border-radius:16px;padding:14px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:.85rem;line-height:1.3;transition:transform .15s}
+.goal:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(79,70,229,.12)}
+.goal .i{width:44px;height:44px;border-radius:14px;background:var(--pri-l);display:grid;place-items:center;font-size:1.35rem}
+[data-mode=mobile] .goal{font-size:.74rem;padding:10px 2px}
+[data-mode=mobile] .goal .i{width:40px;height:40px}
+
+/* stats */
+.stat{background:#fff;border-radius:16px;padding:16px}
+.stat .n{font-size:1.6rem;font-weight:800;color:var(--pri-d);letter-spacing:-.6px}
+.stat .n.red{color:var(--red)}
+.stat .l{font-size:.85rem;color:var(--ink2)}
+.stat .s{font-size:.72rem;color:var(--ink3);margin-top:4px}
+[data-mode=mobile] .hs{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding-bottom:4px}
+[data-mode=mobile] .hs>*{min-width:70%;scroll-snap-align:start}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar .h{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:4px}
+.bar .h b{font-weight:800}
+.bar .t{height:14px;background:var(--bg);border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:8px;background:var(--pri)}
+.bar.red .t i{background:var(--red)}
+
+/* list */
+.li{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .i{width:42px;height:42px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.2rem;flex:none}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;font-weight:700}
+.li .tx span{font-size:.84rem;color:var(--ink3)}
+.li .ar{color:var(--ink3)}
+
+/* track card */
+.track{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--c,#4F46E5)}
+.track .tt{font-weight:800;font-size:1.05rem}
+.track .meta{font-size:.8rem;color:var(--ink3)}
+
+/* module */
+.pts{list-style:none;display:flex;flex-direction:column;gap:10px}
+.pts li{position:relative;padding-left:26px}
+.pts li:before{content:"";position:absolute;left:6px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.law{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:.86rem;color:var(--ink2)}
+.ex{background:var(--yel-l);border-radius:12px;padding:12px 14px;font-size:.9rem}
+.qz{border:2px dashed #C7CBFF;border-radius:14px;padding:16px}
+.ox{display:flex;gap:10px;margin-top:10px}
+.ox button{flex:1;padding:14px;border-radius:12px;font-size:1.3rem;font-weight:800;background:var(--bg)}
+.ox button.o{color:var(--sky)}.ox button.x{color:var(--red)}
+.ox button.sel-ok{background:var(--grn-l)}.ox button.sel-no{background:var(--red-l)}
+.res{margin-top:10px;font-size:.92rem;padding:10px 12px;border-radius:10px}
+.res.ok{background:var(--grn-l)}.res.no{background:var(--red-l)}
+
+/* forms */
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fld label{font-size:.85rem;font-weight:700;color:var(--ink2)}
+.fld input,.fld select,.fld textarea{border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;width:100%}
+.fld input:focus,.fld select:focus{border-color:var(--pri);outline:none}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--pri-d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--pri);flex:none}
+.big{font-size:2.1rem;font-weight:800;letter-spacing:-1px}
+.gauge{height:12px;background:var(--bg);border-radius:8px;overflow:hidden;margin:8px 0}
+.gauge i{display:block;height:100%}
+.alert{border-radius:14px;padding:14px 16px;font-size:.92rem}
+.alert.red{background:var(--red-l)}.alert.yel{background:var(--yel-l)}.alert.grn{background:var(--grn-l)}.alert.blue{background:var(--pri-l)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem}
+.kv dt{color:var(--ink3)}.kv dd{font-weight:700;text-align:right}
+pre.letter{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:12px;padding:14px;font-size:.88rem;line-height:1.7}
+table.tb{width:100%;border-collapse:collapse;font-size:.88rem}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+table.tb th{background:var(--bg);font-weight:700;color:var(--ink2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{padding:7px 12px;border-radius:99px;background:#fff;font-weight:700;font-size:.82rem;color:var(--ink2);white-space:nowrap;border:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.case{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.case .t{font-weight:800}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:86%;padding:11px 14px;border-radius:16px;font-size:.93rem}
+.bub.l{background:#fff;border-top-left-radius:4px}
+.bub.r{background:var(--pri);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opts button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;font-weight:600}
+.opts button:hover{border-color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--pri)}
+.dev{display:inline-block;font-size:.72rem;background:var(--bg);color:var(--ink3);padding:2px 8px;border-radius:6px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#app">본문 바로가기</a>
+<div class="app">
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#/home" aria-label="다단계 바로알기 홈"><span class="mk" aria-hidden="true">✓</span><span>다단계 <b>바로알기</b></span></a>
+    <nav class="gnav" aria-label="주 메뉴">
+      <a href="#/home" data-tab="home">홈</a><a href="#/learn" data-tab="learn">배우기</a><a href="#/tools" data-tab="tools">도구</a><a href="#/play" data-tab="play">체험</a><a href="#/cases" data-tab="cases">사례</a><a href="#/help" data-tab="help">상담</a><a href="#/all" data-tab="all">전체</a>
+    </nav>
+    <span class="sp"></span>
+    <form class="search pc" role="search"><span aria-hidden="true">🔍</span><label class="sr" for="q1">검색</label><input id="q1" placeholder="철회, 수당, 등록 검색"></form>
+    <button class="tbtn" id="fsz" aria-pressed="false">가 글자 크게</button>
+  </div>
+  <form class="search mo" role="search"><span aria-hidden="true">🔍</span><label class="sr" for="q2">검색</label><input id="q2" placeholder="궁금한 것을 검색하세요 (예: 환불, 가입비)"></form>
+</header>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer class="foot"><div class="in">
+  <b>다단계 바로알기</b>(시제품) · 공정거래위원회 조사교육과 교육콘텐츠 개발용 · 2026. 12.<br>
+  특정 업체를 홍보·추천·비방하지 않으며 개별 법률 자문이 아닙니다. 통계는 공정위 「2025년도 다단계판매업자 주요정보 공개」(2026. 7. 1.), 법령은 방문판매법(2026. 10. 2. 시행)·시행령(2026. 12. 1. 시행) 기준입니다.
+  상조·선불식 할부거래는 별도 서비스에서 다룹니다. 로그인·개인정보 수집이 없고 입력 내용은 이 기기에만 저장됩니다.
+</div></footer>
+<nav class="tabbar" aria-label="하단 메뉴">
+  <a href="#/home" data-tab="home"><span class="i" aria-hidden="true">🏠</span>홈</a>
+  <a href="#/learn" data-tab="learn"><span class="i" aria-hidden="true">📘</span>배우기</a>
+  <a href="#/tools" data-tab="tools"><span class="i" aria-hidden="true">🧮</span>도구</a>
+  <a href="#/help" data-tab="help"><span class="i" aria-hidden="true">🆘</span>상담</a>
+  <a href="#/all" data-tab="all"><span class="i" aria-hidden="true">☰</span>전체</a>
+</nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== 다단계 바로알기 : 콘텐츠 데이터 (2026. 12. 기준) ===== */
+const STATS = {
+  base: "공정위 「2025년도 다단계판매업자 주요정보 공개」(2026. 7. 1.)",
+  sales: "4조 5,141억 원", allow: "1조 5,115억 원", rate: "33.5%", firms: "112개사", reg: "119개사",
+  sellers: "695만 명", paidPct: 15.9, paidN: "약 110만 명", avgPaid: "137만 원",
+  tiers: [
+    { k: "상위 1% 미만", n: "1만 958명", avg: 7342, share: "전체 수당의 53.2%" },
+    { k: "상위 1~6%", n: "5만 5,156명", avg: 757.9, share: "" },
+    { k: "상위 6~30%", n: "26만 4,715명", avg: 84.2, share: "" },
+    { k: "나머지 70%", n: "77만 2,680명", avg: 8.6, share: "" }
+  ]
+};
+
+const GOALS = [
+  { id: "invite", ic: "💬", t: "가입하라고 해요", s: "권유받았을 때 확인할 7가지", learn: ["등록·공제 확인하는 법", "실제 수당 수준", "돈을 내라고 할 때 한도", "위장 모집 알아보기"], items: ["tool:check", "mod:2-1", "tool:income", "tool:burden", "mod:2-5", "play:scenario"] },
+  { id: "legal", ic: "🔎", t: "합법 회사일까?", s: "등록·공제번호 3분 확인", learn: ["다단계 3요건", "후원방문판매 위장", "공제조합 확인"], items: ["tool:company", "mod:0-1", "mod:0-3", "play:judge", "case:reman"] },
+  { id: "money", ic: "💰", t: "정말 돈이 될까?", s: "공정위 통계로 보는 수당 현실", learn: ["구간별 평균 수당", "비용 뺀 순소득", "소득 과장 신호"], items: ["tool:income", "mod:0-2", "mod:2-2", "play:quiz"] },
+  { id: "refund", ic: "↩️", t: "반품·환불하고 싶어요", s: "소비자 14일, 판매원 3개월", learn: ["철회 기한 계산", "공제 비율", "철회서 쓰는 법"], items: ["tool:refund", "mod:1-2", "mod:3-2", "mod:1-4"] },
+  { id: "seller", ic: "🧑‍💼", t: "판매원이 지킬 것", s: "권리·의무·SNS·세금", learn: ["수첩과 수당 명세 열람", "재고 사재기 막기", "SNS 광고 선"], items: ["track:3", "tool:inventory", "mod:3-4", "mod:3-5"] },
+  { id: "leader", ic: "🎤", t: "설명회·리더 교육", s: "리더도 처벌 대상", learn: ["개인 형사책임", "적법한 소득 표시", "모집·교육 강요 금지"], items: ["track:4", "mod:4-2", "play:judge"] },
+  { id: "biz", ic: "🏢", t: "본사 준법 점검", s: "다단계판매업자 자가점검", learn: ["등록·공제 유지", "35% 계산", "판매원 고지 의무"], items: ["tool:biz", "tool:cap", "track:5", "case:renew"] },
+  { id: "help", ic: "🆘", t: "피해·신고 상담", s: "어디에 알리나", learn: ["공제조합 보상", "1372·112·1332", "신고 포상"], items: ["page:help", "mod:1-4", "tool:refund"] }
+];
+
+const TRACKS = [
+  { id: "0", ic: "📘", t: "공통 기초", sub: "다단계 바로알기", who: "전 국민", time: "30분", col: "#5B5BD6",
+    mods: ["0-1", "0-2", "0-3"] },
+  { id: "1", ic: "🛒", t: "소비자 과정", sub: "사기 전에, 사고 나서", who: "구매자", time: "40분", col: "#0EA5E9",
+    mods: ["1-1", "1-2", "1-3", "1-4"] },
+  { id: "2", ic: "✋", t: "예비 판매원 과정", sub: "가입 전 7가지 확인", who: "가입 권유를 받은 사람", time: "60분", col: "#F59E0B",
+    mods: ["2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "2-7"] },
+  { id: "3", ic: "🧑‍💼", t: "판매원 과정", sub: "권리와 의무", who: "활동 중인 판매원", time: "90분", col: "#10B981",
+    mods: ["3-1", "3-2", "3-3", "3-4", "3-5", "3-6"] },
+  { id: "4", ic: "🎤", t: "리더 과정", sub: "설명회의 법", who: "상위 직급·사업설명회 연사", time: "120분", col: "#EF4444",
+    mods: ["4-1", "4-2", "4-3", "4-4"] },
+  { id: "5", ic: "🏢", t: "사업자 과정", sub: "준법 경영", who: "다단계판매업자 경영진·준법·교육 담당", time: "180분", col: "#334155",
+    mods: ["5-1", "5-2", "5-3", "5-4", "5-5", "5-6"] },
+  { id: "6", ic: "🎓", t: "청년 과정", sub: "그 부업, 다단계인가요?", who: "대학생·취업준비생", time: "30분", col: "#8B5CF6", add: true,
+    mods: ["6-1", "6-2", "6-3"] },
+  { id: "7", ic: "🧓", t: "시니어 과정", sub: "평생연금은 없다", who: "고령층·은퇴자와 가족", time: "30분", col: "#D97706", add: true,
+    mods: ["7-1", "7-2", "7-3"] },
+  { id: "8", ic: "🏛️", t: "담당자 과정", sub: "등록·점검 실무", who: "지자체 공무원·상담원", time: "120분", col: "#0F766E", add: true,
+    mods: ["8-1", "8-2", "8-3"] }
+];
+
+/* 모듈: t 제목, g 학습목표, p 핵심내용, law 근거, ex 사례/예시, q 확인문제 [문장, 정답(true=O), 해설] */
+const MODS = {
+  "0-1": { t: "다단계란 무엇인가", g: "합법 다단계와 불법 피라미드를 구별한다", p: [
+    "다단계판매 3요건: ① 판매원이 하위 판매원을 모집 ② 가입이 3단계 이상 ③ 하위 판매원 실적과 연동된 후원수당",
+    "2단계로 보여도 수당 지급 방법이 사실상 3단계 이상이면 다단계로 봄",
+    "다단계는 공정위 또는 시·도에 등록하고 소비자피해보상보험(공제)에 가입해야 영업 가능",
+    "후원방문판매는 판매원 실적이 '바로 윗사람 1명' 수당에만 영향. 그 이상 연동하면 다단계 등록 대상",
+    "등록 없이 다단계 조직을 운영하면 7년 이하 징역 또는 2억 원 이하 벌금"],
+    law: "방문판매법 제2조제5호·제7호, 시행령 제2조, 제13조, 제58조",
+    ex: "리만코리아·올포레코리아는 후원방문판매로만 등록하고 산하 전체 실적 연동 수당을 줘 검찰에 고발됨(2025)",
+    q: ["등록된 다단계판매업자라면 하위 판매원을 모집하는 것 자체는 합법이다", true, "등록·공제 가입한 업자의 다단계 영업은 합법. 다만 모집 자체에 돈을 주거나 강요하면 불법(제24조)"] },
+  "0-2": { t: "숫자로 보는 다단계", g: "후원수당의 실제 분포를 수치로 이해한다", p: [
+    "2025년 매출 4조 5,141억 원, 후원수당 1조 5,115억 원(매출의 33.5%)",
+    "등록 판매원 695만 명 중 수당을 한 번이라도 받은 사람 15.9%(약 110만 명)",
+    "수령자 중 상위 1% 미만 연평균 7,342만 원, 나머지 70%는 연 8.6만 원",
+    "수령자의 81%(약 90만 명)가 연 50만 원 미만",
+    "수당 수령 비율은 2010년 29.4% → 2021년 19.0% → 2025년 15.9%로 하락"],
+    law: "방문판매법 제13조제6항(정보공개), 제21조제2항(평균 후원수당 고지)",
+    ex: "\"월 천만 원\" 성공담은 수령자 상위 1% 이야기일 가능성이 큼. 등록 판매원 전체로 보면 0.16%만 연 1억 원 이상",
+    q: ["등록 판매원 10명 중 8명 이상은 1년간 후원수당을 한 푼도 받지 못했다", true, "수령 비율 15.9%. 약 84%는 수당 0원(2025년)"] },
+  "0-3": { t: "3분 확인법", g: "가입·구매 전 등록과 공제를 직접 확인한다", p: [
+    "공정위 누리집 → 정보공개 → 사업자정보공개 → 다단계판매사업자에서 등록·휴폐업·공제 확인",
+    "직접판매공제조합·한국특수판매공제조합 누리집에서 공제계약 여부와 구매 건 공제번호 확인",
+    "구매 시 계약서(판매원 성명·주소, 철회 방법 기재)를 반드시 받기",
+    "공제계약이 해지됐는데 폐업신고 안 한 업체도 있음(공정위 2026. 3분기 공개)"],
+    law: "제13조제6항, 제16조, 제37조",
+    ex: "평생연금 미끼 460억 원 조직은 공제 미가입이라 피해 보상이 막힘(서울시, 2024)",
+    q: ["업체가 '공제조합 가입사'라고 말하면 따로 확인할 필요는 없다", false, "미가입자의 표지 사용은 금지되지만 위장 사례가 있음. 공정위·공제조합 누리집에서 직접 확인"] },
+  "1-1": { t: "사기 전에", g: "구매 전 거래 조건을 확인한다", p: [
+    "등록·공제 확인, 계약서 교부 요구",
+    "개별 상품 가격이 200만 원(VAT 포함)을 넘으면 다단계 판매 금지 대상(2025. 6. 4.부터, 종전 160만 원)",
+    "건강식품이 질병을 치료·예방한다는 설명은 과장 광고 신호",
+    "판매원이 직원인 척하는 것도 금지행위"],
+    law: "제23조제1항 제2·7·9호, 시행령 제30조",
+    ex: "\"이 세트 사면 판매원도 되고 수당도\" 330만 원 화장품 12세트 → 회사 폐업, 환불 거부(서울시 재구성 사례)",
+    q: ["다단계로 300만 원짜리 단일 상품을 파는 것은 가격 제한 위반이다", true, "개별 재화 200만 원(VAT 포함) 초과 판매 금지(제23조①9호)"] },
+  "1-2": { t: "14일 청약철회", g: "소비자 철회권을 기한 내 행사한다", p: [
+    "계약서를 받은 날부터 14일(상품이 늦게 오면 받은 날부터 14일)",
+    "계약서를 못 받았거나 주소가 없으면 주소를 안 날부터 14일, 방해받았다면 방해가 끝난 날부터 14일",
+    "광고·계약과 다르면 받은 날부터 3개월, 안 날부터 30일",
+    "서면 철회는 '보낸 날' 효력 → 내용증명 권장",
+    "판매원에게 먼저 철회, 판매원 연락 두절 시 업자에게. 반환 비용은 판매자 부담, 위약금 불가",
+    "환급은 반환받은 날부터 3영업일 이내, 카드는 결제 취소 요청"],
+    law: "제17조제1항(제8조 준용), 제18조",
+    ex: "포장 확인을 위해 뜯은 것은 철회 가능. 다만 사용해 가치가 크게 떨어지면 제한될 수 있음",
+    q: ["철회 의사를 담은 내용증명이 14일째 발송됐다면 도착이 15일째여도 유효하다", true, "서면 철회는 발송한 날 효력 발생(제8조④)"] },
+  "1-3": { t: "거절하는 법", g: "지인 권유를 안전하게 거절한다", p: [
+    "구매 의사가 없다고 밝혔는데 전화·문자로 계속 강요하면 금지행위",
+    "사회적 관계(가족·친구·직장)를 이용한 등록·구매 강요는 불법(제24조⑥)",
+    "'오늘만 이 가격', '자리 얼마 안 남음' 재촉은 결정 보류 신호",
+    "거절 문장 예: \"공정위 등록·공제번호 확인하고, 가족과 상의 후 내가 연락할게\""],
+    law: "제23조제1항제6호, 제24조제1항제6호",
+    ex: "미 FTC: 즉시 결정을 압박하면 '가장 가까운 출구로 나가라'",
+    q: ["친한 친구가 권유하는 경우에는 반복 권유가 법적으로 문제되지 않는다", false, "관계를 이용한 강요는 '누구든지' 금지(제24조①6호)"] },
+  "1-4": { t: "피해 구제", g: "피해 시 구제 경로를 안다", p: [
+    "1단계 판매원·업자에게 서면 철회(내용증명)",
+    "2단계 대금 반환이 안 되면 가입 공제조합에 보상 신청(공제번호 필요)",
+    "3단계 1372 소비자상담센터, 공정위·시도 신고",
+    "돈만 오간 금융·코인형은 철회·공제 보상이 제한 → 경찰 112·금감원 1332 신고",
+    "법 위반 신고 포상금: 과징금의 최대 10%(2026. 11. 시행령 개정, 종전 1천만 원 한도 폐지)"],
+    law: "제37조, 제38조, 시행령(신고포상금)",
+    ex: "\"전산 문제\"로 수당이 미뤄지면 즉시 기록을 모으고 신고 준비",
+    q: ["재화 없이 투자금만 낸 코인 다단계도 공제조합이 전액 보상한다", false, "재화 거래가 없는 금전거래는 보상 제한. 불법 피라미드는 수사기관 신고"] },
+  "2-1": { t: "등록된 회사인가", g: "미등록·위장 업체를 걸러낸다", p: [
+    "다단계판매업자 등록번호와 공제계약을 공정위 정보공개에서 확인",
+    "'후원방문판매' 등록인데 직급이 3단계 이상이고 산하 실적 수당을 준다면 위장 의심",
+    "본사 자본금 5억 원 이상, 등록 시 후원수당 기준 제출 의무",
+    "조사 중에야 등록한 사례도 있음 → 등록일도 확인"],
+    law: "제2조, 제13조, 시행령 제21조",
+    ex: "서울시 적발(2023): 방문판매로 신고 후 SNS 인플루언서를 최상위로 7단계 조직, 약 7억 원",
+    q: ["직급이 '매니저-디렉터-마스터-지사장'으로 나뉘고 지사장이 산하 전체 실적 수당을 받는 후원방문판매는 문제없다", false, "직근 상위 1인을 넘는 수당 연동 → 다단계 등록 대상(올포레코리아 사건)"] },
+  "2-2": { t: "수당의 현실", g: "기대소득을 통계로 검증한다", p: [
+    "업체는 평균 후원수당 등 지급현황을 판매원(예정자)에게 고지할 의무가 있음 → 요구하기",
+    "수령자 평균 137만 원이지만 70%는 연 8.6만 원",
+    "제품 구매·교육·교통·행사비를 빼면 순소득은 더 작거나 마이너스",
+    "미국 Forever Living: 활동 참가자 77% 이상 보상 0, 신규 89%가 2년 후에도 초기비용 미회수(FTC, 2026)"],
+    law: "제21조, 미 FTC 소득주장 지침",
+    ex: "\"우리 팀 평균 월 300\"은 누구의 평균인지(수령자? 전체?) 질문하기",
+    q: ["공정위 통계상 후원수당 수령자의 81%는 연 50만 원 미만을 받았다", true, "약 90만 명(81%)이 연 50만 원 미만(2025)"] },
+  "2-3": { t: "돈 내라고 하나", g: "판매원에게 부과할 수 있는 비용 한도를 안다", p: [
+    "가입비·자격 갱신비 1만 원(실제 비용 이내)",
+    "판매보조물품 연 3만 원, 교육비 연 3만 원(법령준수 교육 한정), 기타 연 3만 원",
+    "모두 합쳐 연간 5만 원 초과 부과 금지",
+    "등록·자격유지·유리한 수당 조건으로 연 5만 원 넘는 구매 부담 금지(실적별 수당 차등은 예외)"],
+    law: "제22조제1항, 제24조제1항제4호, 시행령 제29조·제33조",
+    ex: "가입 조건 '스타터 키트 99만 원' → 법 위반 소지",
+    q: ["판매원 가입비로 5만 원을 받는 것은 허용된다", false, "가입비는 1만 원 한도, 모든 부담 합계 연 5만 원"] },
+  "2-4": { t: "나는 가입할 수 있나", g: "판매원 등록 결격사유를 안다", p: [
+    "국가·지방·교육공무원, 사립학교 교원(대학 강사 포함)은 등록 불가",
+    "미성년자는 법정대리인 동의 없으면 불가",
+    "법인, 다단계판매업자의 지배주주·임직원 불가",
+    "방문판매법 위반 실형 후 5년 미경과, 집행유예 중, 시정조치 2회 이상(이행 후 3년 경과 시 예외)",
+    "등록 없이 판매원 활동하면 1년 이하 징역 또는 3천만 원 이하 벌금"],
+    law: "제15조제2항, 제62조",
+    ex: "교사가 부업으로 판매원 등록 → 업자는 탈퇴시켜야 함(제22조③)",
+    q: ["대학 시간강사는 다단계판매원으로 등록할 수 있다", false, "사립학교 교원(고등교육법상 강사 포함)은 결격"] },
+  "2-5": { t: "위장 모집 알아보기", g: "취업·부업·설명회 위장을 간파한다", p: [
+    "모집 목적을 숨기고 취업·부업 알선, 설명회, 교육회로 유인하는 것은 불법",
+    "본인 의사에 반한 교육·합숙 강요 금지",
+    "'재택 부업', '신유형 사업', '억대 연봉' 온라인 광고 주의(공정위 2022 단속)",
+    "판매원은 직원이 아님 → '정규직 채용' 표현은 오인 유도"],
+    law: "제24조제1항제7·8호, 제23조제1항제7호",
+    ex: "거마대학생(2011): 대학생 약 5천 명 합숙, 1인 평균 피해 959만 원, 대출 강요",
+    q: ["회사 소개 없이 '고수익 재택 알바 면접'으로 불러 판매원 가입을 권하면 위법이다", true, "모집 목적을 숨긴 거짓 명목 유인(제24조①8호)"] },
+  "2-6": { t: "돈만 오가는 구조", g: "금융·코인형 불법 다단계를 식별한다", p: [
+    "상품 없이 투자금·출자금만 오가거나, 시장가의 10배 이상 고가 판매에 수당을 붙이면 불법",
+    "원금 보장·고정 배당(예: 2.6배, 월 15%)은 유사수신 신호",
+    "모집 인원 자체에 돈을 주면 불법",
+    "브이글로벌 2.2조 원(5만 2천 명), 휴스템코리아 1.2조 원(약 10만 명), 평생연금 460억 원"],
+    law: "제24조제1항제1·2호, 유사수신행위법",
+    ex: "\"코인 분석 서비스 1,405만 원 + 회원 데려오면 수당\" → 환불 거부(공정위 2026. 10.)",
+    q: ["제품이 있기만 하면 가격이 시장가의 10배여도 합법 다단계다", false, "현저한 고가 판매 + 수당 = 사실상 금전거래(제24조①1호 가목)"] },
+  "2-7": { t: "나가는 문", g: "탈퇴와 반품 권리를 안다", p: [
+    "판매원은 언제든 탈퇴 가능, 업자는 조건을 붙일 수 없음",
+    "구입한 상품은 계약일부터 3개월 이내 서면 철회 가능",
+    "공급 1개월 이내 반환 시 공제 없음, 1~2개월 5% 이내, 2~3개월 7% 이내",
+    "재고를 거짓 보고해 과다 보유했거나 재판매 못 할 만큼 훼손하면 철회 제한"],
+    law: "제17조제2항, 제22조제4항, 시행령 제26조",
+    ex: "영국은 계약 종료 시 90일 내 구매 미판매 상품 환불, 일본은 20일 쿨링오프",
+    q: ["판매원이 50일 전 산 미개봉 상품을 반품하면 업자는 최대 7%를 공제할 수 있다", false, "1~2개월 구간은 5% 이내"] },
+  "3-1": { t: "판매원의 권리", g: "판매원으로서의 권리를 행사한다", p: [
+    "등록증과 판매원 수첩(수당 기준, 모집·후원, 반환·탈퇴, 준수사항) 받을 권리",
+    "후원수당 산정·지급 명세 열람 요구권",
+    "수당 기준 변경은 적용일 3개월 이전 통지(모두에게 이익이거나 전원 동의 시 즉시)",
+    "고지한 기준과 다른 지급·부당 차별 금지"],
+    law: "제15조제3·5항, 제20조, 시행령 제28조",
+    ex: "다음 달부터 수당 기준 하향 공지 → 3개월 전 통지 위반 소지",
+    q: ["업자는 판매원에게 불리한 수당 기준 변경을 다음 날부터 바로 적용할 수 있다", false, "적용일 3개월 이전 통지 필요"] },
+  "3-2": { t: "재고와 사재기", g: "직급 유지 구매와 재고 부담을 줄인다", p: [
+    "직급·자격 유지를 위한 과다 구매 압박은 연 5만 원 부담 한도 위반 소지",
+    "보유 재고를 매달 기록(구매일·수량·판매 여부)",
+    "3개월 철회권: 1개월 이내면 공제 없이 환급",
+    "미 FTC: 재고 밀어넣기(inventory loading)는 피라미드 핵심 징후"],
+    law: "제17조제2항, 제22조제1항, 시행령 제26조",
+    ex: "판매량 맞추려 카드빚으로 회사에 입금 → 2년 만에 빚 1억 원(2011 보도)",
+    q: ["재고를 거짓 보고해 과다 보유한 경우에는 3개월 철회권이 제한된다", true, "제17조②1호"] },
+  "3-3": { t: "소비자에게 팔 때", g: "판매원의 소비자 보호 의무를 지킨다", p: [
+    "계약서 교부(성명·주소·전화, 철회 방법)",
+    "소비자 철회는 판매원에게 먼저 → 성실히 응대, 3영업일 내 환급",
+    "철회 방해 목적 연락처 변경, 위협, 거짓 설명 금지",
+    "구매 의사 없다는 사람에게 반복 권유 금지"],
+    law: "제16조, 제17조, 제18조, 제23조",
+    ex: "\"뜯었으니 환불 불가\" → 내용 확인을 위한 개봉은 철회 가능",
+    q: ["소비자가 철회하면 판매원은 반환 택배비를 소비자에게 청구할 수 있다", false, "반환 비용은 판매자 부담(제18조⑧)"] },
+  "3-4": { t: "SNS·광고의 선", g: "합법적으로 홍보한다", p: [
+    "수당·소매이익을 거짓·과장하지 않기(통장·고급차 인증 = 소득 과장 위험)",
+    "건강기능식품에 질병 예방·치료 효능 표현 금지",
+    "판매원임을 밝히고 경제적 이해관계 표시(추천·보증)",
+    "회사 직원·공식 채널로 오인시키지 않기",
+    "모집 목적을 숨긴 '부업 알바' 게시물 금지"],
+    law: "제21조, 제23조, 제24조①8호, 표시광고법, 건강기능식품 관련 법령",
+    ex: "\"한 달 만에 퇴사, 월 1,000 자동 수익\" → \"수당은 사람마다 다르며 수령자 70%의 연평균은 8.6만 원\"",
+    q: ["본인 실적이 사실이라면 '누구나 월 500 가능'이라고 써도 된다", false, "개인 성과를 일반화하면 과장. 전체 분포를 함께 제시"] },
+  "3-5": { t: "세금과 기록", g: "소득과 지출을 관리한다", p: [
+    "후원수당은 사업소득으로 원천징수(3.3%)되는 것이 일반적",
+    "다음 해 5월 종합소득세 신고 대상이 될 수 있음(연말정산 특례 적용 여부는 회사·세무서 확인)",
+    "구매·판매·재고·교통·행사비 장부 → 실제 순소득 계산",
+    "자가소비 구매도 공제·철회 대상인지 확인"],
+    law: "소득세법(사업소득 원천징수), 방문판매법 제37조",
+    ex: "수당 120만 원 - 의무 구매·행사비 150만 원 = 순손실 30만 원",
+    q: ["후원수당만 보면 순소득을 알 수 있다", false, "구매·교육·이동 비용을 빼야 순소득"] },
+  "3-6": { t: "그만둘 때", g: "손해 없이 탈퇴한다", p: [
+    "탈퇴 의사 표시(서면·문자 기록 남기기)",
+    "3개월 이내 구매품 반품·환급 요청",
+    "판매원 수첩 반납",
+    "업자 폐업·등록취소 시 남은 재고를 판 상대방의 철회도 처리해야 함"],
+    law: "제22조제4·5항, 제26조",
+    ex: "\"하위 3명 채우면 탈퇴 처리\" → 탈퇴 조건 부과 위법",
+    q: ["업자는 '재고를 다 팔아야 탈퇴 가능'이라는 조건을 붙일 수 있다", false, "탈퇴에 조건 부과 금지(제22조④)"] },
+  "4-1": { t: "리더도 처벌된다", g: "상위 판매원의 개인 책임을 이해한다", p: [
+    "사행적 확장행위(제24조)는 '누구든지' 금지 → 상위 판매원 개인도 7년 이하 징역/2억 원 이하 벌금",
+    "하위 모집 의무화·무단 하위 등록(제22조②), 위협·기만(제23조①1·2호)은 5년 이하/1억 5천만 원 이하",
+    "미 FTC는 2026년 상위 MLM 판매원 개인(Wellington 등)을 소득 기만으로 제재",
+    "본사는 판매원에게 금지행위를 서면 고지해야 하고, 판매원에게 구상권 행사 가능"],
+    law: "제24조, 제58조, 제59조, 제28조",
+    ex: "IMV(미국, 2026): 상위 판매원 교육 플랫폼 약 8억 달러 판결",
+    q: ["후원수당을 받는 상위 판매원은 회사가 아니므로 제24조 위반으로 처벌되지 않는다", false, "제24조는 '누구든지' 적용"] },
+  "4-2": { t: "소득을 말하는 법", g: "설명회에서 적법하게 소득을 표시한다", p: [
+    "평균과 분포를 함께: 수령 비율 15.9%, 구간별 평균",
+    "총수입이 아닌 비용 차감 순소득 기준",
+    "극소수 성공 사례를 일반화하지 않기, '결과는 사람마다 다름' 문구만으로는 부족(미 FTC)",
+    "35% 초과 수당 약속으로 모집하면 불법",
+    "취업·고용 기회처럼 말하지 않기"],
+    law: "제21조, 제24조①3호, 미 FTC 지침·2025 규칙안",
+    ex: "슬라이드 \"직급 달성 시 연봉 1억\" → \"이 직급 판매원 ○명, 연평균 수당 ○원(2025), 전체 판매원 중 ○%\"",
+    q: ["설명회에서 상위 1% 사례만 보여주고 '노력하면 누구나'라고 말하면 과장 위험이 크다", true, "일반 참가자 기준 소득을 제시해야 함"] },
+  "4-3": { t: "모집의 선", g: "강요·위장 없이 모집한다", p: [
+    "'한 달에 2명 데려와야' 같은 모집 할당 금지",
+    "동의 없이 지인을 내 하위로 등록 금지",
+    "가족·직장 관계를 이용한 압박 금지",
+    "합숙·교육 참석 강요 금지, 모집 목적을 먼저 밝히기"],
+    law: "제22조②, 제24조①6·7·8호",
+    ex: "\"교육 끝날 때까지 휴대폰 반납\" → 강요 소지",
+    q: ["하위 판매원에게 매달 신규 2명 모집을 의무로 정하는 것은 위법이다", true, "제22조② 모집 의무 부과 금지"] },
+  "4-4": { t: "하위 판매원 보호", g: "사재기 없는 조직을 운영한다", p: [
+    "직급 유지 마감 전 '내 돈으로 채우기' 권유 금지",
+    "하위 판매원 재고 점검, 3개월 철회권 안내",
+    "수당 명세 열람·탈퇴 권리 안내",
+    "현실적 기대소득 코칭"],
+    law: "제17조②, 제20조④, 제22조",
+    ex: "코칭 대본: \"이번 달은 직급보다 재고 줄이기가 먼저예요\"",
+    q: ["직급 마감 직전 하위에게 카드 할부로 구매를 권하는 것은 정상적 코칭이다", false, "과다 구매 부담·사재기 유도는 위법 소지"] },
+  "5-1": { t: "등록과 유지", g: "등록 요건을 상시 유지한다", p: [
+    "자본금 5억 원(자본잠식 제외), 공제계약, 후원수당 기준·판매방법 서류",
+    "등록사항 변경 신고, 휴·폐업 신고",
+    "공제계약 해지·만료 변경은 해지일 3개월 전 제출",
+    "정보공개 자료 제출 요구에 응해야 함(거짓 제출 시 처벌)",
+    "6개월 이상 무영업 등 직권말소 가능"],
+    law: "제13조, 제26조③, 시행령 제20·21조",
+    ex: "공제 해지 후 폐업 미신고 업체 공개(공정위 2026. 3분기)",
+    q: ["공제계약 만료가 다가오면 만료일 3개월 전에 변경 서류를 내야 한다", true, "시행령 제20조③ 단서"] },
+  "5-2": { t: "후원수당 설계", g: "35% 한도와 지급 규정을 지킨다", p: [
+    "연간 후원수당 총액 ≤ 판매원에게 공급한 재화 가격합계(VAT 포함)의 35%",
+    "가격합계는 출고 시점, 수당은 지급 사유 발생 시점, 1년 단위 산정",
+    "일정 수 하위 모집을 조건으로 실적과 무관하게 차등 지급 금지",
+    "기준 변경은 3개월 전 통지, 명세 열람 허용",
+    "후원방문판매는 38%(소비자 매출 70% 이상이면 일부 예외)"],
+    law: "제20조, 제29조",
+    ex: "리뉴메디: 47.55%(2019)·45.55%·39.55% 지급 → 과징금 8억 9,900만 원, 고발",
+    q: ["후원수당 35% 한도는 월 단위로 산정한다", false, "1년 단위(영업 1년 미만은 실제 영업기간)"] },
+  "5-3": { t: "판매원 관리", g: "판매원 관련 의무를 이행한다", p: [
+    "결격사유 확인, 해당 시 탈퇴 처리",
+    "등록증·수첩 발급, 등록부 작성, 소비자 요청 시 판매원 신원 확인",
+    "평균 후원수당 등 지급현황 고지",
+    "제23·24조 금지행위를 서면·전자우편으로 고지 → 미고지 시 판매원 위반 손해 배상책임",
+    "미등록자 판매원 활동 방조 금지(타인 명의 가입 주의)"],
+    law: "제15조, 제21조②, 제22조③, 제23조①7호, 제28조",
+    ex: "리만코리아: 타인 명의 판매원 명의변경 승인 → 미등록 판매원 활동 방조 시정명령",
+    q: ["본사가 금지행위를 판매원에게 고지하지 않았다면 판매원의 위반으로 생긴 소비자 손해를 본사가 배상할 수 있다", true, "제28조②"] },
+  "5-4": { t: "금지행위·상품", g: "거래 관련 금지행위를 통제한다", p: [
+    "개별 재화 200만 원(VAT 포함) 초과 판매 금지",
+    "다단계조직·판매원 지위 양도·양수 금지(상속·사업양수도 예외)",
+    "청약 없는 일방 공급, 하위판매원 강제 판매 금지",
+    "소비자정보 목적 외 이용 금지",
+    "분쟁처리 인력 부족 방치 금지, 휴업 중에도 철회 업무 지속"],
+    law: "제23조, 제26조, 시행령 제30조",
+    ex: "직급 승계를 돈 받고 넘기는 '포지션 매매' → 지위 양도 금지 위반",
+    q: ["판매원 지위를 상속하는 것은 허용된다", true, "제23조①11호 단서"] },
+  "5-5": { t: "위장·제재 사례", g: "제재 사례에서 리스크를 배운다", p: [
+    "리만코리아(2025. 5.): 후원방문 등록 + 3단계 이상 조직 → 법인·전 대표 고발",
+    "올포레코리아(2025. 9.): 5단계 직급, 지사장 산하 실적 수당 → 고발",
+    "리뉴메디(2024. 1.): 35% 초과 + 허위자료 → 과징금 8억 9,900만 원",
+    "서울시 3개사(2023. 12.): 방문·후원방문 위장 81억 원, 바지사장"],
+    law: "제13조, 제20조, 제58조",
+    ex: "공정위: 규제가 덜한 후원방문판매로 포장할 유인이 커 지속 감시",
+    q: ["후원방문판매로 등록했다면 직급이 몇 단계든 다단계 규제를 받지 않는다", false, "수당 연동이 직근 상위 1인을 넘으면 다단계"] },
+  "5-6": { t: "내부통제", g: "준법 체계를 갖춘다", p: [
+    "판매원 SNS·설명회 자료 사전 검토와 모니터링",
+    "반품 3영업일 환급 체계, 분쟁 처리 인력",
+    "연간 35% 점검, 정보공개 자료 검증",
+    "내부신고 채널: 2026. 11.부터 신고포상금 과징금의 최대 10%, 가담 임직원도 포상 대상",
+    "해외 기준(미 FTC 일반 참가자 소득 공시, 캐나다 바이백) 벤치마킹"],
+    law: "제28조, 시행령(포상금), 미 FTC·캐나다 경쟁법",
+    ex: "자가점검 30문항으로 연 2회 점검",
+    q: ["2026. 11. 개정으로 방문판매법 신고포상금 1천만 원 한도가 폐지됐다", true, "과징금 부과액의 최대 10%"] },
+  "6-1": { t: "그 부업, 다단계인가요?", g: "청년 대상 위장 모집을 알아본다", p: [
+    "'고수익 재택 알바', '마케팅 인턴', '창업 교육' 공고 뒤 판매원 모집",
+    "면접 장소가 설명회장, 회사 이름을 끝까지 안 알려줌",
+    "합숙·교육 참석 강요, 휴대폰 반납 → 즉시 이탈·신고",
+    "판매원은 직원이 아니며 4대보험·최저임금 없음"],
+    law: "제24조①7·8호, 제23조①7호",
+    ex: "거마대학생: 송파 거여·마천 일대 합숙 약 5천 명(2011)",
+    q: ["판매원 모집이라는 걸 미리 밝히지 않은 '채용 면접'은 불법 유인이다", true, "제24조①8호"] },
+  "6-2": { t: "대출 강요 거절", g: "대출·카드 할부 구매 압박을 거절한다", p: [
+    "\"대출받아 시작하면 3개월이면 갚는다\" → 대표적 피해 패턴",
+    "제3금융권 대출 → 신용불량(공정위·서울시 경고)",
+    "구매품은 3개월 이내 철회 가능, 카드는 결제 취소 요청",
+    "미성년자는 법정대리인 동의 없이 등록 불가"],
+    law: "제15조②2호, 제17조②, 제18조③",
+    ex: "1인 평균 피해 959만 원(서울시 상담 45건)",
+    q: ["대출로 산 물품도 판매원은 3개월 이내 철회할 수 있다", true, "제17조②(예외 사유 제외)"] },
+  "6-3": { t: "빠져나오기·신고", g: "피해에서 벗어나는 순서를 안다", p: [
+    "가족·학교 상담센터에 알리기",
+    "탈퇴 의사 표시와 철회 서면 발송",
+    "합숙·감금·강요는 112, 불법 다단계는 공정위·시도·공제조합 신고",
+    "증거: 문자·단톡, 계약서, 영수증, 교육 일정표"],
+    law: "제22조④, 제24조",
+    ex: "공정위 2022 특별단속: 온라인 '신유형 사업' 위장 집중 점검",
+    q: ["합숙소에서 나오지 못하게 막으면 경찰에 신고할 수 있다", true, "강요·감금 등은 형사 범죄"] },
+  "7-1": { t: "평생연금은 없다", g: "고수익·원금보장 미끼를 알아본다", p: [
+    "'평생 매주 연금', '2.6배 적립', '사망 시 상속' → 유사수신 신호",
+    "상품이 형식적이거나 '캐시·코인·포인트'만 있음",
+    "등록·공제 확인: 미가입이면 보상 불가",
+    "460억(평생연금), 1.2조(휴스템), 2.2조(브이글로벌)"],
+    law: "제24조①1호, 유사수신행위법",
+    ex: "어머니 5,500만 원 투자 후 사망, 지급 중단(서울시 2024)",
+    q: ["원금 2배 이상을 보장하는 회원 출자 사업은 정상 다단계다", false, "재화 없는 금전거래·고수익 보장은 불법"] },
+  "7-2": { t: "재촉은 의심", g: "결정 압박에 대응한다", p: [
+    "\"오늘까지만\", \"자리 몇 개 남음\" → 결정 보류",
+    "모르는 상품에는 투자하지 않기",
+    "블록체인 교육센터·단기 임대 사무실 설명회 주의",
+    "가족과 상의할 시간 갖기"],
+    law: "서울시 불법 금융 다단계 예방 4대 수칙(2025)",
+    ex: "강남 '깔세' 사무실, 60대 5천만 원 투자 후 폐쇄",
+    q: ["투자 결정을 재촉하는 설명회는 일단 의심하는 것이 좋다", true, "서울시 예방수칙"] },
+  "7-3": { t: "가족이 함께 지키기", g: "가족의 피해를 막고 돕는다", p: [
+    "부모님 통장·카드 이상 거래 살피기",
+    "설명회 자료·계약서 사진 받아 등록 확인",
+    "신고: 112, 1332(금감원), 1372, 02-2133-8830(서울시 민생사법경찰)",
+    "결정적 증거와 신고 시 포상금 가능"],
+    law: "서울시 신고 안내, 방문판매법 신고포상금",
+    ex: "가족 신고로 조직 적발 → 추가 피해 차단",
+    q: ["가족이 대신 신고할 수 있다", true, "피해 사실과 증거가 있으면 가능"] },
+  "8-1": { t: "등록 심사 포인트", g: "등록·변경신고를 정확히 심사한다", p: [
+    "자본금 5억, 공제계약, 후원수당 기준·재고관리 서류",
+    "결격사유(임원·지배주주) 확인",
+    "변경신고 10일 내 수리 여부 통지(미통지 시 수리 간주)",
+    "공제 해지 3개월 전 신고 관리"],
+    law: "제13조, 제14조, 시행령 제20·21조",
+    ex: "등록 취소 5년 내 재등록 시도 차단",
+    q: ["변경신고 수리 여부를 10일 내 통지하지 않으면 수리한 것으로 본다", true, "제13조⑤"] },
+  "8-2": { t: "후원방문 위장 판별", g: "위장 다단계를 가려낸다", p: [
+    "직급표·수당표에서 산하 전체 실적 연동 항목 확인",
+    "'특별 프로모션 수당'이 신고 기준과 다른지 확인",
+    "SNS 인플루언서 최상위·팔로워 모집 구조",
+    "타인 명의 판매원, 바지사장, 자료 폐기 정황"],
+    law: "제2조제7호, 시행령 제2·3조",
+    ex: "서울시 2023 적발: 금융거래 IP 추적으로 배후 특정",
+    q: ["모든 판매원에게 똑같이 주는 상여금은 후원방문 수당 방식 판단에서 제외된다", true, "시행령 제3조 단서"] },
+  "8-3": { t: "상담 응대", g: "피해 상담을 구제로 연결한다", p: [
+    "판매원 철회(3개월)와 소비자 철회(14일)를 구분해 안내",
+    "공제번호 확인 → 공제조합 보상 신청 안내",
+    "금융·코인형은 수사기관 연계",
+    "다단계 아닌 상조·선불식 할부거래는 별도 법(할부거래법) 안내"],
+    law: "제17조, 제37조",
+    ex: "상담 기록 표준양식으로 위반 패턴 축적",
+    q: ["상조 서비스 피해는 방문판매법 다단계 규정으로 처리한다", false, "선불식 할부거래는 할부거래법 영역"] }
+};
+
+const CASES = [
+  { id: "reman", y: "2025. 5.", tag: "후원방문 위장", t: "리만코리아 미등록 다단계", s: "후원방문판매로만 등록하고 2020. 3.부터 3단계 이상 조직 운영, 지사장·대리점장에게 산하 전체 실적 연동 수당. 타인 명의 판매원 명의변경 승인으로 미등록 판매원 활동 방조.", r: "법인·전 대표 검찰 고발, 시정명령. 조사 중 2024. 11. 다단계 등록", l: "수당이 '바로 윗사람 1명'을 넘어 연동되면 다단계 등록 대상", src: "공정위 발표, 경향신문(2025. 5. 8.)" },
+  { id: "allfore", y: "2025. 9.", tag: "후원방문 위장", t: "올포레코리아 미등록 다단계", s: "플래너-매니저-디렉터-마스터-지사장/점장 구조로 2023. 12.~2024. 10. 다단계 방식 수당 지급.", r: "재발방지 시정명령, 검찰 고발", l: "직급이 많고 상위가 산하 실적을 받으면 등록 여부부터 확인", src: "공정위 발표, 이데일리(2025. 9. 17.)" },
+  { id: "renew", y: "2024. 1.", tag: "수당 한도 초과", t: "리뉴메디 후원수당 35% 초과", s: "등록 다단계업자가 후원수당을 47.55%(2019), 45.55%(2020), 39.55%(2021) 지급, 공정위에 사실과 다른 자료 제출.", r: "시정명령, 과징금 8억 9,900만 원, 법인 고발", l: "등록 업체도 35% 한도·자료 제출 의무 위반 시 중제재", src: "시사위크(2024. 1. 5.)" },
+  { id: "seoul3", y: "2023. 12.", tag: "위장·인플루언서", t: "서울시 '무늬만 방문·후원방문' 3곳", s: "SNS 인플루언서 최상위 판매원, 330만 원 세트 구매 시 셀러, 최대 7단계(약 7억 원) / 7단계 직급 71억 원, 자료 폐기·바지사장 / 신고와 다른 프로모션 수당 2.7억 원.", r: "합계 약 81억 원 부당매출 적발, 형사 입건", l: "회사가 망하면 수당·환불 모두 막힘. 미등록이면 공제 보상도 없음", src: "서울시(2023. 12.)" },
+  { id: "lifecash", y: "2024. 10.", tag: "금융·연금형", t: "'평생연금' 캐시 460억 원", s: "레벨별 13만~2억 6천만 원 입금 시 2.6배 적립, 주당 6.5만~520만 원 평생 지급, 사망 시 상속 홍보. 60대 이상·주부·퇴직자 약 5천 명, 전국 134개 센터.", r: "3명 입건(주범 구속), 공제 미가입으로 보상 곤란", l: "평생 연금·원금 배수 보장 = 불법 신호", src: "서울시 민생사법경찰, 더팩트(2024. 10. 31.)" },
+  { id: "vglobal", y: "2021~2022", tag: "코인형", t: "브이글로벌 가상자산 다단계", s: "가상자산 거래소를 내세워 회원 5만 2천여 명에게서 2조 2천억여 원 입금받음. 하위 모집 수당 구조.", r: "대표 징역 25년 확정(법원은 실제 손해 약 7천억 원 판단)", l: "거래소·코인·배당을 앞세운 모집형 구조는 다단계 불법 + 사기", src: "이코노미스트, 뉴스1" },
+  { id: "hustem", y: "2019~2025", tag: "출자·디지털자산", t: "휴스템코리아 1조 원대", s: "영농조합법인 출자금의 2.6배를 디지털 자산으로 지급한다며 약 10만 명에게서 1조 1,900억여 원 모집.", r: "대표 1·2심 징역 7년(2025. 8. 대법원 파기환송), 2024. 11. 파산 선고", l: "'농산물 플랫폼', '페이 앱' 등 외형이 달라도 돈만 오가면 불법", src: "뉴데일리(2024), 대법원 2025도5694" },
+  { id: "geoma", y: "2011", tag: "청년 합숙", t: "거마대학생 합숙형 불법 다단계", s: "송파 거여·마천동 일대 대학생 약 5천 명 집단 합숙, 취업 미끼로 제3금융권 대출 받게 해 물품 강매.", r: "서울시 상담 45건 피해 4억 3천만 원(1인 평균 959만 원)", l: "모집 목적 숨긴 유인·합숙 강요는 지금도 불법(제24조)", src: "서울시, 코리아중앙데일리(2011)" },
+  { id: "coin26", y: "2026. 10.", tag: "서비스 위장", t: "가상화폐 분석서비스 다단계", s: "지인 소개로 가상화폐 분석 서비스 1,405만 5천 원 결제, 회원 모집을 요구받고 해지·환불은 거부됨.", r: "공정위 소비자 주의 당부(3분기 다단계 정보 변경 공개)", l: "서비스·교육 상품도 모집 수당이 붙으면 다단계 규제 대상", src: "SBS Biz(2026. 10. 28.)" },
+  { id: "stock", y: "2011", tag: "사재기", t: "직급 유지 카드빚 1억 원", s: "화장품 다단계 판매원이 직급별 판매량을 맞추려 카드빚으로 회사에 입금, 2년 만에 빚 1억 원 넘어 신용불량.", r: "공정위, 유령판매·사재기 등 과도한 부담 엄중 제재 방침", l: "직급보다 재고·현금흐름을 먼저 보기, 3개월 철회권 활용", src: "세계일보(2011. 7. 5.)" },
+  { id: "ju", y: "2006~2007", tag: "대형 사기", t: "제이유그룹 2조 원대", s: "회원 약 35만 명, 피해자 9만여 명 규모의 다단계 사기.", r: "회장 징역 12년 확정, 복역 중 추가 사기로 징역 10년 추가", l: "고수익 보장형 대형 조직의 피해는 회복이 거의 불가능", src: "뉴시스, OSEN" },
+  { id: "forever", y: "2026. 4.", tag: "해외·소득 기만", t: "미국 FTC Forever Living", s: "최근 5년 활동 참가자 77% 이상 보상 0, 신규 참가자 89% 이상이 2년 후에도 초기비용 300달러 미회수.", r: "소득 기만·근거 없는 소득 주장 금지 명령", l: "소득은 '일반 참가자' 기준으로 말해야 함", src: "미 FTC(2026. 4. 14.)" }
+];
+
+const QUIZ = [
+  ["판매원이 3단계 이상이고 하위 실적에 수당을 주면 다단계판매다", true, "제2조제5호 3요건"],
+  ["등록된 다단계판매원 중 후원수당을 받은 사람은 절반이 넘는다", false, "15.9%(2025)"],
+  ["판매원 가입비는 1만 원까지만 받을 수 있다", true, "시행령 제33조"],
+  ["소비자는 계약서를 받은 날부터 7일 안에만 철회할 수 있다", false, "14일"],
+  ["판매원은 구입일부터 3개월 이내 서면 철회할 수 있다", true, "제17조②"],
+  ["다단계로 250만 원짜리 안마의자를 팔 수 있다", false, "200만 원(VAT 포함) 초과 금지"],
+  ["후원수당 총액은 판매원 공급가 합계의 35%를 넘을 수 없다", true, "제20조③"],
+  ["판매원은 회사 허락이 있어야 탈퇴할 수 있다", false, "언제든 탈퇴, 조건 부과 금지"],
+  ["교사도 퇴근 후라면 다단계판매원으로 등록할 수 있다", false, "교원은 결격"],
+  ["모집 목적을 숨긴 '부업 설명회' 초대는 불법이다", true, "제24조①8호"]
+];
+
+/* 판정 게임: [상황, 정답(ok=합법/정상, bad=불법·위법 소지), 해설] */
+const JUDGE = [
+  ["등록·공제번호를 확인할 수 있는 회사가 판매원 수첩과 평균 수당 자료를 주며 가입을 권유", "ok", "등록·공제·고지 의무 이행. 가입 여부는 본인 판단"],
+  ["'스타터 패키지 120만 원 사야 판매원 자격'", "bad", "연 5만 원 초과 부담(제22조①)"],
+  ["지인 소개로 간 '재택 부업 면접'이 알고 보니 사업설명회", "bad", "거짓 명목 유인(제24조①8호)"],
+  ["투자금 1천만 원 넣으면 매주 고정 배당 + 지인 데려오면 추가 수당", "bad", "재화 없는 금전거래·모집 보상(제24조①1·2호)"],
+  ["판매원이 산 지 20일 된 미개봉 제품 반품 → 전액 환급", "ok", "1개월 이내 반환은 공제 없음"],
+  ["직급 마감 전날 상위 판매원이 '카드로 300만 원 채우자'고 압박", "bad", "과다 구매 부담·사재기 유도"],
+  ["후원방문판매 업체인데 지사장이 산하 5단계 실적 수당을 받음", "bad", "다단계 미등록 영업(제13조, 제58조)"],
+  ["회사가 수당 기준 변경을 3개월 전에 문자로 알림", "ok", "시행령 제28조 절차 준수"],
+  ["소비자가 철회하자 '반품 택배비는 고객 부담'", "bad", "반환 비용은 판매자 부담(제18조⑧)"],
+  ["설명회에서 '수령자 70%의 연평균 수당은 8.6만 원'이라고 함께 안내", "ok", "분포를 함께 제시한 적법한 정보 제공"],
+  ["'2주 합숙 교육 중 외출 금지'", "bad", "교육·합숙 강요(제24조①7호)"],
+  ["판매원 지위(직급)를 500만 원에 다른 사람에게 판매", "bad", "지위 양도 금지(제23조①11호)"]
+];
+
+/* 위험신호 진단 */
+const RISK = [
+  ["회사 이름이나 사업 내용을 처음에 정확히 알려주지 않았다", 3],
+  ["'취업·부업·알바·교육'이라며 불러서 가 보니 설명회였다", 3],
+  ["가입하려면 1만 원 넘는 가입비나 수십만 원 이상 초기 구매가 필요하다", 3],
+  ["상품보다 '사람을 데려오면 받는 돈'을 강조한다", 3],
+  ["원금 보장, 매주·매달 고정 배당, '평생 연금'을 약속한다", 4],
+  ["코인·포인트·캐시·출자금처럼 실물 상품이 거의 없다", 4],
+  ["'오늘 결정해야 한다', '자리가 얼마 안 남았다'고 재촉한다", 2],
+  ["대출이나 카드 할부로 시작하라고 권한다", 3],
+  ["합숙이나 장기 교육 참석을 요구한다", 3],
+  ["공정위·공제조합 등록번호를 물었더니 얼버무렸다", 4],
+  ["'월 천만 원' 같은 성공담만 있고 평균 수당 자료는 없다", 2],
+  ["가족이나 친한 사람과의 관계 때문에 거절하기 어렵다", 1]
+];
+
+/* 사업자 준법 자가점검 30 */
+const BIZ = [
+  ["등록·유지", ["자본금 5억 원(자본잠식 제외) 이상을 유지한다", "소비자피해보상보험계약등(공제·보험·채무지급보증)이 유효하다", "공제계약 해지·만료 3개월 전 변경 서류 제출 일정을 관리한다", "등록사항 변경·휴폐업을 기한 내 신고한다", "정보공개 자료를 사실대로 제출한다"]],
+  ["후원수당", ["연간 후원수당 총액이 공급가 합계(VAT 포함)의 35% 이하다", "가격합계는 출고 시점, 수당은 지급 사유 발생 시점으로 산정한다", "하위 모집 수를 조건으로 실적과 무관한 차등 지급이 없다", "수당 기준 변경 시 적용일 3개월 전에 통지한다", "판매원의 수당 명세 열람 요청에 응한다", "고지한 기준과 다른 지급(프로모션 포함)이 없다"]],
+  ["판매원 관리", ["가입 시 결격사유(공무원·교원·미성년자 등)를 확인한다", "등록증·판매원 수첩을 발급한다", "평균 후원수당 등 지급현황을 고지한다", "제23·24조 금지행위를 서면·전자우편으로 고지했다", "타인 명의·미등록 판매원 활동을 차단한다", "탈퇴 요청에 조건 없이 응하고 수첩을 회수한다", "가입비 1만 원·연간 부담 5만 원 한도를 지킨다"]],
+  ["거래·상품", ["개별 재화 가격이 200만 원(VAT 포함) 이하다", "계약서에 철회 방법 등 필수사항을 기재해 교부한다", "반환받은 날부터 3영업일 내 환급한다", "판매원 반품 공제는 5%·7% 한도 이내다", "판매원 지위 양도·양수를 허용하지 않는다", "휴업 중에도 철회 업무를 처리한다"]],
+  ["내부통제", ["설명회·SNS 자료의 소득 표시를 사전 검토한다", "건강기능식품 효능 과장 표현을 모니터링한다", "합숙·교육 강요, 위장 모집을 금지·점검한다", "분쟁 처리 인력과 창구를 갖췄다", "내부 신고 채널을 운영하고 신고자를 보호한다", "임원·지배주주 결격사유를 정기 점검한다"]]
+];
+
+const HELP = [
+  { t: "1372 소비자상담센터", d: "청약철회·환불 상담, 피해구제 안내", c: "1372", k: "상담" },
+  { t: "공정거래위원회", d: "다단계 등록·정보공개 조회, 법 위반 신고(누리집 ftc.go.kr)", c: "", k: "신고", u: "https://www.ftc.go.kr" },
+  { t: "직접판매공제조합", d: "가입사 공제번호 확인, 소비자피해보상 신청", c: "", k: "보상", u: "https://www.macco.or.kr" },
+  { t: "한국특수판매공제조합", d: "가입사 공제번호 확인, 소비자피해보상 신청", c: "", k: "보상", u: "https://www.kossa.or.kr" },
+  { t: "시·도 다단계 담당 부서", d: "등록 업체 조회, 불법 다단계 신고(예: 서울시 공정경제과 02-2133-5367)", c: "02-2133-5367", k: "신고" },
+  { t: "서울시 민생사법경찰", d: "불법 다단계·금융 다단계 수사 제보(결정적 증거 시 포상금)", c: "02-2133-8830", k: "수사" },
+  { t: "경찰 112", d: "합숙·감금·강요, 투자 사기", c: "112", k: "수사" },
+  { t: "금융감독원 1332", d: "유사수신·불법 금융 다단계 제보", c: "1332", k: "수사" }
+];
+
+const NEWS = [
+  ["2026. 11.", "방문판매법 신고포상금 1천만 원 한도 폐지, 과징금의 최대 10% 지급"],
+  ["2026. 10.", "공정위, 가상화폐 분석서비스형 불법 다단계 피해 주의 당부(등록업체 119개)"],
+  ["2026. 7.", "2025년 다단계 매출 4조 5,141억 원, 수당 수령 판매원 15.9%"],
+  ["2025. 9.", "후원방문판매로 위장한 올포레코리아 검찰 고발"],
+  ["2025. 6.", "다단계 개별 상품 가격 상한 160만 원 → 200만 원 시행"],
+  ["2025. 5.", "리만코리아 미등록 다단계 영업 고발, 서울시 불법 금융 다단계 주의보"]
+];
+
+const ABROAD = [
+  ["미국", "FTC: 퍼센트 안전지대 없음, 소득은 '일반 참가자'의 비용 차감 순소득으로, 재고 밀어넣기 경고. Herbalife 2억 달러(2016), 2025 소득주장 규칙안, 2026 Forever Living·상위 판매원 개인 제재"],
+  ["캐나다", "MLM 합법, 피라미드는 형사범죄. 소득 표시 시 일반 참가자 소득 공시, 합리적 바이백 미보장은 불법 요소"],
+  ["영국", "Trading Schemes Regulations 1997: 계약서 경고문('고소득이 쉽다는 말에 속지 마라'), 14일 쿨링오프, 종료 시 90일 내 구매 미판매 상품 환불"],
+  ["일본", "특정상거래법 연쇄판매거래: 계약 전 개요서면, 20일 쿨링오프, 1년 이내 중도해지·반품(인도 90일 이내), 허위 고지 시 취소권"],
+  ["중국", "직销관리조례: 단층 직판만 허가(다층 보상 금지), 보수 상한 본인 판매액 30%, 30일 내 미개봉 반품"]
+];
+
+/* ===== 다단계 바로알기 : 앱 로직 ===== */
+const MODE = document.documentElement.dataset.mode;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const won = n => (Math.round(n)).toLocaleString("ko-KR");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("mlm_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("mlm_" + k, JSON.stringify(v)); } catch (e) { } },
+  clear() { try { Object.keys(localStorage).filter(k => k.startsWith("mlm_")).forEach(k => localStorage.removeItem(k)); } catch (e) { } }
+};
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); }
+function modTrack(mid) { return TRACKS.find(t => t.mods.includes(mid)); }
+
+/* ---------- item resolver (goal page) ---------- */
+const TOOLS = {
+  check: { ic: "🚦", t: "가입 권유 위험신호 진단", s: "12문항으로 불법 신호 점검", k: "진단" },
+  income: { ic: "📊", t: "후원수당 현실 계산기", s: "공정위 통계로 기대 수당과 순소득", k: "계산기" },
+  refund: { ic: "↩️", t: "청약철회 기한·환급 계산기", s: "소비자 14일·판매원 3개월, 철회서 작성", k: "계산기" },
+  burden: { ic: "🧾", t: "가입비·부담 한도 확인", s: "가입비 1만 원, 연간 5만 원", k: "계산기" },
+  company: { ic: "🔎", t: "합법 회사 3분 확인", s: "등록·공제번호 확인 순서", k: "체크리스트" },
+  inventory: { ic: "📦", t: "판매원 재고 자가진단", s: "사재기 위험과 반품 시기", k: "진단" },
+  cap: { ic: "🧮", t: "후원수당 35% 계산기", s: "본사용 지급률 점검", k: "계산기" },
+  biz: { ic: "🏢", t: "본사 준법 자가점검 30", s: "다단계판매업자용", k: "체크리스트" }
+};
+const PLAYS = {
+  quiz: { ic: "⭕", t: "다단계 상식 OX 10", s: "1분 퀴즈", k: "퀴즈" },
+  judge: { ic: "⚖️", t: "합법? 불법? 판정 게임", s: "상황 12개를 판정", k: "게임" },
+  scenario: { ic: "💬", t: "카페에서 걸려온 권유", s: "대화형 시나리오", k: "시나리오" }
+};
+function itemInfo(code) {
+  const [k, id] = code.split(":");
+  if (k === "tool") return { ...TOOLS[id], href: "#/tool/" + id };
+  if (k === "play") return { ...PLAYS[id], href: "#/play/" + id };
+  if (k === "mod") { const m = MODS[id], tr = modTrack(id); return { ic: tr.ic, t: id + " " + m.t, s: tr.t + " · " + m.g, k: "강의", href: "#/mod/" + id }; }
+  if (k === "track") { const tr = TRACKS.find(t => t.id === id); return { ic: tr.ic, t: tr.t + " 전체", s: tr.sub + " · " + tr.time, k: "과정", href: "#/track/" + id }; }
+  if (k === "case") { const c = CASES.find(x => x.id === id); return { ic: "📰", t: c.t, s: c.y + " · " + c.tag, k: "사례", href: "#/case/" + id }; }
+  if (k === "page") return { ic: "🆘", t: "상담·신고 기관", s: "1372·공제조합·112·1332", k: "안내", href: "#/help" };
+}
+const li = (x) => `<a class="li" href="${x.href}"><span class="i">${x.ic}</span><span class="tx"><b>${x.t}</b><span>${x.s}</span></span>${x.k ? `<span class="chip gray">${x.k}</span>` : ""}<span class="ar">›</span></a>`;
+
+/* ---------- views ---------- */
+const V = {};
+V.home = () => {
+  const risk = store.get("risk", null);
+  const tiers = STATS.tiers;
+  return `
+  <section class="hero"><span class="k">공정거래위원회 교육용 시제품 · 로그인 없음</span>
+    <h1>가입 권유를 받았나요?<br>다단계, 확인하고 결정하세요</h1>
+    <p>등록·공제 확인부터 실제 수당 수준, 14일·3개월 철회까지. 소비자·판매원·사업자 누구나 무료로 씁니다.</p>
+    <div class="row"><a class="btn" href="#/tool/check">🚦 3분 위험신호 진단</a><a class="btn sub" href="#/learn">대상별 교육 보기</a></div></section>
+  ${risk ? `<div class="alert ${risk.lv === "위험" ? "red" : risk.lv === "주의" ? "yel" : "grn"}" style="margin-top:12px">지난 진단 결과: <b>${risk.lv}</b>(${risk.sc}점) · <a href="#/tool/check" style="text-decoration:underline">다시 진단</a></div>` : ""}
+  <h2 class="st">무엇이 궁금하세요?</h2>
+  <div class="goals">${GOALS.map(g => `<a class="goal" href="#/goal/${g.id}"><span class="i">${g.ic}</span>${g.t}</a>`).join("")}</div>
+  <div class="cols"><div>
+    <h2 class="st">숫자로 보는 다단계 <span class="more">${STATS.base.replace("공정위 ", "")}</span></h2>
+    <div class="grid g2 hs">
+      <div class="stat"><div class="n">${STATS.sellers}</div><div class="l">등록 다단계판매원</div><div class="s">중복·미활동 포함</div></div>
+      <div class="stat"><div class="n red">${STATS.paidPct}%</div><div class="l">1년간 후원수당을 한 번이라도 받은 판매원</div><div class="s">2021년 19.0% → 매년 하락</div></div>
+      <div class="stat"><div class="n">7,342만 원</div><div class="l">수령자 상위 1% 미만 1인 연평균</div><div class="s">전체 수당의 53.2%</div></div>
+      <div class="stat"><div class="n red">8.6만 원</div><div class="l">수령자 나머지 70%의 1인 연평균</div><div class="s">월 약 7천 원</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><b>수당 수령자 구간별 연평균(로그 눈금)</b>
+      <div class="bars" style="margin-top:12px">${tiers.map(t => `<div class="bar ${t.avg < 100 ? "red" : ""}"><div class="h"><span>${t.k} · ${t.n}</span><b>${won(t.avg * 10000)}원</b></div><div class="t"><i style="width:${Math.max(4, Math.log10(t.avg * 10) / Math.log10(73420) * 100)}%"></i></div></div>`).join("")}</div>
+      <p class="small muted" style="margin-top:10px">판매원 전체(695만 명) 기준으로 보면 연 1억 원 이상은 1,784명(0.03%)입니다.</p></div>
+    <h2 class="st">대상별 교육 과정 <a class="more" href="#/learn">전체 ›</a></h2>
+    <div class="grid g3">${TRACKS.slice(0, MODE === "mobile" ? 6 : 9).map(trackCard).join("")}</div>
+  </div><aside>
+    <h2 class="st">가입 전 꼭 확인 4가지</h2>
+    <div class="card">${[["등록", "공정위·시도 등록 다단계판매업자인가"], ["공제", "공제조합 가입, 구매 시 공제번호 발급"], ["부담", "가입비 1만 원, 연간 부담 5만 원 이하"], ["철회", "소비자 14일, 판매원 3개월 서면 철회"]].map((x, i) => `<div class="li"><span class="i" style="background:var(--pri-l);font-weight:800;color:var(--pri-d)">${i + 1}</span><span class="tx"><b>${x[0]}</b><span>${x[1]}</span></span></div>`).join("")}</div>
+    <h2 class="st">다단계 소식</h2>
+    <div class="card">${NEWS.map(n => `<div class="li" style="align-items:flex-start"><span class="chip gray">${n[0]}</span><span class="tx" style="font-size:.88rem">${n[1]}</span></div>`).join("")}</div>
+    <h2 class="st">피해를 입었다면</h2>
+    <div class="card"><p class="small">철회 → 공제조합 보상 → 1372·공정위·시도 신고, 돈만 오간 투자형은 112·1332</p><div class="row" style="margin-top:10px"><a class="btn sm" href="#/help">상담기관 보기</a><a class="btn sm sub" href="#/tool/refund">철회서 쓰기</a></div></div>
+  </aside></div>`;
+};
+const trackCard = t => `<a class="track" href="#/track/${t.id}" style="--c:${t.col}"><span style="font-size:1.6rem">${t.ic}</span><span class="tt">${t.t}${t.add ? ' <span class="chip yel">추가</span>' : ""}</span><span>${t.sub}</span><span class="meta">${t.who} · ${t.time} · 모듈 ${t.mods.length}개</span></a>`;
+
+V.goal = id => {
+  const g = GOALS.find(x => x.id === id); if (!g) return V.home();
+  return `<div class="crumb"><a href="#/home">홈</a> › 목적별 찾기</div><h1 class="pt">${g.ic} ${g.t}</h1><p class="lead">${g.s}</p>
+  <div class="cols"><div><div class="card"><b>이걸 알게 돼요</b><ul class="pts" style="margin-top:10px">${g.learn.map(x => `<li>${x}</li>`).join("")}</ul></div>
+  <h2 class="st">이렇게 배워요</h2><div class="card">${g.items.map(c => li(itemInfo(c))).join("")}</div></div>
+  <aside><h2 class="st">다른 목적</h2><div class="card">${GOALS.filter(x => x.id !== id).map(x => li({ ic: x.ic, t: x.t, s: x.s, href: "#/goal/" + x.id })).join("")}</div></aside></div>`;
+};
+
+V.learn = () => `<h1 class="pt">대상별 교육 과정</h1><p class="lead">공통 기초 + 대상별 심화 5과정 + 조사로 추가한 3과정. 진단 결과에 맞는 경로도 추천합니다.</p>
+  <div class="grid g3">${TRACKS.map(trackCard).join("")}</div>
+  <h2 class="st">나에게 맞는 순서</h2>
+  <div class="card"><table class="tb"><tr><th>나는</th><th>추천 순서</th></tr>
+  ${[["물건만 사는 소비자", "공통 기초 → 소비자 과정"], ["가입을 권유받았다", "0-2 숫자 → 예비 판매원 과정 → 1-3 거절하는 법"], ["활동 중인 판매원", "판매원 과정 → 2-7 나가는 문 → 4-2 소득 말하는 법"], ["상위 직급·설명회 연사", "리더 과정 → 3-4 SNS·광고"], ["본사 임직원", "사업자 과정 → 4-1 리더도 처벌된다"], ["위험신호가 많이 나왔다", "2-6 돈만 오가는 구조 → 1-4 피해 구제 → 상담"]].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("")}</table></div>`;
+
+V.track = id => {
+  const t = TRACKS.find(x => x.id === id); if (!t) return V.learn();
+  const done = store.get("done", {});
+  const n = t.mods.filter(m => done[m]).length;
+  return `<div class="crumb"><a href="#/learn">배우기</a> › ${t.t}</div><h1 class="pt">${t.ic} ${t.t} <span class="muted" style="font-weight:600;font-size:.6em">${t.sub}</span></h1>
+  <p class="lead">대상: ${t.who} · ${t.time} · 모듈 ${t.mods.length}개${t.add ? " · 조사 결과 추가 과정" : ""}</p>
+  <div class="prog"><i style="width:${n / t.mods.length * 100}%"></i></div><p class="small muted">이 기기에서 ${n}/${t.mods.length} 완료</p>
+  <div class="card" style="margin-top:10px">${t.mods.map(m => `<a class="li" href="#/mod/${m}"><span class="i" style="font-weight:800;font-size:.85rem;color:${t.col}">${m}</span><span class="tx"><b>${MODS[m].t}</b><span>${MODS[m].g}</span></span>${done[m] ? '<span class="chip grn">완료</span>' : ""}<span class="ar">›</span></a>`).join("")}</div>`;
+};
+
+V.mod = id => {
+  const m = MODS[id]; if (!m) return V.learn(); const t = modTrack(id);
+  const i = t.mods.indexOf(id), nx = t.mods[i + 1], pv = t.mods[i - 1];
+  return `<div class="crumb"><a href="#/learn">배우기</a> › <a href="#/track/${t.id}">${t.t}</a> › ${id}</div>
+  <h1 class="pt">${m.t}</h1><p class="lead">🎯 ${m.g}</p>
+  <div class="cols"><div>
+  <div class="card"><b>핵심 내용</b><ul class="pts" style="margin-top:12px">${m.p.map(x => `<li>${x}</li>`).join("")}</ul></div>
+  <div class="card"><div class="ex"><b>사례·예시</b><br>${m.ex}</div><div class="law" style="margin-top:10px">⚖️ 근거: ${m.law}</div></div>
+  <div class="card"><div class="qz"><b>확인 문제</b><p style="margin-top:6px">${m.q[0]}</p>
+    <div class="ox" id="ox"><button class="o" data-a="1" aria-label="O 맞다">O</button><button class="x" data-a="0" aria-label="X 틀리다">X</button></div><div id="oxr"></div></div></div>
+  <div class="row" style="margin-top:14px">${pv ? `<a class="btn ghost" href="#/mod/${pv}">‹ 이전</a>` : ""}<span class="sp"></span>${nx ? `<a class="btn" href="#/mod/${nx}">다음 모듈 ›</a>` : `<a class="btn" href="#/track/${t.id}">과정 목록</a>`}</div>
+  </div><aside><h2 class="st">${t.t}</h2><div class="card">${t.mods.map(x => `<a class="li" href="#/mod/${x}" ${x === id ? 'aria-current="page" style="background:var(--pri-l);border-radius:10px"' : ""}><span class="tx"><b>${x} ${MODS[x].t}</b></span></a>`).join("")}</div></aside></div>`;
+};
+function bindMod(id) {
+  const m = MODS[id]; const box = $("#ox"); if (!box) return;
+  box.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const ans = b.dataset.a === "1", ok = ans === m.q[1];
+    box.querySelectorAll("button").forEach(x => x.className = x.dataset.a === "1" ? "o" : "x");
+    b.classList.add(ok ? "sel-ok" : "sel-no");
+    $("#oxr").innerHTML = `<div class="res ${ok ? "ok" : "no"}">${ok ? "정답!" : "아쉬워요."} 정답은 <b>${m.q[1] ? "O" : "X"}</b> · ${m.q[2]}</div>`;
+    const d = store.get("done", {}); d[id] = 1; store.set("done", d);
+  };
+}
+
+V.tools = () => `<h1 class="pt">도구</h1><p class="lead">계산·진단·체크리스트는 이 기기 안에서만 계산하며 서버로 보내지 않습니다.</p>
+  <div class="grid g2 m1"><div class="card"><b>소비자·판매원용</b>${["check", "income", "refund", "burden", "company", "inventory"].map(k => li({ ...TOOLS[k], href: "#/tool/" + k })).join("")}</div>
+  <div class="card"><b>사업자용</b>${["cap", "biz"].map(k => li({ ...TOOLS[k], href: "#/tool/" + k })).join("")}<p class="small muted" style="margin-top:10px">자가점검 결과는 법률 판단이 아니며 실제 적용은 법령 원문과 공정위 해석을 확인하세요.</p></div></div>`;
+
+V.tool = id => (TOOLT[id] || V.tools)();
+const TOOLT = {};
+const head = (id, desc) => `<div class="crumb"><a href="#/tools">도구</a> › ${TOOLS[id].k}</div><h1 class="pt">${TOOLS[id].ic} ${TOOLS[id].t}</h1><p class="lead">${desc}</p>`;
+
+TOOLT.check = () => `${head("check", "권유받은 상황에 해당하는 것을 모두 고르세요. 점수가 높을수록 불법 다단계·사기 가능성이 큽니다.")}
+  <div class="cols"><div class="card" id="rk">${RISK.map((r, i) => `<label class="chk"><input type="checkbox" data-i="${i}"><span>${r[0]}</span></label>`).join("")}</div>
+  <aside><div class="card" id="rkr" aria-live="polite"></div></aside></div>`;
+function bindCheck() {
+  const calc = (save) => {
+    let sc = 0, n = 0; document.querySelectorAll("#rk input").forEach(c => { if (c.checked) { sc += RISK[c.dataset.i][1]; n++; } });
+    const lv = sc >= 9 ? "위험" : sc >= 4 ? "주의" : "안심 단계", col = sc >= 9 ? "var(--red)" : sc >= 4 ? "var(--yel)" : "var(--grn)";
+    const adv = sc >= 9 ? ["지금 결정하지 말고 돈을 보내지 마세요", "공정위·공제조합에서 등록·공제를 확인하세요", "돈만 오가는 투자형이면 112·1332에 알리세요"] : sc >= 4 ? ["등록·공제번호, 평균 후원수당 자료를 요구하세요", "가입비 1만 원·연 5만 원 한도를 확인하세요", "가족과 상의할 시간을 가지세요"] : ["그래도 등록·공제 확인은 꼭 하세요", "구매 시 계약서를 받으세요"];
+    $("#rkr").innerHTML = `<b>진단 결과</b><div class="big" style="color:${col}">${lv}</div><div class="gauge"><i style="width:${Math.min(100, sc / 20 * 100)}%;background:${col}"></i></div><p class="small muted">${n}개 해당 · ${sc}점(20점 이상 매우 위험)</p><ul class="pts" style="margin:12px 0">${adv.map(a => `<li>${a}</li>`).join("")}</ul><div class="row"><a class="btn sm" href="#/goal/${sc >= 9 ? "help" : "invite"}">다음 할 일</a><a class="btn sm sub" href="#/mod/2-6">불법 구조 배우기</a></div>`;
+    if (save) store.set("risk", { lv, sc });
+  };
+  $("#rk").onchange = () => calc(true); calc(false);
+}
+
+TOOLT.income = () => `${head("income", "공정위가 공개한 2025년 후원수당 분포에 내 비용을 넣어 1년 기대 순소득을 봅니다(교육용 단순 모형).")}
+  <div class="cols"><div class="card">
+    <div class="fld"><label for="ic1">한 달 의무·자가 구매액(만 원)</label><input id="ic1" type="number" min="0" value="20" inputmode="numeric"></div>
+    <div class="fld"><label for="ic2">한 달 교육·행사·교통 등 활동비(만 원)</label><input id="ic2" type="number" min="0" value="5" inputmode="numeric"></div>
+    <div class="fld"><label for="ic3">구매품 중 소비자에게 되판 비율(%)</label><input id="ic3" type="number" min="0" max="100" value="20" inputmode="numeric"></div>
+    <div class="fld"><label for="ic4">소매 마진율(%)</label><input id="ic4" type="number" min="0" max="60" value="20" inputmode="numeric"></div>
+    <p class="small muted">자가 구매 중 직접 쓰는 몫은 생활비이지만, 직급 유지를 위해 '필요 이상' 산 부분은 비용입니다.</p>
+  </div><aside><div class="card" id="icr" aria-live="polite"></div></aside></div>
+  <div class="card" style="margin-top:12px"><b>수당은 어떻게 나뉘나(2025년, 등록 판매원 695만 명)</b>
+  <table class="tb" style="margin-top:8px"><tr><th>구간</th><th>인원</th><th>연평균 수당</th><th>등록 판매원 중 비율</th></tr>
+  <tr><td>수당 0원</td><td>약 585만 명</td><td>0원</td><td>84.1%</td></tr>
+  ${STATS.tiers.map((t, i) => `<tr><td>${t.k}</td><td>${t.n}</td><td>${won(t.avg * 10000)}원</td><td>${[0.16, 0.8, 3.8, 11.1][i]}%</td></tr>`).join("")}</table>
+  <p class="small muted" style="margin-top:8px">출처: ${STATS.base}. 비율은 수령자 구간 인원 ÷ 695만 명으로 계산.</p></div>`;
+function bindIncome() {
+  const f = () => {
+    const buy = +$("#ic1").value * 12, act = +$("#ic2").value * 12, resell = +$("#ic3").value / 100, mg = +$("#ic4").value / 100;
+    const expAllow = 0.159 * 137; // 등록 판매원 1인 기대 수당(만 원)
+    const retail = buy * resell * mg;
+    const net = expAllow + retail - act - buy * (1 - resell) * 0.3; // 미판매분 30%는 불필요 구매로 가정
+    const needTier = (act + buy * 0.3);
+    $("#icr").innerHTML = `<b>1년 기대값(만 원)</b><dl class="kv" style="margin-top:10px"><dt>기대 후원수당</dt><dd>+${won(expAllow)}</dd><dt>소매 이익</dt><dd>+${won(retail)}</dd><dt>활동비</dt><dd>-${won(act)}</dd><dt>불필요 구매 추정<br><span class="small">(되팔지 않은 구매의 30%)</span></dt><dd>-${won(buy * (1 - resell) * 0.3)}</dd></dl>
+    <div class="big" style="margin-top:10px;color:${net < 0 ? "var(--red)" : "var(--grn)"}">${net < 0 ? "" : "+"}${won(net)}만 원</div>
+    <div class="alert ${net < 0 ? "red" : "yel"}" style="margin-top:10px">비용을 메우려면 연 ${won(needTier)}만 원 이상 수당이 필요해요. 이 금액은 수령자 상위 ${needTier > 757 ? "1%" : needTier > 84 ? "6%" : "30%"} 안에 들어야 받을 수 있는 수준입니다.</div>
+    <p class="small muted" style="margin-top:8px">기대 수당 = 수령 확률 15.9% × 수령자 평균 137만 원. 실제 결과는 개인·회사마다 다릅니다.</p>`;
+  };
+  document.querySelectorAll("#app input").forEach(i => i.oninput = f); f();
+}
+
+TOOLT.refund = () => `${head("refund", "날짜를 넣으면 철회 마감일과 환급 예상액을 계산하고, 보낼 철회 통지서 초안을 만듭니다.")}
+  <div class="cols"><div class="card">
+   <div class="seg" id="rr"><button class="on" data-r="c">소비자</button><button data-r="s">다단계판매원</button></div>
+   <div style="margin-top:14px" class="grid g2">
+    <div class="fld"><label for="rf1" id="rf1l">계약서 받은 날</label><input id="rf1" type="date"></div>
+    <div class="fld"><label for="rf2">상품 받은 날</label><input id="rf2" type="date"></div>
+    <div class="fld"><label for="rf3">결제 금액(원)</label><input id="rf3" type="number" value="1000000" inputmode="numeric"></div>
+    <div class="fld"><label for="rf4">오늘(보내는 날)</label><input id="rf4" type="date"></div></div>
+   <div id="rfx"><label class="chk"><input type="checkbox" id="rf5"><span>계약서를 못 받았거나 판매자 주소가 없다</span></label>
+   <label class="chk"><input type="checkbox" id="rf6"><span>판매원이 철회를 막거나 연락을 피했다</span></label></div>
+   <div class="fld" style="margin-top:10px"><label for="rf7">업체·판매원 이름(통지서용, 이 기기에만 표시)</label><input id="rf7" placeholder="예: ○○주식회사 / 판매원 홍길동"></div>
+  </div><aside><div class="card" id="rfr" aria-live="polite"></div></aside></div>
+  <div class="card" style="margin-top:12px"><b>철회 통지서 초안</b> <span class="small muted">내용증명 우편으로 보내면 발송일이 증명됩니다</span><pre class="letter" id="rfl" style="margin-top:10px"></pre><button class="btn sm" id="rfc">복사하기</button></div>`;
+function bindRefund() {
+  let role = "c"; const today = new Date(); const iso = d => d.toISOString().slice(0, 10);
+  const d0 = new Date(today); d0.setDate(d0.getDate() - 10); const d1 = new Date(today); d1.setDate(d1.getDate() - 8);
+  $("#rf1").value = iso(d0); $("#rf2").value = iso(d1); $("#rf4").value = iso(today);
+  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const addM = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+  const diff = (a, b) => Math.floor((b - a) / 864e5);
+  const fmt = d => `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+  const f = () => {
+    const a = new Date($("#rf1").value), b = new Date($("#rf2").value), now = new Date($("#rf4").value), amt = +$("#rf3").value;
+    let html = "", ok = true, refund = amt, note = "";
+    if (isNaN(a) || isNaN(b) || isNaN(now)) { $("#rfr").innerHTML = "날짜를 입력하세요"; return; }
+    if (role === "c") {
+      $("#rfx").style.display = ""; $("#rf1l").textContent = "계약서 받은 날";
+      let start = b > a ? b : a, dl = add(start, 14);
+      if ($("#rf5").checked) note = "계약서 미수령·주소 미기재: 주소를 안 날(또는 알 수 있었던 날)부터 14일로 늘어납니다.";
+      if ($("#rf6").checked) note += (note ? " " : "") + "방해를 받았다면 방해가 끝난 날부터 14일입니다.";
+      ok = now <= dl || $("#rf5").checked || $("#rf6").checked;
+      html = `<b>소비자 청약철회</b><dl class="kv" style="margin-top:10px"><dt>기산일</dt><dd>${fmt(start)}</dd><dt>마감일</dt><dd>${fmt(dl)}</dd><dt>남은 날</dt><dd>${diff(now, dl)}일</dd><dt>반환 택배비</dt><dd>판매자 부담</dd><dt>위약금</dt><dd>청구 불가</dd></dl>`;
+    } else {
+      $("#rfx").style.display = "none"; $("#rf1l").textContent = "계약(구매)한 날";
+      const dl = addM(a, 3), days = diff(b, now);
+      ok = now <= dl; const rate = days <= 30 ? 0 : days <= 60 ? 5 : 7; refund = amt * (1 - rate / 100);
+      html = `<b>판매원 청약철회</b><dl class="kv" style="margin-top:10px"><dt>마감일(계약 3개월)</dt><dd>${fmt(dl)}</dd><dt>남은 날</dt><dd>${diff(now, dl)}일</dd><dt>공급 후 경과</dt><dd>${days}일</dd><dt>공제 한도</dt><dd>${rate}% 이내</dd><dt>최소 환급액</dt><dd>${won(refund)}원</dd></dl>`;
+      note = "재고를 거짓 보고해 과다 보유했거나, 다시 팔기 어려울 만큼 훼손·사용했다면 철회가 제한될 수 있습니다. 업체 등록취소로 반환하면 공제 한도는 절반입니다.";
+    }
+    html += `<div class="alert ${ok ? "grn" : "red"}" style="margin-top:12px">${ok ? "기한 안입니다. 서면(내용증명)으로 보내세요. 보낸 날 효력이 생깁니다." : "기한이 지났습니다. 광고·계약과 달랐다면(받은 날부터 3개월, 안 날부터 30일) 가능할 수 있으니 1372에 상담하세요."}</div>${note ? `<p class="small" style="margin-top:8px">${note}</p>` : ""}<p class="small muted" style="margin-top:8px">환급: 반환받은 날부터 3영업일 이내. 카드 결제는 결제 취소 요청.</p>`;
+    $("#rfr").innerHTML = html;
+    const who = esc($("#rf7").value || "(업체명·판매원명)");
+    $("#rfl").innerHTML = `수신: ${who}\n제목: 청약철회 통지\n\n본인은 ${fmt(a)} 귀사(귀하)와 체결한 아래 재화 구매계약에 대하여 「방문판매 등에 관한 법률」 제17조${role === "c" ? "제1항 및 제8조" : "제2항"}에 따라 청약을 철회합니다.\n\n1. 구매일: ${fmt(a)}   2. 상품 수령일: ${fmt(b)}\n3. 결제 금액: ${won(amt)}원\n4. 요청: 재화 반환과 함께 같은 법 제18조에 따라 반환받은 날부터 3영업일 이내 대금을 환급하여 주시기 바랍니다.${role === "c" ? " 반환 비용은 같은 조 제8항에 따라 귀사가 부담합니다." : ""}\n\n${fmt(now)}\n발신인: (성명)   연락처: (연락처)`;
+  };
+  $("#rr").onclick = e => { const b = e.target.closest("button"); if (!b) return; role = b.dataset.r; $("#rr").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(); };
+  document.querySelectorAll("#app input").forEach(i => i.oninput = f);
+  $("#rfc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("#rfl").textContent).then(() => toast("복사했어요"), () => toast("복사가 막혀 있어요. 직접 선택해 복사하세요")); };
+  f();
+}
+
+TOOLT.burden = () => `${head("burden", "판매원이 되거나 자격을 유지하려고 내야 하는 돈을 넣어 보세요. 법정 한도와 비교합니다.")}
+  <div class="cols"><div class="card">
+  ${[["b1", "가입비·회원 갱신비(원)", 30000, 10000], ["b2", "판매 보조 물품(카탈로그·샘플 등, 연간 원)", 20000, 30000], ["b3", "교육비(연간 원)", 50000, 30000], ["b4", "그 밖의 회비·행사비(연간 원)", 0, 30000], ["b5", "등록·직급 유지 조건 의무 구매(연간 원)", 600000, 50000]].map(x => `<div class="fld"><label for="${x[0]}">${x[1]} <span class="muted">· 한도 ${won(x[3])}원</span></label><input id="${x[0]}" type="number" min="0" value="${x[2]}" inputmode="numeric"></div>`).join("")}
+  </div><aside><div class="card" id="bur" aria-live="polite"></div></aside></div>`;
+function bindBurden() {
+  const f = () => {
+    const v = ["b1", "b2", "b3", "b4", "b5"].map(k => +$("#" + k).value || 0), lim = [10000, 30000, 30000, 30000];
+    const sum4 = v[0] + v[1] + v[2] + v[3]; const bad = [];
+    v.slice(0, 4).forEach((x, i) => { if (x > lim[i]) bad.push(["가입비", "판매 보조 물품", "교육비", "그 밖의 비용"][i] + ` ${won(x)}원 > 한도 ${won(lim[i])}원`); });
+    if (sum4 > 50000) bad.push(`비용 합계 ${won(sum4)}원 > 연간 총합 5만 원`);
+    if (v[4] > 50000) bad.push(`자격 유지 의무 구매 ${won(v[4])}원 > 연 5만 원(실적별 수당 차등은 예외)`);
+    $("#bur").innerHTML = `<b>판정</b><div class="big" style="color:${bad.length ? "var(--red)" : "var(--grn)"}">${bad.length ? "한도 초과" : "한도 이내"}</div>${bad.length ? `<ul class="pts" style="margin:10px 0">${bad.map(b => `<li>${b}</li>`).join("")}</ul><div class="alert red">초과 부담은 3년 이하 징역 또는 1억 원 이하 벌금 대상(제60조), 비용 징수는 7년 이하(제58조·제24조①4호)입니다. 공정위·시도에 문의하세요.</div>` : `<p class="small" style="margin-top:8px">교육비는 소비자보호 등 법령준수 교육만 해당하며 실제 비용을 넘을 수 없습니다.</p>`}<p class="small muted" style="margin-top:8px">근거: 제22조①, 제24조①4호, 시행령 제29조·제33조</p>`;
+  };
+  document.querySelectorAll("#app input").forEach(i => i.oninput = f); f();
+}
+
+TOOLT.company = () => {
+  const st = store.get("comp", {});
+  const steps = [["공정위 정보공개에서 회사 찾기", "ftc.go.kr → 정보공개 → 사업자정보공개 → 다단계판매사업자. 상호·등록번호·소재지·휴폐업 확인"], ["후원방문판매로만 등록됐는지 보기", "직급이 3단계 이상이고 상위가 산하 실적 수당을 받는데 '후원방문판매'면 위장 의심"], ["공제조합 가입 확인", "직접판매공제조합(macco.or.kr)·한국특수판매공제조합(kossa.or.kr) 또는 은행 채무지급보증"], ["구매 후 공제번호 발급 확인", "계약서를 받고 공제조합 누리집에서 내 구매 건 공제번호 조회"], ["평균 후원수당 자료 요구", "업체는 전체 판매원 평균 수당 등 지급현황을 고지할 의무(제21조②)"], ["법 위반 이력 보기", "공정위 정보공개의 법 위반 조치 내역, 언론 보도 검색"], ["판매원 수첩 받기", "수당 기준·반품·탈퇴 방법이 적힌 수첩(전자 포함)"]];
+  return `${head("company", "아래 순서대로 확인하고 체크하세요. 체크 상태는 이 기기에만 저장됩니다.")}
+  <div class="card" id="cps">${steps.map((s, i) => `<label class="chk"><input type="checkbox" data-i="${i}" ${st[i] ? "checked" : ""}><span><b>${i + 1}. ${s[0]}</b><br><span class="small muted">${s[1]}</span></span></label>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><a class="btn" href="https://www.ftc.go.kr" target="_blank" rel="noopener">공정위 누리집 열기 ↗</a><a class="btn sub" href="#/mod/2-1">위장 업체 배우기</a></div>`;
+};
+function bindCompany() { $("#cps").onchange = e => { const s = store.get("comp", {}); s[e.target.dataset.i] = e.target.checked; store.set("comp", s); }; }
+
+TOOLT.inventory = () => `${head("inventory", "판매원용. 사는 양과 파는 양을 넣어 재고가 쌓이는 속도를 확인합니다.")}
+  <div class="cols"><div class="card">
+  <div class="fld"><label for="iv1">한 달 구매액(만 원)</label><input id="iv1" type="number" value="40"></div>
+  <div class="fld"><label for="iv2">한 달 소비자 판매액(만 원, 구입가 기준)</label><input id="iv2" type="number" value="10"></div>
+  <div class="fld"><label for="iv3">한 달 직접 사용액(만 원)</label><input id="iv3" type="number" value="10"></div>
+  <div class="fld"><label for="iv4">지금 쌓인 재고(만 원)</label><input id="iv4" type="number" value="80"></div>
+  <label class="chk"><input type="checkbox" id="iv5"><span>직급·자격 유지를 위해 사는 달이 있다</span></label>
+  <label class="chk"><input type="checkbox" id="iv6"><span>카드 할부·대출로 산 적이 있다</span></label>
+  </div><aside><div class="card" id="ivr" aria-live="polite"></div></aside></div>`;
+function bindInventory() {
+  const f = () => {
+    const b = +$("#iv1").value, s = +$("#iv2").value, u = +$("#iv3").value, st = +$("#iv4").value;
+    const grow = b - s - u, months = (s + u) > 0 ? st / (s + u) : 99;
+    const lv = (grow > 0 && months > 3) || $("#iv6").checked ? "위험" : grow > 0 || months > 2 || $("#iv5").checked ? "주의" : "양호";
+    const col = lv === "위험" ? "var(--red)" : lv === "주의" ? "var(--yel)" : "var(--grn)";
+    $("#ivr").innerHTML = `<b>재고 상태</b><div class="big" style="color:${col}">${lv}</div><dl class="kv" style="margin-top:8px"><dt>매달 늘어나는 재고</dt><dd>${won(grow)}만 원</dd><dt>재고 소진 예상</dt><dd>${months >= 99 ? "판매·사용 없음" : months.toFixed(1) + "개월"}</dd></dl>
+    <ul class="pts" style="margin:12px 0"><li>3개월 안에 산 물건은 서면 철회 가능(1개월 이내 공제 0, 1~2개월 5%, 2~3개월 7% 이내)</li><li>직급 유지 구매 압박은 연 5만 원 부담 한도 위반 소지</li><li>재고를 회사에 거짓 보고하면 철회권을 잃을 수 있어요</li></ul><a class="btn sm" href="#/tool/refund">반품 계산하기</a>`;
+  };
+  document.querySelectorAll("#app input").forEach(i => i.oninput = i.onchange = f); f();
+}
+
+TOOLT.cap = () => `${head("cap", "다단계판매업자용. 1년간 판매원에게 공급한 재화 가격 합계(VAT 포함)와 지급 수당으로 지급률을 점검합니다.")}
+  <div class="cols"><div class="card">
+  <div class="seg" id="cpt"><button class="on" data-v="35">다단계(35%)</button><button data-v="38">후원방문판매(38%)</button></div>
+  <div class="fld" style="margin-top:14px"><label for="cp1">판매원 공급 가격합계(연, 억 원, VAT 포함, 출고 시점 기준)</label><input id="cp1" type="number" value="500"></div>
+  <div class="fld"><label for="cp2">후원수당 지급총액(연, 억 원, 지급 사유 발생 시점 기준)</label><input id="cp2" type="number" value="168"></div>
+  <div class="fld"><label for="cp3">남은 기간 추가 공급 예상(억 원)</label><input id="cp3" type="number" value="0"></div>
+  </div><aside><div class="card" id="cpr" aria-live="polite"></div></aside></div>
+  <div class="card" style="margin-top:12px"><b>산정 기준(제20조③)</b><ul class="pts" style="margin-top:8px"><li>가격합계는 출고·제공 시점, 수당은 지급 사유 발생 시점</li><li>1년 단위(영업 1년 미만은 실제 영업기간)</li><li>위탁은 위탁받은 업자의 판매가격, 중개는 받은 수수료 기준</li><li>판매수당·장려금·프로모션 등 명칭 불문 경제적 이익 모두 포함</li></ul><p class="small muted">사례: 리뉴메디 47.55%(2019) → 과징금 8억 9,900만 원·고발. 2025년 업계 평균 지급률 33.5%.</p></div>`;
+function bindCap() {
+  let lim = 35;
+  const f = () => {
+    const g = +$("#cp1").value + +$("#cp3").value, a = +$("#cp2").value, r = g > 0 ? a / g * 100 : 0, room = g * lim / 100 - a;
+    const col = r > lim ? "var(--red)" : r > lim - 2 ? "var(--yel)" : "var(--grn)";
+    $("#cpr").innerHTML = `<b>지급률</b><div class="big" style="color:${col}">${r.toFixed(2)}%</div><div class="gauge"><i style="width:${Math.min(100, r / 40 * 100)}%;background:${col}"></i></div><dl class="kv"><dt>법정 한도</dt><dd>${lim}%</dd><dt>추가 지급 여력</dt><dd>${room >= 0 ? room.toFixed(1) + "억 원" : "초과 " + (-room).toFixed(1) + "억 원"}</dd></dl><div class="alert ${r > lim ? "red" : r > lim - 2 ? "yel" : "grn"}" style="margin-top:10px">${r > lim ? "한도 초과: 3년 이하 징역 또는 1억 원 이하 벌금, 시정·과징금 대상" : r > lim - 2 ? "한도 근접: 연말 프로모션 수당을 미리 점검하세요" : "한도 이내"}</div>`;
+  };
+  $("#cpt").onclick = e => { const b = e.target.closest("button"); if (!b) return; lim = +b.dataset.v; $("#cpt").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(); };
+  document.querySelectorAll("#app input").forEach(i => i.oninput = f); f();
+}
+
+TOOLT.biz = () => {
+  const st = store.get("biz", {}); let n = 0;
+  return `${head("biz", "다단계판매업자 경영진·준법 담당자용 30문항. 지키고 있는 항목을 체크하세요(이 기기에만 저장).")}
+  <div class="cols"><div>${BIZ.map((c, ci) => `<div class="card"><b>${ci + 1}. ${c[0]}</b>${c[1].map(q => { const i = n++; return `<label class="chk"><input type="checkbox" data-i="${i}" ${st[i] ? "checked" : ""}><span>${q}</span></label>`; }).join("")}</div>`).join("")}</div>
+  <aside><div class="card" id="bzr" aria-live="polite" style="position:sticky;top:90px"></div></aside></div>`;
+};
+function bindBiz() {
+  const f = () => {
+    const st = {}; let tot = 0, ok = 0; const per = [];
+    let n = 0; BIZ.forEach(c => { let o = 0; c[1].forEach(() => { const el = $(`#app input[data-i="${n}"]`); if (el.checked) { st[n] = 1; o++; ok++; } n++; tot++; }); per.push([c[0], o, c[1].length]); });
+    store.set("biz", st);
+    const p = Math.round(ok / tot * 100), col = p >= 90 ? "var(--grn)" : p >= 70 ? "var(--yel)" : "var(--red)";
+    $("#bzr").innerHTML = `<b>준법 점수</b><div class="big" style="color:${col}">${p}점</div><p class="small muted">${ok}/${tot} 항목 이행</p><div class="bars" style="margin-top:12px">${per.map(x => `<div class="bar ${x[1] < x[2] ? "red" : ""}"><div class="h"><span>${x[0]}</span><b>${x[1]}/${x[2]}</b></div><div class="t"><i style="width:${x[1] / x[2] * 100}%"></i></div></div>`).join("")}</div><a class="btn sm" style="margin-top:14px" href="#/track/5">사업자 과정 보기</a>`;
+  };
+  $("#app").onchange = f; f();
+}
+
+/* ---------- play ---------- */
+V.play = () => `<h1 class="pt">체험</h1><p class="lead">퀴즈·게임·대화형 시나리오로 연습합니다.</p><div class="card">${Object.keys(PLAYS).map(k => li({ ...PLAYS[k], href: "#/play/" + k })).join("")}</div>`;
+V.playq = id => (PLAYT[id] || V.play)();
+const PLAYT = {};
+PLAYT.quiz = () => `<div class="crumb"><a href="#/play">체험</a> › 퀴즈</div><h1 class="pt">⭕ 다단계 상식 OX 10</h1><div class="card" id="qz"></div>`;
+function bindQuiz() {
+  let i = 0, sc = 0; const box = $("#qz");
+  const show = () => {
+    if (i >= QUIZ.length) { box.innerHTML = `<div class="big">${sc} / ${QUIZ.length}</div><p>${sc >= 8 ? "다단계 박사! 주변에도 알려 주세요." : "틀린 문제는 관련 과정을 다시 보세요."}</p><div class="row" style="margin-top:12px"><button class="btn" id="qr">다시 풀기</button><a class="btn sub" href="#/learn">교육 과정</a></div>`; $("#qr").onclick = () => { i = 0; sc = 0; show(); }; return; }
+    const q = QUIZ[i];
+    box.innerHTML = `<div class="prog"><i style="width:${i / QUIZ.length * 100}%"></i></div><p class="small muted">${i + 1} / ${QUIZ.length}</p><p style="font-size:1.15rem;font-weight:700;margin:8px 0">${q[0]}</p><div class="ox"><button class="o" data-a="1">O</button><button class="x" data-a="0">X</button></div><div id="qres"></div>`;
+    box.querySelector(".ox").onclick = e => {
+      const b = e.target.closest("button"); if (!b || box.dataset.lock) return; const ok = (b.dataset.a === "1") === q[1]; if (ok) sc++;
+      b.classList.add(ok ? "sel-ok" : "sel-no"); box.dataset.lock = 1;
+      $("#qres").innerHTML = `<div class="res ${ok ? "ok" : "no"}">${ok ? "정답" : "오답"} · 정답 ${q[1] ? "O" : "X"} · ${q[2]}</div><button class="btn full" style="margin-top:10px" id="qn">다음</button>`;
+      $("#qn").onclick = () => { delete box.dataset.lock; i++; show(); };
+    };
+  }; show();
+}
+PLAYT.judge = () => `<div class="crumb"><a href="#/play">체험</a> › 게임</div><h1 class="pt">⚖️ 합법? 불법? 판정 게임</h1><p class="lead">상황을 보고 판정하세요. 법적 근거가 바로 나옵니다.</p><div class="card" id="jg"></div>`;
+function bindJudge() {
+  let i = 0, sc = 0; const box = $("#jg");
+  const show = () => {
+    if (i >= JUDGE.length) { box.innerHTML = `<div class="big">${sc} / ${JUDGE.length}</div><p>판정 정확도 ${Math.round(sc / JUDGE.length * 100)}%</p><button class="btn" id="jr" style="margin-top:12px">다시 하기</button>`; $("#jr").onclick = () => { i = 0; sc = 0; show(); }; return; }
+    const q = JUDGE[i];
+    box.innerHTML = `<div class="prog"><i style="width:${i / JUDGE.length * 100}%"></i></div><p class="small muted">상황 ${i + 1}</p><p style="font-size:1.1rem;font-weight:700;margin:8px 0 12px">“${q[0]}”</p><div class="ox"><button data-a="ok" style="color:var(--grn);font-size:1rem">✅ 합법·정상</button><button data-a="bad" style="color:var(--red);font-size:1rem">🚫 불법·위법 소지</button></div><div id="jres"></div>`;
+    box.querySelector(".ox").onclick = e => {
+      const b = e.target.closest("button"); if (!b || box.dataset.lock) return; box.dataset.lock = 1; const ok = b.dataset.a === q[1]; if (ok) sc++;
+      b.classList.add(ok ? "sel-ok" : "sel-no");
+      $("#jres").innerHTML = `<div class="res ${ok ? "ok" : "no"}">${ok ? "맞았어요" : "틀렸어요"} · ${q[1] === "ok" ? "합법·정상" : "불법·위법 소지"} · ${q[2]}</div><button class="btn full" style="margin-top:10px" id="jn">다음</button>`;
+      $("#jn").onclick = () => { delete box.dataset.lock; i++; show(); };
+    };
+  }; show();
+}
+const SCN = [
+  { m: "오랜만이야! 요즘 부업으로 월 300 버는데, 너도 같이 하자. 이번 주 토요일 '성공 세미나' 올래?", o: [["무슨 회사야? 다단계면 등록번호부터 알려줘", 2, "모집 목적과 회사를 먼저 묻는 건 최고의 첫 대응"], ["월 300? 대박, 무조건 갈게", 0, "성공담만 듣고 가면 결정 압박을 받기 쉬워요"]] },
+  { m: "○○라는 회사야. 등록번호는 잘 모르겠고… 대기업이라 걱정 마!", o: [["대기업이면 괜찮겠지", 0, "규모와 합법성은 별개. 미등록이면 불법"], ["공정위 정보공개에서 내가 직접 확인해 볼게", 2, "공정위·공제조합에서 등록·공제를 직접 확인"]] },
+  { m: "시작하려면 스타터 키트 99만 원만 사면 돼. 그래야 직급이 생겨.", o: [["가입 조건 구매는 연 5만 원까지라던데?", 2, "등록·자격 조건 부담은 연 5만 원 한도(제22조①)"], ["99만 원이면 금방 벌겠지", 0, "법정 한도 초과 부담 요구는 위법 소지"]] },
+  { m: "우리 팀 평균이 월 300이야. 너도 3개월이면 돼.", o: [["3개월이면 할 만하네", 0, "개인 성공담을 일반화한 소득 과장일 수 있어요"], ["그 평균은 수당 받는 사람 기준이야? 전체 평균 자료 보여줘", 2, "업체는 평균 후원수당 고지 의무. 수령자 70%는 연 8.6만 원(2025)"]] },
+  { m: "오늘 계약하면 할인돼. 카드 할부 되니까 부담 없어!", o: [["오늘은 결정 안 해. 가족이랑 상의할게", 2, "재촉은 의심 신호. 결정 보류가 정답"], ["할부면 괜찮지", 0, "할부·대출 구매가 대표 피해 패턴"]] },
+  { m: "알았어. 그래도 혹시 사게 되면 연락해!", o: [["사더라도 계약서 받고, 14일(판매원은 3개월) 철회권 기억할게", 2, "계약서와 철회 기한이 안전장치"], ["응 고마워", 1, "좋아요. 다만 철회 기한도 기억해 두세요"]] }
+];
+PLAYT.scenario = () => `<div class="crumb"><a href="#/play">체험</a> › 시나리오</div><h1 class="pt">💬 카페에서 걸려온 권유</h1><p class="lead">오랜 친구의 권유에 어떻게 답할까요?</p><div class="card"><div class="chat" id="ch"></div></div>`;
+function bindScenario() {
+  let i = 0, sc = 0; const ch = $("#ch");
+  const step = () => {
+    if (i >= SCN.length) { ch.insertAdjacentHTML("beforeend", `<div class="alert ${sc >= 10 ? "grn" : "yel"}"><b>안전 점수 ${sc} / 12</b><br>${sc >= 10 ? "권유를 받아도 확인하고 결정하는 습관이 있어요." : "등록 확인·부담 한도·결정 보류를 다시 연습해 보세요."}</div><button class="btn" id="sr">처음부터</button>`); $("#sr").onclick = () => { ch.innerHTML = ""; i = 0; sc = 0; step(); }; return; }
+    const s = SCN[i];
+    ch.insertAdjacentHTML("beforeend", `<div class="bub l">👤 ${s.m}</div><div class="opts">${s.o.map((o, k) => `<button data-k="${k}">${o[0]}</button>`).join("")}</div>`);
+    const op = ch.lastElementChild;
+    op.onclick = e => { const b = e.target.closest("button"); if (!b) return; const o = s.o[b.dataset.k]; sc += o[1]; op.outerHTML = `<div class="bub r">${o[0]}</div><div class="small" style="color:${o[1] === 2 ? "var(--grn)" : "var(--red)"}">${o[1] === 2 ? "👍 " : "⚠️ "}${o[2]}</div>`; i++; step(); };
+  }; step();
+}
+
+/* ---------- cases ---------- */
+V.cases = () => {
+  const tags = ["전체", ...new Set(CASES.map(c => c.tag))];
+  return `<h1 class="pt">피해·제재 사례</h1><p class="lead">공정위·지자체 발표와 언론 보도에서 정리했습니다. 사건마다 교훈을 함께 봅니다.</p>
+  <div class="tabs" id="ctab">${tags.map((t, i) => `<button class="${i ? "" : "on"}" data-t="${t}">${t}</button>`).join("")}</div><div class="grid g2 m1" id="clist"></div>`;
+};
+function bindCases() {
+  const draw = t => { $("#clist").innerHTML = CASES.filter(c => t === "전체" || c.tag === t).map(c => `<a class="case" href="#/case/${c.id}"><div class="row"><span class="chip red">${c.tag}</span><span class="small muted">${c.y}</span></div><span class="t">${c.t}</span><span class="small muted">${c.l}</span></a>`).join(""); };
+  $("#ctab").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("#ctab").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(b.dataset.t); };
+  draw("전체");
+}
+V.case = id => {
+  const c = CASES.find(x => x.id === id); if (!c) return V.cases();
+  return `<div class="crumb"><a href="#/cases">사례</a> › ${c.tag}</div><h1 class="pt">${c.t}</h1><p class="lead">${c.y} · <span class="chip red">${c.tag}</span></p>
+  <div class="card"><b>무슨 일이</b><p style="margin-top:6px">${c.s}</p></div><div class="card"><b>결과</b><p style="margin-top:6px">${c.r}</p></div>
+  <div class="card"><div class="ex"><b>교훈</b><br>${c.l}</div><p class="small muted" style="margin-top:10px">출처: ${c.src}</p></div><a class="btn" style="margin-top:12px" href="#/cases">‹ 사례 목록</a>`;
+};
+
+/* ---------- help / all ---------- */
+V.help = () => `<h1 class="pt">상담·신고</h1><p class="lead">이 앱은 연락처를 받지 않습니다. 아래 기관에 직접 연락하세요.</p>
+  <div class="card"><b>피해 구제 순서</b><ol style="margin:10px 0 0 20px;display:flex;flex-direction:column;gap:6px"><li>판매원·업체에 서면 철회(내용증명) <a href="#/tool/refund" class="chip">철회서 쓰기</a></li><li>환급이 안 되면 공제조합에 보상 신청(공제번호 필요)</li><li>1372 소비자상담센터, 공정위·시도에 신고</li><li>투자금만 오간 금융·코인형, 합숙·감금은 112·1332</li></ol></div>
+  <div class="grid g2 m1" style="margin-top:12px">${HELP.map(h => `<div class="case"><div class="row"><span class="chip ${h.k === "수사" ? "red" : h.k === "보상" ? "grn" : "sky"}">${h.k}</span></div><span class="t">${h.t}</span><span class="small muted">${h.d}</span><div class="row">${h.c ? `<a class="btn sm" href="tel:${h.c}">📞 ${h.c}</a>` : ""}${h.u ? `<a class="btn sm sub" href="${h.u}" target="_blank" rel="noopener">누리집 ↗</a>` : ""}</div></div>`).join("")}</div>
+  <div class="alert blue" style="margin-top:12px">신고 포상금: 방문판매법 위반 신고 시 과징금의 최대 10%(2026. 11. 시행령 개정, 위반에 가담한 임직원도 대상). 지자체 포상금은 기관별 기준 확인.</div>`;
+
+V.all = () => `<h1 class="pt">전체 메뉴</h1>
+  <div class="grid g2 m1"><div class="card"><b>목적별 찾기</b>${GOALS.map(g => li({ ic: g.ic, t: g.t, s: g.s, href: "#/goal/" + g.id })).join("")}</div>
+  <div><div class="card"><b>더 알아보기</b>${[["⚖️", "법령 한눈에", "방문판매법 다단계 조항 요약", "#/law"], ["🌏", "해외는 어떻게?", "미국·캐나다·영국·일본·중국", "#/abroad"], ["📰", "피해·제재 사례", "12건", "#/cases"], ["🎮", "체험", "퀴즈·게임·시나리오", "#/play"], ["📝", "1분 익명 설문", "교육 개선 의견", "#/survey"]].map(x => li({ ic: x[0], t: x[1], s: x[2], href: x[3] })).join("")}</div>
+  <div class="card"><b>이 기기의 기록</b><p class="small muted" style="margin:6px 0 10px">진단 결과·학습 완료·체크 상태가 이 브라우저에만 저장돼 있습니다.</p><button class="btn sm ghost" id="clr">이 기기 기록 지우기</button></div>
+  <div class="card"><b>운영 원칙</b><ul class="pts small" style="margin-top:8px"><li>회원가입·로그인·개인정보 수집 없음</li><li>특정 업체를 홍보·추천·비방하지 않음</li><li>수치마다 출처·기준연도 표시</li><li>법률 자문이 아닌 일반 교육 정보</li><li>상조·선불식 할부거래는 별도 서비스로 분리</li></ul></div>
+  <div class="card"><b>다른 화면으로</b><div class="row" style="margin-top:8px">${MODE === "pc" ? `<a class="btn sm sub" href="mobile.html">모바일 버전</a>` : `<a class="btn sm sub" href="pc.html">PC 버전</a>`}</div></div></div></div>`;
+function bindAll() { const b = $("#clr"); if (b) b.onclick = () => { store.clear(); toast("이 기기 기록을 지웠어요"); }; }
+
+V.law = () => `<div class="crumb"><a href="#/all">전체</a> › 법령</div><h1 class="pt">법령 한눈에</h1><p class="lead">「방문판매 등에 관한 법률」(2026. 10. 2. 시행)과 시행령(2026. 12. 1. 시행) 중 다단계판매 핵심</p>
+  <div class="card"><table class="tb"><tr><th>주제</th><th>내용</th><th>조문</th></tr>
+  ${[["정의", "모집 + 3단계 이상 + 하위 실적 연동 후원수당", "제2조5호"], ["등록", "공정위·시도 등록, 자본금 5억, 공제계약", "제13조, 영21조"], ["판매원 결격", "공무원·교원·미성년자(동의 없는)·법인·임직원 등", "제15조②"], ["소비자 철회", "계약서 수령일부터 14일, 반환비용 판매자 부담", "제17조①, 제8조"], ["판매원 철회", "계약일부터 3개월, 공제 1~2개월 5%·2~3개월 7%", "제17조②, 영26조"], ["환급", "반환받은 날부터 3영업일", "제18조②"], ["후원수당", "총액 35%, 기준 변경 3개월 전 통지, 명세 열람", "제20조, 영28조"], ["수당 정보", "거짓·과장 금지, 평균 수당 고지", "제21조"], ["판매원 부담", "등록·자격 조건 연 5만 원, 가입비 1만 원", "제22조, 영29·33조"], ["탈퇴", "언제든, 조건 부과 금지", "제22조④"], ["가격 상한", "개별 재화 200만 원(VAT 포함)", "제23조①9호, 영30조"], ["사행적 확장", "금전거래, 모집 보상, 강요, 합숙, 위장 모집 — 누구든지", "제24조"], ["고지·배상", "금지행위 서면 고지, 미고지 시 배상", "제28조"], ["처벌", "미등록·제24조 위반 7년/2억(대금 3배)", "제58조"]].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="small">${r[2]}</td></tr>`).join("")}</table></div>`;
+
+V.abroad = () => `<div class="crumb"><a href="#/all">전체</a> › 해외</div><h1 class="pt">해외는 어떻게?</h1><p class="lead">소득 공시, 숙고기간, 바이백, 판매원 개인 책임이 공통 흐름입니다.</p>
+  ${ABROAD.map(a => `<div class="card"><b>${a[0]}</b><p style="margin-top:6px">${a[1]}</p></div>`).join("")}`;
+
+const SURV = [["나는", ["소비자", "가입 권유받음", "판매원", "상위 직급", "본사 임직원", "기타"]], ["가장 궁금한 것", ["회사 합법 여부", "수당 수준", "환불·반품", "판매원 의무", "신고 방법"]], ["원하는 교육 형태", ["1분 쇼츠", "카드뉴스", "계산기·진단", "게임·퀴즈", "집합교육"]], ["가입 전 공정위 정보를 확인한 적", ["있다", "없다", "몰랐다"]], ["이 앱이 도움이 됐나요", ["매우", "조금", "보통", "아니다"]]];
+V.survey = () => `<div class="crumb"><a href="#/all">전체</a> › 설문</div><h1 class="pt">📝 1분 익명 설문</h1><p class="lead">이름·연락처를 받지 않습니다. 시제품에서는 응답이 이 기기에만 저장됩니다.</p>
+  <div class="card" id="sv">${SURV.map((q, i) => `<div class="fld"><label>${i + 1}. ${q[0]}</label><div class="row">${q[1].map(o => `<button class="chip gray" data-q="${i}" data-v="${o}" style="padding:8px 12px;font-size:.85rem">${o}</button>`).join("")}</div></div>`).join("")}<button class="btn" id="svs">제출</button></div>`;
+function bindSurvey() {
+  const ans = {}; $("#sv").onclick = e => { const b = e.target.closest("button[data-q]"); if (!b) return; ans[b.dataset.q] = b.dataset.v; $("#sv").querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x => x.className = "chip " + (x === b ? "" : "gray")); };
+  $("#svs").onclick = () => { store.set("survey", ans); $("#sv").innerHTML = `<div class="alert grn">고마워요! 응답은 이 기기에만 저장됐어요.</div>`; };
+}
+
+/* search */
+V.search = q => {
+  q = decodeURIComponent(q || ""); const k = q.trim().toLowerCase(); const hits = [];
+  if (k) {
+    Object.entries(MODS).forEach(([id, m]) => { if ((m.t + m.g + m.p.join(" ")).toLowerCase().includes(k)) hits.push(itemInfo("mod:" + id)); });
+    Object.keys(TOOLS).forEach(id => { const t = TOOLS[id]; if ((t.t + t.s).includes(k)) hits.push(itemInfo("tool:" + id)); });
+    CASES.forEach(c => { if ((c.t + c.s + c.tag).toLowerCase().includes(k)) hits.push(itemInfo("case:" + c.id)); });
+  }
+  return `<h1 class="pt">“${esc(q)}” 검색 결과</h1><p class="lead">${hits.length}건</p><div class="card">${hits.length ? hits.map(li).join("") : '<p class="muted">결과가 없어요. "철회", "수당", "등록", "합숙"처럼 검색해 보세요.</p>'}</div>`;
+};
+
+/* ---------- router ---------- */
+const BIND = { "tool/check": bindCheck, "tool/income": bindIncome, "tool/refund": bindRefund, "tool/burden": bindBurden, "tool/company": bindCompany, "tool/inventory": bindInventory, "tool/cap": bindCap, "tool/biz": bindBiz, "play/quiz": bindQuiz, "play/judge": bindJudge, "play/scenario": bindScenario, cases: bindCases, all: bindAll, survey: bindSurvey };
+const TAB = { home: "home", goal: "home", learn: "learn", track: "learn", mod: "learn", tools: "tools", tool: "tools", play: "play", cases: "cases", case: "cases", help: "help", all: "all", law: "all", abroad: "all", survey: "all", search: "home" };
+function route() {
+  const h = location.hash.replace(/^#\//, "") || "home"; const [p, id] = h.split("/");
+  let html;
+  switch (p) {
+    case "goal": html = V.goal(id); break; case "learn": html = V.learn(); break; case "track": html = V.track(id); break; case "mod": html = V.mod(id); break;
+    case "tools": html = V.tools(); break; case "tool": html = V.tool(id); break; case "play": html = id ? V.playq(id) : V.play(); break;
+    case "cases": html = V.cases(); break; case "case": html = V.case(id); break; case "help": html = V.help(); break; case "all": html = V.all(); break;
+    case "law": html = V.law(); break; case "abroad": html = V.abroad(); break; case "survey": html = V.survey(); break; case "search": html = V.search(id); break;
+    default: html = V.home();
+  }
+  const app = $("#app"); app.innerHTML = html; app.onchange = null;
+  const key = id && (p === "tool" || p === "play") ? p + "/" + id : p;
+  if (BIND[key]) BIND[key](); if (p === "mod") bindMod(id);
+  const tab = TAB[p] || "home";
+  document.querySelectorAll("[data-tab]").forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  const h1 = app.querySelector("h1"); document.title = (h1 ? h1.textContent.trim() + " · " : "") + "다단계 바로알기";
+  window.scrollTo(0, 0); if (h1 && location.hash) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("DOMContentLoaded", () => {
+  route();
+  document.querySelectorAll("form.search").forEach(f => f.onsubmit = e => { e.preventDefault(); const v = f.querySelector("input").value; if (v.trim()) location.hash = "#/search/" + encodeURIComponent(v); });
+  const fb = $("#fsz"); let big = store.get("big", false);
+  const ap = () => { document.documentElement.style.setProperty("--fs", big ? 1.18 : 1); fb.setAttribute("aria-pressed", big); };
+  fb.onclick = () => { big = !big; store.set("big", big); ap(); }; ap();
+});
+
+</script>
+<script src="../../common/fx/gongdu-fx.js" data-hooks="route:next,toast:hint"></script>
+</body>
+</html>

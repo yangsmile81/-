@@ -29,17 +29,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .desc{color:#e5ebf7;font-size:15px;margin:12px 0 8px;line-height:1.6;font-family:"Malgun Gothic",sans-serif}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .chips span{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
-.ch{display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));pointer-events:none}
-.ch.guide{justify-self:end;width:clamp(130px,22vw,250px);animation:bob 3.2s ease-in-out infinite}
+.photo{justify-self:end;position:relative;width:clamp(150px,21vw,230px);aspect-ratio:4/5;margin:0 6px 14px 0;border-radius:22px;border:6px solid #fff;background:#f3eefb center 15%/cover no-repeat;box-shadow:0 12px 0 rgba(0,0,0,.25),0 0 0 3px #ffd34d;transform:rotate(-4deg);animation:bob 3.4s ease-in-out infinite}
+.photo span{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%) rotate(3deg);background:#f0609a;color:#fff;font-size:14px;border-radius:99px;padding:6px 14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .emb{justify-self:start;position:relative;width:clamp(120px,18vw,200px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,9vw,100px);
   background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),transparent 55%),linear-gradient(135deg,var(--c2),var(--c1));border:5px solid #ffd34d;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 40px color-mix(in srgb,var(--c2) 60%,transparent);margin-bottom:16px;animation:bob 3.6s ease-in-out infinite reverse}
 .emb::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px dashed rgba(255,211,77,.55);animation:spin 18s linear infinite}
 .emb small{position:absolute;bottom:-14px;background:#ffd34d;color:#3a2150;font-size:13px;border-radius:99px;padding:5px 12px;white-space:nowrap}
+.emb img{position:absolute;right:-30%;bottom:-12%;width:62%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .bubble{position:absolute;left:0;top:4px;background:#fff;color:#1F3864;border-radius:16px;padding:8px 13px;font-size:clamp(12px,1.4vw,15px);box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap;z-index:4}
 .bubble::after{content:"";position:absolute;bottom:-8px;right:34px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 @keyframes logoIn{from{opacity:0;transform:rotate(-4deg) scale(.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @keyframes epIn{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes bob{50%{translate:0 -10px}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sec-title{display:flex;align-items:center;gap:12px;color:#fff;font-family:'Yangjin',sans-serif;font-size:22px;margin:0 0 14px}
 .sec-title::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(255,211,77,.8),transparent)}
@@ -50,7 +51,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .thumb{height:170px;position:relative;overflow:hidden}
 .cat.big .thumb{height:210px}
 .temo{position:absolute;left:18px;bottom:6px;font-size:84px;line-height:1;opacity:.9;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.tgd{position:absolute;right:10px;bottom:-4px;height:104%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.tgd{position:absolute;right:10px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:transform .2s}
+.cat:hover .tgd{transform:translateY(-6px)}
 .badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:6px 13px;font-size:13px}
 .badge.soon{background:#fff;color:#1F3864}
 .cbody{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
@@ -71,7 +73,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 @media(max-width:620px){
   .hero{grid-template-columns:1fr 1fr}
   .hero .ttl{grid-column:1/-1;grid-row:1}
-  .ch.guide{width:130px;justify-self:center}.emb{justify-self:center;width:110px;font-size:56px}
+  .photo{justify-self:center;width:130px;margin:10px 0 18px}.emb{justify-self:center;width:110px;font-size:56px}
   .bubble{display:none}
   .cats{grid-template-columns:1fr}.cat,.cat.big,.cat.c-news{grid-column:auto}
   .thumb,.cat.big .thumb{height:160px}
@@ -83,7 +85,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   <a class="home" href="../">🏠 공듀 홈 · 공정거래 교육 7개 분야</a>
   <header class="hero">
     <span class="bubble">친구가 권한 부업, 혹시 다단계?</span>
-    <img class="ch guide" src="../common/gongdu/gongdu.webp" alt="공듀" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'">
+    <div class="photo" style="background-image:url(../common/gongdu/r_03.jpg)" role="img" aria-label="공듀"><span>👑 체크공듀</span></div>
     <div class="ttl">
       <span class="tag">🔺 방문판매법 · 공듀의 공정거래 교실</span>
       <h1 class="logo"><span class="l1">공듀와 함께 배우는</span><span class="l2">다단계 판매</span></h1>
@@ -91,29 +93,29 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <p class="desc">불법 다단계·후원방문판매의 수법을 알고 피해를 막는 방법을 배워요.</p>
       <div class="chips"><span>#불법다단계</span><span>#후원수당</span><span>#청약철회</span><span>#소비자피해보상보험</span></div>
     </div>
-    <div class="emb">🔺<small>방문판매법</small></div>
+    <div class="emb">🔺<small>방문판매법</small><img src="../common/gongdu/c_03.png" alt=""></div>
   </header>
 
   <h2 class="sec-title">학습 자료 열기</h2>
   <div class="cats">
-    <a class="cat c-game big empty" href="games.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#fdba74,#c2410c)"><span class="temo">🎮</span><img class="tgd" src="../common/gongdu/gongdu.webp" alt="" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'"><span class="badge soon">준비 중</span></div>
+    <a class="cat c-game big" href="games.html">
+      <div class="thumb" style="background-image:linear-gradient(135deg,#fdba74,#c2410c)"><span class="temo">🎮</span><img class="tgd" src="../common/gongdu/c_03.png" alt=""><span class="badge">2개</span></div>
       <div class="cbody">
         <h2>🎮 게임</h2>
-        <p>다단계 판매 상황을 게임으로 직접 체험하며 배워요. PC·교실용과 모바일용으로 준비할게요.</p>
+        <p>다단계 판매 상황을 게임과 체험 도구로 직접 겪어 보며 배워요.</p>
         <span class="go" style="background:#ED7D31">게임 하러 가기 →</span>
       </div>
     </a>
     <a class="cat c-toon big empty" href="webtoons.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#c4b5fd,#5b21b6)"><span class="temo">📖</span><img class="tgd" src="../common/gongdu/gongdu.webp" alt="" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'"><span class="badge soon">준비 중</span></div>
+      <div class="thumb" style="background-image:linear-gradient(135deg,#c4b5fd,#5b21b6)"><span class="temo">📖</span><img class="tgd" src="../common/gongdu/c_03.png" alt=""><span class="badge soon">준비 중</span></div>
       <div class="cbody">
         <h2>📖 웹툰</h2>
         <p>실제 사례를 바탕으로 한 세로 스크롤 웹툰으로 공듀와 함께 따라가 봐요.</p>
         <span class="go" style="background:#7B3FC4">웹툰 보러 가기 →</span>
       </div>
     </a>
-    <a class="cat c-card empty" href="cardnews.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#5eead4,#0f766e)"><span class="temo">🗂️</span><img class="tgd" src="../common/gongdu/gongdu.webp" alt="" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'"><span class="badge soon">준비 중</span></div>
+    <a class="cat c-card" href="cardnews.html">
+      <div class="thumb" style="background-image:linear-gradient(135deg,#5eead4,#0f766e)"><span class="temo">🗂️</span><img class="tgd" src="../common/gongdu/c_03.png" alt=""><span class="badge">1개</span></div>
       <div class="cbody">
         <h2>🗂️ 카드뉴스</h2>
         <p>꼭 알아야 할 내용만 뽑아 한 장씩 넘겨 보는 카드로 정리했어요.</p>
@@ -121,18 +123,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       </div>
     </a>
     <a class="cat c-video" href="videos.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#fb7185,#9f1239)"><span class="temo">🎬</span><img class="tgd" src="../common/gongdu/gongdu.webp" alt="" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'"><span class="badge">1개</span></div>
+      <div class="thumb" style="background-image:linear-gradient(135deg,#fb7185,#9f1239)"><span class="temo">🎬</span><img class="tgd" src="../common/gongdu/c_03.png" alt=""><span class="badge">4개</span></div>
       <div class="cbody">
         <h2>🎬 동영상</h2>
-        <p>공정거래위원회 공식 유튜브의 교육·홍보 영상을 모았어요.</p>
+        <p>공정거래위원회 공식 유튜브 「공정거래위원회 TV」의 교육·홍보 영상을 모았어요.</p>
         <span class="go" style="background:#d43b5c">동영상 보기 →</span>
       </div>
     </a>
-    <a class="cat c-news empty" href="news.html">
-      <div class="thumb" style="background-image:linear-gradient(135deg,#60a5fa,#1e3a8a)"><span class="temo">📰</span><img class="tgd" src="../common/gongdu/gongdu.webp" alt="" onerror="this.onerror=null;this.src='../common/gongdu/placeholder.svg'"><span class="badge soon">준비 중</span></div>
+    <a class="cat c-news" href="news.html">
+      <div class="thumb" style="background-image:linear-gradient(135deg,#60a5fa,#1e3a8a)"><span class="temo">📰</span><img class="tgd" src="../common/gongdu/c_03.png" alt=""><span class="badge">5개</span></div>
       <div class="cbody">
         <h2>📰 뉴스</h2>
-        <p>방송 뉴스로 보도된 공정위 제재·제도 변화 소식을 모아 전해요.</p>
+        <p>방송 뉴스로 보도된 제재 사례와 피해 주의보, 제도 변화 소식을 모았어요.</p>
         <span class="go" style="background:#1F3864">뉴스 보기 →</span>
       </div>
     </a>

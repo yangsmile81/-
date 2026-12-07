@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가맹점 순이익 타이쿤</title>
+<style>
+:root{--teal:#0E4D4A;--dark:#0B2E2C;--or:#F47C20;--orl:#FFF1E6;--mint:#E6F2EF;--card:#F4F7F6;--red:#C0392B;--green:#1E8449;--ink:#1d2b2a;--mute:#5f6b6b;--line:#dbe4e2;--bg:#eef3f2}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.screen{display:none}
+.screen.on{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;background:var(--teal);color:#fff}
+.btn.or{background:var(--or)}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn:active{transform:translateY(1px)}
+/* setup */
+.hero{background:linear-gradient(135deg,var(--dark),var(--teal));color:#fff;border-radius:20px;padding:26px 28px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:28px}
+.hero p{margin:0;opacity:.9;line-height:1.6}
+.panel{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.panel h2{margin:0 0 12px;font-size:18px;color:var(--teal)}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;background:#fff}
+.tcard .e{font-size:40px}
+.tcard b{display:block;font-size:17px;margin-top:4px}
+.tcard small{color:var(--mute);font-size:12px}
+.tcard.sel{border-color:var(--or);background:var(--orl);box-shadow:0 0 0 3px rgba(244,124,32,.2)}
+.target{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.target input{font-size:30px;font-weight:800;width:170px;padding:8px 12px;border:2px solid var(--teal);border-radius:12px;text-align:right;color:var(--teal)}
+.target .u{font-size:22px;font-weight:700}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:13px}
+details summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin-top:12px}
+.fgrid label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.fgrid input,.fgrid select{font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.note{font-size:12px;color:var(--mute);line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.actions .btn{font-size:18px;padding:14px 28px}
+/* game */
+#game .wrap{display:grid;grid-template-columns:1fr 330px;gap:12px}
+.top{grid-column:1/3;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--dark);color:#fff;border-radius:14px;padding:10px 14px}
+.top .lbl{font-size:11px;opacity:.75}
+.top .val{font-size:17px;font-weight:800}
+.top .grp{display:flex;flex-direction:column}
+.clockbar{flex:1;min-width:140px}
+.clockbar .bar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin-top:4px}
+.clockbar .bar i{display:block;height:100%;background:var(--or);width:0}
+.top .btns{display:flex;gap:6px}
+.top .btn.sm{background:#fff;color:var(--dark)}
+.top .btn.sm.or{background:var(--or);color:#fff}
+.store{position:relative;background:linear-gradient(#fffaf3,#fde8d2);border-radius:16px;padding:12px;overflow:hidden;min-height:470px;display:flex;flex-direction:column}
+.zone-t{font-size:12px;font-weight:700;color:#8a5a2b;margin:2px 4px 6px}
+.counter{display:flex;gap:10px;min-height:178px;align-items:flex-end;padding:0 4px}
+.desk{height:16px;background:linear-gradient(#b07a45,#8a5a2b);border-radius:6px;margin:4px 0 12px}
+.dlane{display:flex;gap:10px;min-height:150px;padding:0 4px;flex-wrap:wrap}
+.cust{width:122px;background:#fff;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.12);padding:8px 8px 10px;text-align:center;position:relative;animation:pop .25s ease-out}
+.cust.del{background:#fff7f6;border:2px dashed #e7a39b;width:132px}
+.cust .face{font-size:34px;line-height:1.1}
+.cust .tag{font-size:11px;color:var(--red);font-weight:700}
+.cust .bub{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:4px 0;min-height:30px}
+.cust .it{font-size:24px;transition:opacity .15s}
+.cust .it.done{opacity:.2}
+.cust .v{font-size:12px;font-weight:700;color:var(--teal)}
+.pat{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:5px}
+.pat i{display:block;height:100%;width:100%;background:var(--green)}
+.cust.first{outline:3px solid var(--or)}
+.cust.bye{animation:bye .4s forwards}
+.cust.mad{animation:mad .5s forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bye{to{transform:translateY(-30px);opacity:0}}
+@keyframes mad{30%{transform:translateX(-6px)}60%{transform:translateX(6px)}to{transform:translateX(0) translateY(20px);opacity:0}}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:auto;padding-top:10px}
+.mbtn{border:none;border-radius:14px;background:#fff;box-shadow:0 4px 0 #d8c3aa;padding:10px 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.mbtn .e{font-size:38px;display:block}
+.mbtn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.mbtn kbd{font-size:10px;color:#aaa}
+.mbtn:active,.mbtn.hit{transform:translateY(3px);box-shadow:0 1px 0 #d8c3aa}
+.mbtn.bad{animation:mad .3s}
+.float{position:absolute;pointer-events:none;font-weight:800;text-align:center;animation:fl 1.6s ease-out forwards;white-space:nowrap;z-index:5;text-shadow:0 1px 0 #fff}
+.float .p{color:var(--green);font-size:20px}
+.float .m{color:var(--red);font-size:12px}
+.float .g{color:#777;font-size:13px}
+@keyframes fl{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(11,46,44,.9);color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:6;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.staffbadge{position:absolute;right:12px;top:10px;background:#fff;border-radius:12px;padding:4px 10px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+/* ledger */
+.ledger{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px}
+.ledger h3{margin:0 0 2px;font-size:16px;color:var(--teal)}
+.ledger .sub{font-size:11px;color:var(--mute);margin-bottom:8px}
+.lr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:3px 0;border-bottom:1px dashed #edf1f0;gap:6px}
+.lr .n{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.lr .a{font-variant-numeric:tabular-nums;font-weight:700}
+.lr.up .a{animation:up .6s}
+@keyframes up{from{color:var(--red);transform:scale(1.15)}to{color:inherit;transform:none}}
+.lr.sales{font-size:15px;border-bottom:2px solid var(--ink)}
+.lr.sales .a{color:var(--teal)}
+.lr.tot{font-size:15px;border-top:2px solid var(--ink);border-bottom:none;margin-top:4px;padding-top:6px}
+.lr.cost .a{color:#7b2d26}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}
+.goal{margin-top:10px;background:var(--card);border-radius:10px;padding:8px 10px}
+.goal .bar{height:10px;background:#dde5e3;border-radius:5px;overflow:hidden;margin-top:5px;position:relative}
+.goal .bar i{display:block;height:100%;background:var(--or)}
+.goal .bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--dark)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(11,46,44,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:24px 12px}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.box h2{margin:0 0 4px;color:var(--teal);font-size:22px}
+.box .lead{color:var(--mute);margin:0 0 14px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 16px}
+.kpi{background:var(--card);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:22px;font-weight:800;color:var(--teal);margin-top:2px}
+.kpi .s{font-size:11px;color:var(--mute);margin-top:2px}
+.kpi.hl{background:var(--orl)}.kpi.hl .v{color:var(--or)}
+.stack{display:flex;height:42px;border-radius:10px;overflow:hidden;margin:8px 0}
+.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.t th{background:var(--teal);color:#fff;padding:7px 8px;text-align:left;font-weight:700}
+table.t td{padding:6px 8px;border-bottom:1px solid #edf1f0;vertical-align:top}
+table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.grp td{background:var(--mint);font-weight:700;color:var(--teal)}
+table.t tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+table.t .ex{color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.callout{background:var(--orl);border-left:5px solid var(--or);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.6}
+.callout.teal{background:var(--mint);border-color:var(--teal)}
+.mini{background:var(--card);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
+.mini b{color:var(--teal)}
+.upg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.upg label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px;line-height:1.5}
+.upg input{width:20px;height:20px;margin-top:2px}
+.upg label.on{border-color:var(--or);background:var(--orl)}
+.mact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+h4{margin:16px 0 6px;font-size:15px;color:var(--dark)}
+a{color:var(--teal)}
+@media(max-width:900px){
+  #game .wrap{grid-template-columns:1fr}.top{grid-column:1}
+  .types{grid-template-columns:repeat(3,1fr)}
+  .fgrid{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .two,.upg{grid-template-columns:1fr}
+  .cust,.cust.del{width:calc(33.3% - 7px);padding:5px 4px 7px}
+  .cust .face{font-size:24px}.cust .it{font-size:18px}.cust .tag{display:none}
+  .counter{flex-wrap:wrap;min-height:120px;align-items:flex-start}.dlane{min-height:100px}
+  .store{min-height:auto}
+  .menu{position:sticky;bottom:0;background:#fde8d2;padding:8px 0;gap:6px}
+  .mbtn .e{font-size:28px}.mbtn kbd{display:none}
+}
+@media print{.screen,.mact{display:none!important}.modal{position:static;background:none;padding:0}.box{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== 시작 화면 ===== -->
+<section id="setup" class="screen on">
+<div class="wrap">
+  <div class="hero">
+    <h1>🏪 가맹점 순이익 타이쿤</h1>
+    <p>"한 달에 500만 원은 벌고 싶은데…" 그 돈을 손에 쥐려면 매출이 얼마나 나와야 할까요?<br>
+    직접 가게를 운영하며 매출에서 로열티·재료비·임대료·배달수수료·부가세 등이 빠져나가는 과정을 확인해 보세요.</p>
+  </div>
+
+  <div class="panel">
+    <h2>① 창업하고 싶은 업종을 고르세요</h2>
+    <div class="types" id="types"></div>
+  </div>
+
+  <div class="panel">
+    <h2>② 매달 내 손에 남기고 싶은 순이익은?</h2>
+    <div class="target">
+      <span style="font-size:15px">월</span>
+      <input id="target" type="number" min="0" step="10" value="500" inputmode="numeric">
+      <span class="u">만 원</span>
+      <button class="chip" data-v="300">300만</button>
+      <button class="chip" data-v="500">500만</button>
+      <button class="chip" data-v="700">700만</button>
+      <button class="chip" data-v="1000">1,000만</button>
+    </div>
+    <p class="note" style="margin:10px 0 0">※ 여기서 순이익은 모든 비용과 부가세를 내고 남는 <b>세전</b> 금액입니다. 점주 본인의 인건비는 비용에 넣지 않았으므로, 이 돈이 곧 점주의 월급입니다. 종합소득세와 건강보험료는 따로 내야 합니다.</p>
+  </div>
+
+  <div class="panel">
+    <details id="adv">
+      <summary>③ (선택) 비용 가정 직접 바꾸기: 관심 브랜드의 정보공개서 수치를 넣으면 더 정확합니다</summary>
+      <div class="fgrid" id="fgrid"></div>
+      <p class="note">기본값은 교육용 예시이며, 업계 보도와 정보공개서에 나오는 일반적인 범위를 참고해 정했습니다. 실제 브랜드의 수치는 <a href="https://franchise.ftc.go.kr" target="_blank" rel="noopener">공정위 가맹사업거래 홈페이지</a>의 정보공개서(가맹점 평균매출, 가맹점사업자의 부담 내역)에서 확인하세요. <button class="chip" id="resetA">기본값으로 되돌리기</button></p>
+    </details>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" id="preview">📊 개요 먼저 보기</button>
+    <button class="btn or" id="start">▶ 가게 오픈하기</button>
+  </div>
+  <p class="note" style="text-align:center;margin-top:14px">교육용 시뮬레이션입니다. 수치는 예시이며 특정 브랜드의 실제 수익을 나타내지 않습니다.</p>
+</div>
+</section>
+
+<!-- ===== 게임 화면 ===== -->
+<section id="game" class="screen">
+<div class="wrap">
+  <div class="top">
+    <div class="grp"><span class="lbl" id="tType">업종</span><span class="val" id="tDay">1일차</span></div>
+    <div class="grp"><span class="lbl">날씨</span><span class="val" id="tWeather">☀️</span></div>
+    <div class="grp clockbar"><span class="lbl">영업시간 <b id="tClock">10:00</b> / 22:00</span><div class="bar"><i id="tClockBar"></i></div></div>
+    <div class="grp"><span class="lbl">오늘 순이익 / 하루 목표</span><span class="val" id="tToday">0 / 0</span></div>
+    <div class="btns">
+      <button class="btn sm" id="bPause">⏸ 일시정지</button>
+      <button class="btn sm or" id="bSum">📊 개요 보기</button>
+      <button class="btn sm" id="bEnd">⏹ 게임 종료</button>
+    </div>
+  </div>
+
+  <div class="store" id="store">
+    <div class="toast" id="toast"></div>
+    <div class="staffbadge" id="staffBadge" hidden>🧑‍🍳 알바 근무 중</div>
+    <div class="zone-t">🚶 매장 손님 (주황 테두리 손님부터 처리됩니다)</div>
+    <div class="counter" id="counter"></div>
+    <div class="desk"></div>
+    <div class="zone-t">🛵 배달앱 주문 (수수료와 배달비가 추가로 빠져나갑니다)</div>
+    <div class="dlane" id="dlane"></div>
+    <div class="menu" id="menu"></div>
+  </div>
+
+  <div class="ledger">
+    <h3>📒 이번 달 실시간 장부</h3>
+    <div class="sub" id="lSub">손님 1명 = 실제 주문 1건</div>
+    <div id="lrows"></div>
+    <div class="goal">
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>이번 달 목표 순이익</span><b id="gText">0%</b></div>
+      <div class="bar"><i id="gBar"></i><u id="gMark"></u></div>
+      <div class="note" id="gNote" style="margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+'use strict';
+/* ================= 업종별 기본 가정(교육용 예시) ================= */
+const TYPES={
+ chicken:{name:'치킨',e:'🍗',desc:'배달 중심 · 10~15평',peak:[.3,1.8],
+  items:[{e:'🍗',n:'후라이드',p:20000,w:5,m:1},{e:'🌶️',n:'양념치킨',p:21000,w:4,m:1},{e:'🧀',n:'치즈볼',p:5000,w:2},{e:'🥤',n:'콜라',p:2000,w:3}],
+  counts:[[1,.45],[2,.40],[3,.15]],
+  a:{base:45,dShare:70,mat:43,ess:80,royType:'fixed',roy:250000,ad:2,card:1.2,dFee:10.8,rider:3300,pack:3,loss:1,rent:1800000,mgmt:200000,elec:450000,gas:250000,labor:3000000,ins:10,misc:400000,invest:80000000,loanPct:50,rate:5.5,months:60}},
+ cafe:{name:'카페',e:'☕',desc:'테이크아웃·홀 · 20평',peak:[1.6,.5],
+  items:[{e:'☕',n:'아메리카노',p:3500,w:5},{e:'🥛',n:'카페라떼',p:4500,w:4},{e:'🧋',n:'시즌음료',p:5500,w:2},{e:'🍰',n:'디저트',p:6000,w:2}],
+  counts:[[1,.55],[2,.30],[3,.15]],
+  a:{base:140,dShare:15,mat:33,ess:85,royType:'fixed',roy:300000,ad:1,card:1.2,dFee:10.8,rider:3000,pack:3,loss:1,rent:2800000,mgmt:300000,elec:500000,gas:150000,labor:4500000,ins:10,misc:400000,invest:120000000,loanPct:50,rate:5.5,months:60}},
+ cvs:{name:'편의점',e:'🏪',desc:'24시간 · 본부와 이익 배분',peak:[.9,.9],
+  items:[{e:'🍱',n:'도시락',p:5000,w:2},{e:'🥤',n:'음료',p:2000,w:4},{e:'🍪',n:'과자',p:1800,w:3},{e:'🧴',n:'생활용품',p:4500,w:1}],
+  counts:[[1,.40],[2,.40],[3,.20]],
+  a:{base:380,dShare:0,mat:70,ess:100,royType:'pct',roy:9,royLabel:'가맹수수료(매출이익의 30%)',ad:0,card:1.2,dFee:10.8,rider:3000,pack:.5,loss:.5,rent:1800000,mgmt:200000,elec:400000,gas:80000,labor:3800000,ins:10,misc:400000,invest:40000000,loanPct:50,rate:5.5,months:60}},
+ bunsik:{name:'분식',e:'🍢',desc:'김밥·떡볶이 · 배달 병행',peak:[1.6,1.0],
+  items:[{e:'🍙',n:'김밥',p:4500,w:5},{e:'🍢',n:'떡볶이',p:5000,w:4},{e:'🍜',n:'라면',p:5000,w:2},{e:'🍤',n:'튀김',p:4000,w:3}],
+  counts:[[1,.35],[2,.45],[3,.20]],
+  a:{base:110,dShare:35,mat:38,ess:60,royType:'fixed',roy:200000,ad:1,card:1.2,dFee:10.8,rider:3000,pack:3,loss:1,rent:1500000,mgmt:150000,elec:350000,gas:300000,labor:3500000,ins:10,misc:400000,invest:60000000,loanPct:50,rate:5.5,months:60}},
+ bakery:{name:'베이커리',e:'🥐',desc:'제과점 · 25평',peak:[.8,1.2],
+  items:[{e:'🍞',n:'식빵',p:4800,w:3},{e:'🥐',n:'크루아상',p:3800,w:4},{e:'🍰',n:'케이크',p:6500,w:2},{e:'☕',n:'커피',p:4300,w:2}],
+  counts:[[1,.25],[2,.45],[3,.30]],
+  a:{base:180,dShare:10,mat:50,ess:85,royType:'pct',roy:2.5,ad:1,card:1.2,dFee:10.8,rider:3000,pack:2.5,loss:1,rent:3000000,mgmt:300000,elec:800000,gas:200000,labor:5500000,ins:10,misc:400000,invest:150000000,loanPct:50,rate:5.5,months:60}}
+};
+const FIELDS=[
+ ['base','업종 평균 하루 주문 수','건'],['dShare','배달 주문 비중','%'],
+ ['mat','재료비율(매출 대비)','%'],['ess','재료비 중 필수품목 비중','%'],
+ ['royType','로열티 방식','sel'],['roy','로열티 (정액=원/월, 정률=%)',''],
+ ['ad','광고·판촉 분담금(매출 대비)','%'],['card','카드 수수료율','%'],
+ ['dFee','배달앱 중개+결제 수수료','%'],['rider','배달비 점주 부담(건당)','원'],
+ ['pack','포장재·소모품(매출 대비)','%'],['loss','폐기·로스(매출 대비)','%'],
+ ['rent','임대료','원/월'],['mgmt','관리비','원/월'],['elec','전기료','원/월'],['gas','가스·수도료','원/월'],
+ ['labor','인건비(점주 제외)','원/월'],['ins','4대보험·퇴직금(인건비 대비)','%'],['misc','기타 고정비(통신·POS·세무·보험)','원/월'],
+ ['invest','초기 투자금(가맹비·교육비·인테리어·장비)','원'],['loanPct','초기 투자금 중 대출 비율','%'],['rate','대출 금리(연)','%'],['months','투자금 회수 기간(계약기간)','개월']
+];
+const WHO={hq:['가맹본부','#0E4D4A'],sup:['재료 거래처','#5FA39A'],land:['건물주','#8E5E8A'],util:['전기·가스·수도','#D4A017'],staff:['직원','#3F51B5'],plat:['배달 플랫폼','#C0392B'],card:['카드사','#95A5A6'],tax:['국가(부가세)','#34495E'],fin:['투자금 회수·이자','#A0522D'],etc:['기타','#AEB8B6'],me:['내 순이익','#F47C20']};
+const DAY_LEN=90, DAYS=30, STAFF_M=1800000, ADV_M=500000, ON_SCREEN=36;
+const WD=['월','화','수','목','금','토','일'];
+
+/* ================= 유틸 ================= */
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const won=n=>fmt(n)+'원';
+function man(n){const v=n/10000;const r=Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10;return r.toLocaleString('ko-KR')+'만 원'}
+const pct=(x,d=1)=>(Math.round(x*Math.pow(10,d+2))/Math.pow(10,d)).toLocaleString('ko-KR')+'%';
+function pickW(ws){let s=ws.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return i}return ws.length-1}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= 주문·객단가 ================= */
+function genOrder(ty){
+  const it=ty.items,need=it.map(()=>0),cnt=ty.counts[pickW(ty.counts.map(c=>c[1]))][0];
+  for(let j=0;j<cnt;j++){
+    let idx;
+    if(j===0&&it.some(x=>x.m)){const mains=it.map((x,i)=>x.m?i:-1).filter(i=>i>=0);idx=mains[pickW(mains.map(i=>it[i].w))]}
+    else idx=pickW(it.map(x=>x.w));
+    need[idx]++;
+  }
+  return need;
+}
+const orderValue=(ty,need)=>need.reduce((s,n,i)=>s+n*ty.items[i].p,0);
+const TK={};
+for(const k in TYPES){let s=0;const N=20000;for(let i=0;i<N;i++)s+=orderValue(TYPES[k],genOrder(TYPES[k]));TK[k]=Math.round(s/N/100)*100}
+
+/* ================= 비용 계산(장부·개요 공통) ================= */
+function calc(a,st,clamp){
+  const f=st.days/30,S=st.sales,L=[];
+  const add=(k,label,amt,who,vat,ex)=>L.push({k,label,amt,who,vat,ex});
+  const mat=S*a.mat/100;
+  add('ess','필수품목 구입비',mat*a.ess/100,'hq',1,'본부·지정업체에서 반드시 사야 하는 원재료·상품. 가격 안에 본부 마진(차액가맹금)이 들어 있음');
+  add('gen','일반 재료·상품비',mat*(1-a.ess/100),'sup',1,'점주가 시장에서 직접 사는 재료');
+  if(a.royType==='pct')add('roy',a.royLabel||'로열티(정률)',S*a.roy/100,'hq',1,'매출의 '+a.roy+'%를 본부에 냄');
+  else add('roy','로열티(정액)',a.roy*f,'hq',1,'매출과 관계없이 매달 '+man(a.roy));
+  add('ad','광고·판촉 분담금',S*a.ad/100,'hq',1,'본부가 하는 광고·판촉 비용을 가맹점이 나눠 냄');
+  add('pack','포장재·소모품',S*a.pack/100,'sup',1,'용기·봉투·컵 등. 필수품목으로 지정된 경우가 많음');
+  add('waste','폐기·로스',st.waste,'etc',1,'못 팔고 버리거나 잘못 만든 재료');
+  add('card','카드 결제 수수료',Math.max(0,S-st.dSales)*a.card/100,'card',0,'매장 결제분의 '+a.card+'%');
+  add('dfee','배달앱 중개·결제 수수료',st.dSales*a.dFee/100,'plat',1,'배달 매출의 '+a.dFee+'%');
+  add('rider','배달비(점주 부담분)',st.dOrders*a.rider,'plat',1,'배달 1건당 '+won(a.rider));
+  if(st.adv>0)add('adv','배달앱 광고비',st.adv,'plat',1,'노출 광고(선택). 월 '+man(ADV_M));
+  add('rent','임대료(월세)',a.rent*f,'land',1,'');
+  add('mgmt','관리비',a.mgmt*f,'land',1,'');
+  add('elec','전기료',a.elec*f,'util',1,'냉장·냉동, 조리·제빙 장비');
+  add('gas','가스·수도료',a.gas*f,'util',1,'');
+  const lab=a.labor*f+st.staff;
+  add('labor','인건비(직원·알바)',lab,'staff',0,'주휴수당 포함. 점주 본인 인건비는 제외'+(st.staff>0?' · 추가 알바 포함':''));
+  add('ins','4대보험·퇴직금 적립',lab*a.ins/100,'staff',0,'인건비의 '+a.ins+'%');
+  add('misc','기타 고정비',a.misc*f,'etc',1,'통신·POS·보안·세무기장·화재보험·수선');
+  add('int','창업 대출 이자',a.invest*a.loanPct/100*a.rate/100/12*f,'fin',0,'초기 투자금의 '+a.loanPct+'%를 연 '+a.rate+'%로 빌렸다고 가정');
+  add('dep','초기 투자금 회수(감가상각)',a.invest/a.months*f,'fin',0,man(a.invest)+'을 '+a.months+'개월에 나눠 회수해야 본전');
+  const vb=L.filter(x=>x.vat).reduce((s,x)=>s+x.amt,0);
+  let vat=(S-vb)/11; if(clamp)vat=Math.max(0,vat);
+  add('vat','부가가치세(납부 예상)',vat,'tax',0,'매출에 포함된 10%에서 매입 때 낸 부가세를 뺀 금액');
+  const cost=L.reduce((s,x)=>s+x.amt,0);
+  return {L,S,cost,profit:S-cost};
+}
+function planState(a,T,S,days,staffOn,advOn){
+  const d=S*a.dShare/100;
+  return {sales:S,dSales:d,dOrders:d/T,waste:S*a.loss/100,days,staff:staffOn?STAFF_M*days/30:0,adv:advOn?ADV_M*days/30:0};
+}
+function plan(a,type,target,staffOn,advOn){
+  const T=TK[type],P=S=>calc(a,planState(a,T,S,30,staffOn,advOn)).profit;
+  const p0=P(0),slope=(P(1e8)-p0)/1e8;
+  const Sreq=slope>0?(target-p0)/slope:Infinity,Sbe=slope>0?-p0/slope:Infinity,Sbase=a.base*T*30;
+  return {T,p0,slope,Sreq,Sbe,Sbase,pBase:P(Sbase),res:isFinite(Sreq)?calc(a,planState(a,T,Sreq,30,staffOn,advOn)):null};
+}
+
+/* ================= 시작 화면 ================= */
+const S0={type:'chicken',target:5000000,a:null};
+function loadDefaults(){S0.a=JSON.parse(JSON.stringify(TYPES[S0.type].a))}
+function renderTypes(){
+  $('types').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button class="tcard ${k===S0.type?'sel':''}" data-k="${k}"><div class="e">${t.e}</div><b>${t.name}</b><small>${t.desc}</small><br><small>평균 객단가 약 ${fmt(TK[k])}원</small></button>`).join('');
+  $('types').querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{S0.type=b.dataset.k;loadDefaults();renderTypes();renderFields()});
+}
+function renderFields(){
+  $('fgrid').innerHTML=FIELDS.map(([k,l,u])=>u==='sel'
+   ?`<label>${l}<select data-k="${k}"><option value="fixed" ${S0.a[k]==='fixed'?'selected':''}>정액(매달 고정)</option><option value="pct" ${S0.a[k]==='pct'?'selected':''}>정률(매출의 %)</option></select></label>`
+   :`<label>${l}${u?' ('+u+')':''}<input type="number" step="any" data-k="${k}" value="${S0.a[k]}"></label>`).join('');
+  $('fgrid').querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{const k=el.dataset.k;S0.a[k]=el.tagName==='SELECT'?el.value:(parseFloat(el.value)||0);if(k==='royType')delete S0.a.royLabel});
+}
+function readTarget(){S0.target=Math.max(0,parseFloat($('target').value)||0)*10000}
+document.querySelectorAll('.chip[data-v]').forEach(c=>c.onclick=()=>{$('target').value=c.dataset.v});
+$('resetA').onclick=()=>{loadDefaults();renderFields()};
+$('preview').onclick=()=>{readTarget();openSummary()};
+$('start').onclick=()=>{readTarget();startGame()};
+
+/* ================= 게임 ================= */
+let G=null;
+const zero=()=>({sales:0,dSales:0,dOrders:0,waste:0,staff:0,adv:0,served:0,missed:0,missedSales:0,days:0});
+function curve(ty,x){const g=(m,s)=>Math.exp(-((x-m)**2)/(2*s*s));return .45+ty.peak[0]*g(.21,.06)+ty.peak[1]*g(.75,.08)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+
+function startGame(){
+  const ty=TYPES[S0.type],a=S0.a,k=Math.max(1,Math.round(a.base/ON_SCREEN));
+  let cs=0;for(let i=0;i<200;i++)cs+=curve(ty,(i+.5)/200);
+  G={ty,a,k,T:TK[S0.type],day:1,t:0,running:false,paused:false,cust:[],cum:zero(),staffOn:false,advOn:false,staffTimer:0,id:1,cavg:cs/200,lastUI:0,prev:{},hist:[]};
+  $('tType').textContent=ty.e+' '+ty.name+' · 목표 월 '+man(S0.target);
+  $('lSub').innerHTML=`손님 1명 = 실제 주문 <b>${k}건</b> (하루 약 ${a.base}건을 압축) · 평균 객단가 ${fmt(G.T)}원`;
+  buildMenu();$('counter').innerHTML='';$('dlane').innerHTML='';
+  newDay();show('game');renderLedger(true);
+  openModal(`<h2>🏪 ${ty.name} 가게 오픈!</h2>
+   <p class="lead">목표: 한 달에 <b>${man(S0.target)}</b> 남기기 (하루 평균 ${man(S0.target/30)})</p>
+   <div class="mini">
+   ① 손님 말풍선의 메뉴를 아래 <b>메뉴 버튼</b>으로 눌러 채우세요. 먼저 온 손님(주황 테두리)부터 자동으로 채워집니다. 키보드 1~4로도 됩니다.<br>
+   ② 다 채우면 판매가 되고, <b style="color:var(--green)">매출</b>이 오르는 동시에 <b style="color:var(--red)">재료비·수수료</b>가 빠져나갑니다.<br>
+   ③ 기다림 막대가 바닥나면 손님이 떠나 매출을 놓칩니다. 필요 없는 메뉴를 누르면 <b>폐기 비용</b>이 생깁니다.<br>
+   ④ 임대료·인건비·전기료 같은 고정비는 영업시간 동안 계속 쌓입니다. 오른쪽 장부를 지켜보세요.<br>
+   ⑤ 하루(${DAY_LEN}초)가 끝나면 정산표가 나옵니다. 30일을 채우거나, 언제든 <b>📊 개요 보기</b>로 목표 달성에 필요한 매출과 비용을 확인할 수 있습니다.
+   </div>
+   <div class="mact"><button class="btn or" onclick="closeModal();resume()">영업 시작 ▶</button></div>`);
+}
+function buildMenu(){
+  $('menu').innerHTML=G.ty.items.map((it,i)=>`<button class="mbtn" data-i="${i}"><span class="e">${it.e}</span>${it.n}<small>${fmt(it.p)}원</small><kbd>[${i+1}]</kbd></button>`).join('');
+  $('menu').querySelectorAll('.mbtn').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();tapItem(+b.dataset.i,b)}));
+}
+document.addEventListener('keydown',e=>{if(!G||!G.running)return;const n=parseInt(e.key);if(n>=1&&n<=4){const b=$('menu').children[n-1];tapItem(n-1,b)}});
+
+function newDay(){
+  const a=G.a,ty=G.ty,r=Math.random();
+  G.weather=r<.65?{e:'☀️ 맑음',w:1,d:1}:r<.85?{e:'⛅ 흐림',w:.95,d:1.1}:{e:'🌧️ 비',w:.75,d:1.4};
+  const wd=(G.day-1)%7,wk=wd>=5?1.15:1,rnd=.9+Math.random()*.2;
+  const N=a.base/G.k*wk*rnd;
+  G.wRate=N*(1-a.dShare/100)*G.weather.w;
+  G.dRate=N*a.dShare/100*G.weather.d*(G.advOn?1.25:1);
+  G.t=0;G.dayStart={...G.cum};G.staffTimer=0;
+  $('tDay').textContent=`${G.day}일차 (${WD[wd]})`;
+  $('tWeather').textContent=G.weather.e;
+  $('staffBadge').hidden=!G.staffOn;
+}
+function resume(){if(!G)return;G.running=true;G.paused=false;$('bPause').textContent='⏸ 일시정지'}
+function pause(){if(!G)return;G.running=false}
+
+function spawn(del){
+  const lane=del?$('dlane'):$('counter'),max=del?4:5;
+  const need=genOrder(G.ty),value=orderValue(G.ty,need);
+  if(G.cust.filter(c=>c.del===del).length>=max){G.cum.missed++;G.cum.missedSales+=value*G.k;toast(del?'배달 주문이 밀려 주문이 취소됐어요':'자리가 없어 손님이 그냥 돌아갔어요');return}
+  const items=need.reduce((s,n)=>s+n,0),pat=(del?19:14)+items*2.5;
+  const c={id:G.id++,del,need,got:need.map(()=>0),value,pat,left:pat,born:performance.now()};
+  const el=document.createElement('div');el.className='cust'+(del?' del':'');
+  const faces=['🧑','👩','👨','🧓','👧','👱','👩‍🦱','🧔'];
+  c.face=del?'📱':faces[Math.floor(Math.random()*faces.length)];
+  el.innerHTML=`<div class="face">${c.face}</div>${del?'<div class="tag">배달앱 주문</div>':''}<div class="bub"></div><div class="v">${fmt(value*G.k)}원</div><div class="pat"><i></i></div>`;
+  c.el=el;lane.appendChild(el);G.cust.push(c);drawCust(c);markFirst();
+}
+function drawCust(c){
+  let h='';c.need.forEach((n,i)=>{for(let j=0;j<n;j++)h+=`<span class="it ${j<c.got[i]?'done':''}">${G.ty.items[i].e}</span>`});
+  c.el.querySelector('.bub').innerHTML=h;
+}
+function markFirst(){const f=oldest();G.cust.forEach(c=>c.el.classList.toggle('first',c===f))}
+function oldest(){let o=null;for(const c of G.cust)if(!o||c.born<o.born)o=c;return o}
+function tapItem(i,btn){
+  if(!G||!G.running)return;
+  btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),90);
+  const c=G.cust.filter(c=>c.need[i]>c.got[i]).sort((x,y)=>x.born-y.born)[0];
+  if(!c){
+    const cost=G.ty.items[i].p*G.a.mat/100*G.k;G.cum.waste+=cost;
+    btn.classList.remove('bad');void btn.offsetWidth;btn.classList.add('bad');
+    floatAt(btn,`<div class="m" style="font-size:14px">주문 없음! 폐기 −${fmt(cost)}원</div>`);return;
+  }
+  c.got[i]++;drawCust(c);
+  if(c.need.every((n,j)=>c.got[j]>=n))serve(c,false);
+}
+function serve(c,byStaff){
+  const a=G.a,V=c.value*G.k;
+  G.cum.sales+=V;G.cum.served++;
+  let extra;
+  if(c.del){G.cum.dSales+=V;G.cum.dOrders+=G.k;extra=`배달수수료·배달비 −${fmt(V*a.dFee/100+G.k*a.rider)}`}
+  else extra=`카드수수료 −${fmt(V*a.card/100)}`;
+  let roy=a.royType==='pct'?` · 로열티 −${fmt(V*a.roy/100)}`:'';
+  floatAt(c.el,`<div class="p">+${fmt(V)}원</div><div class="m">재료비 −${fmt(V*a.mat/100)}${roy}</div><div class="m">${extra}</div>${byStaff?'<div class="g">알바가 처리</div>':''}`);
+  removeCust(c,'bye');
+}
+function leave(c){
+  G.cum.missed++;G.cum.missedSales+=c.value*G.k;
+  c.el.querySelector('.face').textContent=c.del?'❌':'😤';
+  floatAt(c.el,`<div class="g">놓친 매출 ${fmt(c.value*G.k)}원</div>`);
+  removeCust(c,'mad');
+}
+function removeCust(c,cls){G.cust=G.cust.filter(x=>x!==c);c.el.classList.add(cls);setTimeout(()=>c.el.remove(),450);markFirst()}
+function floatAt(el,html){
+  const st=$('store').getBoundingClientRect(),r=el.getBoundingClientRect();
+  const f=document.createElement('div');f.className='float';f.innerHTML=html;
+  f.style.left=(r.left-st.left+r.width/2)+'px';f.style.top=(r.top-st.top-10)+'px';
+  $('store').appendChild(f);setTimeout(()=>f.remove(),1600);
+}
+let toastT=0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600)}
+
+let last=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
+  if(!G||!G.running)return;
+  G.t+=dt;const x=Math.min(1,G.t/DAY_LEN);
+  G.cum.days+=dt/DAY_LEN;
+  if(G.staffOn)G.cum.staff+=STAFF_M/30*dt/DAY_LEN;
+  if(G.advOn)G.cum.adv+=ADV_M/30*dt/DAY_LEN;
+  const cv=curve(G.ty,x)/G.cavg;
+  if(Math.random()<G.wRate*cv*dt/DAY_LEN)spawn(false);
+  if(Math.random()<G.dRate*cv*dt/DAY_LEN)spawn(true);
+  for(const c of [...G.cust]){
+    c.left-=dt;const p=Math.max(0,c.left/c.pat),bar=c.el.querySelector('.pat i');
+    bar.style.width=(p*100)+'%';bar.style.background=p>.5?'#1E8449':p>.25?'#F39C12':'#C0392B';
+    if(!c.del&&p<.25&&!c.angry){c.angry=1;c.el.querySelector('.face').textContent='😠'}
+    if(c.left<=0)leave(c);
+  }
+  if(G.staffOn){G.staffTimer+=dt;if(G.staffTimer>=4.5){G.staffTimer=0;const o=oldest();if(o){o.got=o.need.slice();drawCust(o);serve(o,true)}}}
+  const mins=Math.floor(x*12*60);$('tClock').textContent=`${10+Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}`;
+  $('tClockBar').style.width=(x*100)+'%';
+  if(ts-G.lastUI>220){G.lastUI=ts;renderLedger()}
+  if(G.t>=DAY_LEN)endDay();
+}
+requestAnimationFrame(frame);
+
+function diffCum(a,b){const o={};for(const k in a)o[k]=a[k]-b[k];return o}
+function renderLedger(force){
+  const r=calc(G.a,G.cum,true),prev=G.prev;
+  let h=`<div class="lr sales"><span class="n">💰 매출 (부가세 포함)</span><span class="a">${won(r.S)}</span></div>`;
+  for(const x of r.L){
+    if(x.amt<1&&!['rent','labor','elec','roy'].includes(x.k))continue;
+    const up=!force&&prev[x.k]!==undefined&&x.amt-prev[x.k]>=500&&['ess','gen','roy','card','dfee','rider','waste','pack','ad'].includes(x.k);
+    h+=`<div class="lr cost ${up?'up':''}"><span class="n"><i class="dot" style="background:${WHO[x.who][1]}"></i>${x.label}</span><span class="a">−${fmt(x.amt)}</span></div>`;
+    prev[x.k]=x.amt;
+  }
+  h+=`<div class="lr tot"><span class="n">🧾 순이익</span><span class="a ${r.profit>=0?'pos':'neg'}">${r.profit<0?'−':''}${won(Math.abs(r.profit))}</span></div>`;
+  $('lrows').innerHTML=h;
+  const tg=S0.target,dd=Math.max(G.cum.days,.0001);
+  const prog=tg>0?r.profit/tg:0;
+  $('gText').textContent=`${won(r.profit)} / ${man(tg)} (${tg>0?Math.round(prog*100):0}%)`;
+  $('gBar').style.width=Math.max(0,Math.min(100,prog*100))+'%';
+  $('gMark').style.left=Math.min(100,dd/30*100)+'%';
+  $('gNote').textContent=`세로선: 지금까지 벌었어야 할 위치 (${G.cum.days.toFixed(1)}일 / 30일)`;
+  const td=calc(G.a,diffCum(G.cum,G.dayStart),true).profit;
+  $('tToday').innerHTML=`<span class="${td>=0?'':'neg'}" style="${td>=0?'color:#9fe3b0':''}">${td<0?'−':''}${fmt(Math.abs(td))}</span> / ${fmt(tg/30)}`;
+}
+
+function endDay(){
+  G.running=false;
+  for(const c of [...G.cust]){G.cum.missed++;G.cum.missedSales+=c.value*G.k;removeCust(c,'bye')}
+  G.cum.days=G.dayStart.days+1;
+  renderLedger(true);
+  const d=diffCum(G.cum,G.dayStart),r=calc(G.a,d,true);
+  G.hist.push({day:G.day,sales:r.S,profit:r.profit});
+  if(G.day>=DAYS){showFinal(false);return}
+  showSettle(d,r);
+}
+function showSettle(d,r){
+  const tgD=S0.target/30,ok=r.profit>=tgD,wd=(G.day-1)%7;
+  const top=[...r.L].filter(x=>x.amt>0).sort((x,y)=>y.amt-x.amt);
+  const rows=top.map(x=>`<tr><td><i class="dot" style="display:inline-block;background:${WHO[x.who][1]}"></i> ${x.label}</td><td class="r">−${fmt(x.amt)}</td><td class="r ex">${r.S>0?pct(x.amt/r.S):'-'}</td></tr>`).join('');
+  const rate=(d.served+d.missed)>0?d.served/(d.served+d.missed):0;
+  openModal(`<h2>📋 ${G.day}일차 마감 정산 (${WD[wd]}요일 · ${G.weather.e})</h2>
+   <p class="lead">처리한 손님 ${d.served}명 (실제 주문 ${d.served*G.k}건) · 놓친 손님 ${d.missed}명 → 놓친 매출 <b>${won(d.missedSales)}</b></p>
+   <div class="kpis">
+    <div class="kpi"><div class="l">오늘 매출</div><div class="v">${man(r.S)}</div><div class="s">처리율 ${Math.round(rate*100)}%</div></div>
+    <div class="kpi"><div class="l">오늘 나간 돈</div><div class="v" style="color:var(--red)">${man(r.cost)}</div><div class="s">매출의 ${r.S>0?pct(r.cost/r.S,0):'-'}</div></div>
+    <div class="kpi hl"><div class="l">오늘 순이익</div><div class="v ${r.profit<0?'neg':''}">${man(r.profit)}</div><div class="s">하루 목표 ${man(tgD)}</div></div>
+    <div class="kpi"><div class="l">목표 대비</div><div class="v" style="color:${ok?'var(--green)':'var(--red)'}">${ok?'달성 🎉':'미달'}</div><div class="s">${ok?'':'부족 '+man(tgD-r.profit)}</div></div>
+   </div>
+   <details><summary>오늘 빠져나간 비용 전체 보기</summary><table class="t"><tr><th>항목</th><th class="r">금액(원)</th><th class="r">매출 대비</th></tr>${rows}</table></details>
+   <h4>내일 운영 결정 (선택)</h4>
+   <div class="upg">
+    <label class="${G.staffOn?'on':''}"><input type="checkbox" id="uStaff" ${G.staffOn?'checked':''}><span><b>🧑‍🍳 알바 1명 더 쓰기</b><br>4.5초마다 주문 1건을 대신 처리합니다. 대신 인건비가 월 ${man(STAFF_M)}(4대보험 별도) 더 듭니다.</span></label>
+    <label class="${G.advOn?'on':''}"><input type="checkbox" id="uAdv" ${G.advOn?'checked':''} ${G.a.dShare<=0?'disabled':''}><span><b>📣 배달앱 광고 하기</b><br>배달 주문이 25% 늘어납니다. 광고비 월 ${man(ADV_M)}이 들고, 늘어난 주문에도 수수료와 배달비가 붙습니다.</span></label>
+   </div>
+   <div class="mact">
+    <button class="btn ghost" onclick="openSummary()">📊 개요 보기</button>
+    <button class="btn ghost" onclick="autoRun()">⏩ 남은 ${DAYS-G.day}일 자동 진행</button>
+    <button class="btn ghost" onclick="showFinal(true)">⏹ 게임 종료</button>
+    <button class="btn or" onclick="nextDay()">${G.day+1}일차 영업 시작 ▶</button>
+   </div>`);
+  document.querySelectorAll('.upg input').forEach(i=>i.onchange=()=>i.closest('label').classList.toggle('on',i.checked));
+}
+function readUpg(){const s=$('uStaff'),v=$('uAdv');if(s)G.staffOn=s.checked;if(v)G.advOn=v.checked}
+function nextDay(){readUpg();closeModal();G.day++;newDay();resume()}
+function autoRun(){
+  readUpg();
+  const c=G.cum,a=G.a,tot=c.served+c.missed,rate=tot>0?c.served/tot:.85,done=Math.max(1,c.days),wasteD=c.waste/done;
+  for(let d=G.day+1;d<=DAYS;d++){
+    const wk=((d-1)%7)>=5?1.15:1,N=a.base/G.k*wk;
+    const walk=N*(1-a.dShare/100),dl=N*a.dShare/100*1.05*(G.advOn?1.25:1);
+    const sv=(walk+dl)*rate;
+    c.sales+=sv*G.k*G.T;c.dSales+=dl*rate*G.k*G.T;c.dOrders+=dl*rate*G.k;c.waste+=wasteD;
+    c.served+=Math.round(sv);c.missed+=Math.round((walk+dl)-sv);c.missedSales+=((walk+dl)-sv)*G.k*G.T;
+    if(G.staffOn)c.staff+=STAFF_M/30;if(G.advOn)c.adv+=ADV_M/30;
+    c.days+=1;
+  }
+  G.auto={from:G.day+1,rate};G.day=DAYS;renderLedger(true);showFinal(false);
+}
+function showFinal(early){
+  if(early)readUpg();
+  pause();
+  const c=G.cum,a=G.a,days=Math.max(c.days,.01),r=calc(a,c,true),tg=S0.target;
+  let proj=null;
+  if(days<29.5){const s=30/days;proj=calc(a,{sales:c.sales*s,dSales:c.dSales*s,dOrders:c.dOrders*s,waste:c.waste*s,days:30,staff:c.staff*s,adv:c.adv*s},true)}
+  const fin=proj||r,P=plan(a,S0.type,tg,G.staffOn,G.advOn),ach=tg>0?fin.profit/tg:0;
+  const top=[...fin.L].sort((x,y)=>y.amt-x.amt).slice(0,5).map(x=>`<li>${x.label} <b>${man(x.amt)}</b> (매출의 ${pct(x.amt/fin.S,0)})</li>`).join('');
+  let msg;
+  if(ach>=1)msg='목표를 달성했습니다! 다만 실제로는 매출이 매달 이만큼 꾸준히 나와야 하고, 점주가 매일 이렇게 일해야 한다는 점을 기억하세요.';
+  else if(fin.profit>0)msg=`목표의 ${Math.round(ach*100)}%에 그쳤습니다. 목표를 채우려면 매출이 월 ${man(P.Sreq)} 나와야 하는데, 이번 달은 ${man(fin.S)}이었습니다.`;
+  else msg='적자입니다. 매출이 손익분기점('+man(P.Sbe)+')에 못 미치면 고정비를 메우지 못해 손해가 납니다.';
+  openModal(`<h2>🏁 ${proj?Math.floor(days)+'일 운영 결과 (30일 환산)':'한 달 결산'}</h2>
+   <p class="lead">${G.ty.e} ${G.ty.name} · 목표 월 순이익 ${man(tg)}${G.auto?` · ${G.auto.from}일차부터는 지금까지의 처리율(${Math.round(G.auto.rate*100)}%)로 자동 계산`:''}${proj?' · 지금까지의 실적을 30일로 늘려 계산':''}</p>
+   <div class="kpis">
+    <div class="kpi"><div class="l">월 매출</div><div class="v">${man(fin.S)}</div><div class="s">목표에 필요한 매출 ${isFinite(P.Sreq)?man(P.Sreq):'달성 불가'}</div></div>
+    <div class="kpi"><div class="l">월 비용 합계</div><div class="v" style="color:var(--red)">${man(fin.cost)}</div><div class="s">매출의 ${pct(fin.cost/Math.max(1,fin.S),0)}</div></div>
+    <div class="kpi hl"><div class="l">월 순이익</div><div class="v ${fin.profit<0?'neg':''}">${man(fin.profit)}</div><div class="s">목표 ${man(tg)}</div></div>
+    <div class="kpi"><div class="l">목표 달성률</div><div class="v" style="color:${ach>=1?'var(--green)':'var(--red)'}">${Math.round(ach*100)}%</div><div class="s">놓친 매출 ${man(c.missedSales*(proj?30/days:1))}</div></div>
+   </div>
+   <div class="callout">${msg}</div>
+   <div class="two">
+    <div class="mini"><b>가장 많이 빠져나간 비용 TOP 5</b><ol style="margin:6px 0 0;padding-left:20px">${top}</ol></div>
+    <div class="mini"><b>기억할 점</b><br>· 매출 ${man(fin.S)} 중 내 손에 남은 돈은 <b>${pct(Math.max(0,fin.profit)/Math.max(1,fin.S),0)}</b><br>· 손익분기 월 매출: <b>${man(P.Sbe)}</b><br>· 매출이 1만 원 늘면 남는 돈: 약 <b>${fmt(P.slope*10000)}원</b><br>· 정보공개서의 '가맹점 평균매출'과 '부담 내역'으로 같은 계산을 꼭 해 보세요.</div>
+   </div>
+   <div class="mact">
+    <button class="btn ghost" onclick="location.reload()">처음으로</button>
+    <button class="btn ghost" onclick="closeModal();startGame()">같은 조건으로 다시 하기</button>
+    <button class="btn or" onclick="openSummary()">📊 개요 보기(필요 매출·비용 한눈에)</button>
+   </div>`);
+}
+
+/* ================= 개요(요약) 화면 ================= */
+function openSummary(){
+  const wasRunning=G&&G.running;if(G){pause();readUpg()}
+  const prevHTML=$('modal').classList.contains('on')?$('mbox').innerHTML:null;
+  const a=S0.a,ty=TYPES[S0.type],tg=S0.target,staffOn=G?G.staffOn:false,advOn=G?G.advOn:false;
+  const P=plan(a,S0.type,tg,staffOn,advOn);
+  let body;
+  if(!P.res||P.Sreq<0){
+    body=`<div class="callout">현재 가정으로는 매출이 늘어도 비용이 더 빨리 늘어 목표를 달성할 수 없습니다. 재료비율·수수료율을 확인하세요.</div>`;
+  }else{
+    const R=P.res,S=P.Sreq,dayS=S/30,dayO=dayS/P.T,ratio=S/P.Sbase;
+    const groups={};for(const x of R.L){groups[x.who]=(groups[x.who]||0)+x.amt}
+    groups.me=tg;
+    const order=['hq','sup','plat','staff','land','util','card','tax','fin','etc','me'];
+    const seg=order.filter(k=>groups[k]>0).map(k=>{const w=groups[k]/S*100;return `<span style="width:${w}%;background:${WHO[k][1]}" title="${WHO[k][0]} ${pct(groups[k]/S)}">${w>=4.5?Math.round(w)+'%':''}</span>`}).join('');
+    const leg=order.filter(k=>groups[k]>0).map(k=>`<span><i style="background:${WHO[k][1]}"></i>${WHO[k][0]} ${pct(groups[k]/S,1)} (${man(groups[k])})</span>`).join('');
+    let rows='';
+    for(const k of order.filter(k=>k!=='me')){
+      const ls=R.L.filter(x=>x.who===k&&x.amt>0.5);if(!ls.length)continue;
+      rows+=`<tr class="grp"><td colspan="2">${WHO[k][0]}</td><td class="r">${man(groups[k])}</td><td class="r">${pct(groups[k]/S)}</td></tr>`;
+      rows+=ls.map(x=>`<tr><td>${x.label}</td><td class="ex">${esc(x.ex||'')}</td><td class="r">${fmt(x.amt)}원</td><td class="r">${pct(x.amt/S)}</td></tr>`).join('');
+    }
+    rows+=`<tr class="sum"><td colspan="2">비용 합계</td><td class="r">${fmt(R.cost)}원</td><td class="r">${pct(R.cost/S)}</td></tr>
+           <tr class="sum" style="color:var(--or)"><td colspan="2">내 순이익 (목표)</td><td class="r">${fmt(R.profit)}원</td><td class="r">${pct(R.profit/S)}</td></tr>`;
+    const lvl=ratio<=1?['업종 평균 수준이면 가능','var(--green)']:ratio<=1.3?['평균보다 '+Math.round((ratio-1)*100)+'% 더 팔아야 함','#D35400']:ratio<=1.8?['상위권 매장 수준이 필요','var(--red)']:['최상위 매장도 어려운 수준','var(--red)'];
+    let game='';
+    if(G&&G.cum.days>=.3){
+      const d=G.cum.days,gs=G.cum.sales/d,gp=calc(a,G.cum,true).profit/d;
+      game=`<h4>🎮 내 게임 실적과 비교 (${d.toFixed(1)}일 운영)</h4>
+      <div class="two"><div class="mini">하루 평균 매출: <b>${man(gs)}</b> / 필요 ${man(dayS)} → <b style="color:${gs>=dayS?'var(--green)':'var(--red)'}">${Math.round(gs/dayS*100)}%</b></div>
+      <div class="mini">하루 평균 순이익: <b>${man(gp)}</b> / 목표 ${man(tg/30)} → <b style="color:${gp>=tg/30?'var(--green)':'var(--red)'}">${tg>0?Math.round(gp/(tg/30)*100):0}%</b></div></div>`;
+    }
+    body=`
+    <div class="kpis">
+      <div class="kpi hl"><div class="l">필요한 월 매출 (부가세 포함)</div><div class="v">${man(S)}</div><div class="s">목표 순이익의 ${(S/Math.max(1,tg)).toFixed(1)}배</div></div>
+      <div class="kpi"><div class="l">하루 매출 (30일 영업)</div><div class="v">${man(dayS)}</div><div class="s">12시간 영업 시 시간당 ${man(dayS/12)}</div></div>
+      <div class="kpi"><div class="l">하루 주문(손님) 수</div><div class="v">${fmt(dayO)}건</div><div class="s">객단가 ${fmt(P.T)}원 기준</div></div>
+      <div class="kpi"><div class="l">업종 평균 매장 대비</div><div class="v" style="color:${lvl[1]}">${ratio.toFixed(2)}배</div><div class="s">${lvl[0]}</div></div>
+    </div>
+    <div class="callout">매출 <b>100원</b>을 벌면 내 손에 남는 돈은 <b>${(R.profit/S*100).toFixed(1)}원</b>입니다. 목표 ${man(tg)}을 남기려면 비용으로 <b>${man(R.cost)}</b>이 먼저 나가야 합니다.</div>
+    <h4>매출 100원은 어디로 가나</h4>
+    <div class="stack">${seg}</div>
+    <div class="legend">${leg}</div>
+    <div class="two" style="margin-top:14px">
+      <div class="mini"><b>손익분기 월 매출</b>: ${man(P.Sbe)}<br>이보다 적게 팔면 적자입니다. (하루 ${fmt(P.Sbe/30/P.T)}건)<br>
+      <b>매출 1만 원이 늘 때 남는 돈</b>: 약 ${fmt(P.slope*10000)}원<br>나머지는 재료비·수수료·부가세로 나갑니다.</div>
+      <div class="mini"><b>업종 평균 수준으로 팔면?</b><br>하루 ${a.base}건 × ${fmt(P.T)}원 → 월 매출 ${man(P.Sbase)}<br>그때 순이익: <b style="color:${P.pBase>=tg?'var(--green)':'var(--red)'}">${man(P.pBase)}</b> (목표 ${man(tg)})</div>
+    </div>
+    ${game}
+    <h4>목표 순이익 ${man(tg)}을 위한 월 비용 전체 (매출 ${man(S)} 기준)</h4>
+    <table class="t"><tr><th>항목</th><th>설명</th><th class="r">월 금액</th><th class="r">매출 대비</th></tr>${rows}</table>`;
+  }
+  openModal(`<h2>📊 개요: ${ty.e} ${ty.name}에서 월 ${man(tg)} 벌기</h2>
+   <p class="lead">입력한 목표 순이익을 가져가려면 매출이 얼마나 나와야 하고, 어떤 비용이 얼마나 나가는지 계산했습니다.${staffOn||advOn?' (현재 선택한 '+[staffOn?'알바 추가':'',advOn?'배달앱 광고':''].filter(Boolean).join('·')+' 반영)':''}</p>
+   ${body}
+   <h4>계산 기준과 주의사항</h4>
+   <div class="note">
+   · 업종별 수치는 교육용 예시입니다. 실제 창업 전에는 관심 브랜드의 <a href="https://franchise.ftc.go.kr" target="_blank" rel="noopener">정보공개서</a>에서 가맹점 평균매출, 가맹점사업자의 부담(가맹금·필수품목·광고비 등), 차액가맹금 수준을 확인하고 ‘비용 가정 직접 바꾸기’에 넣어 다시 계산하세요.<br>
+   · <b>차액가맹금</b>: 본부가 필수품목을 공급하면서 붙이는 마진입니다. 별도 청구서가 없어도 재료비 안에 들어 있습니다.<br>
+   · 부가세는 일반과세자 기준의 단순 추정입니다(매출세액 − 매입세액, 신용카드 매출세액공제 등은 제외). 종합소득세·건강보험료는 순이익에서 따로 냅니다.<br>
+   · 초기 투자금 회수(감가상각)는 현금이 매달 나가는 돈은 아니지만, 계약기간 안에 투자금을 되찾으려면 매달 이만큼은 남겨야 한다는 뜻입니다.<br>
+   · 점주 본인의 노동시간(하루 12시간 이상)은 비용에 넣지 않았습니다. 순이익을 근무시간으로 나누면 실제 시급이 나옵니다.
+   </div>
+   <div class="mact">
+    <button class="btn ghost" onclick="window.print()">🖨 인쇄</button>
+    <button class="btn or" id="sumClose">${G?'닫고 돌아가기':'닫기'}</button>
+   </div>`);
+  $('mbox').parentElement.scrollTop=0;
+  $('sumClose').onclick=()=>{
+    if(prevHTML){$('mbox').innerHTML=prevHTML;rebindPrev();}
+    else{closeModal();if(wasRunning)resume()}
+  };
+}
+function rebindPrev(){document.querySelectorAll('.upg input').forEach(i=>{i.checked=i.id==='uStaff'?G.staffOn:G.advOn;i.closest('label').classList.toggle('on',i.checked);i.onchange=()=>i.closest('label').classList.toggle('on',i.checked)})}
+
+/* ================= 모달·버튼 ================= */
+function openModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on');$('modal').scrollTop=0}
+function closeModal(){$('modal').classList.remove('on')}
+$('bPause').onclick=()=>{if(!G)return;if(G.running){pause();G.paused=true;$('bPause').textContent='▶ 계속'}else if(G.paused){resume()}};
+$('bSum').onclick=()=>openSummary();
+$('bEnd').onclick=()=>{if(G)showFinal(true)};
+
+loadDefaults();renderTypes();renderFields();
+</script>
+<script src="../../common/fx/gongdu-fx.js" data-hooks="startGame:start,serve:found,leave:miss,endDay:clear,showFinal:cheer,newDay:next"></script>
+</body>
+</html>

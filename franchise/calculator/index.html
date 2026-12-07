@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가맹점 손익계산기</title>
+<style>
+:root{--teal:#0E4D4A;--dark:#0B2E2C;--or:#F47C20;--orl:#FFF1E6;--mint:#E6F2EF;--card:#F4F7F6;--red:#C0392B;--green:#1E8449;--blue:#1F5FA8;--bluel:#E8F0FA;--ink:#1d2b2a;--mute:#5f6b6b;--line:#dbe4e2;--bg:#eef3f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,var(--dark),var(--teal));color:#fff;border-radius:18px;padding:20px 24px}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0;opacity:.88;font-size:13px;line-height:1.6}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;background:var(--teal);color:#fff}
+.btn.or{background:var(--or)}.btn.gh{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}.btn.sm{padding:5px 10px;font-size:12px}
+.panel{background:#fff;border-radius:16px;padding:16px 18px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.panel h2{margin:0 0 10px;font-size:17px;color:var(--teal);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2 small{font-weight:400;color:var(--mute);font-size:12px}
+/* upload */
+.up{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.drop{border:2.5px dashed #9fc3bd;border-radius:16px;background:var(--mint);padding:26px 18px;text-align:center;transition:.15s}
+.drop.over{background:#d5ebe6;border-color:var(--teal)}
+.drop .big{font-size:40px}
+.drop b{display:block;font-size:17px;color:var(--teal);margin:6px 0 4px}
+.drop .note{margin-bottom:10px}
+.how{font-size:12.5px;line-height:1.7;background:var(--card);border-radius:14px;padding:12px 16px}
+.how h4{margin:0 0 4px;font-size:13.5px;color:var(--dark)}
+.how ol{margin:0;padding-left:18px}
+textarea{width:100%;height:84px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;resize:vertical}
+.prog{margin-top:10px;font-size:13px;color:var(--teal);min-height:18px}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.bc{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;text-align:left;position:relative}
+.bc.on{border-color:var(--or);background:var(--orl)}
+.bc .nm{font-weight:800;font-size:15px;padding-right:20px}
+.bc .hq{font-size:11px;color:var(--mute)}
+.bc .row{display:flex;justify-content:space-between;font-size:12px;margin-top:3px}
+.bc .row b{color:var(--teal)}
+.bc .x{position:absolute;right:6px;top:4px;border:none;background:none;color:#999;font-size:16px}
+.bc .meter{height:5px;background:#e3e9e8;border-radius:3px;margin-top:6px;overflow:hidden}.bc .meter i{display:block;height:100%;background:var(--blue)}
+.main{display:grid;grid-template-columns:330px 1fr;gap:14px;margin-top:14px}
+.main>*{min-width:0}
+.side .panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;margin-top:0}
+#res>.panel:first-child{margin-top:0}
+.fld{display:grid;grid-template-columns:1fr 128px;align-items:center;gap:6px;padding:4px 0}
+.fld label{font-size:12.5px}
+.fld input,.fld select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:7px;text-align:right;font-size:13px}
+.fld select{text-align:left}
+.fld.big input{font-size:20px;font-weight:800;color:var(--teal);border:2px solid var(--teal);padding:6px 8px}
+.src{display:inline-block;font-size:10px;font-weight:700;border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.src.d{background:var(--bluel);color:var(--blue)}.src.i{background:#eceff0;color:#59656a}.src.u{background:var(--orl);color:#B35A0F}.src.m{background:#fdecea;color:var(--red)}
+details summary{cursor:pointer;font-weight:700;color:var(--teal);font-size:13px;margin:8px 0 4px}
+.sep{height:1px;background:var(--line);margin:8px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:22px;font-weight:800;color:var(--teal);margin-top:2px;white-space:nowrap}
+.kpi .s{font-size:11px;color:var(--mute);margin-top:2px}
+.kpi.hl{background:var(--orl)}.kpi.hl .v{color:var(--or)}
+.gauge{position:relative;height:58px;margin:16px 4px 6px}
+.gauge .track{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:linear-gradient(90deg,#f6d6d2,#fbe9c8,#d6efdf)}
+.gauge .mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;white-space:nowrap}
+.gauge .mk i{display:block;width:3px;height:30px;margin:2px auto 0;border-radius:2px}
+.gauge .mk.b{top:auto;bottom:-6px}
+.callout{background:var(--orl);border-left:5px solid var(--or);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.6}
+.callout.t{background:var(--mint);border-color:var(--teal)}.callout.r{background:#fdecea;border-color:var(--red)}
+.stack{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:8px 0}
+.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table.t th{background:var(--teal);color:#fff;padding:7px 8px;text-align:left;font-weight:700;white-space:nowrap}
+table.t td{padding:6px 8px;border-bottom:1px solid #edf1f0;vertical-align:top}
+table.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.g td{background:var(--mint);font-weight:700;color:var(--teal)}
+table.t tr.s td{font-weight:800;border-top:2px solid var(--ink)}
+table.t .ex{color:var(--mute);font-size:11.5px}
+table.t tr.cur td{background:var(--orl)}
+table.t tr.click{cursor:pointer}
+table.t tr.click:hover td{background:#f7faf9}
+#cmp td:first-child{white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:var(--card);border-radius:12px;padding:12px 14px;line-height:1.7;font-size:13px}
+.mini h4{margin:0 0 4px;font-size:14px;color:var(--dark)}
+.risk{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:700;font-size:12px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.note{font-size:12px;color:var(--mute);line-height:1.65}
+.empty{padding:34px;text-align:center;color:var(--mute)}
+.snip{font-size:11px;color:var(--mute);background:#fafbfb;border-radius:6px;padding:2px 6px;display:inline-block;margin-top:2px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:960px){.main,.up{grid-template-columns:1fr}.side .panel{position:static;max-height:none}.two{grid-template-columns:1fr}}
+@media print{.side,.no-print{display:none!important}.main{grid-template-columns:1fr}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🧮 가맹점 손익계산기 <span style="font-size:13px;font-weight:400;opacity:.8">정보공개서를 넣으면 계산합니다 · 시제품</span></h1>
+  <p>관심 있는 브랜드의 정보공개서 파일을 넣으면 평균매출, 창업비용, 가맹점 변동, 계약기간을 자동으로 읽어 옵니다. 내 목표 순이익을 벌려면 매출이 얼마나 나와야 하는지 그 브랜드의 실제 평균과 비교해 보세요. 파일은 이 PC 안에서만 읽고 어디에도 보내지 않습니다.</p>
+</header>
+
+<div class="panel no-print">
+  <h2>① 정보공개서 넣기</h2>
+  <div class="up">
+    <div>
+      <div class="drop" id="drop">
+        <div class="big">📄</div>
+        <b>정보공개서 파일을 여기에 끌어다 놓으세요</b>
+        <div class="note">PDF · 저장한 웹페이지(HTML) · 텍스트 파일 · 여러 개를 한 번에 넣어도 됩니다</div>
+        <button class="btn or" id="pick">파일 선택</button>
+        <input type="file" id="file" multiple accept=".pdf,.html,.htm,.mhtml,.txt,.json" hidden>
+      </div>
+      <details style="margin-top:8px"><summary>파일 대신 내용을 복사해서 붙여넣기</summary>
+        <textarea id="paste" placeholder="공정위 정보공개서 열람 화면에서 Ctrl+A → Ctrl+C 한 내용을 여기에 붙여넣으세요"></textarea>
+        <button class="btn gh sm" id="pasteGo">붙여넣은 내용 읽기</button>
+      </details>
+      <div class="prog" id="prog"></div>
+    </div>
+    <div class="how">
+      <h4>정보공개서 파일 얻는 방법</h4>
+      <ol>
+        <li><a href="https://franchise.ftc.go.kr/mnu/00013/program/userRqst/list.do" target="_blank" rel="noopener">공정위 가맹사업거래 › 정보공개서 열람</a>에서 브랜드를 검색해 엽니다.</li>
+        <li><b>Ctrl+S</b>로 웹페이지를 저장하거나, <b>Ctrl+P → PDF로 저장</b>을 누릅니다.</li>
+        <li>저장한 파일을 왼쪽에 넣습니다.</li>
+      </ol>
+      <div class="sep"></div>
+      가맹본부에게 받은 <b>정보공개서 원문(PDF)</b>을 넣으면 로열티·광고분담금·차액가맹금도 찾아봅니다. 한글(HWP) 파일은 한글에서 <b>PDF로 저장</b>한 뒤 넣어 주세요.<br>
+      <button class="btn gh sm" id="demo" style="margin-top:6px">파일 없이 가상 예시로 둘러보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel no-print" id="listPanel" hidden>
+  <h2>② 브랜드 선택 <small id="cnt"></small> <button class="btn gh sm" id="clearAll" style="margin-left:auto">목록 비우기</button></h2>
+  <div class="blist" id="blist"></div>
+</div>
+
+<div class="main" id="main" hidden>
+  <div class="side"><div class="panel" id="side"></div></div>
+  <div id="res"></div>
+</div>
+
+<p class="note" style="text-align:center;margin:18px 0 6px">교육용 계산기입니다. 결과는 가정에 따른 추정이며, 가맹본부가 가맹사업법에 따라 제공하는 예상매출액 산정서가 아닙니다. 실제 계약 전에는 정보공개서 원문과 가맹계약서를 확인하세요.</p>
+</div>
+
+<script>
+'use strict';
+/* ============ 업종 기본값 (정보공개서에 없는 항목, 교육용 예시) — 금액 단위 원 ============ */
+const IND={
+ chicken:{name:'치킨',e:'🍗',dShare:70,mat:43,ess:80,card:1.2,dFee:10.8,rider:3300,pack:3,loss:1,rent:1800000,mgmt:200000,elec:450000,gas:250000,labor:3000000,ins:10,misc:400000,ticket:30000,roy:250000,royType:'fixed',ad:2,diff:6},
+ cafe:{name:'카페',e:'☕',dShare:15,mat:33,ess:85,card:1.2,dFee:10.8,rider:3000,pack:3,loss:1,rent:2500000,mgmt:300000,elec:500000,gas:150000,labor:4500000,ins:10,misc:400000,ticket:6000,roy:250000,royType:'fixed',ad:1,diff:6},
+ cvs:{name:'편의점',e:'🏪',dShare:0,mat:70,ess:100,card:1.2,dFee:10.8,rider:3000,pack:.5,loss:.5,rent:1800000,mgmt:200000,elec:400000,gas:80000,labor:3800000,ins:10,misc:400000,ticket:5000,roy:9,royType:'pct',ad:0,diff:0},
+ bunsik:{name:'분식',e:'🍢',dShare:35,mat:38,ess:60,card:1.2,dFee:10.8,rider:3000,pack:3,loss:1,rent:1500000,mgmt:150000,elec:350000,gas:300000,labor:3500000,ins:10,misc:400000,ticket:8500,roy:200000,royType:'fixed',ad:1,diff:6},
+ bakery:{name:'제과제빵',e:'🥐',dShare:10,mat:50,ess:85,card:1.2,dFee:10.8,rider:3000,pack:2.5,loss:1,rent:3000000,mgmt:300000,elec:800000,gas:200000,labor:5500000,ins:10,misc:400000,ticket:10000,roy:2.5,royType:'pct',ad:1,diff:7},
+ pizza:{name:'피자',e:'🍕',dShare:65,mat:35,ess:80,card:1.2,dFee:10.8,rider:3300,pack:3,loss:1,rent:1800000,mgmt:200000,elec:500000,gas:250000,labor:3500000,ins:10,misc:400000,ticket:25000,roy:3,royType:'pct',ad:2,diff:6},
+ korean:{name:'한식',e:'🍲',dShare:25,mat:38,ess:60,card:1.2,dFee:10.8,rider:3000,pack:2,loss:1,rent:2500000,mgmt:250000,elec:450000,gas:400000,labor:5000000,ins:10,misc:400000,ticket:15000,roy:300000,royType:'fixed',ad:1,diff:5},
+ etc:{name:'기타',e:'🏬',dShare:25,mat:38,ess:70,card:1.2,dFee:10.8,rider:3000,pack:2.5,loss:1,rent:2000000,mgmt:200000,elec:450000,gas:250000,labor:4000000,ins:10,misc:400000,ticket:12000,roy:250000,royType:'fixed',ad:1,diff:5}
+};
+function indOf(s){s=s||'';
+  if(/치킨|닭/.test(s))return 'chicken';if(/커피|카페|음료|디저트|아이스크림|빙수|차$/.test(s))return 'cafe';if(/편의점/.test(s))return 'cvs';
+  if(/분식|김밥|떡볶이/.test(s))return 'bunsik';if(/제과|제빵|베이커리|빵|도넛/.test(s))return 'bakery';if(/피자/.test(s))return 'pizza';
+  if(/한식|일식|중식|양식|족발|보쌈|고기|주점|외식/.test(s))return 'korean';return 'etc'}
+const REGIONS=['전체','서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+const WHO={hq:['가맹본부','#0E4D4A'],sup:['재료 거래처','#5FA39A'],plat:['배달 플랫폼','#C0392B'],staff:['직원','#3F51B5'],land:['건물주','#8E5E8A'],util:['전기·가스·수도','#D4A017'],card:['카드사','#95A5A6'],tax:['국가(부가세)','#34495E'],fin:['투자금 회수·이자','#A0522D'],etc:['기타','#AEB8B6'],me:['내 순이익','#F47C20']};
+const FKEYS=[['avgSales','평균매출'],['stores','가맹점 수'],['closed','종료·해지'],['join','가입비'],['intPer','인테리어'],['area','점포 면적'],['contract','계약기간'],['roy','로열티'],['ad','광고분담'],['diff','차액가맹금']];
+
+/* ============ 유틸 ============ */
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function man(n){if(!isFinite(n))return '-';const v=n/10000,r=Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10;return r.toLocaleString('ko-KR')+'만 원'}
+const pct=(x,d=1)=>isFinite(x)?(Math.round(x*Math.pow(10,d+2))/Math.pow(10,d)).toLocaleString('ko-KR')+'%':'-';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>s==null?NaN:parseFloat(String(s).replace(/,/g,''));
+const SRC={d:'<span class="src d">정보공개서</span>',i:'<span class="src i">업종 기본값</span>',u:'<span class="src u">직접 입력</span>',m:'<span class="src m">못 찾음·기본값</span>'};
+
+/* ============ 1) 파일 → 텍스트 ============ */
+function htmlToText(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,style,select,option,noscript').forEach(e=>e.remove());
+  doc.querySelectorAll('tr').forEach(tr=>{const cells=[...tr.children].map(c=>c.textContent.replace(/\s+/g,' ').trim());tr.replaceWith(doc.createTextNode('\n'+cells.join('\t')+'\n'))});
+  doc.querySelectorAll('h1,h2,h3,h4,h5,h6,p,div,li,caption,br').forEach(e=>e.append(doc.createTextNode('\n')));
+  return (doc.body?doc.body.textContent:'');
+}
+let pdfjsP=null;
+function loadPdfJs(){
+  if(pdfjsP)return pdfjsP;
+  pdfjsP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};
+    s.onerror=()=>{pdfjsP=null;no(new Error('PDF 판독기를 불러오지 못했습니다(인터넷 연결 필요). 웹페이지 저장(HTML)이나 붙여넣기를 이용하세요.'))};document.head.appendChild(s)});
+  return pdfjsP;
+}
+async function pdfToText(buf,onp){
+  const lib=await loadPdfJs(),pdf=await lib.getDocument({data:buf}).promise;let out='';
+  for(let i=1;i<=pdf.numPages;i++){
+    onp&&onp(`PDF 읽는 중… ${i}/${pdf.numPages}쪽`);
+    const tc=await (await pdf.getPage(i)).getTextContent();
+    const rows=[];for(const it of tc.items){if(!it.str)continue;const y=Math.round(it.transform[5]),x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<=3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,s:it.str})}
+    rows.sort((a,b)=>b.y-a.y);out+=rows.map(r=>r.items.sort((a,b)=>a.x-b.x).map(o=>o.s).join(' ')).join('\n')+'\n';
+  }
+  return out;
+}
+async function fileToText(f,onp){
+  if(/\.pdf$/i.test(f.name))return pdfToText(await f.arrayBuffer(),onp);
+  let t=await f.text();
+  if(/\.mhtml?$/i.test(f.name)){const m=t.match(/<html[\s\S]*<\/html>/i);t=m?m[0].replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/g,(a,h)=>String.fromCharCode(parseInt(h,16))):t;
+    try{t=decodeURIComponent(escape(t))}catch(e){}}
+  if(/\.html?$|\.mhtml?$/i.test(f.name)||/<table/i.test(t.slice(0,200000)))return htmlToText(t);
+  return t;
+}
+
+/* ============ 2) 텍스트 → 정보공개서 항목 추출 ============ */
+function parseDisclosure(raw,fname){
+  const T=raw.replace(/ /g,' ').replace(/[ \t\r\n]+/g,' ');
+  const b={brand:'',hq:'',ind:'etc',indName:'',year:'',reg:{},found:{},snip:{},src:fname};
+  const after=(key,len=4000)=>{const i=T.indexOf(key);return i<0?'':T.slice(i,i+len)};
+  const hit=(k,m,ctx)=>{b.found[k]=true;if(m&&ctx!=null){const i=Math.max(0,m.index-20);b.snip[k]=ctx.slice(i,i+m[0].length+40)}};
+  // 상호·영업표지·업종
+  let p=-1;while((p=T.indexOf('영업표지',p+1))>=0){const m=T.slice(p,p+140).match(/^영업표지\s*:?\s*(.+?)\s+대표자\s*:?\s*(\S+)\s+(\S+)/);if(m&&!/상호|영업표지/.test(m[1])&&!/^[,，·]/.test(m[1])&&m[1].length<40){b.brand=m[1].trim();b.indName=m[3];break}}
+  p=-1;while((p=T.indexOf('상호',p+1))>=0){const m=T.slice(p,p+120).match(/^상호\s*:?\s*(.+?)\s+영업표지/);if(m&&!/영업표지|대표자/.test(m[1])&&!/^[,，·]/.test(m[1])&&m[1].length<50){b.hq=m[1].trim();break}}
+  if(!b.indName){const m=T.match(/업종\s*:?\s*(?:외식|도소매|서비스)?\s*[\(\/·]?\s*(치킨|커피|피자|분식|제과제빵|한식|일식|중식|편의점|기타\s?외식)/);if(m)b.indName=m[1]}
+  if(!b.brand){b.brand=(fname||'브랜드').replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,30)}
+  b.ind=indOf(b.indName+' '+b.brand);
+  // 평균매출 (천원)
+  const sa=after('평균 매출액',3500)||after('평균매출액',3500);
+  if(sa){const y=sa.match(/(20\d\d)\s*년/);if(y)b.year=+y[1];
+    for(const R of REGIONS){const m=sa.match(new RegExp('(?:^|\\s)'+R+'\\s+([\\d,]+)\\s+([\\d,]+)\\s+([\\d,]+)'));if(!m)continue;const v=num(m[2]);
+      if(R==='전체'){if(v>0){b.avgSales=v/10;b.stores=num(m[1]);b.perArea=num(m[3])/10;hit('avgSales',m,sa);hit('stores')}}
+      else if(v>0)b.reg[R]=v/10}}
+  if(!b.stores){const m=after('직영점 현황',800).match(/전체\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(m){b.stores=num(m[2]);hit('stores',m,after('직영점 현황',800))}}
+  // 가맹점 변동
+  const cv=after('가맹점 변동',900);{const m=cv.match(/명의변경\s+(20\d\d)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(m){b.opened=num(m[2]);b.closed=num(m[3])+num(m[4]);b.endY=num(m[3]);b.termY=num(m[4]);hit('closed',m,cv)}}
+  // 부담금 (천원)
+  const fe=after('가맹점사업자의 부담금',900)||after('가입비',900);{const m=fe.match(/합계\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(m){b.join=num(m[1])/10;b.edu=num(m[2])/10;b.deposit=num(m[3])/10;b.etc=num(m[4])/10;hit('join',m,fe)}}
+  // 인테리어 (천원, ㎡)
+  {const m=T.match(/인테리어\s*비용\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)/);if(m){b.intPer=num(m[1])/10;b.area=Math.round(num(m[2])/3.3058*10)/10;hit('intPer',m,T);hit('area')}}
+  // 계약기간
+  {const m=T.match(/최초\s+연장\s+(\d+)\s+(\d+)/);if(m){b.contract=+m[1];b.extend=+m[2];hit('contract',m,T)}}
+  // 본부 재무 (천원)
+  {const m=T.match(/당기순이익\s+(20\d\d)\s+([-\d,]+)\s+([-\d,]+)\s+([-\d,]+)\s+([-\d,]+)\s+([-\d,]+)\s+([-\d,]+)/);if(m)b.fin={year:+m[1],asset:num(m[2]),debt:num(m[3]),equity:num(m[4]),sales:num(m[5]),op:num(m[6]),net:num(m[7])}}
+  {const m=T.match(/형의\s*선고\s+(\d+)\s+(\d+)\s+(\d+)/);if(m)b.viol=[+m[1],+m[2],+m[3]]}
+  {const m=after('광고',600).match(/판촉비\s+(20\d\d)\s+([\d,]+)\s+([\d,]+)/);if(m)b.adSpend=(num(m[2])+num(m[3]))/10}
+  // 원문(PDF)에서만 나오는 항목: 로열티·광고분담·차액가맹금
+  const RY='(?:로열티|로얄티|계속\\s*가맹금|가맹\\s*수수료)';
+  const mp=T.match(new RegExp(RY+'[^%.]{0,70}?매출(?:액|총이익)?\\s*(?:의|대비)?\\s*([\\d.]+)\\s*%'));
+  const mf=T.match(new RegExp(RY+'[^%.]{0,70}?(?:월|매월)\\s*([\\d,]+)\\s*(천\\s*원|만\\s*원|원)'));
+  const mn=T.match(new RegExp(RY+'.{0,30}?(?:없음|면제|미징수|해당\\s*없)'));
+  const cands=[mp&&{m:mp,t:'pct'},mf&&{m:mf,t:'fixed'},mn&&{m:mn,t:'none'}].filter(Boolean).sort((a,c)=>(a.m.index-c.m.index)||(a.m[0].length-c.m[0].length));
+  for(const c of cands){
+    if(c.t==='pct'){const v=num(c.m[1]);if(v>0&&v<=40){b.royType='pct';b.roy=v;hit('roy',c.m,T);break}}
+    else if(c.t==='fixed'){let v=num(c.m[1]);const u=c.m[2].replace(/\s/g,'');v=u==='천원'?v/10:u==='만원'?v:v/10000;if(v>=0&&v<=500){b.royType='fixed';b.roy=v;hit('roy',c.m,T);break}}
+    else{b.royType='fixed';b.roy=0;hit('roy',c.m,T);break}
+  }
+  {const m=T.match(/차액가맹금[^%]{0,200}?(?:매출액?\s*대비|비율|비중)[^%]{0,80}?([\d.]+)\s*%/);if(m){const v=num(m[1]);if(v>=0&&v<=50){b.diff=v;hit('diff',m,T)}}}
+  {const m=T.match(/광고[^%]{0,30}?(?:분담|부담)(?:금|비|률|비율)?[^%]{0,100}?매출[^%]{0,30}?([\d.]+)\s*%/);if(m){const v=num(m[1]);if(v>=0&&v<=15){b.ad=v;hit('ad',m,T)}}}
+  return b;
+}
+function completeness(b){return FKEYS.filter(([k])=>b.found&&b.found[k]).length}
+
+/* ============ 3) 브랜드 목록 상태 ============ */
+let BRANDS=[];
+const st={sel:null,target:500,region:'전체 평균',vatIncl:false,over:{}};
+function save(){try{localStorage.setItem('fr_calc_brands',JSON.stringify(BRANDS.filter(b=>!b.demo)))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem('fr_calc_brands')||'[]');if(Array.isArray(v))BRANDS=v}catch(e){}}
+async function handleFiles(files){
+  const prog=$('prog');let added=0,last=-1;
+  for(const f of files){
+    try{
+      prog.textContent=`${f.name} 읽는 중…`;
+      if(/\.json$/i.test(f.name)){const arr=JSON.parse(await f.text());(Array.isArray(arr)?arr:[]).forEach(b=>{b.found=b.found||{avgSales:1};BRANDS.push(b);added++});continue}
+      const txt=await fileToText(f,m=>prog.textContent=m);
+      const b=parseDisclosure(txt,f.name);
+      if(!b.avgSales){prog.innerHTML=`<span class="neg">⚠ ${esc(f.name)}: 평균매출을 찾지 못했습니다. 정보공개서 열람 화면 전체를 저장했는지 확인해 주세요.</span>`;if(!b.found.join)continue}
+      BRANDS=BRANDS.filter(x=>!(x.brand===b.brand&&x.year===b.year));BRANDS.push(b);added++;last=BRANDS.length-1;
+    }catch(err){prog.innerHTML=`<span class="neg">⚠ ${esc(f.name)}: ${esc(err.message)}</span>`}
+  }
+  if(added){save();prog.innerHTML=`✅ ${added}개 브랜드를 읽었습니다. 아래에서 추출 결과를 확인하세요.`;renderList();if(last>=0)selectBrand(last);else if(st.sel==null)selectBrand(BRANDS.length-1)}
+}
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
+$('pasteGo').onclick=()=>{const t=$('paste').value.trim();if(!t)return;const b=parseDisclosure(t,'붙여넣기');
+  if(!b.avgSales&&!b.found.join){$('prog').innerHTML='<span class="neg">⚠ 정보공개서 항목을 찾지 못했습니다. 열람 화면 전체(Ctrl+A)를 복사했는지 확인해 주세요.</span>';return}
+  BRANDS=BRANDS.filter(x=>!(x.brand===b.brand&&x.year===b.year));BRANDS.push(b);save();$('paste').value='';$('prog').textContent='✅ 붙여넣은 내용을 읽었습니다.';renderList();selectBrand(BRANDS.length-1)};
+$('clearAll').onclick=()=>{if(!confirm('불러온 브랜드 목록을 모두 지울까요?'))return;BRANDS=[];st.sel=null;save();renderList()};
+$('demo').onclick=()=>{
+  const D=(brand,ind,avg,stores,closed,opened,join,edu,dep,etc,intPer,area,royType,roy,ad,diff,contract)=>({brand,hq:'(가상 예시)',ind,indName:IND[ind].name,year:2025,avgSales:avg,reg:{서울:avg*1.12,경기:avg*1.03,부산:avg*.9},stores,closed,opened,join,edu,deposit:dep,etc,intPer,area,royType,roy,ad,diff,contract,demo:true,found:{avgSales:1,stores:1,closed:1,join:1,intPer:1,area:1,contract:1,roy:1,ad:1,diff:1},snip:{},src:'가상 예시'});
+  BRANDS=BRANDS.filter(b=>!b.demo).concat([D('(가상) 바삭치킨','chicken',41000,820,61,95,1100,300,500,1200,180,10,'fixed',25,2,6.3,5),D('(가상) 황금닭강정','chicken',29000,210,35,40,550,220,300,900,150,8,'fixed',15,1,8.1,3),D('(가상) 한마리통닭','chicken',52000,1350,70,120,1100,330,500,1800,210,15,'pct',2,2.5,5.2,5)]);
+  renderList();selectBrand(BRANDS.length-3)};
+
+/* ============ 4) 계산 파라미터 ============ */
+const UFIELDS=[['rent','임대료(월)','원'],['mgmt','관리비(월)','원'],['labor','인건비(점주 제외, 월)','원'],['elec','전기료(월)','원'],['gas','가스·수도료(월)','원'],['misc','기타 고정비(월)','원'],
+ ['dShare','배달 주문 비중','%'],['mat','재료비율(매출 대비)','%'],['ess','재료비 중 필수품목 비중','%'],['dFee','배달앱 중개+결제 수수료','%'],['rider','배달비 점주 부담(건당)','원'],['card','카드 수수료율','%'],['pack','포장재·소모품','%'],['loss','폐기·로스','%'],['ins','4대보험·퇴직금(인건비 대비)','%'],['loanPct','창업자금 중 대출 비율','%'],['rate','대출 금리(연)','%'],['ticket','객단가','원']];
+const DFIELDS=[['avgM','평균매출(월, 선택 지역)','원','avgSales'],['area','점포 면적','평','area'],['invest','초기 투자금(가맹비·교육비·인테리어·기타)','원','join'],['deposit','가맹 보증금(반환)','원','join'],['months','투자금 회수 기간(계약기간)','개월','contract'],
+ ['royType','로열티 방식','sel','roy'],['roy','로열티 (정액=원/월, 정률=%)','','roy'],['ad','광고·판촉 분담금','%','ad'],['diff','차액가맹금(매출 대비)','%','diff']];
+const brandOf=()=>BRANDS[st.sel];
+function regionAvg(b){const y=st.region!=='전체 평균'&&b.reg&&b.reg[st.region]?b.reg[st.region]:b.avgSales;return (y||0)*10000/12*(st.vatIncl?1:1.1)}
+function baseParams(b){
+  const I=IND[b.ind]||IND.etc,p={...I,loanPct:50,rate:5.5};
+  p.avgM=regionAvg(b);p.area=b.area||10;
+  const f=b.found||{};
+  if(f.roy){p.royType=b.royType;p.roy=b.royType==='pct'?b.roy:b.roy*10000}
+  if(f.ad)p.ad=b.ad;if(f.diff)p.diff=b.diff;
+  const intr=f.intPer?b.intPer*p.area:0;
+  p.invest=f.join?((b.join||0)+(b.edu||0)+(b.etc||0)+intr)*10000:60000000;
+  p.deposit=f.join?(b.deposit||0)*10000:0;
+  p.months=(f.contract&&b.contract?b.contract:5)*12;
+  return p;
+}
+function params(b,useOver=true){const p=baseParams(b);if(useOver)for(const k in st.over)p[k]=st.over[k];return p}
+function srcOf(k){if(k in st.over)return 'u';const d=DFIELDS.find(f=>f[0]===k);if(!d)return 'i';const b=brandOf();return b&&b.found&&b.found[d[3]]?'d':'m'}
+
+/* ============ 5) 손익 계산 ============ */
+function calc(p,S){
+  const L=[],add=(k,label,amt,who,vat,ex,src)=>L.push({k,label,amt,who,vat,ex,src});
+  const mat=S*p.mat/100,ess=mat*p.ess/100,diff=Math.min(ess,S*p.diff/100),dS=S*p.dShare/100,dO=dS/p.ticket;
+  add('ess','필수품목 원가',ess-diff,'sup',1,'본부·지정업체를 통해 사야 하는 품목의 원가 부분',srcOf('mat'));
+  if(p.diff>0)add('diff','차액가맹금(본부 마진)',diff,'hq',1,'필수품목 가격에 붙은 본부 이윤. 별도 청구서 없이 재료비 안에 포함',srcOf('diff'));
+  add('gen','일반 재료비',mat-ess,'sup',1,'점주가 직접 사는 재료',srcOf('mat'));
+  add('roy',p.royType==='pct'?'로열티(매출의 '+p.roy+'%)':'로열티(정액)',p.royType==='pct'?S*p.roy/100:p.roy,'hq',1,p.royType==='pct'?'매출에 비례':'매출과 관계없이 매달',srcOf('roy'));
+  if(p.ad>0)add('ad','광고·판촉 분담금',S*p.ad/100,'hq',1,'매출의 '+p.ad+'%',srcOf('ad'));
+  add('pack','포장재·소모품',S*p.pack/100,'sup',1,'',srcOf('pack'));
+  add('loss','폐기·로스',S*p.loss/100,'etc',1,'',srcOf('loss'));
+  add('card','카드 결제 수수료',(S-dS)*p.card/100,'card',0,'매장 결제분',srcOf('card'));
+  if(dS>0){add('dfee','배달앱 중개·결제 수수료',dS*p.dFee/100,'plat',1,'배달 매출의 '+p.dFee+'%',srcOf('dFee'));
+    add('rider','배달비(점주 부담분)',dO*p.rider,'plat',1,'월 '+fmt(dO)+'건 × '+fmt(p.rider)+'원',srcOf('rider'))}
+  add('rent','임대료',p.rent,'land',1,'',srcOf('rent'));
+  add('mgmt','관리비',p.mgmt,'land',1,'',srcOf('mgmt'));
+  add('elec','전기료',p.elec,'util',1,'',srcOf('elec'));
+  add('gas','가스·수도료',p.gas,'util',1,'',srcOf('gas'));
+  add('labor','인건비(직원·알바)',p.labor,'staff',0,'점주 본인 제외',srcOf('labor'));
+  add('ins','4대보험·퇴직금 적립',p.labor*p.ins/100,'staff',0,'',srcOf('ins'));
+  add('misc','기타 고정비',p.misc,'etc',1,'통신·POS·세무기장·보험·수선',srcOf('misc'));
+  add('int','창업 대출 이자',(p.invest+p.deposit)*p.loanPct/100*p.rate/100/12,'fin',0,'창업자금 '+man(p.invest+p.deposit)+'의 '+p.loanPct+'% 대출 가정',srcOf('rate'));
+  add('dep','초기 투자금 회수(감가상각)',p.invest/p.months,'fin',0,man(p.invest)+' ÷ '+p.months+'개월 (보증금 제외)',srcOf('invest'));
+  const vb=L.filter(x=>x.vat).reduce((s,x)=>s+x.amt,0);
+  add('vat','부가가치세(납부 예상)',(S-vb)/11,'tax',0,'매출세액 − 매입세액 단순 추정','i');
+  const cost=L.reduce((s,x)=>s+x.amt,0);
+  return {L,S,cost,profit:S-cost};
+}
+function solve(p,target){const p0=calc(p,0).profit,slope=(calc(p,1e8).profit-p0)/1e8;return {slope,Sreq:slope>0?(target-p0)/slope:Infinity,Sbe:slope>0?-p0/slope:Infinity}}
+const closeRate=b=>b.stores>0&&b.closed!=null?b.closed/b.stores:NaN;
+function riskTag(r){if(!isFinite(r))return '';const c=r>=.12?['#fdecea','#C0392B','높음']:r>=.07?['#fff4e0','#B35A0F','보통']:['#e7f5ec','#1E8449','낮음'];return `<span class="risk" style="background:${c[0]};color:${c[1]}">${c[2]}</span>`}
+const startCost=b=>((b.join||0)+(b.edu||0)+(b.deposit||0)+(b.etc||0)+(b.intPer||0)*(b.area||0))*10000;
+
+/* ============ 6) 화면: 브랜드 목록 ============ */
+function renderList(){
+  $('listPanel').hidden=!BRANDS.length;$('main').hidden=!BRANDS.length||st.sel==null;
+  $('cnt').textContent=`${BRANDS.length}개 브랜드`;
+  $('blist').innerHTML=BRANDS.map((b,i)=>{const n=completeness(b);return `<div class="bc ${st.sel===i?'on':''}" data-i="${i}" role="button" tabindex="0">
+   <button class="x" data-del="${i}" title="목록에서 빼기">×</button>
+   <div class="nm">${(IND[b.ind]||IND.etc).e} ${esc(b.brand)}</div><div class="hq">${esc(b.hq||'')} · ${b.year?b.year+'년 기준':'기준연도 미확인'}</div>
+   <div class="row"><span>평균매출(연)</span><b>${b.avgSales?man(b.avgSales*10000):'-'}</b></div>
+   <div class="row"><span>가맹점</span><b>${b.stores?fmt(b.stores)+'개':'-'}</b></div>
+   <div class="row"><span>창업비용</span><b>${b.found&&b.found.join?man(startCost(b)):'-'}</b></div>
+   <div class="row"><span>종료·해지율</span><span>${pct(closeRate(b))} ${riskTag(closeRate(b))}</span></div>
+   <div class="meter" title="자동 추출 ${n}/${FKEYS.length}항목"><i style="width:${n/FKEYS.length*100}%"></i></div><div class="note" style="font-size:11px">자동 추출 ${n}/${FKEYS.length}항목${b.demo?' · 가상 예시':''}</div></div>`}).join('');
+  $('blist').querySelectorAll('.bc').forEach(c=>c.onclick=e=>{if(e.target.dataset.del!=null){const i=+e.target.dataset.del;BRANDS.splice(i,1);if(st.sel===i)st.sel=null;else if(st.sel>i)st.sel--;save();renderList();if(st.sel!=null){renderSide();renderRes()}return}selectBrand(+c.dataset.i)});
+}
+function selectBrand(i){st.sel=i;const keep=Object.fromEntries(Object.entries(st.over).filter(([k])=>UFIELDS.some(f=>f[0]===k)&&k!=='ticket'));st.over=keep;st.region='전체 평균';renderList();renderSide();renderRes()}
+
+/* ============ 7) 화면: 입력 패널 ============ */
+function renderSide(){
+  const b=brandOf();if(!b)return;
+  const p=params(b),regs=['전체 평균',...Object.keys(b.reg||{})];
+  const f=(k,l,u)=>{const v=p[k];
+    if(u==='sel')return `<div class="fld"><label>${l}${SRC[srcOf(k)]}</label><select data-k="${k}"><option value="fixed" ${v==='fixed'?'selected':''}>정액</option><option value="pct" ${v==='pct'?'selected':''}>정률</option></select></div>`;
+    return `<div class="fld"><label>${l}${u?' <span class="note">('+u+')</span>':''}${SRC[srcOf(k)]}</label><input type="number" step="any" data-k="${k}" value="${Math.round(v*100)/100}"></div>`};
+  $('side').innerHTML=`<h2 style="margin-bottom:6px">③ 조건 입력</h2>
+   <div class="fld big"><label><b>목표 월 순이익</b> <span class="note">(만 원)</span></label><input type="number" id="tg" value="${st.target}" step="10"></div>
+   <div class="fld"><label>매장 지역 (평균매출 기준)</label><select id="rg">${regs.map(r=>`<option ${r===st.region?'selected':''}>${r}</option>`).join('')}</select></div>
+   <div class="fld"><label>평균매출에 부가세 포함?</label><select id="vt"><option value="0" ${!st.vatIncl?'selected':''}>아니오(×1.1 환산)</option><option value="1" ${st.vatIncl?'selected':''}>예</option></select></div>
+   <div class="sep"></div>
+   <div class="note" style="margin-bottom:4px">${SRC.d} 파일에서 읽은 값 · ${SRC.m} 파일에 없어 업종 예시로 채운 값 · ${SRC.i} 정보공개서에 없는 항목 · ${SRC.u} 내가 고친 값</div>
+   <details open><summary>매장 운영비 (꼭 내 조건으로 바꾸세요)</summary>${UFIELDS.slice(0,6).map(x=>f(...x)).join('')}</details>
+   <details open><summary>정보공개서 항목</summary>${DFIELDS.map(x=>f(x[0],x[1],x[2])).join('')}</details>
+   <details><summary>업종 평균 비율 (재료비·수수료 등)</summary>${UFIELDS.slice(6).map(x=>f(...x)).join('')}</details>
+   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn gh" id="rs">입력값 초기화</button><button class="btn gh" onclick="print()">🖨 인쇄</button></div>`;
+  $('tg').oninput=e=>{st.target=parseFloat(e.target.value)||0;renderRes()};
+  $('rg').onchange=e=>{st.region=e.target.value;delete st.over.avgM;renderSide();renderRes()};
+  $('vt').onchange=e=>{st.vatIncl=e.target.value==='1';delete st.over.avgM;renderSide();renderRes()};
+  $('rs').onclick=()=>{st.over={};renderSide();renderRes()};
+  $('side').querySelectorAll('[data-k]').forEach(el=>el.onchange=el.oninput=()=>{
+    const k=el.dataset.k;st.over[k]=el.tagName==='SELECT'?el.value:(parseFloat(el.value)||0);
+    if(k==='royType'){const bp=baseParams(b);st.over.roy=el.value===bp.royType?bp.roy:(el.value==='pct'?3:250000);renderSide()}
+    const lab=el.closest('.fld').querySelector('.src');if(lab)lab.outerHTML=SRC.u;renderRes()});
+}
+
+/* ============ 8) 화면: 결과 ============ */
+function renderRes(){
+  const b=brandOf();if(!b)return;$('main').hidden=false;
+  const p=params(b),tg=st.target*10000,sv=solve(p,tg),avg=p.avgM,ind=IND[b.ind]||IND.etc;
+  const ok=isFinite(sv.Sreq)&&sv.Sreq>0;
+  if(!ok){$('res').innerHTML=`<div class="panel"><div class="callout r">현재 가정에서는 매출이 늘어도 비용이 더 빨리 늘어 목표를 달성할 수 없습니다. 재료비율·수수료율·로열티를 확인하세요.</div></div>`;return}
+  const R=calc(p,sv.Sreq),S=sv.Sreq,hasAvg=avg>0,atAvg=calc(p,avg),ratio=hasAvg?S/avg:NaN,dayO=S/30/p.ticket;
+  const lvl=!hasAvg?['평균매출 정보 없음','var(--mute)']:ratio<=.85?['이 브랜드 평균보다 적게 팔아도 가능','var(--green)']:ratio<=1?['이 브랜드 평균 수준이면 가능','var(--green)']:ratio<=1.25?['평균보다 '+Math.round((ratio-1)*100)+'% 더 팔아야 함','#D35400']:['상위권 매장 수준이 필요','var(--red)'];
+  const mx=Math.max(S,avg,sv.Sbe)*1.25,pos=v=>Math.max(0,Math.min(100,v/mx*100));
+  const gauge=`<div class="gauge"><div class="track"></div>
+   <div class="mk" style="left:${pos(sv.Sbe)}%">손익분기 ${man(sv.Sbe)}<i style="background:#7f8c8d"></i></div>
+   <div class="mk" style="left:${pos(S)}%;font-weight:800;color:var(--or)">목표 필요 ${man(S)}<i style="background:var(--or)"></i></div>
+   ${hasAvg?`<div class="mk b" style="left:${pos(avg)}%;color:var(--blue);font-weight:700"><i style="background:var(--blue);margin-bottom:2px"></i>이 브랜드 평균 ${man(avg)}</div>`:''}</div>`;
+  const groups={};for(const x of R.L)groups[x.who]=(groups[x.who]||0)+x.amt;groups.me=R.profit;
+  const ord=['hq','sup','plat','staff','land','util','card','tax','fin','etc','me'].filter(k=>groups[k]>0);
+  const seg=ord.map(k=>{const w=groups[k]/S*100;return `<span style="width:${w}%;background:${WHO[k][1]}" title="${WHO[k][0]}">${w>=4.5?Math.round(w)+'%':''}</span>`}).join('');
+  const leg=ord.map(k=>`<span><i style="background:${WHO[k][1]}"></i>${WHO[k][0]} ${pct(groups[k]/S)}</span>`).join('');
+  let rows='';
+  for(const k of ord.filter(k=>k!=='me')){const ls=R.L.filter(x=>x.who===k&&x.amt>.5);if(!ls.length)continue;
+    rows+=`<tr class="g"><td colspan="2">${WHO[k][0]}</td><td class="r">${man(groups[k])}</td><td class="r">${pct(groups[k]/S)}</td><td class="r">${hasAvg?man(atAvg.L.filter(x=>x.who===k).reduce((s,x)=>s+x.amt,0)):'-'}</td></tr>`;
+    rows+=ls.map(x=>{const a2=atAvg.L.find(y=>y.k===x.k);return `<tr><td>${x.label}${SRC[x.src]||''}</td><td class="ex">${esc(x.ex)}</td><td class="r">${fmt(x.amt)}</td><td class="r">${pct(x.amt/S)}</td><td class="r">${hasAvg&&a2?fmt(a2.amt):'-'}</td></tr>`}).join('')}
+  rows+=`<tr class="s"><td colspan="2">비용 합계</td><td class="r">${fmt(R.cost)}</td><td class="r">${pct(R.cost/S)}</td><td class="r">${hasAvg?fmt(atAvg.cost):'-'}</td></tr>
+   <tr class="s" style="color:var(--or)"><td colspan="2">내 순이익</td><td class="r">${fmt(R.profit)}</td><td class="r">${pct(R.profit/S)}</td><td class="r ${atAvg.profit<0?'neg':''}">${hasAvg?fmt(atAvg.profit):'-'}</td></tr>`;
+  // 비교표: 불러온 모든 브랜드
+  const keepU=Object.fromEntries(Object.entries(st.over).filter(([k])=>UFIELDS.some(f=>f[0]===k)&&k!=='ticket'));
+  const cmp=BRANDS.map((x,i)=>{const sv0=st.sel;st.sel=i;const q={...params(x,false),...keepU};const s2=solve(q,tg),pa=calc(q,q.avgM).profit;st.sel=sv0;
+    return `<tr class="click ${i===st.sel?'cur':''}" data-i="${i}"><td><b>${esc(x.brand)}</b> <span class="note">${(IND[x.ind]||IND.etc).name}</span></td><td class="r">${q.avgM?man(q.avgM):'-'}</td><td class="r ${pa<0?'neg':pa>=tg?'pos':''}">${q.avgM?man(pa):'-'}</td><td class="r">${man(s2.Sreq)}</td><td class="r">${q.avgM?(s2.Sreq/q.avgM).toFixed(2)+'배':'-'}</td><td class="r">${x.found&&x.found.join?man(startCost(x)):'-'}</td><td class="r">${pct(closeRate(x))} ${riskTag(closeRate(x))}</td></tr>`}).join('');
+  // 추출 결과
+  const ext=FKEYS.map(([k,l])=>{const okk=b.found&&b.found[k];return `<tr><td>${l}</td><td>${okk?'<span class="pos">✔ 읽음</span>':'<span class="neg">✖ 없음</span> <span class="note">→ '+(['roy','ad','diff'].includes(k)?'업종 예시값':'기본값')+' 사용</span>'}</td><td>${okk&&b.snip&&b.snip[k]?'<span class="snip" title="'+esc(b.snip[k])+'">'+esc(b.snip[k])+'</span>':''}</td></tr>`}).join('');
+  const cr=closeRate(b),fin=b.fin;
+  $('res').innerHTML=`
+  <div class="panel">
+   <h2>${ind.e} ${esc(b.brand)}에서 월 ${man(tg)} 벌기 <small>${esc(b.hq||'')} · ${b.year?'정보공개서 '+b.year+'년 기준':'기준연도 미확인'} · ${esc(st.region)}${b.demo?' · 가상 예시':''}</small></h2>
+   <div class="kpis">
+    <div class="kpi hl"><div class="l">목표에 필요한 월 매출</div><div class="v">${man(S)}</div><div class="s">하루 ${man(S/30)} · ${fmt(dayO)}건</div></div>
+    <div class="kpi"><div class="l">이 브랜드 평균 월 매출 ${SRC[srcOf('avgM')]}</div><div class="v" style="color:var(--blue)">${hasAvg?man(avg):'-'}</div><div class="s">${hasAvg?'연 '+man(avg*12)+(st.vatIncl?'':' (부가세 포함 환산)'):'파일에서 찾지 못함'}</div></div>
+    <div class="kpi"><div class="l">필요 매출 ÷ 평균 매출</div><div class="v" style="color:${lvl[1]}">${hasAvg?ratio.toFixed(2)+'배':'-'}</div><div class="s">${lvl[0]}</div></div>
+    <div class="kpi"><div class="l">평균만큼 팔면 내 순이익</div><div class="v ${atAvg.profit<0?'neg':''}">${hasAvg?man(atAvg.profit):'-'}</div><div class="s">${hasAvg&&tg>0?'목표의 '+Math.round(atAvg.profit/tg*100)+'%':''}</div></div>
+   </div>
+   ${gauge}
+   ${hasAvg?`<div class="callout ${ratio<=1?'t':''}">이 브랜드 가맹점이 <b>평균적으로</b> 버는 매출은 월 ${man(avg)}입니다. 그만큼 팔면 비용 ${man(atAvg.cost)}을 내고 <b>${man(atAvg.profit)}</b>이 남습니다. 목표 ${man(tg)}을 남기려면 ${ratio<=1?'평균 이하 매출로도 가능하지만, 평균은 보장이 아니며 매장마다 편차가 큽니다.':'평균보다 <b>'+man(S-avg)+'</b>을 매달 더 팔아야 합니다.'}</div>`:''}
+  </div>
+  <div class="panel">
+   <h2>📑 파일에서 읽은 항목 확인 <small>${esc(b.src||'')} · 잘못 읽은 값은 왼쪽 '정보공개서 항목'에서 고치세요</small></h2>
+   <div style="overflow-x:auto"><table class="t"><tr><th>항목</th><th>결과</th><th>원문 위치</th></tr>${ext}</table></div>
+   ${!(b.found&&b.found.roy)?'<div class="note" style="margin-top:6px">※ 공정위 열람 화면에는 로열티·광고분담금·차액가맹금이 나오지 않습니다. 가맹본부에게 받은 정보공개서 원문(PDF)을 넣거나 직접 입력하세요.</div>':''}
+  </div>
+  <div class="panel">
+   <h2>매출 100원은 어디로 가나 <small>목표 매출 ${man(S)} 기준</small></h2>
+   <div class="stack">${seg}</div><div class="legend">${leg}</div>
+   <div class="two" style="margin-top:12px">
+    <div class="mini"><h4>🏢 가맹본부가 가져가는 돈</h4>로열티 + 광고분담금 + 차액가맹금 = 월 <b>${man(groups.hq||0)}</b> (매출의 ${pct((groups.hq||0)/S)})<br>차액가맹금은 고지서에 따로 찍히지 않고 필수품목 가격 안에 들어 있습니다.</div>
+    <div class="mini"><h4>📌 핵심 숫자</h4>손익분기 월 매출: <b>${man(sv.Sbe)}</b> (하루 ${fmt(sv.Sbe/30/p.ticket)}건)<br>매출 1만 원이 늘 때 남는 돈: 약 <b>${fmt(sv.slope*10000)}원</b><br>목표 매출에서 내 몫: 매출 100원 중 <b>${(R.profit/S*100).toFixed(1)}원</b></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>🏷️ 브랜드 기본 정보 <small>정보공개서</small></h2>
+   <div class="two">
+    <div class="mini"><h4>창업비용 ${b.found&&b.found.join?'총 '+man(startCost(b)):'(파일에서 찾지 못함)'}</h4>${b.found&&b.found.join?`가입비 ${man(b.join*10000)} · 교육비 ${man(b.edu*10000)} · 보증금 ${man(b.deposit*10000)} · 기타 ${man(b.etc*10000)}<br>`:''}${b.found&&b.found.intPer?`인테리어 ${man(b.intPer*10000)}/3.3㎡ × 기준면적 ${b.area}평 = ${man(b.intPer*b.area*10000)}`:''}<br><span class="note">점포 임차 보증금·권리금은 별도입니다.</span></div>
+    <div class="mini"><h4>가맹점 현황</h4>가맹점 ${b.stores?fmt(b.stores)+'개':'-'}${b.opened!=null?' · 신규 개점 '+fmt(b.opened)+'개':''}${b.closed!=null?' · 계약 종료 '+fmt(b.endY||0)+' / 해지 '+fmt(b.termY||0)+'개':''}<br>종료·해지율 <b>${pct(cr)}</b> ${riskTag(cr)}${b.contract?' · 계약기간 최초 '+b.contract+'년'+(b.extend?', 연장 '+b.extend+'년':''):''}
+     ${fin?`<br>본부 ${fin.year}년: 매출 ${man(fin.sales*1000)} · 영업이익 <span class="${fin.op<0?'neg':''}">${man(fin.op*1000)}</span> · 자본 ${man(fin.equity*1000)}${fin.equity>0&&fin.debt/fin.equity>4?' <span class="risk" style="background:#fdecea;color:#C0392B">부채비율 높음</span>':''}`:''}
+     ${b.viol?`<br>최근 3년 법 위반: 공정위 시정조치 ${b.viol[0]}건 · 민사 패소·화해 ${b.viol[1]}건 · 형 선고 ${b.viol[2]}건`:''}</div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>🧾 월 비용 전체 <small>목표 매출 기준과 브랜드 평균매출 기준 비교 (단위: 원)</small></h2>
+   <div style="overflow-x:auto"><table class="t"><tr><th>항목</th><th>설명</th><th class="r">목표 매출 ${man(S)}</th><th class="r">비중</th><th class="r">평균매출 ${hasAvg?man(avg):''}</th></tr>${rows}</table></div>
+  </div>
+  ${BRANDS.length>1?`<div class="panel">
+   <h2>⚖️ 불러온 브랜드 비교 <small>운영비는 내가 입력한 값으로 똑같이 두고, 정보공개서 값만 브랜드별로 반영 · 행을 누르면 그 브랜드로 바뀝니다</small></h2>
+   <div style="overflow-x:auto"><table class="t" id="cmp"><tr><th>브랜드</th><th class="r">평균 월매출</th><th class="r">평균일 때 순이익</th><th class="r">목표 필요 매출</th><th class="r">필요÷평균</th><th class="r">창업비용</th><th class="r">종료·해지율</th></tr>${cmp}</table></div>
+  </div>`:''}
+  <div class="panel note">
+   <b>계산 기준</b> · 평균매출 = 정보공개서 '가맹점사업자의 평균 매출액'(천원) ÷ 12 (지역을 고르면 그 지역 값, 0으로 공개된 지역은 제외). · 창업비용 = 가입비 + 교육비 + 보증금 + 기타비용 + 인테리어(3.3㎡당 × 기준점포면적). 투자금 회수는 보증금을 뺀 금액을 계약기간으로 나눴습니다. · 종료·해지율 = 최근 연도 (계약 종료 + 계약 해지) ÷ 가맹점 수. · 임대료·인건비·재료비율·배달 비중 등은 정보공개서에 없어 업종 예시로 채웠으니 내 조건으로 바꾸세요. · 부가세는 일반과세자 기준 단순 추정이며, 종합소득세·건강보험료와 점주 본인의 노동 대가는 빠져 있습니다.
+  </div>`;
+  const ct=$('cmp');if(ct)ct.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>selectBrand(+r.dataset.i));
+}
+
+load();renderList();if(BRANDS.length)selectBrand(BRANDS.length-1);
+</script>
+<script src="../../common/fx/gongdu-fx.js" data-hooks="selectBrand:next"></script>
+</body>
+</html>

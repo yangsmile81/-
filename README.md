@@ -13,7 +13,11 @@
 | `darkpattern` | 다크패턴 |
 | `installment` | 할부거래 |
 
-- 공듀 이미지: `common/gongdu/gongdu.webp` (없으면 `placeholder.svg`가 대신 보임)
+- 공듀 이미지: `common/gongdu/` — 실사 `r_*.jpg`(메인·분야 사진), 만화 `c_*.png`(타일·배너·카드뉴스). 원본: `WORK공듀 캐릭터` 캐릭터 시트
+- 다단계 게임: `multilevel/rpg/`(드림라인 다이어리), `multilevel/guide/`(다단계 바로알기 PC·모바일)
+- 가맹 게임: `franchise/tycoon/`(순이익 타이쿤), `franchise/check/`(가맹창업 체크 PC·모바일), `franchise/calculator/`(손익계산기)
+- 공통 효과음·폰트: `common/fx/gongdu-fx.js` (전자상거래 게임과 같은 폰트·효과음, 🔊 끄기 버튼)
+- 분야별 카드뉴스: `cardnews/<분야>/` (생성기가 만듦, 다크패턴은 `cardnews/dark-pattern/`)
 - 6개 분야 페이지는 `tools/gen-site.pl`로 만듭니다 (`perl tools/gen-site.pl`, github 폴더에서 실행). 내용을 추가하면 이 스크립트의 분야 목록을 고친 뒤 다시 실행하세요. `ecommerce/`는 스크립트가 건드리지 않습니다.
 - 예전 주소(`games.html`, `m.html` 등)는 `ecommerce/`로 자동 이동합니다.
 
