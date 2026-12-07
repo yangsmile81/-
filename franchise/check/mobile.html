@@ -919,6 +919,6 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#diag'))d
 route();
 if(APP)setTimeout(()=>{const s=document.getElementById('splash');s.classList.add('off');setTimeout(()=>s.remove(),500)},900);
 </script>
-<script src="../../common/fx/gongdu-fx.js" data-hooks="markDone:correct,toggleSave:found,route:next"></script>
+<script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="markDone:correct,toggleSave:found,route:next"></script>
 </body>
 </html>

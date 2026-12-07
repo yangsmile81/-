@@ -244,5 +244,6 @@ document.getElementById('sumTop').onclick = () => { sum.classList.toggle('folded
 // 정리 시트가 닫히면 접힘 상태 초기화. 'folded'가 있을 때만 지움(없는 걸 지워도 class 변경이 기록돼 무한 반복됨)
 new MutationObserver(() => { if (!sum.classList.contains('on') && sum.classList.contains('folded')){ sum.classList.remove('folded'); foldBtn.textContent = '▼ 화면 보기'; } }).observe(sum, {attributes:true, attributeFilter:['class']});
 </script>
+<script src="../common/fx/gongdu-fx.js" data-back="../ecommerce/games.html" data-font="off" data-sfx="off" data-minfont="0"></script>
 </body>
 </html>

@@ -27,7 +27,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .logo .cr{position:absolute;font-size:.22em;left:.1em;top:-.05em;transform:rotate(-14deg);filter:none}
 .slogan{display:inline-block;font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(18px,2.4vw,25px);background:linear-gradient(90deg,#1F3864,#3b4f8f);border-radius:99px;padding:.4em 1.2em;box-shadow:0 5px 0 rgba(31,56,100,.18);animation:epIn .9s .25s cubic-bezier(.3,1.5,.5,1) both}
 .slogan em{font-style:normal;color:#ffd34d}
-.desc{color:#3a4256;font-size:16px;margin:16px 0 0;line-height:1.7;font-family:"Malgun Gothic",sans-serif}
+.desc{color:#3a4256;font-size:16px;margin:16px 0 0;line-height:1.7;font-family:"Malgun Gothic",sans-serif;word-break:keep-all}
+.jump{display:none;margin-top:14px;color:#fff;text-decoration:none;font-size:16px;background:linear-gradient(90deg,#f0609a,#c0306e);border-radius:99px;padding:11px 22px;box-shadow:0 4px 0 rgba(192,48,110,.25)}
+#fields{scroll-margin-top:12px}
+html{scroll-behavior:smooth}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .kinds span{background:#fff;color:#1F3864;border:1px solid #dbe1f0;border-radius:99px;padding:6px 12px;font-size:13px}
 .stage{position:relative;justify-self:center;width:min(100%,440px);height:min(64vw,600px);max-height:600px}
@@ -66,7 +69,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .sec p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#3a4256;font-family:"Malgun Gothic",sans-serif;flex:1}
 .stats{display:flex;gap:4px;margin-bottom:12px}
 .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f1f4fa;border-radius:10px;padding:6px 0;font-size:16px}
-.st b{font-size:13px;color:#1F3864}
+.st b{font-size:14px;color:#1F3864;line-height:1}
+.st small{font-size:12px;color:#5a6378;font-family:"Malgun Gothic",sans-serif;letter-spacing:-.5px;white-space:nowrap}
 .st.z{opacity:.38}
 .go{display:block;text-align:center;color:#fff;border-radius:14px;padding:12px 6px;font-size:16px;background:linear-gradient(90deg,var(--c1),var(--c2))}
 .help{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;background:linear-gradient(160deg,#1F3864,#2e3f7a);border-radius:24px;padding:20px;color:#fff;overflow:hidden;box-shadow:0 8px 0 rgba(31,56,100,.12)}
@@ -85,8 +89,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   .logo{transform-origin:center}.kinds{justify-content:center}
   .stage{height:430px;width:100%}
   .bubble{left:2%;top:0}
+  .desc br{display:none}
+  .jump{display:inline-block}
 }
-@media(max-width:480px){.grid{grid-template-columns:1fr}.band{height:140px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.band{height:140px}.stage{height:370px}.desc{font-size:15px}}
 </style>
 </head>
 <body>
@@ -97,8 +103,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <span class="tag">⚖️ 공정위 교육 · 공정위 에듀</span>
       <h1 class="logo" style="position:relative"><span class="l1">공정위 에듀</span><span class="l2">공듀</span></h1>
       <div class="slogan">공정한 거래, <em>공듀</em>와 함께 배워요!</div>
-      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를<br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스로 쉽고 재미있게 배워요.</p>
+      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를 <br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스로 쉽고 재미있게 배워요.</p>
       <div class="kinds"><span>🎮 게임</span><span>📖 웹툰</span><span>🗂️ 카드뉴스</span><span>🎬 동영상</span><span>📰 뉴스</span></div>
+      <a class="jump" href="#fields">👇 7개 분야 바로 고르기</a>
     </div>
     <div class="stage">
       <span class="bubble">안녕하세요! 저는 <b>공듀</b>예요.<br>어떤 공부부터 해 볼까요?</span>
@@ -109,14 +116,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
     </div>
   </header>
 
-  <h2 class="sec-title">교육 분야 고르기 <small>7개 분야</small></h2>
+  <h2 class="sec-title" id="fields">교육 분야 고르기 <small>7개 분야</small></h2>
   <div class="grid">
     <a class="sec" href="multilevel/" style="--c1:#4c1d95;--c2:#8b5cf6">
       <div class="band" ><span class="emo">🔺</span><img class="bgd" src="common/gongdu/c_03.png" alt=""><span class="law">방문판매법</span></div>
       <div class="sbody">
         <h3>다단계 판매</h3>
         <p>불법 다단계, 후원방문판매, 청약철회</p>
-        <div class="stats"><span class="st" title="게임">🎮<b>2</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>4</b></span><span class="st" title="뉴스">📰<b>5</b></span></div>
+        <div class="stats"><span class="st" title="게임">🎮<b>2</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>4</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>5</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -125,7 +132,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>가맹사업</h3>
         <p>정보공개서, 가맹금 예치, 필수품목</p>
-        <div class="stats"><span class="st" title="게임">🎮<b>3</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>2</b></span><span class="st" title="뉴스">📰<b>6</b></span></div>
+        <div class="stats"><span class="st" title="게임">🎮<b>3</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>2</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>6</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -134,7 +141,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>전자상거래</h3>
         <p>온라인 쇼핑 사기, 중고거래, 청약철회</p>
-        <div class="stats"><span class="st" title="게임">🎮<b>3</b></span><span class="st" title="웹툰">📖<b>1</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>9</b></span><span class="st" title="뉴스">📰<b>6</b></span></div>
+        <div class="stats"><span class="st" title="게임">🎮<b>3</b><small>게임</small></span><span class="st" title="웹툰">📖<b>1</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>9</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>6</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -143,7 +150,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>표시광고</h3>
         <p>거짓·과장 광고, 뒷광고 구별하기</p>
-        <div class="stats"><span class="st z" title="게임">🎮<b>0</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>2</b></span><span class="st" title="뉴스">📰<b>8</b></span></div>
+        <div class="stats"><span class="st z" title="게임">🎮<b>0</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>2</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>8</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -152,7 +159,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>하도급</h3>
         <p>서면 발급, 대금 지급, 기술 유용 예방</p>
-        <div class="stats"><span class="st z" title="게임">🎮<b>0</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>5</b></span><span class="st" title="뉴스">📰<b>8</b></span></div>
+        <div class="stats"><span class="st z" title="게임">🎮<b>0</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>5</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>8</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -161,7 +168,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>다크패턴</h3>
         <p>숨은 갱신, 순차공개 가격, 취소 방해</p>
-        <div class="stats"><span class="st z" title="게임">🎮<b>0</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>4</b></span><span class="st" title="뉴스">📰<b>6</b></span></div>
+        <div class="stats"><span class="st z" title="게임">🎮<b>0</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>4</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>6</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>
@@ -170,7 +177,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <div class="sbody">
         <h3>할부거래</h3>
         <p>할부 철회·항변권, 상조 해약 환급</p>
-        <div class="stats"><span class="st z" title="게임">🎮<b>0</b></span><span class="st z" title="웹툰">📖<b>0</b></span><span class="st" title="카드뉴스">🗂️<b>1</b></span><span class="st" title="동영상">🎬<b>1</b></span><span class="st" title="뉴스">📰<b>4</b></span></div>
+        <div class="stats"><span class="st z" title="게임">🎮<b>0</b><small>게임</small></span><span class="st z" title="웹툰">📖<b>0</b><small>웹툰</small></span><span class="st" title="카드뉴스">🗂️<b>1</b><small>카드뉴스</small></span><span class="st" title="동영상">🎬<b>1</b><small>동영상</small></span><span class="st" title="뉴스">📰<b>4</b><small>뉴스</small></span></div>
         <span class="go">들어가기 →</span>
       </div>
     </a>

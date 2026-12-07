@@ -202,7 +202,7 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
   my $tiles = '';
   for my $s (@S) {
     my $tot = 0; $tot += $s->{cnt}{$_} for keys %{ $s->{cnt} };
-    my $stats = join '', map { my $n = $s->{cnt}{$_->{k}}; qq{<span class="st@{[ $n ? '' : ' z' ]}" title="$_->{n}">$_->{ic}<b>$n</b></span>} } @CAT;
+    my $stats = join '', map { my $n = $s->{cnt}{$_->{k}}; qq{<span class="st@{[ $n ? '' : ' z' ]}" title="$_->{n}">$_->{ic}<b>$n</b><small>$_->{n}</small></span>} } @CAT;
     my $band = $s->{id} eq 'ecommerce'
       ? qq{style="background-image:linear-gradient(160deg,rgba(30,58,138,.25),rgba(15,23,60,.65)),url(real-or-fake/assets/bg_title.webp)"} : '';
     my $ser = $s->{series} ? qq{<span class="ser">🔍 $s->{series}</span>} : '';
@@ -247,7 +247,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .logo .cr{position:absolute;font-size:.22em;left:.1em;top:-.05em;transform:rotate(-14deg);filter:none}
 .slogan{display:inline-block;font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(18px,2.4vw,25px);background:linear-gradient(90deg,#1F3864,#3b4f8f);border-radius:99px;padding:.4em 1.2em;box-shadow:0 5px 0 rgba(31,56,100,.18);animation:epIn .9s .25s cubic-bezier(.3,1.5,.5,1) both}
 .slogan em{font-style:normal;color:#ffd34d}
-.desc{color:#3a4256;font-size:16px;margin:16px 0 0;line-height:1.7;font-family:"Malgun Gothic",sans-serif}
+.desc{color:#3a4256;font-size:16px;margin:16px 0 0;line-height:1.7;font-family:"Malgun Gothic",sans-serif;word-break:keep-all}
+.jump{display:none;margin-top:14px;color:#fff;text-decoration:none;font-size:16px;background:linear-gradient(90deg,#f0609a,#c0306e);border-radius:99px;padding:11px 22px;box-shadow:0 4px 0 rgba(192,48,110,.25)}
+#fields{scroll-margin-top:12px}
+html{scroll-behavior:smooth}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .kinds span{background:#fff;color:#1F3864;border:1px solid #dbe1f0;border-radius:99px;padding:6px 12px;font-size:13px}
 .stage{position:relative;justify-self:center;width:min(100%,440px);height:min(64vw,600px);max-height:600px}
@@ -286,7 +289,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .sec p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#3a4256;font-family:"Malgun Gothic",sans-serif;flex:1}
 .stats{display:flex;gap:4px;margin-bottom:12px}
 .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f1f4fa;border-radius:10px;padding:6px 0;font-size:16px}
-.st b{font-size:13px;color:#1F3864}
+.st b{font-size:14px;color:#1F3864;line-height:1}
+.st small{font-size:12px;color:#5a6378;font-family:"Malgun Gothic",sans-serif;letter-spacing:-.5px;white-space:nowrap}
 .st.z{opacity:.38}
 .go{display:block;text-align:center;color:#fff;border-radius:14px;padding:12px 6px;font-size:16px;background:linear-gradient(90deg,var(--c1),var(--c2))}
 .help{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;background:linear-gradient(160deg,#1F3864,#2e3f7a);border-radius:24px;padding:20px;color:#fff;overflow:hidden;box-shadow:0 8px 0 rgba(31,56,100,.12)}
@@ -305,8 +309,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   .logo{transform-origin:center}.kinds{justify-content:center}
   .stage{height:430px;width:100%}
   .bubble{left:2%;top:0}
+  .desc br{display:none}
+  .jump{display:inline-block}
 }
-\@media(max-width:480px){.grid{grid-template-columns:1fr}.band{height:140px}}
+\@media(max-width:480px){.grid{grid-template-columns:1fr}.band{height:140px}.stage{height:370px}.desc{font-size:15px}}
 </style>
 </head>
 <body>
@@ -317,8 +323,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
       <span class="tag">⚖️ 공정위 교육 · 공정위 에듀</span>
       <h1 class="logo" style="position:relative"><span class="l1">공정위 에듀</span><span class="l2">공듀</span></h1>
       <div class="slogan">공정한 거래, <em>공듀</em>와 함께 배워요!</div>
-      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를<br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스로 쉽고 재미있게 배워요.</p>
+      <p class="desc">다단계 판매부터 할부거래까지, 7가지 공정거래 분야를 <br>게임 · 웹툰 · 카드뉴스 · 동영상 · 뉴스로 쉽고 재미있게 배워요.</p>
       <div class="kinds"><span>🎮 게임</span><span>📖 웹툰</span><span>🗂️ 카드뉴스</span><span>🎬 동영상</span><span>📰 뉴스</span></div>
+      <a class="jump" href="#fields">👇 7개 분야 바로 고르기</a>
     </div>
     <div class="stage">
       <span class="bubble">안녕하세요! 저는 <b>공듀</b>예요.<br>어떤 공부부터 해 볼까요?</span>
@@ -329,7 +336,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
     </div>
   </header>
 
-  <h2 class="sec-title">교육 분야 고르기 <small>7개 분야</small></h2>
+  <h2 class="sec-title" id="fields">교육 분야 고르기 <small>7개 분야</small></h2>
   <div class="grid">
 $tiles    <div class="help">
       <h3>🆘 피해를 입었다면</h3>
@@ -367,7 +374,7 @@ for my $s (@S) {
       <div class="cbody">
         <h2>$c->{ic} $c->{n}</h2>
         <p>$desc</p>
-        <span class="go" style="background:$c->{col}">$c->{go}</span>
+        <span class="go" style="background:@{[ $n ? $c->{col} : '#9aa3b5' ]}">@{[ $n ? $c->{go} : '⏳ 준비 중이에요' ]}</span>
       </div>
     </a>
 C

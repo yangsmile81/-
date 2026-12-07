@@ -1230,6 +1230,6 @@ function demo(sc) {
 const dm = location.hash.match(/^#demo-(\w+)/);
 if (dm) demo(dm[1]); else { S = null; const sv = load(); render(); }
 </script>
-<script src="../../common/fx/gongdu-fx.js" data-hooks="newGame:start,sell:found,bad:wrong,unlock:tada,witness:hint,startMonth:next"></script>
+<script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="newGame:start,sell:found,bad:wrong,unlock:tada,witness:hint,startMonth:next"></script>
 </body>
 </html>

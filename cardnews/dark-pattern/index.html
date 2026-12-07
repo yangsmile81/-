@@ -26,13 +26,14 @@ body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.84);z-i
 .nav.prev{left:-56px}.nav.next{right:-56px}
 .nav:disabled{opacity:.25;cursor:default}
 @media(max-width:740px){body{padding-left:6px;padding-right:6px}.nav{top:auto;bottom:-58px;transform:none;width:42px;height:42px}.nav.prev{left:4px}.nav.next{right:4px}.dots{margin-top:22px}}
-.dots{display:flex;justify-content:center;gap:8px;margin:16px 0 6px}
-.dots button{width:10px;height:10px;border-radius:99px;border:0;background:rgba(255,255,255,.35);padding:0;cursor:pointer;transition:width .2s}
+.dots{display:flex;justify-content:center;gap:12px;margin:16px 0 6px}
+.dots button::after{content:"";position:absolute;inset:-12px -6px}
+.dots button{position:relative;width:12px;height:12px;border-radius:99px;border:0;background:rgba(255,255,255,.35);padding:0;cursor:pointer;transition:width .2s}
 .dots button.on{width:28px;background:#ffd34d}
-.hint{text-align:center;color:#c9d3ea;font-size:13px;margin:0}
+.hint{text-align:center;color:#c9d3ea;font-size:14px;margin:0}
 
 /* ===== 카드 공통 (어르신도 잘 보이게: 세로 4:5, 큰 글씨) ===== */
-.hd{position:absolute;left:6cqw;right:6cqw;top:4cqw;display:flex;justify-content:space-between;font-size:3.4cqw;font-weight:800;opacity:.85;z-index:3}
+.hd{position:absolute;left:6cqw;right:6cqw;top:4cqw;display:flex;justify-content:space-between;font-size:max(3.4cqw,12.5px);font-weight:800;opacity:.85;z-index:3}
 .hd b{font-weight:800}
 .kicker{display:inline-block;font-size:4.4cqw;font-weight:800;border-radius:99px;padding:.4em 1em;margin-top:5cqw;position:relative;z-index:2}
 h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:3cqw 0 0;line-height:1.2;font-size:9.4cqw;position:relative;z-index:2}
