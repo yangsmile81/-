@@ -71,7 +71,7 @@ G
 my %TC = (multilevel=>['#4c1d95','#8b5cf6'], franchise=>['#9a3412','#f97316'], advertising=>['#9f1239','#f43f5e'], subcontract=>['#115e59','#14b8a6'], darkpattern=>['#312e81','#6366f1'], installment=>['#854d0e','#eab308']);
 sub toonitem { my ($id, $ep, $desc) = @_; my $s = { c1=>$TC{$id}[0], c2=>$TC{$id}[1] }; <<"W" }
     <div class="game">
-      <div class="thumb" style="position:relative;background:linear-gradient(160deg,$s->{c1},$s->{c2});overflow:hidden"><img src="../webtoon-$id/panels/cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%" onerror="this.remove()"><span style="position:absolute;left:14px;bottom:12px;font-family:Yangjin,sans-serif;color:#fff;font-size:22px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.6)">공듀와<br>호위조사관</span></div>
+      <div class="thumb" style="position:relative;background:linear-gradient(160deg,$s->{c1},$s->{c2});overflow:hidden"><img src="../webtoon-$id/panels/cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%" onerror="this.remove()"><span style="position:absolute;left:14px;bottom:12px;font-family:Yangjin,sans-serif;color:#fff;font-size:22px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.6)">저울의<br>품격</span></div>
       <div class="body">
         <h2>$ep</h2>
         <p>$desc</p>
@@ -420,7 +420,6 @@ my $nav_all = sub { my $cur = shift;
   join '', map { my $on = $_->{id} eq $cur ? ' class="on"' : ''; qq{<a$on href="../$_->{id}/">$_->{ic} $_->{nm}</a>} } @S };
 
 for my $s (@S) {
-  next if $s->{id} eq 'ecommerce';
   my $id = $s->{id}; mkdir $id unless -d $id;
   my $vars = "--c1:$s->{c1};--c2:$s->{c2}";
 
@@ -446,119 +445,12 @@ C
   my ($epn) = grep { $main::EP[$_] eq $id } 0 .. $#main::EP; my $ep = sprintf 'EP.%02d', ($epn // 0) + 1;
   my $epnav = join '', map { my $x = $main::EP[$_]; my ($t) = grep { $_->{id} eq $x } @S; my $on = $x eq $id ? ' class="on"' : '';
     $t ? sprintf(qq{<a$on href="../%s/"><b>EP.%02d</b> %s</a>}, $x, $_ + 1, $t->{nm}) : '' } 0 .. $#main::EP;
-  my $hub = <<"H";
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08060f">
-<title>$ep $h->[5] — 공듀와 호위조사관 · $s->{nm}</title>
-<style>
-@{[ fill($FONTS, '../') ]}\@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-*{box-sizing:border-box}
-:root{$vars;--gold:#e9c47c}
-html{background:#08060f}
-body{margin:0;min-height:100vh;font-family:"Malgun Gothic",sans-serif;color:#efeaf8;word-break:keep-all;overflow-x:hidden;background:#08060f}
-.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,4vw,48px);background:rgba(8,6,15,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
-.bar .brand{font-family:'Yangjin',sans-serif;font-size:18px;color:#fff;text-decoration:none;white-space:nowrap}
-.bar .brand em{font-style:normal;color:var(--gold)}
-.bar .call{margin-left:auto;text-decoration:none;font-size:13px;border:1px solid rgba(233,196,124,.6);color:var(--gold);border-radius:99px;padding:6px 13px;white-space:nowrap}
-.hero{position:relative;min-height:min(82vh,760px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
-.hero .bg{position:absolute;inset:0;z-index:-2;background:url(../world/art/poster_$id.jpg) right 25%/auto 125% no-repeat;animation:kb 24s ease-in-out infinite alternate}
-\@keyframes kb{to{background-position:right 10%}}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08060f 30%,rgba(8,6,15,.75) 50%,rgba(8,6,15,.05) 78%),linear-gradient(0deg,#08060f 2%,rgba(8,6,15,0) 35%)}
-.hero .copy{padding:60px clamp(18px,5vw,72px) 54px;max-width:720px}
-.ep{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.16em;color:var(--gold)}
-.ep i{font-style:normal;letter-spacing:0;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px;padding:3px 11px;font-size:12px}
-h1{font-family:'Yangjin',sans-serif;font-weight:400;font-size:clamp(44px,7vw,92px);line-height:1.05;margin:14px 0 10px;background:linear-gradient(180deg,#fff 35%,#e5d9ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
-.starring{font-family:'MaruBuri',serif;font-size:clamp(17px,1.9vw,22px);color:#fff;margin:0 0 14px}
-.starring b{color:var(--gold)}
-.starring span{display:block;color:#b9b0cc;font-size:.72em;margin-top:4px;font-family:"Malgun Gothic",sans-serif}
-.logline{font-size:16px;line-height:1.8;color:#ddd5ee;margin:0 0 14px;max-width:560px}
-.quote{font-family:'MaruBuri',serif;font-size:18px;color:#fff;border-left:3px solid var(--gold);padding-left:14px;margin:0 0 18px}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta span{font-size:12.5px;color:#e8e1f6;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:5px 11px}
-.meta .aud{border-color:rgba(233,196,124,.5);color:var(--gold)}
-.lesson{max-width:1180px;margin:0 auto;padding:10px clamp(18px,5vw,72px) 0}
-.lesson .sl{font-family:'Yangjin',sans-serif;font-size:clamp(20px,2.6vw,28px);color:#fff;margin:0 0 6px}
-.lesson .sl em{font-style:normal;color:var(--gold)}
-.lesson p{margin:0;color:#b9b0cc;line-height:1.7}
-.sec-title{display:flex;align-items:center;gap:12px;font-family:'MaruBuri',serif;color:#fff;font-size:26px;margin:44px 0 18px}
-.sec-title small{font-family:"Malgun Gothic",sans-serif;font-size:12px;letter-spacing:.3em;color:var(--gold)}
-.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,196,124,.6),transparent)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,5vw,72px) 30px}
-.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.cat{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;background:#130f1e;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s}
-.cat.big{grid-column:span 3}
-.cat.c-dict,.cat.c-faq{grid-column:span 3}
-.cat:hover{transform:translateY(-5px);border-color:rgba(233,196,124,.5)}
-.thumb{height:150px;position:relative;overflow:hidden;background:#1a1428}
-.cat.big .thumb{height:200px}
-.thumb::before{content:"";position:absolute;inset:0;background:url(../world/art/poster_$id.jpg) center var(--py,40%)/cover;opacity:.8;transition:transform .6s}
-.cat:hover .thumb::before{transform:scale(1.06)}
-.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#130f1e 4%,rgba(19,15,30,.35) 60%,rgba(19,15,30,.1))}
-.thumb{border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--tg)) 1}
-.temo{position:absolute;left:16px;bottom:8px;z-index:2;font-size:64px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
-.badge{position:absolute;right:12px;top:12px;z-index:2;background:rgba(8,6,15,.7);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:12.5px}
-.badge.soon{color:#b9b0cc}
-.cbody{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}
-.cat h2{margin:0 0 6px;color:#fff;font-size:21px;font-family:'GmarketSans',sans-serif}
-.cat p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#b9b0cc;flex:1}
-.go{display:block;text-align:center;color:#1a1206;border-radius:8px;padding:11px 6px;font-size:15px;font-family:'GmarketSans',sans-serif;background:var(--gold)}
-.cat.empty .go{background:#3a3350;color:#b9b0cc}
-.eps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.eps a{display:flex;flex-direction:column;gap:2px;text-decoration:none;font-size:13px;color:#d8d0ea;background:#130f1e;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
-.eps a b{font-family:'MaruBuri',serif;color:var(--gold);font-size:12px}
-.eps a:hover{border-color:rgba(233,196,124,.5)}
-.eps a.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-color:transparent}
-.eps a.on b{color:#fff}
-.foot{margin:40px auto 0;padding:26px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;gap:16px;color:#9f95b8;text-align:left}
-.foot img{height:46px;width:auto;background:#fff;border-radius:8px;padding:6px 10px}
-.foot b{display:block;color:#efeaf8;font-size:16px}
-.foot span{font-size:13px}
-\@media (prefers-reduced-motion:reduce){.hero .bg{animation:none}}
-\@media(max-width:900px){.cats{grid-template-columns:1fr 1fr}.cat,.cat.big,.cat.c-dict,.cat.c-faq{grid-column:span 1}.cat.c-news{grid-column:1/-1}.eps{grid-template-columns:repeat(4,1fr)}}
-\@media(max-width:620px){
-  .hero{min-height:640px}
-  .hero .bg{background-position:center 0;background-size:cover}
-  .hero::before{background:linear-gradient(0deg,#08060f 30%,rgba(8,6,15,.8) 55%,rgba(8,6,15,0) 85%)}
-  .hero .copy{padding:40px 18px 30px}
-  .cats{grid-template-columns:1fr}.cat,.cat.big,.cat.c-news{grid-column:auto}
-  .eps{grid-template-columns:repeat(2,1fr)}
-}
-</style>
-</head>
-<body>
-<nav class="bar"><a class="brand" href="../">공듀<em>와</em> 호위조사관</a><a class="call" href="tel:1372">📞 1372 신문고</a></nav>
-<header class="hero">
-  <div class="bg" role="img" aria-label="$h->[0], 공듀, 호위조사관 윤결"></div>
-  <div class="copy">
-    <span class="ep">$ep <i>$s->{ic} $s->{nm} · $s->{law}</i></span>
-    <h1>$h->[5]</h1>
-    <p class="starring">주연 <b>$h->[0]</b> × 공듀 × 윤결<span>$h->[0] $h->[1]세 · $h->[2]</span></p>
-    <p class="logline">$h->[6]</p>
-    <p class="quote">“$h->[4]”</p>
-    <div class="meta"><span class="aud">🎯 이 에피소드를 꼭 봐야 할 사람 · $h->[3]</span>$chips</div>
-  </div>
-</header>
-<section class="lesson">
-  <p class="sl">$s->{sl}</p>
-  <p>$s->{ds}</p>
-</section>
-<div class="wrap">
-  <h2 class="sec-title">이번 화 보기 <small>CONTENTS</small></h2>
-  <div class="cats">
-$cats  </div>
-  <h2 class="sec-title">다른 에피소드 <small>EPISODES</small></h2>
-  <nav class="eps">$epnav</nav>
-</div>
-@{[ fill($FOOT, '../') ]}</body>
-</html>
-H
+  require "./tools/hub.pl";
+  my $hub = hub_html(s => $s, S => \@S, fonts => fill($FONTS, "../"), foot => fill($FOOT, "../"));
   spit("$id/index.html", $hub);
 
   # ---- 목록 페이지 ----
+  next if $id eq "ecommerce";   # 전자상거래 목록 페이지는 손으로 관리
   listpage($s, $_, $chips) for @CAT;
 }
 # 전자상거래는 허브를 손으로 관리하지만 용어사전·FAQ 페이지는 여기서 만듦

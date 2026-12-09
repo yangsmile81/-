@@ -46,7 +46,7 @@ for my $id (sort keys %G) {
       must(\$t, qr{src="common/data\.js"}, 'src="data.js"', $f);
       must(\$t, qr{src="common/engine\.js"}, 'src="../real-or-fake/common/engine.js"', $f);
       must(\$t, qr{data-back="\.\./ecommerce/games\.html"}, qq{data-back="../$id/games.html"}, $f);
-      must(\$t, qr{안심쇼핑 탐정단 · 전자상거래 소비자교육}, "공듀와 호위조사관 · $g->{nm} 교육", $f);
+      must(\$t, qr{안심쇼핑 탐정단 · 전자상거래 소비자교육}, "저울의 품격 · $g->{nm} 교육", $f);
       must(\$t, qr{광고, 문자, 중고거래 채팅, 결제 화면…<br>사기를 찾아내는 눈을 길러 봐요!}, $g->{lead}, $f);
       must(\$t, qr{꼭 기억해요! 안심쇼핑 5단계}, "꼭 기억해요! $g->{steps}", $f);
       if ($f eq 'pc.html') {

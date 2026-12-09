@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# 웹툰 「공듀와 호위조사관」 분야별 회차 페이지 만들기
+# 웹툰 「저울의 품격」 분야별 회차 페이지 만들기
 #   webtoon/index.html(안심쇼핑 탐정단)의 화면·말풍선 엔진을 그대로 쓰고, 글자만 바꿔 webtoon-<분야>/index.html 생성
 #   대본은 webtoon-<분야>/script.js (WEBTOON 객체), 그림은 webtoon-<분야>/panels/cover.jpg, p01.jpg ~
 #   실행: github 폴더에서  perl tools/gen-toons.pl
@@ -26,11 +26,11 @@ my @EP = (
 my $tpl = slurp('webtoon/index.html');
 for my $e (@EP) {
   my $t = $tpl; my $id = $e->{id}; my ($c1, $c2) = @{ $e->{c} };
-  $t =~ s{<title>.*?</title>}{<title>공듀와 호위조사관 · $e->{nm} 편 — $e->{ep}</title>}s;
+  $t =~ s{<title>.*?</title>}{<title>저울의 품격 · $e->{nm} 편 — $e->{ep}</title>}s;
   $t =~ s{href="\.\./ecommerce/webtoons\.html"}{href="../$id/webtoons.html"};
   $t =~ s{linear-gradient\(160deg,#2a2f6b,#5b3c8f 55%,#f08a24\)}{linear-gradient(160deg,$c1,$c2)};
   $t =~ s{<span class="tag">.*?</span>}{<span class="tag">$e->{tag}</span>};
-  $t =~ s{<h1 class="logo">.*?</h1>}{<h1 class="logo"><span class="l1">공듀와</span><span class="l2">호위조사관</span></h1>}s;
+  $t =~ s{<h1 class="logo">.*?</h1>}{<h1 class="logo"><span class="l1">저울의</span><span class="l2">품격</span></h1>}s;
   $t =~ s{<div class="ep"><b>.*?</b>.*?</div>}{<div class="ep"><b>$e->{nm} 편</b>$e->{ep}</div>};
   $t =~ s{(<div class="ep">.*?</div>\s*)<p>.*?</p>}{$1<p>$e->{p}</p>}s;
   $t =~ s{<h2>중고거래 안전 수칙 3</h2>}{<h2>$e->{nm} 핵심 수칙 3</h2>};

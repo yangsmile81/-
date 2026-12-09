@@ -1,4 +1,4 @@
-# 루트 메인 — 드라마 홍보 누리집 「공듀와 호위조사관 시즌 1 · 만물장터의 비밀」
+# 루트 메인 — 드라마 홍보 누리집 「저울의 품격 시즌 1 · 기울어진 장터」
 # gen-site.pl 이 require 해서 home_html(...) 을 부름. 세계관·인물 설정은 world/세계관.md 기준
 use strict; use warnings;
 
@@ -21,6 +21,16 @@ our %HERO = (
                   '할부의 유혹', '열두 달이면 괜찮다는 안마의자와 끝없는 할부 사슬. 공듀와 윤결이 할매의 7일을 지킨다.'],
 );
 
+our %WHY = (
+  ecommerce   => '반값 물건, 메신저 결제 유도… 온라인 쇼핑 사기는 누구에게나 일어나요.',
+  multilevel  => '“부업으로 월 천만 원”이라는 말에 사회 초년생이 빚을 지기도 해요.',
+  franchise   => '평생 모은 퇴직금이 부풀린 예상 매출 한마디에 사라질 수 있어요.',
+  advertising => '광고인 줄 모르고 믿은 후기 하나가 내 선택을 바꿔요.',
+  subcontract => '계약서 없이 시작한 일은 대금을 못 받아도 증명하기 어려워요.',
+  darkpattern => '무료 체험이 끝나면 조용히 결제되는 구독, 해지 버튼은 숨어 있어요.',
+  installment => '“한 달에 커피 몇 잔 값” 할부와 상조 계약이 노후 자금을 묶어요.',
+);
+
 sub home_html {
   my %a = @_; my @S = @{ $a{S} }; my %S = map { $_->{id} => $_ } @S;
   my ($cast, $eps) = ('', '');
@@ -33,13 +43,12 @@ sub home_html {
       (['game', '🎮 게임'], ['toon', '📖 웹툰'], ['card', '🗂️ 카드뉴스'], ['video', '🎬 영상'], ['news', '📰 뉴스']);
     $cast .= <<"C";
       <a class="hero-card" href="$id/" style="--c1:$s->{c1};--c2:$s->{c2}">
-        <div class="ph"><img src="world/art/poster_$id.jpg" alt="$h->[0]" loading="lazy"></div>
+        <div class="ph"><img src="world/art/poster_$id.jpg" alt="$h->[0]" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
         <div class="info">
-          <span class="ep">$ep · $s->{nm}</span>
-          <h3>$h->[0] <small>$h->[1]세</small></h3>
-          <p class="role">$h->[2]</p>
-          <p class="quote">“$h->[4]”</p>
-          <p class="aud">🎯 교육 대상 · $h->[3]</p>
+          <p class="why">$WHY{$id}</p>
+          <p class="aud">🎯 꼭 필요한 분 · $h->[3]</p>
+          <p class="role">주인공 <b>$h->[0]</b> · $h->[2]</p>
+          <span class="go">$s->{nm} 배우러 가기 →</span>
         </div>
       </a>
 C
@@ -65,7 +74,7 @@ E
 $a{sitems}    </div>
   </section>
 SH
-  my $trailer = $a{nshort} ? '<button class="btn gold" id="playTrailer">▶ 예고편 보기</button>' : '';
+  my $trailer = $a{nshort} ? '<button class="btn ghost" id="playTrailer">▶ 30초 쇼츠 보기</button>' : '';
   my $FONTS = $a{fonts};
   return <<"H";
 <!doctype html>
@@ -74,9 +83,9 @@ SH
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08060f">
-<title>공듀와 호위조사관 시즌 1 — 만물장터의 비밀 | 공정위 교육 오리지널</title>
-<meta name="description" content="거울 속 장터, 가면을 쓴 상인들. 공주 공듀와 호위조사관 윤결이 장터의 일곱 사람과 함께 속임수에 맞선다. 공정거래위원회 교육 오리지널 시리즈.">
-<meta property="og:title" content="공듀와 호위조사관 시즌 1 — 만물장터의 비밀">
+<title>저울의 품격 — 알면 지키고, 모르면 당한다 | 공정거래 교육 오리지널</title>
+<meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 하도급, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
+<meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
 <meta property="og:image" content="world/art/keyvisual_m.jpg">
 <link rel="preload" as="image" href="world/art/keyvisual.jpg" media="(min-width:701px)">
 <link rel="preload" as="image" href="world/art/keyvisual_m.jpg" media="(max-width:700px)">
@@ -195,6 +204,35 @@ main{position:relative}
 .sc .pl{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(4px);color:#fff;display:grid;place-items:center;font-size:18px;z-index:2}
 .sc .sn{position:absolute;left:10px;top:10px;background:var(--c1);color:#fff;font-size:11px;border-radius:99px;padding:4px 9px;z-index:2}
 .sc b{position:absolute;left:12px;right:10px;bottom:12px;color:#fff;font-size:14px;line-height:1.4;z-index:2;font-weight:400}
+/* 왜 배워야 할까 */
+.whys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.whyc{border:1px solid rgba(233,196,124,.22);border-radius:18px;padding:26px 24px;background:linear-gradient(160deg,rgba(185,162,255,.09),rgba(255,255,255,.02))}
+.whyc .num{font-family:'MaruBuri',serif;font-size:34px;color:var(--gold)}
+.whyc h3{font-family:'GmarketSans',sans-serif;font-size:20px;color:#fff;margin:8px 0 8px;line-height:1.4}
+.whyc p{margin:0;color:#c9c0dc;line-height:1.75;font-size:15px}
+/* 일곱 개의 장터 */
+.cast-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hero-card{display:flex;flex-direction:column}
+.cast-grid .hero-card:first-child{grid-column:span 2}
+.cast-grid .hero-card:first-child .ph{aspect-ratio:auto;height:min(46vw,380px)}
+.cast-grid .hero-card:first-child .ph img{object-position:50% 28%;transform:none}
+.hero-card .pill{position:absolute;left:12px;top:12px;z-index:2;font-size:13px;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px;padding:5px 12px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hero-card .info{display:flex;flex-direction:column;flex:1}
+.hero-card .why{margin:0 0 10px;font-family:'MaruBuri',serif;font-size:16.5px;line-height:1.6;color:#fff}
+.hero-card .aud{border:0;padding:0;margin:0 0 6px;color:var(--gold);font-size:13px}
+.hero-card .role{font-size:13px;color:#a99fc0;margin:0 0 14px}
+.hero-card .role b{color:#fff}
+.hero-card .go{margin-top:auto;text-align:center;font-family:'GmarketSans',sans-serif;font-size:14.5px;color:#1a1206;background:var(--gold);border-radius:8px;padding:10px}
+/* 배우는 방법 */
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:h}
+.how li{position:relative;counter-increment:h;border-radius:16px;padding:22px 18px 18px;background:#14101f;border:1px solid rgba(255,255,255,.07)}
+.how li::before{content:counter(h);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1206;font-weight:700;margin-bottom:10px}
+.how b{display:block;font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff}
+.how span{display:block;color:var(--gold);font-size:14px;margin:2px 0 6px}
+.how small{color:#b9b0cc;font-size:13.5px;line-height:1.6}
+\@media(max-width:1100px){.cast-grid{grid-template-columns:1fr 1fr}.how{grid-template-columns:repeat(3,1fr)}}
+\@media(max-width:760px){.whys{grid-template-columns:1fr}.cast-grid{grid-template-columns:1fr 1fr;gap:10px}.how{grid-template-columns:1fr 1fr}.hero-card .why{font-size:14.5px}.hero-card .role{display:none}}
+\@media(max-width:420px){.cast-grid{grid-template-columns:1fr}.cast-grid .hero-card:first-child{grid-column:auto}}
 /* 신문고 */
 .sinmungo{margin:0 clamp(18px,5vw,72px) 0;border-radius:22px;padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;
   background:linear-gradient(110deg,rgba(8,6,15,.92),rgba(8,6,15,.55)),url(world/art/poster_villain.jpg) center 30%/cover;border:1px solid rgba(233,196,124,.25)}
@@ -233,60 +271,62 @@ main{position:relative}
 </head>
 <body>
 <nav class="nav" id="nav">
-  <a class="brand" href="#top">공듀<em>와</em> 호위조사관</a>
-  <div class="links"><a href="#story">세계관</a><a href="#cast">인물</a><a href="#episodes">에피소드</a>@{[ $a{nshort} ? '<a href="#shorts">예고편</a>' : '' ]}</div>
+  <a class="brand" href="#top">저울<em>의</em> 품격</a>
+  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#cast">일곱 개의 장터</a><a href="#how">배우는 방법</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
   <a class="call" href="tel:1372">📞 1372 신문고</a>
 </nav>
 
 <header class="hero" id="top">
   <picture>
     <source media="(max-width:700px)" srcset="world/art/keyvisual_m.jpg">
-    <img class="kv" src="world/art/keyvisual.jpg" alt="공듀와 호위조사관, 그리고 만물장터의 일곱 사람과 가면상단">
+    <img class="kv" src="world/art/keyvisual.jpg" alt="저울의 품격 — 공듀와 윤결, 일곱 개의 장터 주인공들">
   </picture>
   <div class="copy">
-    <span class="badge">공정위 교육 오리지널 시리즈</span>
-    <h1 class="title"><small>공주와 조사관의 장터 활극</small>공듀와<br>호위조사관</h1>
-    <p class="season"><b>시즌 1</b>만물장터의 비밀</p>
-    <p class="logline">거울 한 장으로 무엇이든 사고파는 왕국, 한결국. <br>백성을 노리는 가면상단에 맞서 궁을 빠져나온 공주와 <br>원칙주의 호위조사관이 장터의 일곱 사람과 손을 잡는다.</p>
-    <div class="meta"><span class="age">전체</span><span>7부작</span><span>퓨전 조선 판타지</span><span>웹툰 · 게임 · 카드뉴스 · 쇼츠</span></div>
-    <div class="btns">$trailer<a class="btn ghost" href="#episodes">에피소드 보기</a></div>
+    <span class="badge">공정거래 교육 오리지널</span>
+    <h1 class="title"><small>알면 지키고, 모르면 당한다</small>저울의<br>품격</h1>
+    <p class="season"><b>시즌 1</b>기울어진 장터</p>
+    <p class="logline">공정이 무너진 장터, 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 속임수에 걸려든 일곱 사람과 함께 <br>우리 모두의 거래를 지키는 법을 찾아 나섭니다.</p>
+    <div class="meta"><span class="age">전체</span><span>7개의 장터</span><span>웹툰 · 쇼츠 · 카드뉴스 · 게임</span><span>무료</span></div>
+    <div class="btns"><a class="btn gold" href="#cast">▶ 나에게 맞는 장터 찾기</a>$trailer</div>
   </div>
   <span class="scroll">SCROLL</span>
 </header>
 
 <main>
-  <section class="band-sec" id="story">
-    <div class="story">
-      <div class="rv">
-        <div class="sec-head" style="margin-bottom:22px"><span class="kicker">STORY</span><h2>거울 속 장터,<br>가면을 쓴 상인들</h2></div>
-        <p class="lead">밤마다 비춤경 속에 끝없는 장터가 열린다.<br>그곳에서 백성들의 돈과 마음을 노리는 이들이 있으니—<br>얼굴 없는 상단주 <em>백면</em>의 <em>가면상단</em>.</p>
-        <p class="body">궁 밖의 삶이 궁금해 신분을 숨긴 막내 공주 <b>공듀</b>, 그리고 그녀를 몰래 지키는 공정청의 <b>호위조사관 윤결</b>. 덤벙대는 공주와 철벽 조사관은 장터에서 속임수에 걸려든 일곱 사람을 만나고, 함께 장터의 규약(법)으로 가면을 벗겨 나간다.</p>
-      </div>
-      <div class="lexicon rv">
-        <div class="lex"><b>비춤경</b><i>스마트폰</i><p>손바닥만 한 거울. 장터 구경, 전서, 환영을 모두 이 거울로 본다.</p></div>
-        <div class="lex"><b>만물장터</b><i>온라인 쇼핑몰 · 앱</i><p>비춤경 속에 펼쳐지는 끝없는 밤 장터. 진짜와 가짜 가게가 섞여 있다.</p></div>
-        <div class="lex"><b>공정청</b><i>공정거래위원회</i><p>장터의 규약을 지키는 관청. 조사관들이 속임수의 증거를 찾는다.</p></div>
-        <div class="lex"><b>일삼칠이 신문고</b><i>1372 소비자상담센터</i><p>억울한 백성이라면 누구나 두드릴 수 있는 북.</p></div>
-      </div>
+  <section class="band-sec" id="why">
+    <div class="sec-head rv"><span class="kicker">WHY</span><h2>왜 공정거래를<br>배워야 할까요?</h2><p>우리는 매일 사고, 팔고, 계약하고, 광고를 봅니다. 저울이 기울어지는 순간은 생각보다 가까이에 있어요.</p></div>
+    <div class="whys">
+      <div class="whyc rv"><span class="num">01</span><h3>거래는 매일, 속임수도 매일 바뀝니다</h3><p>온라인 쇼핑, 구독, 할부, 창업 계약까지 거래의 모양이 빠르게 바뀌고, 속이는 수법도 함께 새로워져요.</p></div>
+      <div class="whyc rv"><span class="num">02</span><h3>피해는 대부분 ‘몰라서’ 생깁니다</h3><p>청약철회 기간, 계약서 받을 권리, 광고 표시 의무처럼 법이 보장한 권리도 모르면 쓸 수 없어요.</p></div>
+      <div class="whyc rv"><span class="num">03</span><h3>미리 알면 막을 수 있습니다</h3><p>피해를 되돌리는 것보다 처음부터 속지 않는 것이 훨씬 쉬워요. 핵심 몇 가지만 알아도 충분합니다.</p></div>
     </div>
+    <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
   </section>
 
   <section class="band-sec" id="cast" style="padding-top:0">
-    <div class="sec-head rv"><span class="kicker">CHARACTERS</span><h2>인물 소개</h2><p>덤벙대는 공주가 ‘사람’을 보고, 철벽 조사관이 ‘규칙’을 본다. 둘이 합쳐야 사건이 풀린다.</p></div>
-    <div class="leads">
-      <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg" alt="공듀" loading="lazy"><div class="in"><span class="tag">MAIN · 한결국의 막내 공주</span><h3>공듀 <small>19세</small></h3><p>궁 밖 백성의 삶이 궁금해 신분을 숨기고 장터에서 ‘평범한 소비자’로 산다. 호기심 많고 서툴고 사람을 잘 믿지만, 배운 건 끝까지 기억하고 남을 돕는다.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
-      <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">MAIN · 공정청 호위조사관</span><h3>윤결 <small>27세</small></h3><p>공듀의 비밀 호위이자 공정청 조사관. 말수 적고 조문과 숫자를 정확히 외운다. 겉은 차갑지만 백성 일에는 누구보다 뜨겁다.</p><q>증거부터 남기십시오.</q></div></article>
-      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg" alt="백면과 꼬리" loading="lazy"><div class="in"><span class="tag">VILLAIN · 가면상단</span><h3>백면 &amp; 꼬리</h3><p>흰 탈을 쓴 상단주 백면은 장터마다 얼굴을 바꿔 새 속임수를 판다. 보랏빛 두건의 고양이 도깨비 꼬리는 허당 심부름꾼.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
-    </div>
-    <p class="chem rv"><b>장터의 일곱 사람</b> — 피해가 가장 많은 사람들을 닮은 일곱 명이 에피소드마다 주인공이 된다. 공듀와 윤결은 그들 곁에서 함께 속고, 함께 배우고, 함께 맞선다.</p>
-    <div class="cast-row rv" style="margin-top:22px">
+    <div class="sec-head rv"><span class="kicker">7 MARKETS</span><h2>일곱 개의 장터</h2><p>나와 가장 가까운 장터부터 골라 보세요. 장터마다 처음 온 사람을 위한 1분 개요와 다섯 걸음 학습 여정이 준비되어 있어요.</p></div>
+    <div class="cast-grid rv">
 $cast    </div>
   </section>
 
-  <section class="band-sec" id="episodes" style="padding-top:0">
-    <div class="sec-head rv"><span class="kicker">EPISODES</span><h2>에피소드</h2><p>에피소드마다 웹툰, 게임, 카드뉴스, 영상, 뉴스, 용어사전, 자주 묻는 질문이 함께 있어요.</p></div>
-    <div class="ep-grid">
-$eps    </div>
+  <section class="band-sec" id="how" style="padding-top:0">
+    <div class="sec-head rv"><span class="kicker">HOW</span><h2>이렇게 배우면 오래 남아요</h2><p>보고, 듣고, 정리하고, 직접 해 보는 순서. 콘텐츠마다 맡은 역할이 달라요.</p></div>
+    <ol class="how rv">
+      <li><b>1분 개요</b><span>큰 그림 잡기</span><small>처음 온 사람도 무엇을 조심해야 하는지 한눈에</small></li>
+      <li><b>웹툰</b><span>이야기로 몰입</span><small>주인공과 함께 속을 뻔하며 ‘나라면?’ 생각하기</small></li>
+      <li><b>쇼츠</b><span>30초 핵심</span><small>가장 중요한 한 가지를 실사 영상으로 기억하기</small></li>
+      <li><b>카드뉴스</b><span>한눈에 정리</span><small>꼭 지킬 규칙을 카드 몇 장으로 복습하기</small></li>
+      <li><b>게임</b><span>직접 판단</span><small>실제 같은 상황에서 고르고 확인하기</small></li>
+    </ol>
+  </section>
+
+  <section class="band-sec" id="leads" style="padding-top:0">
+    <div class="sec-head rv"><span class="kicker">GUIDES</span><h2>장터의 안내자</h2><p>사람을 보는 공주와 규칙을 보는 조사관. 둘이 모든 이야기에서 여러분 곁을 지켜요.</p></div>
+    <div class="leads">
+      <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg" alt="공듀" loading="lazy"><div class="in"><span class="tag">공주 · 호기심 많은 소비자</span><h3>공듀</h3><p>궁 밖의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 잘 믿고 잘 속지만, 배운 건 끝까지 기억하고 남을 도와요.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
+      <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">호위조사관 · 규칙의 수호자</span><h3>윤결</h3><p>공듀를 몰래 지키는 공정청 조사관. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p><q>증거부터 남기십시오.</q></div></article>
+      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg" alt="백면과 꼬리" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면 &amp; 꼬리</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단. 이들의 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
+    </div>
   </section>
 $shorts
   <section class="sinmungo rv">
