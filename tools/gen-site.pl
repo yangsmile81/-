@@ -134,9 +134,17 @@ my %SHORT = (
  subcontract => ['계약서 없이 일부터?', '하도급은 일을 시작하기 전에 서면 계약서, 대금은 받은 날부터 60일 안에!'],
  darkpattern => ['무료 체험, 언제 유료가 됐지?', '무료→유료 전환 동의와 해지 방해 금지, 다크패턴 규제를 25초로 알려 줘요.'],
  installment => ['할부로 산 물건, 취소될까?', '할부계약서를 받은 날부터 7일 안에 서면으로 청약철회할 수 있어요.'],
+ "multilevel-2"  => ['권유를 거절했다면, 다음은?', '자료를 챙기고 서면으로 남기는 다단계 피해 대응을 15초로 보여 줘요.'],
+ "franchise-2"   => ['가맹 분쟁, 서류부터 모아요', '계약서·영수증을 모아 분쟁조정을 신청하는 흐름을 15초로 보여 줘요.'],
+ "ecommerce-2"   => ['파손 상품, 이렇게 대응해요', '사진으로 증거를 남기고 신고·조정을 신청하는 흐름을 15초로 보여 줘요.'],
+ "advertising-2" => ['속았다면 화면부터 캡처!', '광고 화면을 캡처하고 공정위에 신고하는 흐름을 15초로 보여 줘요.'],
+ "subcontract-2" => ['대금을 못 받았다면?', '세금계산서·납품 증빙을 모아 신고·조정을 신청하는 흐름을 15초로 보여 줘요.'],
+ "darkpattern-2" => ['몰래 결제됐다면 캡처 후 해지', '결제·해지 화면을 증거로 남기고 해지·신고하는 흐름을 15초로 보여 줘요.'],
+ "installment-2" => ['철회는 내용증명으로!', '7일 안에 서면(내용증명)으로 청약철회하는 흐름을 15초로 보여 줘요.'],
 );
-sub shortblk { my $id = shift; my $t = $SHORT{$id}; return '' unless $t && -e "shorts/$id.mp4";
-  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">🆕 공듀 30초 쇼츠</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
+sub shortblk { my $b = shift; join '', map { short1($_) } ($b, "$b-2") }
+sub short1 { my $id = shift; my $t = $SHORT{$id}; return '' unless $t && -e "shorts/$id.mp4";
+  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">@{[ $id =~ /-2$/ ? "🆕 공듀 15초 대응 쇼츠" : "공듀 30초 쇼츠" ]}</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
 
 my $T1 = '#7B3FC4'; my $T2 = '#1d9a8a'; my $T3 = '#ED7D31';
 my @S = (
@@ -391,10 +399,10 @@ sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "
       ? qq{style="background-image:linear-gradient(160deg,rgba(30,58,138,.25),rgba(15,23,60,.65)),url(real-or-fake/assets/bg_title.webp)"} : '';
     my $ser = $s->{series} ? qq{<span class="ser">🔍 $s->{series}</span>} : '';
     my $flag = $tot ? '' : '<span class="prep">준비 중</span>';
-    if (-e "shorts/$s->{id}.mp4" && $SHORT{$s->{id}}) {
+    for my $sid ($s->{id}, "$s->{id}-2") { next unless -e "shorts/$sid.mp4" && $SHORT{$sid};
       my $i = $nshort++;
-      $sitems .= qq{    <button class="sc" data-i="$i" style="--c1:$s->{c1}"><img src="shorts/$s->{id}.jpg" alt="" loading="lazy"><span class="pl">▶</span><span class="sn">$s->{ic} $s->{nm}</span><b>$SHORT{$s->{id}}[0]</b></button>\n};
-      $sslides .= qq{    <section class="sl" style="--c1:$s->{c1}"><video src="shorts/$s->{id}.mp4" poster="shorts/$s->{id}.jpg" playsinline loop preload="none"></video><div class="cap"><span>$s->{ic} $s->{nm}</span><b>$SHORT{$s->{id}}[0]</b><p>$SHORT{$s->{id}}[1]</p><a href="$s->{id}/videos.html">$s->{nm} 영상 더 보기 →</a></div><button class="snd" aria-label="소리 켜기/끄기">🔇</button></section>\n};
+      $sitems .= qq{    <button class="sc" data-i="$i" style="--c1:$s->{c1}"><img src="shorts/$sid.jpg" alt="" loading="lazy"><span class="pl">▶</span><span class="sn">$s->{ic} $s->{nm}</span><b>$SHORT{$sid}[0]</b></button>\n};
+      $sslides .= qq{    <section class="sl" style="--c1:$s->{c1}"><video src="shorts/$sid.mp4" poster="shorts/$sid.jpg" playsinline loop preload="none"></video><div class="cap"><span>$s->{ic} $s->{nm}</span><b>$SHORT{$sid}[0]</b><p>$SHORT{$sid}[1]</p><a href="$s->{id}/videos.html">$s->{nm} 영상 더 보기 →</a></div><button class="snd" aria-label="소리 켜기/끄기">🔇</button></section>\n};
     }
     $tiles .= <<"T";
     <a class="sec" href="$s->{id}/" style="--c1:$s->{c1};--c2:$s->{c2}">
