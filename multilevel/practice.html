@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0b14">
+<title>다단계 판매 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격</title>
+<meta name="description" content="다단계 판매 피해를 입었을 때 쓰는 서면 이의제기(내용증명), 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--c1:#4c1d95;--c2:#8b5cf6;--gold:#e9c47c;--ink:#0d0b14;--card:#17131f;--line:rgba(255,255,255,.1);--sub:#b8b0c8}
+html{background:var(--ink)}
+body{margin:0;font-family:"Malgun Gothic",sans-serif;color:#f1edf8;word-break:keep-all;line-height:1.6}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:rgba(13,11,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font-family:'Yangjin',sans-serif;font-size:19px;text-decoration:none;color:#fff;white-space:nowrap}
+.brand em{font-style:normal;color:var(--gold)}
+.bar .back{margin-left:auto;font-size:13.5px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.top{max-width:1240px;margin:0 auto;padding:28px clamp(14px,4vw,40px) 6px}
+.top small{color:var(--gold);letter-spacing:.2em;font-size:12px}
+.top h1{font-family:'MaruBuri',serif;font-size:clamp(24px,3.4vw,36px);margin:6px 0 6px}
+.top p{margin:0;color:var(--sub);max-width:820px}
+.safe{display:inline-block;margin-top:10px;font-size:13px;color:#7ee2a8;border:1px solid rgba(126,226,168,.35);border-radius:8px;padding:4px 10px}
+.tabs{max-width:1240px;margin:18px auto 0;padding:0 clamp(14px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font-family:'GmarketSans',sans-serif;font-size:15px;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;cursor:pointer}
+.tabs button small{font-family:"Malgun Gothic",sans-serif;font-size:11.5px;color:var(--gold);margin-left:4px}
+.tabs button.on{background:linear-gradient(90deg,var(--c1),var(--c2));border-color:transparent}
+.tip{max-width:1240px;margin:12px auto 0;padding:0 clamp(14px,4vw,40px)}
+.tip ol{margin:0;padding:14px 18px 14px 36px;background:rgba(233,196,124,.08);border:1px solid rgba(233,196,124,.3);border-radius:14px;font-size:14.5px;color:#f3e6c8}
+.grid{max-width:1240px;margin:14px auto 0;padding:0 clamp(14px,4vw,40px) 40px;display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);margin-bottom:8px}
+.f{display:block;margin-bottom:10px}
+.f span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
+.f input,.f textarea{width:100%;font:inherit;font-size:14.5px;color:#fff;background:#221c2e;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.f textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cks{display:grid;gap:6px}
+.cks label{font-size:14px;display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.cks input{margin-top:4px;accent-color:var(--c2)}
+[data-only]{display:none}
+.paper-wrap{position:sticky;top:64px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools button,.tools a{font-family:'GmarketSans',sans-serif;font-size:14px;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none}
+.tools .ghost{background:transparent;border:1px solid rgba(255,255,255,.3)}
+.paper{background:#fffdf7;color:#1d1a16;border-radius:6px;padding:clamp(22px,4vw,46px);box-shadow:0 20px 50px rgba(0,0,0,.45);font-family:"Batang","MaruBuri",serif;font-size:15px;line-height:1.85;min-height:600px;white-space:normal}
+.paper h2{text-align:center;font-size:24px;letter-spacing:.3em;margin:0 0 24px}
+.paper h3{font-size:15.5px;margin:18px 0 6px;border-bottom:1px solid #d8cfbf;padding-bottom:3px}
+.paper table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14.5px}
+.paper th,.paper td{border:1px solid #bfb39d;padding:6px 9px;text-align:left;vertical-align:top}
+.paper th{background:#f3ecdd;width:22%;font-weight:700}
+.paper .pre{white-space:pre-wrap}
+.paper .sign{text-align:right;margin-top:26px}
+.paper .blank{color:#b3261e;background:#fdecea;border-radius:3px;padding:0 3px}
+.where{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px}
+.where b{display:block;color:#fff;margin-bottom:6px}
+.where a{display:inline-block;margin:3px 8px 3px 0;color:var(--gold)}
+.note{margin-top:10px;font-size:12.5px;color:var(--sub)}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.paper-wrap{position:static}}
+@media print{body{background:#fff}.bar,.top,.tabs,.tip,form,.tools,.where,.note{display:none!important}.grid{display:block;padding:0}.paper{box-shadow:none;min-height:0;padding:0}}
+</style>
+</head>
+<body>
+<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">다단계 판매 · 작성 실습</span><a class="back" href="./#journey">← 교육과정으로</a></nav>
+<header class="top">
+  <small>교육과정 · 실습</small>
+  <h1>다단계 판매 신고서·분쟁조정 신청서 작성 실습</h1>
+  <p>공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
+  <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
+</header>
+<div class="tabs" id="tabs">
+  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
+  <button type="button" data-t="rep">② 공정위 신고서</button>
+  <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>
+  <button type="button" data-t="req">④ 서면자료요구서 <small>지자체 담당자</small></button>
+</div>
+<div class="tip"><ol id="tip"></ol></div>
+<div class="grid">
+<form id="f" autocomplete="off">
+  <fieldset data-for="obj rep med">
+    <legend>나 (소비자(판매원))</legend>
+    <div class="two"><label class="f"><span>이름 또는 상호</span><input name="me" value="홍길동"></label><label class="f"><span>연락처</span><input name="mephone" value="010-0000-0000"></label></div>
+    <label class="f"><span>주소</span><input name="meaddr" value="세종특별자치시 다솜3로 95"></label>
+  </fieldset>
+  <fieldset data-for="obj rep med">
+    <legend>상대방 (다단계판매업자)</legend>
+    <div class="two"><label class="f"><span>상호(회사 이름)</span><input name="you" value="○○상사"></label><label class="f"><span>대표자</span><input name="youceo" value=""></label></div>
+    <label class="f"><span>주소·연락처 (모르면 누리집 주소라도)</span><input name="youaddr" value=""></label>
+  </fieldset>
+  <fieldset data-for="obj rep med">
+    <legend>거래와 경위</legend>
+    <div class="two"><label class="f"><span>거래 내용</span><input name="deal" value="판매원 가입 때 산 화장품 세트"></label><label class="f"><span>금액(원)</span><input name="amt" value="1,500,000"></label></div>
+    <label class="f"><span>날짜별 경위 (한 줄에 하나씩, 날짜부터)</span><textarea name="story">2026. 10. 20. 지인 권유로 판매원 등록을 하면서 &quot;세트를 사야 등록된다&quot;는 말에 150만 원 상당 화장품을 구입함.
+제품은 뜯지 않고 그대로 보관 중임.
+11. 2. 회사에 재고 철회를 요청했으나 답이 없음.</textarea></label>
+  </fieldset>
+  <fieldset data-for="obj rep med">
+    <legend>문제가 되는 행위 (해당하는 것 모두)</legend>
+    <div class="cks"><label><input type="checkbox" name="viol" value="등록 조건으로 연 5만 원 초과 부담 부과"> 등록 조건으로 연 5만 원 초과 부담 부과</label><label><input type="checkbox" name="viol" value="청약철회 방해·거부"> 청약철회 방해·거부</label><label><input type="checkbox" name="viol" value="하위판매원 모집 의무 부과"> 하위판매원 모집 의무 부과</label><label><input type="checkbox" name="viol" value="후원수당 거짓·과장 안내"> 후원수당 거짓·과장 안내</label><label><input type="checkbox" name="viol" value="미등록 다단계 영업"> 미등록 다단계 영업</label></div>
+  </fieldset>
+  <fieldset data-for="obj med">
+    <legend>요구 사항</legend>
+    <label class="f"><textarea name="want" style="min-height:70px">청약철회를 받아들이고 구입대금 1,500,000원을 환급해 주십시오.</textarea></label>
+    <label class="f" data-only="obj"><span>회신 기한 (받은 날부터 며칠)</span><input name="due" value="7" inputmode="numeric"></label>
+  </fieldset>
+  <fieldset data-for="obj rep med">
+    <legend>증거 자료</legend>
+    <div class="cks"><label><input type="checkbox" name="ev" value="계약서·판매원 등록 확인서" checked> 계약서·판매원 등록 확인서</label><label><input type="checkbox" name="ev" value="구매 영수증과 공제번호 문자" checked> 구매 영수증과 공제번호 문자</label><label><input type="checkbox" name="ev" value="후원수당 지급 내역" checked> 후원수당 지급 내역</label><label><input type="checkbox" name="ev" value="상위판매원과의 메시지·녹음" checked> 상위판매원과의 메시지·녹음</label><label><input type="checkbox" name="ev" value="보관 중인 제품 사진" checked> 보관 중인 제품 사진</label></div>
+    <label class="f" style="margin-top:8px"><span>그 밖의 자료</span><input name="evx" value=""></label>
+  </fieldset>
+  <fieldset data-for="req">
+    <legend>서면자료요구서 (지자체 담당자 실습)</legend>
+    <div class="two"><label class="f"><span>요구 기관</span><input name="org" value="○○시 경제정책과"></label><label class="f"><span>담당자·연락처</span><input name="officer" value="주무관 김○○ (044-000-0000)"></label></div>
+    <label class="f"><span>받는 사업자</span><input name="target" value="○○상사 대표자 귀하"></label>
+    <label class="f"><span>근거 법 조항</span><input name="basis" value="방문판매법 및 같은 법 시행령의 관련 조항"></label>
+    <label class="f"><span>요구 사유 (위반 혐의)</span><textarea name="reason" style="min-height:70px">소비자 민원에 따르면 귀사가 청약철회 요청을 거부한 사실이 있어, 법 위반 여부를 확인하고자 합니다.</textarea></label>
+    <label class="f"><span>대상 기간</span><input name="period" value="2026. 1. 1. ~ 2026. 11. 30."></label>
+    <label class="f"><span>제출할 자료 (한 줄에 하나씩)</span><textarea name="items">1. 대상 기간 청약철회 접수·처리 현황
+2. 소비자에게 알린 거래조건(화면 캡처 포함)
+3. 해당 민원 건의 처리 경위서</textarea></label>
+    <div class="two"><label class="f"><span>제출 기한</span><input name="ddl" value="2026. 12. 24.(목)"></label><label class="f"><span>제출 방법</span><input name="how" value="전자우편 또는 방문 제출"></label></div>
+  </fieldset>
+</form>
+<div class="paper-wrap">
+  <div class="tools"><button type="button" id="copy">📋 글자 복사</button><button type="button" id="print" class="ghost">🖨 인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">↺ 예시로 되돌리기</button></div>
+  <article class="paper" id="paper"></article>
+  <div class="where" id="where"></div>
+  <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
+</div>
+</div>
+<footer style="text-align:center;padding:24px;color:#9f95b8;font-size:13px;border-top:1px solid var(--line)">공정거래위원회 조사교육과 · 저울의 품격</footer>
+<script>
+(function(){
+var LAW='방문판매법', ME='소비자(판매원)', YOU='다단계판매업자', MEDN='직접판매공제조합 소비자피해보상', KEY='jeoul-practice-multilevel';
+var MED='<a href="https://www.macco.or.kr" target="_blank" rel="noopener">직접판매공제조합 소비자피해보상 ↗</a><a href="https://www.kossa.or.kr" target="_blank" rel="noopener">한국특수판매공제조합 ↗</a><a href="https://www.kca.go.kr" target="_blank" rel="noopener">한국소비자원 피해구제 ↗</a>', FTC='<a href="https://www.ftc.go.kr" target="_blank" rel="noopener">공정위 누리집 → 민원·신고 ↗</a>';
+var TIPS={
+ obj:['상대에게 무엇이 문제이고 무엇을 해 달라는지 분명히 적어요. 감정 표현보다 날짜와 사실 위주로!','회신 기한을 정하고, 지키지 않으면 신고·분쟁조정을 하겠다고 알려요.','중요한 건 우체국 내용증명으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.'],
+ rep:['신고서에는 신고인·피신고인 정보, 위반 사실, 날짜별 경위, 증거 목록이 꼭 들어가야 해요.','추측보다 확인된 사실을 쓰고, 증거마다 무엇을 보여 주는지 짝지어 두면 조사가 빨라져요.','신고했다는 이유로 불이익을 주는 것도 법 위반이에요. 그런 일이 생기면 그것도 함께 신고해요.'],
+ med:['분쟁조정은 재판보다 빠르고 비용이 없어요. 조정이 성립하면 재판상 화해와 같은 효력이 있어요.','신청 취지에는 받고 싶은 결과(환급액, 배상액 등)를 숫자로 적어요.','조정 기관: '+MEDN+' 등'],
+ req:['요구 사유(위반 혐의), 대상 기간, 제출 자료, 기한을 구체적으로 적어야 사업자가 정확히 낼 수 있어요.','법적 근거 조항을 밝히고, 필요한 범위를 넘는 자료는 요구하지 않아요.','받은 자료는 목록으로 정리해 사건 기록에 남겨요.']};
+var f=document.getElementById('f'), paper=document.getElementById('paper'), tab='obj', DEF={};
+[].forEach.call(f.elements,function(e){if(e.name)DEF[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function v(n){var e=f.elements[n];return e?e.value.trim():''}
+function b(n,ph){var x=v(n);return x?esc(x):'<span class="blank">'+(ph||'(빈칸)')+'</span>'}
+function cks(n){return [].filter.call(f.querySelectorAll('input[name='+n+']'),function(e){return e.checked}).map(function(e){return e.value})}
+function today(){var d=new Date();return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'}
+function list(a,num){return a.length?a.map(function(x,i){return (num?(i+1)+'. ':'· ')+esc(x)}).join('<br>'):'<span class="blank">(선택 없음)</span>'}
+function evs(){var a=cks('ev');if(v('evx'))a.push(v('evx'));return a}
+function party(t1,t2){return '<table><tr><th>'+t1+'</th><td>'+b('me')+' (연락처 '+b('mephone')+')<br>'+b('meaddr')+'</td></tr><tr><th>'+t2+'</th><td>'+b('you')+(v('youceo')?' (대표자 '+esc(v('youceo'))+')':'')+'<br>'+b('youaddr','(주소·연락처)')+'</td></tr></table>'}
+function render(){
+  var vio=cks('viol'), h='';
+  if(tab==='obj'){
+    h='<h2>내 용 증 명</h2>'+party('발신인 ('+ME+')','수신인 ('+YOU+')')+
+      '<p><b>제목: '+b('deal')+' 관련 이의제기 및 요청</b></p>'+
+      '<h3>1. 거래 내용</h3><p>'+b('deal')+' (금액 '+b('amt')+'원)</p>'+
+      '<h3>2. 문제가 된 사실</h3><p class="pre">'+b('story')+'</p>'+
+      '<h3>3. 이의제기 이유</h3><p>위 행위는 '+(vio.length?vio.map(esc).join(', '):'<span class="blank">(문제 행위 선택)</span>')+'에 해당하여 「'+LAW+'」에 위반될 소지가 있습니다.</p>'+
+      '<h3>4. 요청 사항</h3><p class="pre">'+b('want')+'</p>'+
+      '<p>이 서면을 받은 날부터 <b>'+b('due')+'일</b> 이내에 서면으로 회신해 주시기 바랍니다. 기한 안에 조치가 없으면 공정거래위원회 신고 및 분쟁조정 신청 등 필요한 절차를 진행하겠습니다.</p>'+
+      '<h3>붙임</h3><p>'+list(evs(),1)+'</p><p class="sign">'+today()+'<br>발신인 '+b('me')+' (서명)</p>';
+  } else if(tab==='rep'){
+    h='<h2>신 고 서</h2><p style="text-align:center;margin-top:-14px">('+esc(LAW)+' 위반 행위 신고)</p>'+party('신고인','피신고인')+
+      '<h3>1. 위반 행위 유형</h3><p>'+list(vio)+'</p>'+
+      '<h3>2. 위반 사실 (날짜별 경위)</h3><p>거래 내용: '+b('deal')+' / 금액 '+b('amt')+'원</p><p class="pre">'+b('story')+'</p>'+
+      '<h3>3. 피해 내용</h3><p>위 행위로 신고인은 '+b('amt')+'원 상당의 피해를 입었습니다.</p>'+
+      '<h3>4. 증거 자료</h3><p>'+list(evs(),1)+'</p>'+
+      '<p>위와 같이 「'+esc(LAW)+'」 위반 행위를 신고하오니 조사하여 주시기 바랍니다.</p><p class="sign">'+today()+'<br>신고인 '+b('me')+' (서명)<br><br><b>공정거래위원회 귀중</b></p>';
+  } else if(tab==='med'){
+    h='<h2>분쟁조정 신청서</h2>'+party('신청인','피신청인')+
+      '<h3>1. 신청 취지</h3><p class="pre">'+b('want')+'</p>'+
+      '<h3>2. 분쟁의 경위</h3><p>거래 내용: '+b('deal')+' / 금액 '+b('amt')+'원</p><p class="pre">'+b('story')+'</p>'+
+      '<h3>3. 다툼이 되는 쟁점</h3><p>'+list(vio)+'</p>'+
+      '<h3>4. 첨부 서류</h3><p>'+list(evs(),1)+'</p><p class="sign">'+today()+'<br>신청인 '+b('me')+' (서명)<br><br><b>'+esc(MEDN)+' 귀중</b></p>';
+  } else {
+    h='<h2>자 료 제 출 요 구 서</h2><table><tr><th>수신</th><td>'+b('target')+'</td></tr><tr><th>발신</th><td>'+b('org')+'</td></tr><tr><th>근거</th><td>'+b('basis')+'</td></tr><tr><th>요구 사유</th><td class="pre">'+b('reason')+'</td></tr><tr><th>대상 기간</th><td>'+b('period')+'</td></tr></table>'+
+      '<h3>제출할 자료</h3><p class="pre">'+b('items')+'</p>'+
+      '<table><tr><th>제출 기한</th><td>'+b('ddl')+'</td></tr><tr><th>제출 방법</th><td>'+b('how')+'</td></tr><tr><th>담당자</th><td>'+b('officer')+'</td></tr></table>'+
+      '<p>정당한 사유 없이 자료를 제출하지 않거나 거짓 자료를 제출하면 관련 법에 따라 과태료 등 불이익을 받을 수 있습니다.</p><p class="sign">'+today()+'<br>'+b('org')+'</p>';
+  }
+  paper.innerHTML=h;
+  document.getElementById('where').innerHTML = tab==='obj' ? '<b>📮 어떻게 보내나요?</b>우체국 창구나 인터넷우체국의 <a href="https://service.epost.go.kr" target="_blank" rel="noopener">내용증명 ↗</a>으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.' :
+    tab==='rep' ? '<b>📨 어디에 내나요?</b>'+FTC+' 우편·방문 제출도 할 수 있어요. 상담은 <a href="tel:1372">1372 소비자상담센터</a>.' :
+    tab==='med' ? '<b>🤝 어디에 신청하나요?</b>'+MED : '<b>📁 참고</b>요구서는 기관 공문 양식에 맞춰 시행하고, 사건 기록에 남겨요.';
+  try{var d={};[].forEach.call(f.elements,function(e){if(e.name)d[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+}
+function load(d){[].forEach.call(f.elements,function(e){if(!e.name)return;var k=e.name+(e.type==='checkbox'?'|'+e.value:'');if(k in d){if(e.type==='checkbox')e.checked=d[k];else e.value=d[k]}})}
+function setTab(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t)});
+  [].forEach.call(f.querySelectorAll('fieldset'),function(fs){fs.style.display=(' '+fs.dataset.for+' ').indexOf(' '+t+' ')>=0?'':'none'});
+  [].forEach.call(f.querySelectorAll('[data-only]'),function(x){x.style.display=x.dataset.only===t?'block':'none'});
+  document.getElementById('tip').innerHTML=TIPS[t].map(function(x){return '<li>'+x+'</li>'}).join('');render()}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)load(sv)}catch(e){}
+f.addEventListener('input',render);f.addEventListener('change',render);
+[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.onclick=function(){setTab(x.dataset.t)}});
+document.getElementById('copy').onclick=function(){var t=paper.innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alertOk()},function(){var r=document.createRange();r.selectNodeContents(paper);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');alertOk()})};
+function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
+document.getElementById('print').onclick=function(){window.print()};
+document.getElementById('reset').onclick=function(){load(DEF);render()};
+setTab(location.hash==='#req'&&document.querySelector('[data-t=req]')?'req':'obj');
+})();
+</script>
+</body>
+</html>

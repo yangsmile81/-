@@ -76,33 +76,37 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .help a b{font-size:14.5px;color:#fff}
 .help a span{font-size:13px;color:var(--gold);white-space:nowrap}
 
-/* 3. 학습 여정 */
-.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
-.journey::before{content:"";position:absolute;left:34px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
-.step{position:relative;display:grid;grid-template-columns:240px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,transform .2s}
-.step:hover{border-color:rgba(233,196,124,.45);transform:translateX(4px)}
-.step .pic{position:relative;min-height:150px;background:#221c2e url(../world/art/poster_multilevel.jpg) center 30%/cover}
-.step.k-short .pic{background-image:url(../shorts/multilevel.jpg)}
-.step.k-toon .pic{background-image:url(../webtoon-multilevel/panels/cover.jpg),url(../world/art/poster_multilevel.jpg)}
-.step.k-card .pic{background-position:center 60%;filter:saturate(.9)}
-.step.k-game .pic{background-position:center 80%}
-.step.k-ref .pic{background-position:center 10%;filter:grayscale(.3)}
-.step .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,31,0) 40%,var(--card))}
-.stage{position:absolute;left:12px;top:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:4px 10px}
-.min{position:absolute;left:12px;bottom:12px;z-index:2;font-size:12.5px;color:#fff;background:rgba(0,0,0,.55);border-radius:99px;padding:3px 9px}
-.step .txt{padding:18px 22px}
+/* 3. 교육과정 */
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.goal div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.goal small{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:4px}
+.goal p{margin:0;font-size:15px;color:#e4def0}
+.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative;counter-reset:m}
+.journey::before{content:"";position:absolute;left:46px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
+.step{position:relative;display:grid;grid-template-columns:92px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s}
+.step:hover{border-color:rgba(233,196,124,.45)}
+.step .no{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:6px}
+.step .no b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff;box-shadow:0 0 0 5px var(--card)}
+.step .no span{font-size:12px;color:var(--sub);background:var(--card);padding:0 4px}
+.step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
+.step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
+.meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
+.min{font-size:12.5px;color:var(--sub)}
+.step .txt{padding:18px 22px 18px 4px}
 .step h3{margin:0 0 4px;font-size:20px;color:#fff;font-family:'GmarketSans',sans-serif}
-.step p{margin:0 0 14px;color:#d3cbe2;font-size:15px}
+.step p{margin:0 0 10px;color:#d3cbe2;font-size:15px}
+.pts{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
+.pts li{position:relative;padding-left:18px;font-size:14.5px;color:#e4def0;line-height:1.65}
+.pts li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c2)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .go{font-family:'GmarketSans',sans-serif;font-size:15px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px;padding:10px 18px;cursor:pointer}
 .go.sub{background:transparent;border:1px solid rgba(255,255,255,.3)}
-.done{display:none;font-size:13.5px;color:#7ee2a8;font-weight:700}
+.chk{margin-left:auto;font-size:13.5px;color:var(--sub);display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#7ee2a8}
 .step.ok{border-color:rgba(126,226,168,.45)}
-.step.ok .done{display:inline}
+.step.ok .chk{color:#7ee2a8;font-weight:700}
 .step.ok .stage{background:#7ee2a8}
-.step.soon{opacity:.55}
-.step.soon .go{pointer-events:none;background:#3a3350}
-.step.soon .go::after{content:" (준비 중)"}
 .finish{display:none;margin-top:16px;text-align:center;padding:22px;border-radius:18px;background:linear-gradient(120deg,var(--c1),var(--c2));font-family:'MaruBuri',serif;font-size:20px;color:#fff}
 .finish.on{display:block}
 
@@ -146,7 +150,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   .bar .here{display:none}.prog .track{width:60px}
   .musts{grid-template-columns:1fr}.mores{grid-template-columns:1fr}
   .journey::before{display:none}
-  .step{grid-template-columns:1fr}.step .pic{min-height:120px}.step .pic::after{background:linear-gradient(0deg,var(--card),rgba(23,19,31,0) 60%)}
+  .step{grid-template-columns:1fr}.step .no{flex-direction:row;padding:16px 18px 0;justify-content:flex-start}.step .no b{width:42px;height:42px;font-size:16px}.step .txt{padding:10px 18px 18px}
+  .goal{grid-template-columns:1fr}.chk{margin-left:0;flex-basis:100%}
   .step:hover{transform:none}
   .eps{grid-template-columns:repeat(3,1fr)}
 }
@@ -156,7 +161,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
   <span class="here">EP.02 · 🔺 다단계 판매</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/5</b></span>
+  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/7</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -166,7 +171,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
     <h1><em>다단계 판매</em>,<br>처음이세요?</h1>
     <p class="def">판매원이 물건을 팔면서 다른 사람을 판매원으로 끌어들이고, 3단계 이상 이어진 조직의 판매 실적에 따라 후원수당을 받는 판매 방식이에요. 시·도에 등록하고 공제조합에 가입한 업체만 합법이에요. (「방문판매법」)</p>
     <span class="law">📘 관련 법 · 방문판매법</span>
-    <div class="cta"><a class="btn gold" href="#journey">▶ 학습 시작하기</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
+    <div class="cta"><a class="btn gold" href="#journey">▶ 교육과정 시작</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
   </div>
   <figure class="art"><img src="../world/art/poster_multilevel.jpg" alt="도윤와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · 도윤</b>도윤 24세 · 과거 시험에 세 번 떨어진 유생 — “한 달에 천 냥… 진짜일까?”</figcaption></figure>
 </header>
@@ -175,7 +180,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   <div class="sh"><span class="tag">1분 개요</span><h2>큰 그림부터 잡아요</h2><p>다단계 판매는 이렇게 흘러가요. 단계마다 내 권리가 있어요.</p></div>
   <ol class="flow"><li><span class="n">1</span><b>가입</b><small>판매원으로 등록</small></li><li><span class="n">2</span><b>판매</b><small>물건을 사고 팔기</small></li><li><span class="n">3</span><b>모집</b><small>하위 판매원 끌어들이기</small></li><li><span class="n">4</span><b>수당</b><small>실적에 따라 후원수당</small></li></ol>
   <div class="ov">
-    <div class="musts"><div class="must"><b>등록된 업체인지 먼저 확인</b><p>공정위 누리집 정보공개(다단계판매사업자)나 직접판매공제조합·한국특수판매공제조합에서 등록 여부를 확인할 수 있어요.</p></div><div class="must"><b>가입하려고 큰돈을 내라면 불법</b><p>판매원이 되는 조건으로 연 1만 원을 넘는 가입비·교육비·물건 구매 등을 요구하면 안 돼요.</p></div><div class="must"><b>산 물건은 되돌릴 수 있어요</b><p>소비자는 계약서를 받은 날부터 14일 이내 청약철회할 수 있고, 판매원도 재고를 산 날부터 3개월 이내라면 철회할 수 있어요.</p></div></div>
+    <div class="musts"><div class="must"><b>등록된 업체인지 먼저 확인</b><p>공정위 누리집 정보공개(다단계판매사업자)나 직접판매공제조합·한국특수판매공제조합에서 등록 여부를 확인할 수 있어요.</p></div><div class="must"><b>가입하려고 큰돈을 내라면 불법</b><p>가입비·교육비·판매 보조 물품 등 판매원이 지는 부담은 모두 합쳐 연 5만 원을 넘을 수 없어요. 등록을 조건으로 비싼 물건을 사게 하면 위반이에요.</p></div><div class="must"><b>산 물건은 되돌릴 수 있어요</b><p>소비자는 계약서를 받은 날부터 14일 이내 청약철회할 수 있고, 판매원도 재고를 산 날부터 3개월 이내라면 철회할 수 있어요.</p></div></div>
     <div class="side">
       <div class="flags"><h3>이런 말을 들으면 멈추세요</h3><ul><li>“누구나 월 천만 원 벌 수 있어”</li><li>“합숙 교육부터 받고 시작하자”</li><li>“일단 물건부터 사 둬야 직급이 올라”</li></ul></div>
       <div class="help"><h3>도움받는 곳</h3><a href="tel:1372"><b>1372 소비자상담센터</b><span>전국 어디서나 상담</span></a><a href="https://www.macco.or.kr" target="_blank" rel="noopener"><b>직접판매공제조합</b><span>등록·보상 확인 ↗</span></a><a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정거래위원회</b><span>신고·정보공개 ↗</span></a></div>
@@ -184,50 +189,81 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">학습 여정</span><h2>다섯 걸음이면 충분해요</h2><p>이야기로 공감하고 → 짧게 기억하고 → 정리하고 → 직접 판단해 봐요. 순서대로 하면 가장 오래 기억에 남아요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>다단계 판매 교육과정 · 7과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="goal"><div><small>교육 대상</small><p>다단계·방문판매 권유를 받은 사람 · 판매원 · 지자체 담당자</p></div><div><small>교육 목표</small><p>합법 다단계와 불법 피라미드를 구별하고, 산 물건을 되돌리고 피해를 보상받는 절차를 익혀요.</p></div></div>
   <ol class="journey">
-      <li class="step k-toon" data-n="1">
-        <div class="pic"><span class="stage">STEP 1 · 몰입</span><span class="min">⏱ 5분</span></div>
+      <li class="step" data-n="1">
+        <div class="no"><b>01</b><span>강의</span></div>
         <div class="txt">
-          <h3>웹툰 · 부자 되는 지름길?</h3>
-          <p>도윤의 이야기를 따라가며 ‘나라면?’ 하고 상황 속으로 들어가요.</p>
-          <div class="acts"><a class="go" href="../webtoon-multilevel/" data-step="1">웹툰 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 1</span><span class="min">⏱ 5분</span></div>
+          <h3>방문판매법 개론</h3>
+          <p>방문판매·다단계·후원방문판매가 어떻게 다른지 큰 틀을 잡아요.</p>
+          <ul class="pts"><li>방문판매법은 방문판매, 전화권유판매, 다단계판매, 후원방문판매, 계속거래, 사업권유거래를 다뤄요.</li><li>다단계판매업자는 시·도에 등록하고 공제조합 가입 등 소비자피해보상보험계약을 맺어야 해요.</li><li>후원수당 총액은 판매원에게 공급한 물건 가격 합계의 35%를 넘을 수 없어요.</li><li>소비자는 계약서를 받은 날부터 14일, 판매원은 재고를 계약한 날부터 3개월 안에 철회할 수 있어요.</li></ul>
+          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/multilevel.mp4" data-step="1" data-video="../shorts/multilevel.mp4" data-poster="../shorts/multilevel.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-short" data-n="2">
-        <div class="pic"><span class="stage">STEP 2 · 핵심</span><span class="min">⏱ 30초</span></div>
+      <li class="step case" data-n="2">
+        <div class="no"><b>02</b><span>사례</span></div>
         <div class="txt">
-          <h3>쇼츠 · 30초 핵심</h3>
-          <p>가장 중요한 한 가지를 짧은 영상으로 귀에 새겨요.</p>
-          <div class="acts"><a class="go" href="../shorts/multilevel.mp4" data-step="2" data-video="../shorts/multilevel.mp4" data-poster="../shorts/multilevel.jpg">쇼츠 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 2</span><span class="min">⏱ 10분</span></div>
+          <h3>주요 분쟁·심결 사례</h3>
+          <p>실제로 적발된 불법 다단계 수법을 사례로 봐요.</p>
+          <ul class="pts"><li>등록 없이 “부업·재테크”라며 사람을 모으는 미등록 다단계</li><li>취업·교육을 미끼로 합숙시키며 물건 구입과 대출을 권하는 수법</li><li>코인·투자 상품으로 위장해 투자금만 돌리는 금전 피라미드</li></ul>
+          <div class="acts"><a class="go" href="../webtoon-multilevel/" data-step="2">웹툰</a><a class="go sub" href="news.html" data-step="2">뉴스 사례</a><label class="chk"><input type="checkbox" data-step="2"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-card" data-n="3">
-        <div class="pic"><span class="stage">STEP 3 · 정리</span><span class="min">⏱ 2분</span></div>
+      <li class="step" data-n="3">
+        <div class="no"><b>03</b><span>강의</span></div>
         <div class="txt">
-          <h3>카드뉴스 · 한눈에 정리</h3>
-          <p>꼭 기억할 규칙만 카드 몇 장으로 정리해요.</p>
-          <div class="acts"><a class="go" href="cardnews.html" data-step="3">카드뉴스 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 3</span><span class="min">⏱ 5분</span></div>
+          <h3>주요 법위반 유형</h3>
+          <p>방문판매법이 금지하는 행위를 구별해요.</p>
+          <ul class="pts"><li>판매원에게 등록·자격 유지 조건으로 연 5만 원을 넘는 부담을 지우는 행위</li><li>개별 재화 가격이 160만 원을 넘는 물건을 다단계로 파는 행위</li><li>하위판매원 모집 의무를 지우거나 금전 거래만 하는 사행적 판매원 확장행위</li><li>청약철회를 방해하거나 거짓으로 후원수당을 부풀려 알리는 행위</li></ul>
+          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 체험하기</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-game" data-n="4">
-        <div class="pic"><span class="stage">STEP 4 · 실전</span><span class="min">⏱ 5분</span></div>
+      <li class="step" data-n="4">
+        <div class="no"><b>04</b><span>강의</span></div>
         <div class="txt">
-          <h3>게임 · 직접 판단하기</h3>
-          <p>실제 같은 상황에서 직접 고르고 판단하며 확인해요.</p>
-          <div class="acts"><a class="go" href="games.html" data-step="4">게임 하기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 4</span><span class="min">⏱ 5분</span></div>
+          <h3>대응 프로토콜</h3>
+          <p>권유받은 순간부터 탈퇴·철회까지 남길 기록을 정리해요.</p>
+          <ul class="pts"><li>말보다 기록: 요청·약속·거절은 문자·이메일처럼 날짜가 남는 방법으로 주고받아요.</li><li>모아 둘 증거: 계약서, 구매 영수증과 공제번호 문자, 후원수당 지급 내역, 상위판매원과 주고받은 메시지·녹음</li><li>서면 이의제기: 무엇이 문제인지, 무엇을 언제까지 해 달라는지 적어 보내고, 중요한 건 내용증명 우편으로 보내요.</li><li>원본은 바꾸지 말고 보관하고, 화면은 날짜·주소가 보이게 캡처해요. 통화는 대화 당사자라면 녹음해 둘 수 있어요.</li></ul>
+          <div class="acts"><a class="go" href="faq.html" data-step="4">FAQ</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-ref" data-n="5">
-        <div class="pic"><span class="stage">STEP 5 · 심화</span><span class="min">⏱ 필요할 때</span></div>
+      <li class="step lab" data-n="5">
+        <div class="no"><b>05</b><span>실습</span></div>
         <div class="txt">
-          <h3>용어사전 · 자주 묻는 질문</h3>
-          <p>어려운 말과 궁금한 점은 공식 자료로 바로 찾아봐요.</p>
-          <div class="acts"><a class="go" href="terms.html" data-step="5">용어사전 ▶</a><a class="go sub" href="faq.html" data-step="5">FAQ</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 5</span><span class="min">⏱ 15분</span></div>
+          <h3>신고서·보상 신청서 작성</h3>
+          <p>청약철회서와 피해 신고서를 직접 써 봐요.</p>
+          <ul class="pts"><li>회사가 환불을 안 해 주면 직접판매공제조합·한국특수판매공제조합에 소비자피해보상을 신청해요.</li><li>미등록·불법 영업은 시·도와 공정위에 신고하고, 1372에서 상담받을 수 있어요.</li><li>투자금을 돌려막는 금전 피라미드는 경찰에 고소할 수 있어요.</li></ul>
+          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="6">
+        <div class="no"><b>06</b><span>강의</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 6</span><span class="min">⏱ 5분</span></div>
+          <h3>법적 대응 절차</h3>
+          <p>보상이 안 될 때의 민사·형사 절차를 알아 둬요.</p>
+          <ul class="pts"><li>낸 돈을 돌려받으려면 반환청구 소송(3,000만 원 이하는 소액사건심판)을 할 수 있어요.</li><li>불법 피라미드는 방문판매법 위반과 사기로 형사 고소할 수 있어요.</li><li>피해자가 많으면 함께 대응하고, 공제조합 보상 기한을 놓치지 않게 해요.</li></ul>
+          <div class="acts"><a class="go" href="terms.html" data-step="6">용어사전</a><label class="chk"><input type="checkbox" data-step="6"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step lab" data-n="7">
+        <div class="no"><b>07</b><span>실습·현장</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 7</span><span class="min">⏱ 참고</span></div>
+          <h3>지자체 담당자 심화 과정</h3>
+          <p>위임사무를 맡은 지방자치단체 담당자를 위한 실무 과정이에요.</p>
+          <ul class="pts"><li>위임사무 이해: 신고·등록 수리, 시정권고, 과태료 부과처럼 공정위에서 맡긴 업무의 범위와 근거를 확인해요.</li><li>서면자료요구 실습: 위반 혐의, 대상 기간, 제출할 자료 목록, 제출 기한을 분명히 적은 요구서를 써 봐요.</li><li>주요 유권해석·심결례: 같은 사안에 같은 결론이 나오도록 공정위 해석과 심결례를 함께 봐요.</li><li>소회의 참관: 공정위 소회의 심의를 직접 보며 사건이 어떻게 판단되는지 익혀요.</li></ul>
+          <div class="acts"><a class="go" href="../ftc/" data-step="7">공정위 기본 과정</a><a class="go sub" href="practice.html#req" data-step="7">서면자료요구 연습</a><label class="chk"><input type="checkbox" data-step="7"> 학습 완료</label></div>
         </div>
       </li>
   </ol>
-  <div class="finish" id="finish">🎉 다단계 판매 학습 여정을 모두 마쳤어요! 이제 속지 않는 사람입니다.</div>
+  <div class="finish" id="finish">🎉 다단계 판매 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
 <section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores"><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>4</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>5</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
@@ -244,18 +280,18 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <div class="vbox" id="vbox"><button aria-label="닫기">✕</button><video controls playsinline></video></div>
 <script>
 (function(){
-  var KEY='jeoul-multilevel', steps=[].slice.call(document.querySelectorAll('.step')), got={};
+  var KEY='jeoul-cu-multilevel', steps=[].slice.call(document.querySelectorAll('.step')), got={};
   try{got=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);if(ok)n++});
+  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);var c=s.querySelector('.chk input');if(c)c.checked=ok;if(ok)n++});
     document.getElementById('pbar').style.width=(n/steps.length*100)+'%';document.getElementById('ptxt').textContent=n+'/'+steps.length;
     document.getElementById('finish').classList.toggle('on',n===steps.length)}
-  function mark(n){got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
+  function mark(n,v){if(v===false)delete got[n];else got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
   var vb=document.getElementById('vbox'),vv=vb.querySelector('video');
   function closeV(){vv.pause();vb.classList.remove('on')}
   vb.querySelector('button').onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
+  [].forEach.call(document.querySelectorAll('.chk input'),function(c){c.addEventListener('change',function(){mark(c.dataset.step,c.checked)})});
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
-    mark(a.dataset.step);
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
   paint();

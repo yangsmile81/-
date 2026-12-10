@@ -76,33 +76,37 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .help a b{font-size:14.5px;color:#fff}
 .help a span{font-size:13px;color:var(--gold);white-space:nowrap}
 
-/* 3. 학습 여정 */
-.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
-.journey::before{content:"";position:absolute;left:34px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
-.step{position:relative;display:grid;grid-template-columns:240px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,transform .2s}
-.step:hover{border-color:rgba(233,196,124,.45);transform:translateX(4px)}
-.step .pic{position:relative;min-height:150px;background:#221c2e url(../world/art/poster_installment.jpg) center 30%/cover}
-.step.k-short .pic{background-image:url(../shorts/installment.jpg)}
-.step.k-toon .pic{background-image:url(../webtoon-installment/panels/cover.jpg),url(../world/art/poster_installment.jpg)}
-.step.k-card .pic{background-position:center 60%;filter:saturate(.9)}
-.step.k-game .pic{background-position:center 80%}
-.step.k-ref .pic{background-position:center 10%;filter:grayscale(.3)}
-.step .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,31,0) 40%,var(--card))}
-.stage{position:absolute;left:12px;top:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:4px 10px}
-.min{position:absolute;left:12px;bottom:12px;z-index:2;font-size:12.5px;color:#fff;background:rgba(0,0,0,.55);border-radius:99px;padding:3px 9px}
-.step .txt{padding:18px 22px}
+/* 3. 교육과정 */
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.goal div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.goal small{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:4px}
+.goal p{margin:0;font-size:15px;color:#e4def0}
+.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative;counter-reset:m}
+.journey::before{content:"";position:absolute;left:46px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
+.step{position:relative;display:grid;grid-template-columns:92px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s}
+.step:hover{border-color:rgba(233,196,124,.45)}
+.step .no{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:6px}
+.step .no b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff;box-shadow:0 0 0 5px var(--card)}
+.step .no span{font-size:12px;color:var(--sub);background:var(--card);padding:0 4px}
+.step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
+.step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
+.meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
+.min{font-size:12.5px;color:var(--sub)}
+.step .txt{padding:18px 22px 18px 4px}
 .step h3{margin:0 0 4px;font-size:20px;color:#fff;font-family:'GmarketSans',sans-serif}
-.step p{margin:0 0 14px;color:#d3cbe2;font-size:15px}
+.step p{margin:0 0 10px;color:#d3cbe2;font-size:15px}
+.pts{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
+.pts li{position:relative;padding-left:18px;font-size:14.5px;color:#e4def0;line-height:1.65}
+.pts li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c2)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .go{font-family:'GmarketSans',sans-serif;font-size:15px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px;padding:10px 18px;cursor:pointer}
 .go.sub{background:transparent;border:1px solid rgba(255,255,255,.3)}
-.done{display:none;font-size:13.5px;color:#7ee2a8;font-weight:700}
+.chk{margin-left:auto;font-size:13.5px;color:var(--sub);display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#7ee2a8}
 .step.ok{border-color:rgba(126,226,168,.45)}
-.step.ok .done{display:inline}
+.step.ok .chk{color:#7ee2a8;font-weight:700}
 .step.ok .stage{background:#7ee2a8}
-.step.soon{opacity:.55}
-.step.soon .go{pointer-events:none;background:#3a3350}
-.step.soon .go::after{content:" (준비 중)"}
 .finish{display:none;margin-top:16px;text-align:center;padding:22px;border-radius:18px;background:linear-gradient(120deg,var(--c1),var(--c2));font-family:'MaruBuri',serif;font-size:20px;color:#fff}
 .finish.on{display:block}
 
@@ -146,7 +150,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   .bar .here{display:none}.prog .track{width:60px}
   .musts{grid-template-columns:1fr}.mores{grid-template-columns:1fr}
   .journey::before{display:none}
-  .step{grid-template-columns:1fr}.step .pic{min-height:120px}.step .pic::after{background:linear-gradient(0deg,var(--card),rgba(23,19,31,0) 60%)}
+  .step{grid-template-columns:1fr}.step .no{flex-direction:row;padding:16px 18px 0;justify-content:flex-start}.step .no b{width:42px;height:42px;font-size:16px}.step .txt{padding:10px 18px 18px}
+  .goal{grid-template-columns:1fr}.chk{margin-left:0;flex-basis:100%}
   .step:hover{transform:none}
   .eps{grid-template-columns:repeat(3,1fr)}
 }
@@ -156,7 +161,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
   <span class="here">EP.07 · 💳 할부거래</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/5</b></span>
+  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/7</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -166,7 +171,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
     <h1><em>할부거래</em>,<br>처음이세요?</h1>
     <p class="def">물건값을 2개월 이상에 걸쳐 3번 이상 나눠 내는 ‘할부거래’와, 상조처럼 돈을 먼저 나눠 내고 나중에 서비스를 받는 ‘선불식 할부거래’를 말해요. 「할부거래법」이 소비자를 지켜 줘요.</p>
     <span class="law">📘 관련 법 · 할부거래법</span>
-    <div class="cta"><a class="btn gold" href="#journey">▶ 학습 시작하기</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
+    <div class="cta"><a class="btn gold" href="#journey">▶ 교육과정 시작</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
   </div>
   <figure class="art"><img src="../world/art/poster_installment.jpg" alt="복순 할매와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · 복순 할매</b>복순 할매 68세 · 떡집 할머니 — “자식들한테 짐이 되긴 싫어서…”</figcaption></figure>
 </header>
@@ -184,50 +189,81 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">학습 여정</span><h2>다섯 걸음이면 충분해요</h2><p>이야기로 공감하고 → 짧게 기억하고 → 정리하고 → 직접 판단해 봐요. 순서대로 하면 가장 오래 기억에 남아요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>할부거래 교육과정 · 7과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="goal"><div><small>교육 대상</small><p>할부로 물건을 사거나 상조에 가입한 소비자 · 지자체 담당자</p></div><div><small>교육 목표</small><p>할부·상조 계약을 되돌리는 방법과 업체가 문을 닫았을 때 보상받는 길을 익혀요.</p></div></div>
   <ol class="journey">
-      <li class="step k-toon" data-n="1">
-        <div class="pic"><span class="stage">STEP 1 · 몰입</span><span class="min">⏱ 5분</span></div>
+      <li class="step" data-n="1">
+        <div class="no"><b>01</b><span>강의</span></div>
         <div class="txt">
-          <h3>웹툰 · 할부의 유혹</h3>
-          <p>복순 할매의 이야기를 따라가며 ‘나라면?’ 하고 상황 속으로 들어가요.</p>
-          <div class="acts"><a class="go" href="../webtoon-installment/" data-step="1">웹툰 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 1</span><span class="min">⏱ 5분</span></div>
+          <h3>할부거래법 개론</h3>
+          <p>할부와 선불식 할부(상조)의 기본 규칙이에요.</p>
+          <ul class="pts"><li>할부계약은 서면으로 해야 하고, 계약서를 받은 날부터 7일 안에 청약철회할 수 있어요.</li><li>할부가격 10만 원 이상(신용카드는 20만 원 이상)이면 문제가 있을 때 남은 할부금 지급을 거절할 수 있어요(항변권).</li><li>상조회사는 등록해야 하고, 받은 선수금의 50%를 은행 예치나 공제조합 등으로 보전해야 해요.</li></ul>
+          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/installment.mp4" data-step="1" data-video="../shorts/installment.mp4" data-poster="../shorts/installment.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-short" data-n="2">
-        <div class="pic"><span class="stage">STEP 2 · 핵심</span><span class="min">⏱ 30초</span></div>
+      <li class="step case" data-n="2">
+        <div class="no"><b>02</b><span>사례</span></div>
         <div class="txt">
-          <h3>쇼츠 · 30초 핵심</h3>
-          <p>가장 중요한 한 가지를 짧은 영상으로 귀에 새겨요.</p>
-          <div class="acts"><a class="go" href="../shorts/installment.mp4" data-step="2" data-video="../shorts/installment.mp4" data-poster="../shorts/installment.jpg">쇼츠 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 2</span><span class="min">⏱ 10분</span></div>
+          <h3>주요 분쟁·유권해석 사례</h3>
+          <p>할부·상조에서 자주 생기는 분쟁을 봐요.</p>
+          <ul class="pts"><li>체험 행사에서 산 고가 안마의자·건강기기의 할부 철회</li><li>상조회사가 폐업했는데 보상 절차를 몰라 기한을 놓친 경우</li><li>상조 해약환급금을 늦게 주거나 적게 주는 경우</li></ul>
+          <div class="acts"><a class="go" href="../webtoon-installment/" data-step="2">웹툰</a><a class="go sub" href="news.html" data-step="2">뉴스 사례</a><label class="chk"><input type="checkbox" data-step="2"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-card" data-n="3">
-        <div class="pic"><span class="stage">STEP 3 · 정리</span><span class="min">⏱ 2분</span></div>
+      <li class="step" data-n="3">
+        <div class="no"><b>03</b><span>강의</span></div>
         <div class="txt">
-          <h3>카드뉴스 · 한눈에 정리</h3>
-          <p>꼭 기억할 규칙만 카드 몇 장으로 정리해요.</p>
-          <div class="acts"><a class="go" href="cardnews.html" data-step="3">카드뉴스 보기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 3</span><span class="min">⏱ 5분</span></div>
+          <h3>주요 법위반 유형</h3>
+          <p>할부거래법이 금지하는 행위를 구별해요.</p>
+          <ul class="pts"><li>계약서를 주지 않거나 중요한 사항을 빠뜨리는 행위</li><li>청약철회·항변권 행사를 방해하는 행위</li><li>상조 선수금을 보전하지 않거나 해약환급금을 늦게 주는 행위</li><li>등록하지 않고 상조 영업을 하는 행위</li></ul>
+          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 판별하기</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-game" data-n="4">
-        <div class="pic"><span class="stage">STEP 4 · 실전</span><span class="min">⏱ 5분</span></div>
+      <li class="step" data-n="4">
+        <div class="no"><b>04</b><span>강의</span></div>
         <div class="txt">
-          <h3>게임 · 직접 판단하기</h3>
-          <p>실제 같은 상황에서 직접 고르고 판단하며 확인해요.</p>
-          <div class="acts"><a class="go" href="games.html" data-step="4">게임 하기 ▶</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 4</span><span class="min">⏱ 5분</span></div>
+          <h3>대응 프로토콜</h3>
+          <p>철회·항변권을 행사할 때 남길 기록이에요.</p>
+          <ul class="pts"><li>말보다 기록: 요청·약속·거절은 문자·이메일처럼 날짜가 남는 방법으로 주고받아요.</li><li>모아 둘 증거: 할부계약서, 카드 매출 전표, 상조 가입증서와 납입 내역, 판매 당시 설명을 담은 전단·녹음</li><li>서면 이의제기: 무엇이 문제인지, 무엇을 언제까지 해 달라는지 적어 보내고, 중요한 건 내용증명 우편으로 보내요.</li><li>철회는 판매업자와 카드사 양쪽에 내용증명으로 보내고, 항변권은 카드사에 서면으로 알려요.</li></ul>
+          <div class="acts"><a class="go" href="faq.html" data-step="4">FAQ</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step k-ref" data-n="5">
-        <div class="pic"><span class="stage">STEP 5 · 심화</span><span class="min">⏱ 필요할 때</span></div>
+      <li class="step lab" data-n="5">
+        <div class="no"><b>05</b><span>실습</span></div>
         <div class="txt">
-          <h3>용어사전 · 자주 묻는 질문</h3>
-          <p>어려운 말과 궁금한 점은 공식 자료로 바로 찾아봐요.</p>
-          <div class="acts"><a class="go" href="terms.html" data-step="5">용어사전 ▶</a><a class="go sub" href="faq.html" data-step="5">FAQ</a><span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 5</span><span class="min">⏱ 15분</span></div>
+          <h3>신고서·보상 신청서 작성</h3>
+          <p>철회서·항변권 통지서·피해 신고서를 직접 써 봐요.</p>
+          <ul class="pts"><li>상조회사가 폐업하면 공제조합이나 예치 은행에 보상금을 신청해요. ‘내상조 찾아줘’에서 가입 내역을 확인해요.</li><li>피해 상담은 1372, 피해구제는 한국소비자원으로 이어져요.</li><li>위반 행위는 공정위나 시·도에 신고할 수 있어요.</li></ul>
+          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="6">
+        <div class="no"><b>06</b><span>강의</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 6</span><span class="min">⏱ 5분</span></div>
+          <h3>법적 대응 절차</h3>
+          <p>보상이 부족할 때의 법원 절차예요.</p>
+          <ul class="pts"><li>돌려받지 못한 돈은 소액사건심판이나 지급명령으로 청구할 수 있어요.</li><li>상조 보상금은 신청 기한이 있으니 폐업 소식을 들으면 바로 확인해요.</li><li>피해자가 많으면 집단분쟁조정을 이용해요.</li></ul>
+          <div class="acts"><a class="go" href="terms.html" data-step="6">용어사전</a><label class="chk"><input type="checkbox" data-step="6"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step lab" data-n="7">
+        <div class="no"><b>07</b><span>실습·현장</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 7</span><span class="min">⏱ 참고</span></div>
+          <h3>지자체 담당자 심화 과정</h3>
+          <p>위임사무를 맡은 지방자치단체 담당자를 위한 실무 과정이에요.</p>
+          <ul class="pts"><li>위임사무 이해: 신고·등록 수리, 시정권고, 과태료 부과처럼 공정위에서 맡긴 업무의 범위와 근거를 확인해요.</li><li>서면자료요구 실습: 위반 혐의, 대상 기간, 제출할 자료 목록, 제출 기한을 분명히 적은 요구서를 써 봐요.</li><li>주요 유권해석·심결례: 같은 사안에 같은 결론이 나오도록 공정위 해석과 심결례를 함께 봐요.</li><li>소회의 참관: 공정위 소회의 심의를 직접 보며 사건이 어떻게 판단되는지 익혀요.</li></ul>
+          <div class="acts"><a class="go" href="../ftc/" data-step="7">공정위 기본 과정</a><a class="go sub" href="practice.html#req" data-step="7">서면자료요구 연습</a><label class="chk"><input type="checkbox" data-step="7"> 학습 완료</label></div>
         </div>
       </li>
   </ol>
-  <div class="finish" id="finish">🎉 할부거래 학습 여정을 모두 마쳤어요! 이제 속지 않는 사람입니다.</div>
+  <div class="finish" id="finish">🎉 할부거래 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
 <section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores"><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>1</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>4</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
@@ -244,18 +280,18 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <div class="vbox" id="vbox"><button aria-label="닫기">✕</button><video controls playsinline></video></div>
 <script>
 (function(){
-  var KEY='jeoul-installment', steps=[].slice.call(document.querySelectorAll('.step')), got={};
+  var KEY='jeoul-cu-installment', steps=[].slice.call(document.querySelectorAll('.step')), got={};
   try{got=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);if(ok)n++});
+  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);var c=s.querySelector('.chk input');if(c)c.checked=ok;if(ok)n++});
     document.getElementById('pbar').style.width=(n/steps.length*100)+'%';document.getElementById('ptxt').textContent=n+'/'+steps.length;
     document.getElementById('finish').classList.toggle('on',n===steps.length)}
-  function mark(n){got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
+  function mark(n,v){if(v===false)delete got[n];else got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
   var vb=document.getElementById('vbox'),vv=vb.querySelector('video');
   function closeV(){vv.pause();vb.classList.remove('on')}
   vb.querySelector('button').onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
+  [].forEach.call(document.querySelectorAll('.chk input'),function(c){c.addEventListener('change',function(){mark(c.dataset.step,c.checked)})});
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
-    mark(a.dataset.step);
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
   paint();

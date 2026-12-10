@@ -224,13 +224,22 @@ main{position:relative}
 .hero-card .role b{color:#fff}
 .hero-card .go{margin-top:auto;text-align:center;font-family:'GmarketSans',sans-serif;font-size:14.5px;color:#1a1206;background:var(--gold);border-radius:8px;padding:10px}
 /* 배우는 방법 */
-.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:h}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:h}
+.ftc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ftc3 a{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:24px 22px;background:linear-gradient(160deg,rgba(79,123,217,.16),rgba(255,255,255,.02));border:1px solid rgba(120,160,255,.28);transition:transform .2s,border-color .2s}
+.ftc3 a:hover{transform:translateY(-4px);border-color:var(--gold)}
+.ftc3 .no{font-size:12px;letter-spacing:.15em;color:var(--gold)}
+.ftc3 h3{font-family:'GmarketSans',sans-serif;font-size:21px;color:#fff;margin:6px 0 8px}
+.ftc3 p{margin:0 0 10px;color:#c9c0dc;font-size:15px;line-height:1.7}
+.ftc3 ul{margin:0 0 12px;padding-left:18px;color:#e4def0;font-size:14px;line-height:1.8}
+.ftc3 em{font-style:normal;color:var(--gold);font-size:14px}
 .how li{position:relative;counter-increment:h;border-radius:16px;padding:22px 18px 18px;background:#14101f;border:1px solid rgba(255,255,255,.07)}
 .how li::before{content:counter(h);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1206;font-weight:700;margin-bottom:10px}
 .how b{display:block;font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff}
 .how span{display:block;color:var(--gold);font-size:14px;margin:2px 0 6px}
 .how small{color:#b9b0cc;font-size:13.5px;line-height:1.6}
 \@media(max-width:1100px){.cast-grid{grid-template-columns:1fr 1fr}.how{grid-template-columns:repeat(3,1fr)}}
+\@media(max-width:900px){.ftc3{grid-template-columns:1fr}}
 \@media(max-width:760px){.whys{grid-template-columns:1fr}.cast-grid{grid-template-columns:1fr 1fr;gap:10px}.how{grid-template-columns:1fr 1fr}.hero-card .why{font-size:14.5px}.hero-card .role{display:none}}
 \@media(max-width:420px){.cast-grid{grid-template-columns:1fr}.cast-grid .hero-card:first-child{grid-column:auto}}
 /* 신문고 */
@@ -272,7 +281,7 @@ main{position:relative}
 <body>
 <nav class="nav" id="nav">
   <a class="brand" href="#top">저울<em>의</em> 품격</a>
-  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#cast">일곱 개의 장터</a><a href="#how">배우는 방법</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
+  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#ftc">공정위 기본 과정</a><a href="#cast">일곱 개의 과정</a><a href="#how">교육 흐름</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
   <a class="call" href="tel:1372">📞 1372 신문고</a>
 </nav>
 
@@ -303,20 +312,30 @@ main{position:relative}
     <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
   </section>
 
+  <section class="band-sec" id="ftc" style="padding-top:0">
+    <div class="sec-head rv"><span class="kicker">BASIC COURSE</span><h2>먼저, 공정위는<br>어떻게 일할까요?</h2><p>모든 교육과정의 공통 기본 과목이에요. 누가 조사하고 누가 판단하는지, 신고한 사건이 어떤 길을 거치는지 알면 분야별 내용이 쉽게 들어와요.</p></div>
+    <div class="ftc3 rv">
+      <a href="ftc/#org"><span class="no">과목 1</span><h3>공정위 조직의 이해</h3><p>위원 9명이 함께 판단하는 합의제 준사법기관. 조사는 사무처의 심사관이, 판단은 전원회의·소회의가 해요.</p><ul><li>위원회 9명 · 전원회의 / 소회의</li><li>사무처 · 지방사무소 5곳</li><li>조정원 · 소비자원 · 지자체와 협업</li></ul><em>자세히 →</em></a>
+      <a href="ftc/#proc"><span class="no">과목 2</span><h3>사건처리 절차 이해</h3><p>신고·직권인지 → 사전 검토 → 조사 → 심사보고서 → 심의 → 의결 → 이의신청·행정소송.</p><ul><li>결과: 시정조치·과징금·고발 / 경고 / 무혐의</li><li>불복: 30일 안에 이의신청 또는 서울고법 소송</li><li>피해 회복은 분쟁조정·손해배상으로 따로</li></ul><em>자세히 →</em></a>
+      <a href="ftc/#inv"><span class="no">과목 3</span><h3>조사방법의 이해</h3><p>사업장을 찾아가는 현장조사, 자료를 받는 서면조사, 이야기를 듣는 진술조사.</p><ul><li>현장조사: 조사공문 제시 · 변호인 참여</li><li>서면조사: 자료제출요구 · 거짓 제출 제재</li><li>진술조사: 진술조서 확인 후 서명</li></ul><em>자세히 →</em></a>
+    </div>
+  </section>
+
   <section class="band-sec" id="cast" style="padding-top:0">
-    <div class="sec-head rv"><span class="kicker">7 MARKETS</span><h2>일곱 개의 장터</h2><p>나와 가장 가까운 장터부터 골라 보세요. 장터마다 처음 온 사람을 위한 1분 개요와 다섯 걸음 학습 여정이 준비되어 있어요.</p></div>
+    <div class="sec-head rv"><span class="kicker">7 COURSES</span><h2>일곱 개의 교육과정</h2><p>나와 가장 가까운 분야부터 골라 보세요. 과정마다 1분 개요와 함께 개론부터 신고 실습까지 이어지는 교육과정이 준비되어 있어요.</p></div>
     <div class="cast-grid rv">
 $cast    </div>
   </section>
 
   <section class="band-sec" id="how" style="padding-top:0">
-    <div class="sec-head rv"><span class="kicker">HOW</span><h2>이렇게 배우면 오래 남아요</h2><p>보고, 듣고, 정리하고, 직접 해 보는 순서. 콘텐츠마다 맡은 역할이 달라요.</p></div>
+    <div class="sec-head rv"><span class="kicker">CURRICULUM</span><h2>모든 과정은<br>이 순서로 배워요</h2><p>공정위 교육과정의 흐름 그대로. 과목마다 그 내용을 가장 잘 전하는 콘텐츠가 붙어 있어요.</p></div>
     <ol class="how rv">
-      <li><b>1분 개요</b><span>큰 그림 잡기</span><small>처음 온 사람도 무엇을 조심해야 하는지 한눈에</small></li>
-      <li><b>웹툰</b><span>이야기로 몰입</span><small>주인공과 함께 속을 뻔하며 ‘나라면?’ 생각하기</small></li>
-      <li><b>쇼츠</b><span>30초 핵심</span><small>가장 중요한 한 가지를 실사 영상으로 기억하기</small></li>
-      <li><b>카드뉴스</b><span>한눈에 정리</span><small>꼭 지킬 규칙을 카드 몇 장으로 복습하기</small></li>
-      <li><b>게임</b><span>직접 판단</span><small>실제 같은 상황에서 고르고 확인하기</small></li>
+      <li><b>개론</b><span>1분 개요 · 쇼츠 · 카드뉴스</span><small>법이 지켜 주는 권리와 기본 규칙을 한눈에</small></li>
+      <li><b>분쟁 사례</b><span>웹툰 · 뉴스</span><small>주인공과 함께 속을 뻔하며 실제 사례 따라가기</small></li>
+      <li><b>법위반 유형</b><span>게임</span><small>실제 같은 상황에서 위반인지 직접 판단하기</small></li>
+      <li><b>대응 프로토콜</b><span>체크리스트 · FAQ</span><small>서면 이의제기와 증거 수집·보존 방법</small></li>
+      <li><b>신고·조정 실습</b><span>작성 실습</span><small>내용증명·신고서·분쟁조정 신청서 직접 써 보기</small></li>
+      <li><b>법적 대응</b><span>용어사전</span><small>손해배상·가처분·소액심판 등 마지막 수단</small></li>
     </ol>
   </section>
 

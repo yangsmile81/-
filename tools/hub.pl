@@ -1,10 +1,11 @@
-# 섹션 허브 — 「저울의 품격」 학습 여정형 페이지
-#   맨 위: 처음 온 사람을 위한 1분 개요(overview.pl) → 학습 여정 5단계(웹툰→쇼츠→카드뉴스→게임→용어·FAQ) → 더 알아보기(영상·뉴스)
+# 섹션 허브 — 「저울의 품격」 교육과정형 페이지
+#   맨 위: 처음 온 사람을 위한 1분 개요(overview.pl) → 교육과정(curriculum.pl: 개론→사례→위반유형→대응→신고 실습→법적 대응) → 더 알아보기
 #   gen-site.pl 이 require 해서 hub_html(...) 을 부름
 use strict; use warnings;
 our $BRAND  = '저울의 품격';
 our $BRANDH = '저울<em>의</em> 품격';
 my %OV = %{ do './tools/overview.pl' or die "overview.pl: $@ $!" };
+my %CU = %{ do "./tools/curriculum.pl" or die "curriculum.pl: $@ $!" };
 
 sub hub_html {
   my %a = @_; my $s = $a{s}; my @S = @{ $a{S} }; my $id = $s->{id};
@@ -21,33 +22,38 @@ sub hub_html {
   my $help = join '', map { my ($n, $u, $d) = @$_; my $ext = $u =~ /^http/ ? ' target="_blank" rel="noopener"' : '';
     qq{<a href="$u"$ext><b>$n</b><span>$d</span></a>} } @{ $o->{help} };
 
-  # 학습 여정: [키, 단계 이름, 걸리는 시간, 제목, 왜 이 단계?, 링크, 버튼, 그림 클래스]
-  my @J = (
-    ['toon',  '몰입',  '5분',  "웹툰 · $h->[5]", "$h->[0]의 이야기를 따라가며 ‘나라면?’ 하고 상황 속으로 들어가요.", $toon, '웹툰 보기'],
-    ['short', '핵심',  '30초', '쇼츠 · 30초 핵심', '가장 중요한 한 가지를 짧은 영상으로 귀에 새겨요.', $hasShort ? "../shorts/$id.mp4" : 'videos.html', '쇼츠 보기'],
-    ['card',  '정리',  '2분',  '카드뉴스 · 한눈에 정리', '꼭 기억할 규칙만 카드 몇 장으로 정리해요.', 'cardnews.html', '카드뉴스 보기'],
-    ['game',  '실전',  '5분',  '게임 · 직접 판단하기', '실제 같은 상황에서 직접 고르고 판단하며 확인해요.', 'games.html', '게임 하기'],
-    ['ref',   '심화',  '필요할 때', '용어사전 · 자주 묻는 질문', '어려운 말과 궁금한 점은 공식 자료로 바로 찾아봐요.', 'terms.html', '용어사전', 'faq.html', 'FAQ'],
-  );
+  # 교육과정: curriculum.pl 의 모듈을 순서대로 (공정위 대외교육 커리큘럼 흐름)
+  my $cu = $CU{$id} or die "curriculum $id";
+  my %LK = (toon => $toon, card => 'cardnews.html', game => 'games.html', terms => 'terms.html', faq => 'faq.html',
+            news => 'news.html', video => 'videos.html', practice => 'practice.html', overview => '#overview', ftc => '../ftc/',
+            short => $hasShort ? "../shorts/$id.mp4" : 'videos.html');
   my $journey = '';
-  for my $i (0 .. $#J) {
-    my ($k, $stage, $min, $title, $why, $href, $btn, $href2, $btn2) = @{ $J[$i] };
-    my $n = $i + 1;
-    my $cnt = $k eq 'ref' ? ($c->{dict} // 0) + ($c->{faq} // 0) : $k eq 'short' ? ($hasShort ? 1 : 0) : ($c->{$k} // 0);
-    my $soon = $cnt ? '' : ' soon';
-    my $vattr = $k eq 'short' && $hasShort ? qq{ data-video="../shorts/$id.mp4" data-poster="../shorts/$id.jpg"} : '';
-    my $b2 = $href2 ? qq{<a class="go sub" href="$href2" data-step="$n">$btn2</a>} : '';
+  my @mods = @{ $cu->{mods} };
+  for my $i (0 .. $#mods) {
+    my $m = $mods[$i]; my $n = $i + 1;
+    my $pts = join '', map { qq{<li>$_</li>} } @{ $m->{p} };
+    my $acts = '';
+    for my $x (@{ $m->{a} }) {
+      my ($lab, $k) = @$x; my ($kk, $hash) = split /#/, $k, 2; my $href = $LK{$kk} // $k; $href .= "#$hash" if $hash;
+      my $vattr = $kk eq 'short' && $hasShort ? qq{ data-video="../shorts/$id.mp4" data-poster="../shorts/$id.jpg"} : '';
+      my $cls = $acts ? 'go sub' : 'go';
+      $acts .= qq{<a class="$cls" href="$href" data-step="$n"$vattr>$lab</a>};
+    }
+    my $mk = $m->{m} =~ /실습/ ? ' lab' : $m->{m} =~ /사례/ ? ' case' : '';
     $journey .= <<"J";
-      <li class="step k-$k$soon" data-n="$n">
-        <div class="pic"><span class="stage">STEP $n · $stage</span><span class="min">⏱ $min</span></div>
+      <li class="step$mk" data-n="$n">
+        <div class="no"><b>@{[ sprintf '%02d', $n ]}</b><span>$m->{m}</span></div>
         <div class="txt">
-          <h3>$title</h3>
-          <p>$why</p>
-          <div class="acts"><a class="go" href="$href" data-step="$n"$vattr>$btn ▶</a>$b2<span class="done">✓ 완료</span></div>
+          <div class="meta"><span class="stage">과목 $n</span><span class="min">⏱ $m->{min}</span></div>
+          <h3>$m->{t}</h3>
+          <p>$m->{d}</p>
+          <ul class="pts">$pts</ul>
+          <div class="acts">$acts<label class="chk"><input type="checkbox" data-step="$n"> 학습 완료</label></div>
         </div>
       </li>
 J
   }
+  my $nmods = scalar @mods;
   my $more = '';
   for (['video', '🎬', '공정위 영상', 'videos.html', '공정거래위원회 TV의 교육·홍보 영상'], ['news', '📰', '뉴스로 보는 실제 사례', 'news.html', '방송 뉴스로 보도된 제재 사례와 피해 주의보']) {
     my ($k, $ic, $t, $u, $d) = @$_; my $n = $c->{$k} // 0; next unless $n;
@@ -133,33 +139,37 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .help a b{font-size:14.5px;color:#fff}
 .help a span{font-size:13px;color:var(--gold);white-space:nowrap}
 
-/* 3. 학습 여정 */
-.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
-.journey::before{content:"";position:absolute;left:34px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
-.step{position:relative;display:grid;grid-template-columns:240px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,transform .2s}
-.step:hover{border-color:rgba(233,196,124,.45);transform:translateX(4px)}
-.step .pic{position:relative;min-height:150px;background:#221c2e url(../world/art/poster_$id.jpg) center 30%/cover}
-.step.k-short .pic{background-image:url(../shorts/$id.jpg)}
-.step.k-toon .pic{background-image:url(${toon}panels/cover.jpg),url(../world/art/poster_$id.jpg)}
-.step.k-card .pic{background-position:center 60%;filter:saturate(.9)}
-.step.k-game .pic{background-position:center 80%}
-.step.k-ref .pic{background-position:center 10%;filter:grayscale(.3)}
-.step .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,31,0) 40%,var(--card))}
-.stage{position:absolute;left:12px;top:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:4px 10px}
-.min{position:absolute;left:12px;bottom:12px;z-index:2;font-size:12.5px;color:#fff;background:rgba(0,0,0,.55);border-radius:99px;padding:3px 9px}
-.step .txt{padding:18px 22px}
+/* 3. 교육과정 */
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.goal div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.goal small{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:4px}
+.goal p{margin:0;font-size:15px;color:#e4def0}
+.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative;counter-reset:m}
+.journey::before{content:"";position:absolute;left:46px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
+.step{position:relative;display:grid;grid-template-columns:92px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s}
+.step:hover{border-color:rgba(233,196,124,.45)}
+.step .no{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:6px}
+.step .no b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff;box-shadow:0 0 0 5px var(--card)}
+.step .no span{font-size:12px;color:var(--sub);background:var(--card);padding:0 4px}
+.step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
+.step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
+.meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
+.min{font-size:12.5px;color:var(--sub)}
+.step .txt{padding:18px 22px 18px 4px}
 .step h3{margin:0 0 4px;font-size:20px;color:#fff;font-family:'GmarketSans',sans-serif}
-.step p{margin:0 0 14px;color:#d3cbe2;font-size:15px}
+.step p{margin:0 0 10px;color:#d3cbe2;font-size:15px}
+.pts{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
+.pts li{position:relative;padding-left:18px;font-size:14.5px;color:#e4def0;line-height:1.65}
+.pts li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c2)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .go{font-family:'GmarketSans',sans-serif;font-size:15px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px;padding:10px 18px;cursor:pointer}
 .go.sub{background:transparent;border:1px solid rgba(255,255,255,.3)}
-.done{display:none;font-size:13.5px;color:#7ee2a8;font-weight:700}
+.chk{margin-left:auto;font-size:13.5px;color:var(--sub);display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#7ee2a8}
 .step.ok{border-color:rgba(126,226,168,.45)}
-.step.ok .done{display:inline}
+.step.ok .chk{color:#7ee2a8;font-weight:700}
 .step.ok .stage{background:#7ee2a8}
-.step.soon{opacity:.55}
-.step.soon .go{pointer-events:none;background:#3a3350}
-.step.soon .go::after{content:" (준비 중)"}
 .finish{display:none;margin-top:16px;text-align:center;padding:22px;border-radius:18px;background:linear-gradient(120deg,var(--c1),var(--c2));font-family:'MaruBuri',serif;font-size:20px;color:#fff}
 .finish.on{display:block}
 
@@ -203,7 +213,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   .bar .here{display:none}.prog .track{width:60px}
   .musts{grid-template-columns:1fr}.mores{grid-template-columns:1fr}
   .journey::before{display:none}
-  .step{grid-template-columns:1fr}.step .pic{min-height:120px}.step .pic::after{background:linear-gradient(0deg,var(--card),rgba(23,19,31,0) 60%)}
+  .step{grid-template-columns:1fr}.step .no{flex-direction:row;padding:16px 18px 0;justify-content:flex-start}.step .no b{width:42px;height:42px;font-size:16px}.step .txt{padding:10px 18px 18px}
+  .goal{grid-template-columns:1fr}.chk{margin-left:0;flex-basis:100%}
   .step:hover{transform:none}
   .eps{grid-template-columns:repeat(3,1fr)}
 }
@@ -213,7 +224,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">$BRANDH</a>
   <span class="here">$ep · $s->{ic} $s->{nm}</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/5</b></span>
+  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/$nmods</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -223,7 +234,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
     <h1><em>$s->{nm}</em>,<br>처음이세요?</h1>
     <p class="def">$o->{def}</p>
     <span class="law">📘 관련 법 · $s->{law}</span>
-    <div class="cta"><a class="btn gold" href="#journey">▶ 학습 시작하기</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
+    <div class="cta"><a class="btn gold" href="#journey">▶ 교육과정 시작</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
   </div>
   <figure class="art"><img src="../world/art/poster_$id.jpg" alt="$h->[0]와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · $h->[0]</b>$h->[0] $h->[1]세 · $h->[2] — “$h->[4]”</figcaption></figure>
 </header>
@@ -241,10 +252,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">학습 여정</span><h2>다섯 걸음이면 충분해요</h2><p>이야기로 공감하고 → 짧게 기억하고 → 정리하고 → 직접 판단해 봐요. 순서대로 하면 가장 오래 기억에 남아요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>$s->{nm} 교육과정 · $nmods과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="goal"><div><small>교육 대상</small><p>$cu->{who}</p></div><div><small>교육 목표</small><p>$cu->{goal}</p></div></div>
   <ol class="journey">
 $journey  </ol>
-  <div class="finish" id="finish">🎉 $s->{nm} 학습 여정을 모두 마쳤어요! 이제 속지 않는 사람입니다.</div>
+  <div class="finish" id="finish">🎉 $s->{nm} 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
 @{[ $more ? qq{<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores">$more</div></section>} : '' ]}
@@ -257,18 +269,18 @@ $a{foot}
 <div class="vbox" id="vbox"><button aria-label="닫기">✕</button><video controls playsinline></video></div>
 <script>
 (function(){
-  var KEY='jeoul-$id', steps=[].slice.call(document.querySelectorAll('.step')), got={};
+  var KEY='jeoul-cu-$id', steps=[].slice.call(document.querySelectorAll('.step')), got={};
   try{got=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);if(ok)n++});
+  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);var c=s.querySelector('.chk input');if(c)c.checked=ok;if(ok)n++});
     document.getElementById('pbar').style.width=(n/steps.length*100)+'%';document.getElementById('ptxt').textContent=n+'/'+steps.length;
     document.getElementById('finish').classList.toggle('on',n===steps.length)}
-  function mark(n){got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
+  function mark(n,v){if(v===false)delete got[n];else got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
   var vb=document.getElementById('vbox'),vv=vb.querySelector('video');
   function closeV(){vv.pause();vb.classList.remove('on')}
   vb.querySelector('button').onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
+  [].forEach.call(document.querySelectorAll('.chk input'),function(c){c.addEventListener('change',function(){mark(c.dataset.step,c.checked)})});
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
-    mark(a.dataset.step);
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
   paint();
