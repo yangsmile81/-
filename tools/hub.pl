@@ -25,7 +25,7 @@ sub hub_html {
   # 교육과정: curriculum.pl 의 모듈을 순서대로 (공정위 대외교육 커리큘럼 흐름)
   my $cu = $CU{$id} or die "curriculum $id";
   my %LK = (toon => $toon, card => 'cardnews.html', game => 'games.html', terms => 'terms.html', faq => 'faq.html',
-            news => 'news.html', video => 'videos.html', practice => 'practice.html', overview => '#overview', ftc => '../ftc/',
+            news => 'news.html', video => 'videos.html', card2 => "../cardnews/$id-2/", practice => 'practice.html', overview => '#overview', ftc => '../ftc/',
             short => $hasShort ? "../shorts/$id.mp4" : 'videos.html');
   my $journey = '';
   my @mods = @{ $cu->{mods} };

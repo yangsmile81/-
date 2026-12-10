@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#312e81">
+<title>대응 미션 — 다크패턴 편 (모바일) · 저울의 품격</title>
+<style>:root{--c1:#312e81;--c2:#6366f1}
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('../real-or-fake/fonts/NanumSquareNeo-Rg.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('../real-or-fake/fonts/NanumSquareNeo-Bd.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'NanumSquareNeo','Malgun Gothic',sans-serif;word-break:keep-all;color:#1d2340;background:radial-gradient(circle at 70% 90%,var(--c2),var(--c1) 55%,#141a3d);min-height:100vh}
+h1,h2,.big{font-family:'Yangjin','GmarketSans',sans-serif;font-weight:400}
+button,.btn,.tag,.opt,.card{font-family:'GmarketSans','Malgun Gothic',sans-serif;font-weight:700}
+.btn{display:inline-block;border:0;border-radius:999px;background:#ffd34d;color:#3a2a00;padding:.7em 1.6em;font-size:1em;cursor:pointer;text-decoration:none;box-shadow:0 .25em 0 #c99a10}
+.btn.ghost{background:#fff;color:var(--c1);box-shadow:0 .25em 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.scr{display:none}.scr.on{display:flex}
+.panel{background:#fff;border-radius:1.2em;box-shadow:0 .6em 0 rgba(0,0,0,.18);padding:1.4em}
+.tag{display:inline-block;background:var(--c1);color:#fff;border-radius:999px;padding:.25em .9em;font-size:.85em}
+.bar{height:.6em;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd34d;width:0;transition:width .4s}
+.cards{display:grid;gap:.7em}
+.card{background:#f5f3ff;border:3px solid transparent;border-radius:.9em;padding:.9em;cursor:pointer;text-align:left;font-size:1em;color:#1d2340;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--c1);background:#fff8d6}
+.card.ok{border-color:#2E9E5B;background:#e7f7ee}.card.no{border-color:#D83A3A;background:#fdecec}
+.card.miss{border-color:#2E9E5B;border-style:dashed}
+.opts{display:grid;gap:.6em;margin-top:1em}
+.opt{display:flex;gap:.7em;align-items:center;border:3px solid #e6e3f3;background:#fff;border-radius:.9em;padding:.8em 1em;cursor:pointer;font-size:1em;text-align:left;color:#1d2340}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--c1);color:#fff;display:grid;place-items:center}
+.opt.ok{border-color:#2E9E5B;background:#e7f7ee}.opt.no{border-color:#D83A3A;background:#fdecec}
+.fb{display:none;margin-top:1em;border-radius:.9em;padding:.9em 1em;background:#f1f5ff;line-height:1.55}
+.fb.on{display:block}.fb strong{font-family:'GmarketSans',sans-serif}
+.ch{position:absolute;pointer-events:none;filter:drop-shadow(0 .4em .6em rgba(0,0,0,.3))}
+.grade{font-size:4em;color:var(--c1);line-height:1}
+.sfx{position:fixed;right:12px;top:12px;z-index:9;border:0;border-radius:50%;width:40px;height:40px;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer}
+body{font-size:16px;color:#fff}
+.scr{flex-direction:column;min-height:100vh;padding:18px 16px 110px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:44px}.top .bar{flex:1}
+#s0{justify-content:flex-end;padding-bottom:40px;position:relative;overflow:hidden}
+#s0 h1{font-size:52px;line-height:1.05;text-shadow:0 4px 0 rgba(0,0,0,.25);position:relative;z-index:2}
+#s0 p{font-size:17px;margin:14px 0 22px;line-height:1.55;position:relative;z-index:2}
+#s0 .btn{position:relative;z-index:2;font-size:18px}
+#s0 .ch{right:-10px;top:50px;width:auto;height:auto;max-width:82vw;max-height:46vh}
+.story{color:#1d2340;font-size:15px;line-height:1.55}
+.cards{grid-template-columns:1fr 1fr;margin-top:12px}.card{min-height:84px;font-size:15px;padding:.75em}
+.panel{padding:1.1em}.panel.q h2{font-size:24px;margin:.3em 0;line-height:1.3;color:#1d2340}
+.opt{font-size:16px}
+.fb{color:#1d2340;font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.35) 40%);display:flex;justify-content:center;z-index:5}
+.dock .btn{width:100%;font-size:18px;padding:.85em}
+.side .ch{display:none}
+.res{color:#1d2340;text-align:center}
+</style>
+</head>
+<body class="mo">
+<button class="sfx" id="sfx" aria-label="효과음 끄기">🔊</button>
+
+<div class="wrap" id="stage">
+
+<section class="scr on" id="s0">
+  <span class="tag" style="align-self:flex-start;background:#ffd34d;color:#3a2a00">🛡️ 다크패턴 · 대응 미션</span>
+  <h1 style="margin-top:.3em">당했다면<br>이렇게!</h1>
+  <p>"첫 달 무료" 구독, 해지 버튼은 꼭꼭 숨어 있고 어느새 유료 결제가 됐어요.<br>증거를 모으고, 서면으로 알리고, 도움 기관을 찾아 내 권리를 지켜 봐요.</p>
+  <div><button class="btn" id="go">▶ 미션 시작</button> <a class="btn ghost" href="../darkpattern/games.html">← 게임 목록</a></div>
+  <img class="ch" src="../common/gongdu/c_02.png" alt="공듀">
+</section>
+
+<section class="scr" id="s1">
+  <div class="top"><span class="tag" style="background:#ffd34d;color:#3a2a00">1단계 · 증거 모으기</span><div class="bar"><i id="pb1"></i></div></div>
+  <div class="panel story"><b>상황</b> "첫 달 무료" 구독, 해지 버튼은 꼭꼭 숨어 있고 어느새 유료 결제가 됐어요.<br><b style="color:var(--c1)">쓸모 있는 증거 4개</b>를 골라 주세요.</div>
+  <div class="cards" id="cards"></div>
+  <div class="fb" id="fb1" style="color:#1d2340"></div>
+  <div class="dock"><button class="btn" id="ok1">선택 완료 (0/4)</button></div>
+</section>
+
+<section class="scr side" id="s2">
+  <div class="top"><span class="tag" style="background:#ffd34d;color:#3a2a00" id="qtag">2단계 · 서면 대응</span><div class="bar"><i id="pb2"></i></div></div>
+  <div class="panel q"><span class="tag" id="qno">Q1</span><h2 id="qt"></h2><div class="opts" id="opts"></div><div class="fb" id="fb2"></div></div>
+  <div class="dock"><button class="btn" id="ok2">다음 →</button></div>
+  <img class="ch" src="../common/gongdu/c_main.png" alt="공듀">
+</section>
+
+<section class="scr" id="s3" style="justify-content:center;align-items:center">
+  <div class="panel res">
+    <span class="tag">미션 결과</span>
+    <div class="grade" id="grade" style="margin:.2em 0">A</div>
+    <h2 id="gname" style="color:var(--c1)"></h2>
+    <p id="gmsg" style="margin:.6em 0 1em;line-height:1.6"></p>
+    <p style="margin-bottom:1em"><b>대응 3단계</b> 증거 모으기 → 서면(내용증명)으로 알리기 → 신고·분쟁조정</p>
+    <div style="display:flex;gap:.6em;justify-content:center;flex-wrap:wrap">
+      <a class="btn" href="../darkpattern/practice.html">✍️ 신고서·조정 신청서 써 보기</a>
+      <a class="btn ghost" href="../cardnews/darkpattern-2/">🗂️ 대응 카드뉴스</a>
+      <button class="btn ghost" id="again">↻ 다시 하기</button>
+    </div>
+  </div>
+</section>
+
+</div>
+<p style="position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.6;color:#fff;pointer-events:none"><a href="pc.html" style="color:#fff;pointer-events:auto">🖥️ PC용</a></p>
+
+<script>
+const GOOD=['카드·앱 결제 내역','가입·해지 과정 화면 녹화','해지 완료 화면 캡처','고객센터 상담 기록'], BAD=['앱만 지우면 해지된다고 믿기','결제 알림 꺼 두기','카드 내역 안 보기','상담 기록 안 남기기'], QS=[{q:'앱을 삭제하면 구독도 해지될까요?',o:['네, 자동 해지','아니요, 해지 절차를 따로 해야 해요','한 달 뒤 해지'],a:1,e:'앱 삭제와 구독 해지는 별개예요. 해지 완료 화면까지 확인하세요.'},{q:'무료 체험이 유료로 바뀌기 전, 사업자가 해야 할 일은?',o:['아무것도 안 해도 됨','미리 알리고 동의받기','결제 후 알리기'],a:1,e:'유료 전환·가격 인상 전에는 소비자에게 미리 알리고 동의를 받아야 해요.'},{q:'몰래 결제된 돈을 돌려받고 싶다면?',o:['1372 → 한국소비자원 피해구제','앱 리뷰에 별점 1개','포기하기'],a:0,e:'1372 상담과 소비자원 피해구제, 앱 마켓 환불 절차를 함께 써요.'},{q:'숨은 해지 버튼 같은 눈속임 설계를 신고하려면?',o:['공정거래위원회','방송통신위원회만','경찰서'],a:0,e:'다크패턴은 전자상거래법 위반으로 공정위에 신고할 수 있어요.'}], PC=false;
+const $=id=>document.getElementById(id);
+const SFX={click:'click.wav',start:'start.mp3',correct:'correct.mp3',wrong:'wrong.wav',next:'next.mp3',tada:'result_tada.wav',cheer:'result_cheer.mp3',tryAgain:'result_try.mp3'};
+let mute=localStorage.getItem('jeoul-sfx-mute')==='1';
+function snd(k){if(mute)return;try{const a=new Audio('../real-or-fake/sfx/'+SFX[k]);a.volume=.5;a.play().catch(()=>{})}catch(e){}}
+function buzz(n){if(!PC&&navigator.vibrate)navigator.vibrate(n)}
+$('sfx').textContent=mute?'🔇':'🔊';
+$('sfx').onclick=()=>{mute=!mute;localStorage.setItem('jeoul-sfx-mute',mute?'1':'0');$('sfx').textContent=mute?'🔇':'🔊'};
+if(PC){const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'};addEventListener('resize',fit);fit();
+  $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
+function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let score=0, picked=new Set(), stage1Done=false, qi=0, answered=false;
+function start(){score=0;qi=0;picked.clear();stage1Done=false;snd('start');
+  const items=shuf(GOOD.map(t=>({t,g:1})).concat(BAD.map(t=>({t,g:0}))));
+  $('cards').innerHTML=items.map((it,i)=>'<button class="card" data-g="'+it.g+'" data-i="'+i+'">'+it.t+'</button>').join('');
+  $('cards').querySelectorAll('.card').forEach(c=>c.onclick=()=>pick(c));
+  $('fb1').classList.remove('on');$('ok1').textContent='선택 완료 (0/4)';$('ok1').disabled=true;$('pb1').style.width='0';show(1)}
+function pick(c){if(stage1Done)return;snd('click');const i=c.dataset.i;
+  if(picked.has(i)){picked.delete(i);c.classList.remove('sel')}else if(picked.size<4){picked.add(i);c.classList.add('sel')}
+  $('ok1').textContent='선택 완료 ('+picked.size+'/4)';$('ok1').disabled=picked.size<4;$('pb1').style.width=(picked.size*25)+'%'}
+function judge1(){if(!stage1Done){stage1Done=true;let hit=0;
+  $('cards').querySelectorAll('.card').forEach(c=>{const g=c.dataset.g==='1',s=c.classList.contains('sel');c.classList.remove('sel');
+    if(s&&g){c.classList.add('ok');hit++}else if(s&&!g){c.classList.add('no')}else if(g){c.classList.add('miss')}});
+  score+=hit*10;snd(hit>=3?'correct':'wrong');buzz(hit>=3?40:[60,40,60]);
+  $('fb1').innerHTML='<strong>'+hit+' / 4 정답!</strong> 증거는 <b>날짜가 보이게</b>, <b>지우지 말고</b>, <b>글로 남는 것</b>이 힘이 세요. 초록 점선은 놓친 증거예요.';
+  $('fb1').classList.add('on');$('ok1').textContent='2단계로 →';$('ok1').disabled=false;return}
+  snd('next');qi=0;ask()}
+function ask(){answered=false;const q=QS[qi];
+  $('qtag').textContent=qi<2?'2단계 · 서면 대응':'3단계 · 도움 기관 연결';
+  $('qno').textContent='Q'+(qi+1)+' / '+QS.length;$('qt').textContent=q.q;$('pb2').style.width=(qi/QS.length*100)+'%';
+  $('opts').innerHTML=q.o.map((o,i)=>'<button class="opt" data-i="'+i+'"><b>'+(i+1)+'</b>'+o+'</button>').join('');
+  $('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  $('fb2').classList.remove('on');$('ok2').disabled=true;$('ok2').textContent=qi<QS.length-1?'다음 →':'결과 보기 →';show(2)}
+function answer(i){if(answered)return;answered=true;const q=QS[qi],ok=i===q.a;
+  $('opts').querySelectorAll('.opt').forEach((b,j)=>{if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+  if(ok)score+=15;snd(ok?'correct':'wrong');buzz(ok?40:[60,40,60]);
+  $('fb2').innerHTML='<strong>'+(ok?'⭕ 정답!':'❌ 아쉬워요')+'</strong> '+q.e;$('fb2').classList.add('on');$('ok2').disabled=false}
+function next2(){if(!answered)return;qi++;if(qi<QS.length){snd('next');ask()}else result()}
+function result(){$('pb2').style.width='100%';const g=score>=90?['S','권리 지킴이 마스터','증거·서면·기관까지 완벽해요! 이제 실제 신고서도 써 볼까요?','tada']:score>=70?['A','든든한 대응러','거의 다 맞혔어요. 놓친 부분만 카드뉴스로 다시 확인해요.','cheer']:score>=50?['B','대응 새싹','기본은 알아요! 기한과 기관을 한 번 더 익혀 봐요.','cheer']:['C','다시 도전!','괜찮아요. 카드뉴스로 대응 3단계를 보고 다시 해 봐요.','tryAgain'];
+  $('grade').textContent=g[0];$('gname').textContent=g[1]+' · '+score+'점';$('gmsg').textContent=g[2];snd(g[3]);show(3)}
+$('go').onclick=start;$('again').onclick=start;$('ok1').onclick=judge1;$('ok2').onclick=next2;
+addEventListener('keydown',e=>{const on=document.querySelector('.scr.on').id;
+  if(on==='s2'&&/^[1-3]$/.test(e.key))answer(+e.key-1);
+  if(e.key==='Enter'){if(on==='s0')start();else if(on==='s1'&&!$('ok1').disabled)judge1();else if(on==='s2')next2()}});
+</script>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>
