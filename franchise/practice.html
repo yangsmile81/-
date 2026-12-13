@@ -200,7 +200,7 @@ document.getElementById('copy').onclick=function(){var t=paper.innerText;(naviga
 function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
 document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
-setTab(location.hash==='#req'&&document.querySelector('[data-t=req]')?'req':'obj');
+setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
 </script>
 </body>

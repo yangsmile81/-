@@ -76,7 +76,7 @@ legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);mar
   <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
   <button type="button" data-t="rep">② 공정위 신고서</button>
   <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>
-  <button type="button" data-t="req">④ 서면자료요구서 <small>지자체 담당자</small></button>
+  
 </div>
 <div class="tip"><ol id="tip"></ol></div>
 <div class="grid">
@@ -200,7 +200,7 @@ document.getElementById('copy').onclick=function(){var t=paper.innerText;(naviga
 function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
 document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
-setTab(location.hash==='#req'&&document.querySelector('[data-t=req]')?'req':'obj');
+setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
 </script>
 </body>

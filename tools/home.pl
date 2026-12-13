@@ -281,7 +281,7 @@ main{position:relative}
 <body>
 <nav class="nav" id="nav">
   <a class="brand" href="#top">저울<em>의</em> 품격</a>
-  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#ftc">공정위 기본 과정</a><a href="#cast">일곱 개의 과정</a><a href="#how">교육 흐름</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
+  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#cast">일곱 개의 과정</a><a href="#how">교육 흐름</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
   <a class="call" href="tel:1372">📞 1372 신문고</a>
 </nav>
 
@@ -310,15 +310,6 @@ main{position:relative}
       <div class="whyc rv"><span class="num">03</span><h3>미리 알면 막을 수 있습니다</h3><p>피해를 되돌리는 것보다 처음부터 속지 않는 것이 훨씬 쉬워요. 핵심 몇 가지만 알아도 충분합니다.</p></div>
     </div>
     <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
-  </section>
-
-  <section class="band-sec" id="ftc" style="padding-top:0">
-    <div class="sec-head rv"><span class="kicker">BASIC COURSE</span><h2>먼저, 공정위는<br>어떻게 일할까요?</h2><p>모든 교육과정의 공통 기본 과목이에요. 누가 조사하고 누가 판단하는지, 신고한 사건이 어떤 길을 거치는지 알면 분야별 내용이 쉽게 들어와요.</p></div>
-    <div class="ftc3 rv">
-      <a href="ftc/#org"><span class="no">과목 1</span><h3>공정위 조직의 이해</h3><p>위원 9명이 함께 판단하는 합의제 준사법기관. 조사는 사무처의 심사관이, 판단은 전원회의·소회의가 해요.</p><ul><li>위원회 9명 · 전원회의 / 소회의</li><li>사무처 · 지방사무소 5곳</li><li>조정원 · 소비자원 · 지자체와 협업</li></ul><em>자세히 →</em></a>
-      <a href="ftc/#proc"><span class="no">과목 2</span><h3>사건처리 절차 이해</h3><p>신고·직권인지 → 사전 검토 → 조사 → 심사보고서 → 심의 → 의결 → 이의신청·행정소송.</p><ul><li>결과: 시정조치·과징금·고발 / 경고 / 무혐의</li><li>불복: 30일 안에 이의신청 또는 서울고법 소송</li><li>피해 회복은 분쟁조정·손해배상으로 따로</li></ul><em>자세히 →</em></a>
-      <a href="ftc/#inv"><span class="no">과목 3</span><h3>조사방법의 이해</h3><p>사업장을 찾아가는 현장조사, 자료를 받는 서면조사, 이야기를 듣는 진술조사.</p><ul><li>현장조사: 조사공문 제시 · 변호인 참여</li><li>서면조사: 자료제출요구 · 거짓 제출 제재</li><li>진술조사: 진술조서 확인 후 서명</li></ul><em>자세히 →</em></a>
-    </div>
   </section>
 
   <section class="band-sec" id="cast" style="padding-top:0">

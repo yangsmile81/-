@@ -50,7 +50,7 @@ my @CFAQ = (
   '공정거래위원회 누리집|https://www.ftc.go.kr'],
  ['신고한 뒤에는 어떤 절차로 처리되나요?',
   "신고가 들어오면 <b>사전 검토</b>를 거쳐 사무처 <b>심사관</b>이 조사(현장·서면·진술조사)하고, 위반이 의심되면 <b>심사보고서</b>를 위원회에 올려요. 위원회(전원회의·소회의)가 심의해 <b>시정조치·과징금·고발, 경고, 무혐의</b> 등으로 의결해요.\n\n자세한 흐름은 <b>공정위 기본 과정</b> 페이지에서 볼 수 있어요.",
-  '저울의 품격 · 공정위 기본 과정|../ftc/#proc'],
+  '공정거래위원회 사건처리 안내|https://www.ftc.go.kr'],
 );
 push @{ $FAQ{$_} }, @CFAQ for keys %FAQ;
 sub owncnt { my ($id, $k) = @_; scalar @{ ($k eq 'dict' ? $TERMS{$id} : $FAQ{$id}) // [] } }
@@ -383,7 +383,7 @@ F
 my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
-    <div><b>조사교육과</b><span>공정거래위원회 교육 · 공듀</span></div>
+    <div><b>조사교육과</b><span>공정거래위원회 교육 · 공듀</span><a href="%P%officials/" style="display:block;margin-top:4px;font-size:12px;color:inherit;opacity:.75">공무원·지자체 담당자 과정 →</a></div>
   </footer>
 F
 sub fill { my ($t, $p) = @_; $t =~ s/%P%/$p/g; $t }

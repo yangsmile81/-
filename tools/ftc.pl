@@ -24,100 +24,85 @@ my $html = <<'H';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0b14">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
 <title>공정위 기본 과정 — 조직·사건처리 절차·조사방법 | 저울의 품격</title>
 <meta name="description" content="공정거래위원회는 어떤 조직이고, 사건은 어떻게 처리되며, 조사는 어떻게 하는지 — 모든 교육과정의 공통 기본 과목이에요.">
 <style>
-@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-:root{--gold:#e9c47c;--ink:#0d0b14;--card:#17131f;--line:rgba(255,255,255,.1);--sub:#b8b0c8;--c1:#1F3864;--c2:#4f7bd9}
-html{background:var(--ink);scroll-behavior:smooth}
-body{margin:0;font-family:"Malgun Gothic",sans-serif;color:#f1edf8;word-break:keep-all;line-height:1.7}
-a{color:inherit}
-.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:10px clamp(14px,4vw,40px);background:rgba(13,11,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{font-family:'Yangjin',sans-serif;font-size:19px;text-decoration:none;color:#fff;white-space:nowrap}
-.brand em{font-style:normal;color:var(--gold)}
-.bar nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
-.bar nav a{font-size:13.5px;text-decoration:none;padding:6px 11px;border-radius:99px;white-space:nowrap;color:var(--sub)}
-.bar nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
-.hero{max-width:1100px;margin:0 auto;padding:clamp(34px,6vw,70px) clamp(16px,4vw,40px) 10px}
-.hero small{color:var(--gold);letter-spacing:.25em;font-size:12px}
-.hero h1{font-family:'MaruBuri',serif;font-size:clamp(30px,4.6vw,52px);line-height:1.25;margin:10px 0 14px}
-.hero p{font-size:clamp(15px,1.5vw,18px);color:#ddd5ea;max-width:760px;margin:0}
-.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
-.lessons a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.lessons a:hover{border-color:rgba(233,196,124,.5)}
-.lessons i{font-style:normal;font-size:12px;color:var(--gold)}
-.lessons b{display:block;font-family:'GmarketSans',sans-serif;font-size:18px;color:#fff;margin:2px 0}
+:root{--ink:#1f2340;--sub:#555b75;--line:#dcdbe6;--pt:#1F3864;--bg:#f7f7fa}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;font-family:"Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;line-height:1.75}
+a{color:var(--pt)}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:10px clamp(14px,4vw,40px);background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand em{font-style:normal;color:var(--pt)}
+.bar nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.bar nav a{font-size:14px;text-decoration:none;padding:6px 10px;white-space:nowrap;color:var(--sub)}
+.bar nav a:hover{color:var(--pt);text-decoration:underline}
+.hero,.sec{max-width:900px;margin:0 auto;padding:36px clamp(16px,4vw,32px) 0}
+.hero small{color:var(--pt);font-weight:700;font-size:13px}
+.hero h1{font-size:clamp(24px,3.4vw,32px);line-height:1.35;margin:6px 0 10px}
+.hero p{font-size:16px;color:var(--sub);margin:0}
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.lessons a{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--ink)}
+.lessons a:hover{border-color:var(--pt)}
+.lessons i{font-style:normal;font-size:12px;color:var(--sub)}
+.lessons b{display:block;font-size:16px;margin:2px 0}
 .lessons span{font-size:13.5px;color:var(--sub)}
-.sec{max-width:1100px;margin:0 auto;padding:clamp(44px,6vw,80px) clamp(16px,4vw,40px) 0}
-.sh{margin-bottom:20px}
-.sh .tag{font-size:12px;letter-spacing:.25em;color:var(--gold)}
-.sh h2{font-family:'MaruBuri',serif;font-size:clamp(25px,3.2vw,36px);margin:4px 0 6px;color:#fff}
-.sh p{margin:0;color:var(--sub);max-width:780px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h3{margin:0 0 6px;font-size:17px;color:#fff;font-family:'GmarketSans',sans-serif}
-.card p,.card li{font-size:14.5px;color:#d8d0e6}
+.sec{border-top:1px solid var(--line);margin-top:36px}
+.sh{margin-bottom:16px}
+.sh .tag{font-size:13px;font-weight:700;color:var(--pt)}
+.sh h2{font-size:clamp(21px,2.6vw,26px);margin:2px 0 6px}
+.sh p{margin:0;color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p,.card li{font-size:14.5px;color:var(--ink)}
 .card p{margin:0}
 .card ul{margin:6px 0 0;padding-left:18px}
-.big{font-family:'MaruBuri',serif;font-size:40px;color:var(--gold);line-height:1.1}
-/* 조직도 */
-.org{display:grid;gap:10px;justify-items:center;margin:6px 0 18px}
-.org .box{background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:14px;padding:12px 20px;text-align:center;min-width:240px}
-.org .box b{display:block;font-size:17px}
-.org .box small{color:#dbe6ff;font-size:13px}
-.org .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.org .sub{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-align:center}
-.org .sub b{display:block;font-size:15px;color:#fff}
+.big{font-size:26px;line-height:1.1}
+.org{display:grid;gap:8px;justify-items:center;margin:6px 0 16px}
+.org .box{background:var(--pt);color:#fff;border-radius:8px;padding:10px 18px;text-align:center;min-width:240px}
+.org .box b{display:block;font-size:16px}
+.org .box small{color:#dbe3f5;font-size:13px}
+.org .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.org .sub{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;text-align:center}
+.org .sub b{display:block;font-size:15px}
 .org .sub small{font-size:12.5px;color:var(--sub)}
-.org .ln{width:2px;height:16px;background:rgba(255,255,255,.25)}
-/* 절차 */
-.flow{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:f}
-.flow li{position:relative;display:grid;grid-template-columns:54px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.flow li::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font:700 18px 'GmarketSans',sans-serif}
-.flow li:not(:last-child)::after{content:"";position:absolute;left:39px;bottom:-11px;width:2px;height:12px;background:var(--gold)}
-.flow b{display:block;font-size:17px;color:#fff}
-.flow b em{font-style:normal;font-size:12px;color:#1a1206;background:var(--gold);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
-.flow p{margin:2px 0 0;font-size:14.5px;color:#d8d0e6}
-.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.res div{border-radius:14px;padding:14px 16px;background:rgba(79,123,217,.12);border:1px solid rgba(79,123,217,.35)}
-.res b{display:block;color:#fff}
-.res span{font-size:14px;color:#d8d0e6}
-.note{margin-top:14px;font-size:14px;color:#f3e6c8;background:rgba(233,196,124,.08);border:1px solid rgba(233,196,124,.3);border-radius:14px;padding:14px 16px}
-.quiz{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.quiz h3{margin:0 0 10px;font-size:16px;color:var(--gold)}
-.q{margin-bottom:12px}
-.q p{margin:0 0 6px;color:#fff;font-size:15px}
-.q button{font:inherit;font-size:14px;color:#fff;background:#221c2e;border:1px solid var(--line);border-radius:10px;padding:7px 14px;margin:0 6px 6px 0;cursor:pointer}
-.q button.ok{background:#1f6f4a;border-color:#7ee2a8}
-.q button.no{background:#7a2330;border-color:#f19aa6}
-.q .ex{display:none;font-size:13.5px;color:#cfe9da;margin-top:2px}
+.org .ln{width:1px;height:14px;background:var(--line)}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:f}
+.flow li{display:grid;grid-template-columns:36px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow li::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pt);color:#fff;font-weight:700;font-size:14px}
+.flow b{display:block;font-size:16px}
+.flow b em{font-style:normal;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.flow p{margin:2px 0 0;font-size:14.5px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.res div{border-radius:8px;padding:12px 14px;background:#eef1f8;border:1px solid #d5dcec}
+.res b{display:block}
+.res span{font-size:14px}
+.note{margin-top:12px;font-size:14px;background:#fff;border-left:3px solid var(--pt);padding:10px 14px}
+.quiz{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.quiz h3{margin:0 0 8px;font-size:15px;color:var(--pt)}
+.q{margin-bottom:10px}
+.q p{margin:0 0 6px;font-size:15px}
+.q button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 14px;margin:0 6px 6px 0;cursor:pointer}
+.q button.ok{background:#e3f4ea;border-color:#5aa77b}
+.q button.no{background:#fbe6e8;border-color:#d27a86}
+.q .ex{display:none;font-size:14px;color:var(--sub);margin-top:2px}
 .q.done .ex{display:block}
-/* 섹션 */
-.secs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
-.sc{position:relative;display:block;aspect-ratio:3/4.4;border-radius:14px;overflow:hidden;text-decoration:none}
-.sc img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;transition:transform .5s}
-.sc:hover img{transform:scale(1.06)}
-.sc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92),transparent 60%)}
-.sc span{position:absolute;left:10px;right:8px;bottom:10px;z-index:2;line-height:1.3}
-.sc i{font-style:normal;display:block;font-size:11px;color:var(--gold)}
-.sc b{display:block;font-size:16px;color:#fff;margin:2px 0}
-.sc small{font-size:11.5px;color:#d8d0e6}
-.foot{margin:60px auto 0;padding:26px 16px 34px;border-top:1px solid var(--line);text-align:center;color:#9f95b8;font-size:13px}
-@media(max-width:900px){.lessons,.cards,.res{grid-template-columns:1fr}.secs{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:560px){.secs{grid-template-columns:repeat(2,1fr)}.bar nav{display:none}}
+.foot{margin:50px auto 0;padding:22px 16px 30px;border-top:1px solid var(--line);text-align:center;color:var(--sub);font-size:13px}
+@media(max-width:760px){.lessons,.cards,.res{grid-template-columns:1fr}.bar nav{display:none}}
+@media print{.bar,.quiz{display:none}body{background:#fff}}
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><nav><a href="#org">1 조직</a><a href="#proc">2 사건처리 절차</a><a href="#inv">3 조사방법</a><a href="#secs">분야별 과정</a></nav></header>
+<header class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><nav><a href="#org">1 조직</a><a href="#proc">2 사건처리 절차</a><a href="#inv">3 조사방법</a><a href="../officials/">공무원 과정</a></nav></header>
 
 <section class="hero">
-  <small>공통 기본 과정</small>
+  <small>공무원·지자체 담당자 과정 · 기본 과목</small>
   <h1>공정거래위원회,<br>어떻게 일하나요?</h1>
-  <p>모든 분야 교육과정의 첫 세 과목이에요. 공정위가 어떤 조직인지, 신고한 사건이 어떤 길을 거쳐 결론이 나는지, 조사는 어떻게 하는지 알면 분야별 내용이 훨씬 쉽게 이해돼요.</p>
+  <p>공무원·지자체 담당자 과정의 기본 세 과목이에요. 공정위가 어떤 조직인지, 신고한 사건이 어떤 길을 거쳐 결론이 나는지, 조사는 어떻게 하는지 차례로 정리했어요.</p>
   <div class="lessons">
     <a href="#org"><i>과목 1 · 강의</i><b>공정위 조직의 이해</b><span>위원회·사무처·지방사무소와 소관 법률</span></a>
     <a href="#proc"><i>과목 2 · 강의</i><b>사건처리 절차 이해</b><span>신고부터 의결·불복까지 7단계</span></a>
@@ -131,7 +116,7 @@ a{color:inherit}
     <div class="box"><b>위원회 (위원 9명)</b><small>위원장 · 부위원장 · 상임위원 3명 · 비상임위원 4명</small></div>
     <div class="row"><div class="sub"><b>전원회의</b><small>위원 9명 · 중요한 사건과 규칙</small></div><div class="sub"><b>소회의</b><small>상임위원을 포함한 위원 3명 · 일반 사건</small></div></div>
     <div class="ln"></div>
-    <div class="box" style="background:linear-gradient(135deg,#3b2a63,#7b5cc4)"><b>사무처</b><small>사건을 조사하고 정책을 만드는 실무 조직</small></div>
+    <div class="box"><b>사무처</b><small>사건을 조사하고 정책을 만드는 실무 조직</small></div>
     <div class="row"><div class="sub"><b>정책 부서</b><small>법·제도 개선, 교육·홍보</small></div><div class="sub"><b>조사 부서</b><small>사건 조사 → 심사보고서 작성 (심사관)</small></div><div class="sub"><b>지방사무소 5곳</b><small>서울 · 부산 · 광주 · 대전 · 대구</small></div></div>
   </div>
   <div class="cards">
@@ -181,10 +166,7 @@ a{color:inherit}
   </div>
 </section>
 
-<section class="sec" id="secs">
-  <div class="sh"><span class="tag">분야별 과정</span><h2>이제 분야별 과정으로</h2><p>과정마다 개론 → 분쟁 사례 → 위반 유형 → 대응 프로토콜 → 신고·분쟁조정 작성 실습 → 법적 대응 순서로 배워요.</p></div>
-  <div class="secs">%SECS%</div>
-</section>
+<section class="sec"><p class="note">다음 단계: <a href="../officials/request.html">서면자료요구서 작성 실습</a> · <a href="../officials/">공무원 과정 목록으로</a></p></section>
 <footer class="foot">공정거래위원회 조사교육과 · 저울의 품격 · 내용은 공정위 누리집과 법령 기준이며, 개별 사건의 법률 판단은 전문가와 상담하세요.</footer>
 <script>
 [].forEach.call(document.querySelectorAll('.q'),function(q){[].forEach.call(q.querySelectorAll('button'),function(b){b.onclick=function(){

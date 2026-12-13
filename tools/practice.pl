@@ -63,7 +63,7 @@ my @P = (
    med=>[$CONS, ['내상조 찾아줘(상조 가입 확인·보상)', 'https://www.mysangjo.or.kr']], local=>1 },
 );
 
-for my $p (@P) {
+for my $job ((map { [$_, 0] } @P), [$P[0], 1]) { my ($p, $off) = @$job;
   my $id = $p->{id};
   my $esc = sub { my $s = shift; $s =~ s/&/&amp;/g; $s =~ s/</&lt;/g; $s =~ s/>/&gt;/g; $s =~ s/"/&quot;/g; $s };
   my $viol = join '', map { qq{<label><input type="checkbox" name="viol" value="@{[ $esc->($_) ]}"> $_</label>} } @{ $p->{viol} };
@@ -71,7 +71,26 @@ for my $p (@P) {
   my $med  = join '', map { qq{<a href="$_->[1]" target="_blank" rel="noopener">$_->[0] ↗</a>} } @{ $p->{med} };
   my $story = $esc->($p->{story}); my $want = $esc->($p->{want});
   my $medn = $esc->($p->{med}[0][0]);
-  my $localTab = $p->{local} ? qq{<button type="button" data-t="req">④ 서면자료요구서 <small>지자체 담당자</small></button>} : '';
+  my $localTab = $off ? qq{<button type="button" data-t="req" class="on">서면자료요구서 <small>지자체 담당자</small></button>} : '';
+  my $offCss = $off ? <<'OC' : '';
+/* 공무원 과정: 단순한 밝은 문서형 */
+:root{--c1:#1F3864;--c2:#1F3864;--gold:#1F3864;--ink:#f7f7fa;--card:#fff;--line:#dcdbe6;--sub:#555b75}
+body{color:#1f2340;font-family:"Malgun Gothic",sans-serif}
+.bar{background:#fff;border-bottom:1px solid #dcdbe6}
+.brand{font-family:inherit;font-weight:800;font-size:17px;color:#1f2340}.brand em{color:#1F3864}
+.top h1,.top small,legend,label span,.f span{font-family:inherit;color:#1f2340}
+.top p{color:#555b75}.safe{color:#2e7d4f}
+.tabs button{font-family:inherit;color:#fff;background:#1F3864;border-radius:6px}
+.tip ol{background:#fff;border:1px solid #dcdbe6;border-left:3px solid #1F3864;border-radius:6px;color:#1f2340}
+form{border:1px solid #dcdbe6;border-radius:8px;color:#1f2340}
+.f input,.f textarea{color:#1f2340;background:#fff;border:1px solid #c9c8d6}
+.tools button,.tools a{font-family:inherit;background:#1F3864;color:#fff;border-radius:6px}
+.tools .ghost{background:#fff;color:#1F3864;border:1px solid #1F3864}
+.where{border:1px solid #dcdbe6}.where b{color:#1f2340}
+OC
+  my $pubTabs = $off ? "" : qq{  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
+  <button type="button" data-t="rep">② 공정위 신고서</button>
+  <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>};
   my $html = <<"H";
 <!doctype html>
 <html lang="ko">
@@ -79,7 +98,7 @@ for my $p (@P) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0b14">
-<title>$p->{nm} 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격</title>
+<title>@{[ $off ? "서면자료요구서 작성 실습 — 공무원·지자체 담당자 과정" : "$p->{nm} 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격" ]}</title>
 <meta name="description" content="$p->{nm} 피해를 입었을 때 쓰는 서면 이의제기(내용증명), 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
 <style>
 \@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
@@ -137,20 +156,18 @@ legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);mar
 .note{margin-top:10px;font-size:12.5px;color:var(--sub)}
 \@media(max-width:960px){.grid{grid-template-columns:1fr}.paper-wrap{position:static}}
 \@media print{body{background:#fff}.bar,.top,.tabs,.tip,form,.tools,.where,.note{display:none!important}.grid{display:block;padding:0}.paper{box-shadow:none;min-height:0;padding:0}}
-</style>
+$offCss</style>
 </head>
 <body>
-<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">$p->{nm} · 작성 실습</span><a class="back" href="./#journey">← 교육과정으로</a></nav>
+<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">@{[ $off ? "공무원 과정" : "$p->{nm}" ]} · 작성 실습</span><a class="back" href="@{[ $off ? "./" : "./#journey" ]}">← @{[ $off ? "공무원 과정으로" : "교육과정으로" ]}</a></nav>
 <header class="top">
   <small>교육과정 · 실습</small>
-  <h1>$p->{nm} 신고서·분쟁조정 신청서 작성 실습</h1>
-  <p>공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
+  <h1>@{[ $off ? "지자체 담당자 · 서면자료요구서 작성 실습" : "$p->{nm} 신고서·분쟁조정 신청서 작성 실습" ]}</h1>
+  <p>@{[ $off ? "위임사무를 맡은 지자체 담당자가 사업자에게 보낼 서면자료요구서를 직접 써 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 만들어져요. <!--" : "" ]}공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.@{[ $off ? "-->" : "" ]}</p>
   <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
 </header>
 <div class="tabs" id="tabs">
-  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
-  <button type="button" data-t="rep">② 공정위 신고서</button>
-  <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>
+$pubTabs
   $localTab
 </div>
 <div class="tip"><ol id="tip"></ol></div>
@@ -271,11 +288,11 @@ document.getElementById('copy').onclick=function(){var t=paper.innerText;(naviga
 function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
 document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
-setTab(location.hash==='#req'&&document.querySelector('[data-t=req]')?'req':'obj');
+setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
 </script>
 </body>
 </html>
 H
-  spit("$id/practice.html", $html);
+  spit($off ? "officials/request.html" : "$id/practice.html", $html);
 }
