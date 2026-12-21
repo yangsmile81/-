@@ -93,7 +93,7 @@ table.matrix td:first-child, table.matrix th:first-child { text-align: left; pos
 /* 교육생 화면 */
 .s-main { max-width: 720px; margin: 0 auto; padding: 16px 14px 96px; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
-.tabbar button { flex: 1; background: none; border: 0; padding: 8px 2px 9px; font: inherit; font-size: .78rem; color: var(--sub); cursor: pointer; position: relative; }
+.tabbar button { flex: 1; min-width: 0; background: none; border: 0; padding: 8px 0 9px; font: inherit; font-size: .74rem; white-space: nowrap; color: var(--sub); cursor: pointer; position: relative; }
 .tabbar button .ic { display: block; font-size: 1.35rem; line-height: 1.2; }
 .tabbar button.on { color: var(--navy); font-weight: 800; }
 .tabbar .cnt { position: absolute; top: 4px; left: 54%; background: var(--bad); color: #fff; border-radius: 99px; font-size: .68rem; padding: 0 5px; font-weight: 700; }
@@ -160,3 +160,29 @@ table.matrix td:first-child, table.matrix th:first-child { text-align: left; pos
   body.printing .modal-head, body.printing .noprint { display: none !important; }
   body.printing .qr-page { page-break-after: always; padding-top: 40px; }
 }
+
+/* 수업시간표 */
+.tt { border-collapse: collapse; width: 100%; min-width: 640px; table-layout: fixed; }
+.tt th, .tt td { border: 1px solid var(--line); padding: 6px; vertical-align: middle; text-align: center; white-space: normal; word-break: keep-all; font-size: .86rem; }
+.tt th { background: #f3f6fa; }
+.tt th.tt-today { background: var(--navy2); color: #fff; }
+.tt .tt-room { font-weight: 400; font-size: .76rem; opacity: .85; }
+.tt .tt-p { width: 58px; background: #f7f9fc; color: var(--sub); }
+.tt .tt-p .small { font-size: .7rem; line-height: 1.25; }
+.tt-lunch td { background: #fafafa; color: var(--sub); padding: 3px; }
+.tt .tt-l b { display: block; line-height: 1.35; }
+.tt .tt-l .tt-r { margin-top: 2px; }
+.tt td.click, .tt th.click { cursor: pointer; }
+.tt td.tt-empty.click { color: #b8c2cf; }
+.tt td.tt-empty.click:hover, .tt td.tt-l.click:hover { outline: 2px solid var(--sky); outline-offset: -2px; }
+.k-th { background: #eaf2ff; }
+.k-pr { background: #e6f6ec; }
+.k-ac { background: #fff2dc; }
+.k-etc { background: #f1f1f4; }
+.tt-legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.tt-legend span { padding: 2px 10px; border-radius: 99px; border: 1px solid var(--line); }
+.lesson { display: flex; gap: 10px; padding: 9px 10px; border-radius: 10px; margin-bottom: 6px; align-items: flex-start; }
+.lesson .lt { width: 82px; flex: none; font-size: .8rem; color: var(--sub); }
+.lesson.now { box-shadow: 0 0 0 2px var(--navy2); }
+.lesson.past { opacity: .55; }
+@media print { .tt { min-width: 0; } }

@@ -2,7 +2,7 @@
 (async function () {
   const C = U.cohort();
   const SKEY = "ftc-edu-student-" + C;
-  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "checks", "surveys", "surveyLogs"];
+  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "checks", "surveys", "surveyLogs", "lessons"];
   const S = {};
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
@@ -214,12 +214,13 @@
     const tabs = [
       ["home", "🏠", "홈", 0],
       ["att", "✅", "출석", 0],
+      ["tt", "📅", "시간표", 0],
       ["notice", "📢", "공지", un],
       ["survey", "📋", "설문", todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0],
       ["task", "📝", "과제", todo],
       ["group", "👥", "분임", 0],
     ];
-    const body = { home: viewHome, att: viewAtt, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
+    const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar"><div class="title grow">${esc(courseTitle())}</div>
@@ -259,6 +260,7 @@
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
       </div>
+      ${todayLessons(t)}
       ${sv ? `<div class="card ${surveyDone(sv) ? "" : "hl"} row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}<br><span class="small muted">수업이 끝나면 참여해 주세요.</span></span>
         ${surveyDone(sv) ? U.badge("참여") : `<button class="btn sm" data-svy="${sv.id}">참여하기</button>`}</div>` : ""}
       ${canNotify ? `<div class="card row between"><span>새 공지가 올라오면 알림을 받을 수 있습니다.</span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
@@ -271,6 +273,36 @@
         ${todo.length ? `<ul class="list">${todo.map((a) => `<li>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></li>`).join("")}</ul>` : `<p class="muted small">남은 과제가 없습니다.</p>`}
       </div>
       <div class="card"><h3>내 분임</h3>${me.group ? `<p><b>${me.group}분임</b> <a href="#group" class="small">게시판 가기</a></p>` : `<p class="muted small">아직 배정되지 않았습니다.</p>`}</div>`;
+  }
+
+  /* ---------- 수업시간표 ---------- */
+  let ttWeek = null, ttMode = "day";
+  function lessonRows(d, mark) {
+    const st = setting(), ls = U.lessonsOn(S.lessons, d), now = U.hm(), room = (st.dayRooms || {})[d];
+    if (!ls.length) return `<p class="muted small">등록된 수업이 없습니다.</p>`;
+    return `${room ? `<div class="small mb">🏫 강의장: <b>${esc(room)}</b></div>` : ""}${ls.map((l) => {
+      const [a, b] = U.lessonTime(l, st).split("~");
+      const cls = mark ? (now >= a && now < b ? " now" : now >= b ? " past" : "") : "";
+      return `<div class="lesson ${U.KIND_CLS[l.kind] || "k-th"}${cls}"><div class="lt"><b>${U.periodLabel(l)}</b><br>${a}~${b}</div>
+        <div><b>${esc(l.title)}</b>${cls === " now" ? ` <span class="badge info">진행 중</span>` : ""}${l.instructor ? `<div class="small">${esc(l.instructor)}</div>` : ""}${l.room ? `<div class="small">📍 ${esc(l.room)}</div>` : ""}</div></div>`;
+    }).join("")}`;
+  }
+  function todayLessons(t) {
+    if (!isEduDay(t) || !S.lessons.some((l) => l.date === t)) return "";
+    return `<div class="card"><div class="row between"><h3>📅 오늘 수업</h3><a href="#tt" class="small">주간 시간표</a></div>${lessonRows(t, true)}</div>`;
+  }
+  function viewTT() {
+    const st = setting(), ds = days(), t = U.today(), W = U.weeks(ds);
+    if (!W.length || !S.lessons.length) return `<div class="card"><h3>수업시간표</h3><p class="muted small">아직 시간표가 올라오지 않았습니다.</p></div>`;
+    if (!ttWeek || ttWeek > W.length) ttWeek = (U.weekOf(ds, t) || W[0]).no;
+    const w = W[ttWeek - 1];
+    return `<div class="card">
+        <div class="row between mb"><h3>수업시간표</h3><span class="row"><button class="btn ${ttMode === "day" ? "" : "line"} sm" data-ttm="day">날짜별</button><button class="btn ${ttMode === "week" ? "" : "line"} sm" data-ttm="week">주간 표</button></span></div>
+        <div class="row mb">${W.map((x) => `<button class="btn ${x.no === ttWeek ? "" : "ghost"} sm" data-ttw="${x.no}">${x.no}주차</button>`).join("")}</div>
+        ${U.ttLegend()}
+      </div>
+      ${ttMode === "week" ? `<div class="card">${U.ttTable(S.lessons, w, st, { today: t })}<p class="small muted mt">표가 넓으면 옆으로 밀어 보세요.</p></div>`
+        : w.days.map((d) => `<div class="card ${d === t ? "hl" : ""}"><h3>${U.fmtDay(d)}${d === t ? " · 오늘" : ""}</h3>${lessonRows(d, d === t)}</div>`).join("")}`;
   }
 
   function viewAtt() {
@@ -467,6 +499,8 @@
     const $ = (id) => document.getElementById(id);
     $("btnOut").onclick = () => { if (confirm("로그아웃할까요?")) logout(); };
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+    app.querySelectorAll("[data-ttw]").forEach((b) => (b.onclick = () => { ttWeek = +b.dataset.ttw; render(true); }));
+    app.querySelectorAll("[data-ttm]").forEach((b) => (b.onclick = () => { ttMode = b.dataset.ttm; render(true); }));
     app.querySelectorAll("[data-notice]").forEach((li) => (li.onclick = () => openNotice(li.dataset.notice)));
 
     app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));

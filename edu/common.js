@@ -247,6 +247,74 @@
     return "";
   }).join("");
 
+  /* 수업시간표: 하루 6교시, 주차(월~금) */
+  U.DEFAULT_PERIODS = [["09:10", "10:10"], ["10:20", "11:20"], ["13:10", "14:00"], ["14:10", "15:00"], ["15:10", "16:00"], ["16:10", "17:00"]];
+  U.periods = (st) => {
+    const p = st && Array.isArray(st.periods) && st.periods.length ? st.periods : U.DEFAULT_PERIODS;
+    return p.map((x, i) => ({ no: i + 1, from: x[0], to: x[1] }));
+  };
+  U.KINDS = { 이론: "info", 실습: "ok", 활동: "warn", 기타: "mute" };
+  U.KIND_LABEL = { 이론: "이론과목", 실습: "실습과목", 활동: "교육생 활동", 기타: "기타" };
+  const mondayOf = (d) => { const [y, m, dd] = d.split("-").map(Number); const x = new Date(y, m - 1, dd); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return U.ymd(x); };
+  U.weeks = (days) => {
+    const map = {};
+    days.forEach((d) => (map[mondayOf(d)] = map[mondayOf(d)] || []).push(d));
+    return Object.keys(map).sort().map((k, i) => ({ no: i + 1, monday: k, days: map[k].sort() }));
+  };
+  U.weekOf = (days, d) => U.weeks(days).find((w) => w.days.includes(d) || w.monday === mondayOf(d)) || null;
+  U.lessonsOn = (lessons, d) => lessons.filter((l) => l.date === d).sort((a, b) => a.period - b.period);
+  U.lessonTime = (l, st) => { const p = U.periods(st); const a = p[l.period - 1], b = p[Math.min(p.length, l.period + (l.span || 1) - 1) - 1]; return a && b ? `${a.from}~${b.to}` : ""; };
+  U.periodLabel = (l) => (l.span > 1 ? `${l.period}~${l.period + l.span - 1}교시` : `${l.period}교시`);
+  /* 시간표 붙여넣기: 날짜 · 시작교시 · 교시수 · 과목 · 강사 · 강의장 · 구분 */
+  U.parseLessons = (text) => String(text || "").split(/\r?\n/).map((l) => l.split("\t").map((x) => x.trim())).filter((p) => /^\d{4}[-.]\d{1,2}[-.]\d{1,2}/.test(p[0] || "")).map((p) => {
+    const [y, m, d] = p[0].replace(/\.$/, "").split(/[-.]/).map(Number);
+    const kind = Object.keys(U.KINDS).find((k) => (p[6] || "").includes(k)) || "이론";
+    return { date: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, period: Math.max(1, parseInt(p[1], 10) || 1), span: Math.max(1, parseInt(p[2], 10) || 1), title: p[3] || "", instructor: p[4] || "", room: p[5] || "", kind };
+  }).filter((l) => l.title);
+
+  U.KIND_CLS = { 이론: "k-th", 실습: "k-pr", 활동: "k-ac", 기타: "k-etc" };
+  U.ttLegend = () => `<div class="tt-legend small">${Object.keys(U.KIND_CLS).map((k) => `<span class="${U.KIND_CLS[k]}">${U.KIND_LABEL[k]}</span>`).join("")}</div>`;
+  const toMin = (h) => { const [a, b] = String(h).split(":").map(Number); return a * 60 + b; };
+  /* 주간 시간표 표: 교시가 이어지는 수업은 칸을 합쳐 그림 */
+  U.ttTable = (lessons, week, st, opt = {}) => {
+    const P = U.periods(st), rooms = (st && st.dayRooms) || {};
+    const rows = [];
+    P.forEach((p, i) => {
+      rows.push({ p: p.no });
+      if (P[i + 1] && toMin(P[i + 1].from) - toMin(p.to) >= 40) rows.push({ lunch: `${p.to}~${P[i + 1].from}` });
+    });
+    const rowOf = (no) => rows.findIndex((r) => r.p === no);
+    const cols = week.days.map((d) => {
+      const ls = U.lessonsOn(lessons, d), cover = {};
+      ls.forEach((l) => { const a = rowOf(l.period), b = rowOf(Math.min(P.length, l.period + (l.span || 1) - 1)); if (a < 0) return; for (let r = a; r <= b; r++) cover[r] = r === a ? { l, n: b - a + 1 } : "skip"; });
+      return { d, cover };
+    });
+    const ed = !!opt.edit;
+    let h = `<div class="tbl-wrap"><table class="tt"><thead><tr><th class="tt-p">교시</th>${cols.map(({ d }) => `<th class="${d === opt.today ? "tt-today" : ""}${ed ? " click" : ""}" ${ed ? `data-ttroom="${d}"` : ""}>${U.fmtDay(d)}<div class="tt-room">${U.esc(rooms[d] || (ed ? "+ 강의장" : ""))}</div></th>`).join("")}</tr></thead><tbody>`;
+    rows.forEach((r, ri) => {
+      if (r.lunch) {
+        h += `<tr class="tt-lunch"><td class="tt-p">점심<div class="small">${r.lunch}</div></td>${cols.map((c) => (c.cover[ri] === "skip" ? "" : c.cover[ri] ? cell(c, ri) : `<td></td>`)).join("")}</tr>`;
+        return;
+      }
+      const p = P[r.p - 1];
+      h += `<tr><td class="tt-p"><b>${r.p}</b><div class="small">${p.from}<br>${p.to}</div></td>${cols.map((c) => (c.cover[ri] === "skip" ? "" : c.cover[ri] ? cell(c, ri) : `<td class="tt-empty${ed ? " click" : ""}" ${ed ? `data-ttadd="${c.d}|${r.p}"` : ""}>${ed ? "+" : ""}</td>`)).join("")}</tr>`;
+    });
+    function cell(c, ri) {
+      const { l, n } = c.cover[ri];
+      return `<td rowspan="${n}" class="tt-l ${U.KIND_CLS[l.kind] || "k-th"}${ed ? " click" : ""}" ${ed ? `data-tt="${l.id}"` : ""}><b>${U.esc(l.title)}</b>${l.instructor ? `<div class="small">(${U.esc(l.instructor)})</div>` : ""}${l.room ? `<div class="small tt-r">📍 ${U.esc(l.room)}</div>` : ""}</td>`;
+    }
+    return h + `</tbody></table></div>`;
+  };
+  /* 4주 교육일 만들기: 시작 월요일부터 4주, 주말 빼고 (마지막 주 요일 수 지정 가능) */
+  U.fourWeeks = (start, lastWeekDays = 5) => {
+    if (!start) return [];
+    const [y, m, d] = start.split("-").map(Number); const s = new Date(y, m - 1, d);
+    s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+    const out = [];
+    for (let w = 0; w < 4; w++) for (let k = 0; k < (w === 3 ? lastWeekDays : 5); k++) { const x = new Date(s); x.setDate(s.getDate() + w * 7 + k); out.push(U.ymd(x)); }
+    return out;
+  };
+
   /* 급수 */
   U.GRADES = ["5급", "6급", "7급", "8급", "9급", "연구관·연구사", "기타"];
 

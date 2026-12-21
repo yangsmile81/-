@@ -1,7 +1,7 @@
 /* 관리자 화면 */
 (async function () {
   const C = U.cohort();
-  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs"];
+  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons"];
   const S = {};
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
@@ -83,6 +83,7 @@
     ["req", "📮", "이석·결석 신청"],
     ["notice", "📢", "공지사항"],
     ["task", "📝", "과제"],
+    ["tt", "📅", "수업시간표"],
     ["survey", "📋", "설문조사"],
     ["board", "👥", "분임 게시판"],
     ["report", "⬇️", "실적 다운로드"],
@@ -95,7 +96,7 @@
     const waiting = S.requests.filter((r) => r.status === "대기").length;
     const sgWait = S.signups.filter((r) => r.status === "대기").length;
     document.title = (waiting + sgWait ? `(${waiting + sgWait}) ` : "") + "관리자 · " + courseTitle();
-    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, req: vReq, notice: vNotice, task: vTask, survey: vSurvey, board: vBoard, report: vReport, setting: vSetting };
+    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, req: vReq, notice: vNotice, task: vTask, tt: vTT, survey: vSurvey, board: vBoard, report: vReport, setting: vSetting };
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
@@ -109,7 +110,7 @@
         </div>`;
     });
     bindCommon();
-    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, req: bReq, notice: bNotice, task: bTask, survey: bSurvey, board: bBoard, report: bReport, setting: bSetting }[tab] || bDash)();
+    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, report: bReport, setting: bSetting }[tab] || bDash)();
   }
   function bindCommon() {
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { location.hash = b.dataset.tab; }));
@@ -652,6 +653,121 @@
     app.querySelectorAll("[data-cdel]").forEach((b) => (b.onclick = () => confirm("댓글을 삭제할까요?") && Store.del("comments", b.dataset.cdel)));
   }
 
+  /* ================= 수업시간표 ================= */
+  let ttWeek = null;
+  function vTT() {
+    const st = setting(), ds = U.eduDays(st), t = U.today();
+    const W = U.weeks(ds);
+    if (!W.length) return `<h2>수업시간표</h2><div class="card"><p>먼저 교육일을 정해 주세요.</p>
+      <div class="row"><label class="inline">시작일 <input type="date" id="ttStart"></label>
+      <label class="inline">4주차 수업일 <select id="ttLast"><option value="5">월~금</option><option value="3" selected>월~수</option><option value="4">월~목</option></select></label>
+      <button class="btn" id="ttMake">4주 교육일 만들기</button></div></div>`;
+    if (!ttWeek || ttWeek > W.length) ttWeek = (U.weekOf(ds, t) || W[0]).no;
+    const w = W[ttWeek - 1];
+    const cnt = S.lessons.filter((l) => w.days.includes(l.date)).length;
+    return `<h2>수업시간표</h2>
+      <div class="card">
+        <div class="row between mb">
+          <div class="row">${W.map((x) => `<button class="btn ${x.no === ttWeek ? "" : "line"} sm" data-ttw="${x.no}">${x.no}주차</button>`).join("")}</div>
+          <div class="row"><button class="btn line sm" id="ttPrint">🖨 이 주 출력</button><button class="btn line sm" id="ttPaste">엑셀에서 붙여넣기</button><button class="btn line sm" id="ttCsv">CSV 받기</button></div>
+        </div>
+        <div class="row between"><b>${ttWeek}주차 · ${U.fmtDay(w.days[0])} ~ ${U.fmtDay(w.days[w.days.length - 1])}</b><span class="small muted">수업 ${cnt}개 · 빈칸(+)을 눌러 넣고, 수업을 눌러 고치며, 날짜를 눌러 그날 강의장을 적습니다</span></div>
+        ${U.ttLegend()}
+        ${U.ttTable(S.lessons, w, st, { edit: true, today: t })}
+        ${ttWeek > 1 ? `<div class="row mt"><button class="btn ghost sm" id="ttCopyPrev">${ttWeek - 1}주차 시간표를 이 주로 복사</button></div>` : ""}
+      </div>
+      <div class="card"><h3>교시 시간</h3>
+        <div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px">${U.periods(st).map((p) => `<span class="row" style="gap:6px"><b style="width:44px">${p.no}교시</b><input type="time" id="pd_${p.no}_f" value="${p.from}" style="width:135px">~<input type="time" id="pd_${p.no}_t" value="${p.to}" style="width:135px"></span>`).join("")}</div>
+        <div class="row mt"><button class="btn line sm" id="ttPdSave">교시 시간 저장</button><span class="small muted">출석 QR 오전 시간대(${U.slots(st)[0].from}~${U.slots(st)[0].to})는 1교시 시작에 맞춰 두세요.</span></div>
+      </div>`;
+  }
+  function lessonForm(l, date, period) {
+    const st = setting(), P = U.periods(st), ds = U.eduDays(st);
+    l = l || { date, period, span: 1, kind: "이론" };
+    const m = U.modal(l.id ? "수업 고치기" : "수업 넣기", `
+      <form id="lsForm">
+        <div class="row"><label class="inline">날짜 <select id="lsDate">${ds.map((d) => `<option value="${d}" ${d === l.date ? "selected" : ""}>${U.fmtDay(d)}</option>`).join("")}</select></label>
+          <label class="inline">시작 <select id="lsP">${P.map((p) => `<option value="${p.no}" ${p.no === l.period ? "selected" : ""}>${p.no}교시 ${p.from}</option>`).join("")}</select></label>
+          <label class="inline">연속 <select id="lsSpan">${P.map((p) => `<option value="${p.no}" ${p.no === (l.span || 1) ? "selected" : ""}>${p.no}교시</option>`).join("")}</select></label></div>
+        <label for="lsTitle">과목명</label><input id="lsTitle" class="field" required value="${esc(l.title || "")}" placeholder="예: 하도급법 심결 사례">
+        <label for="lsInst">강사 (소속·이름·직급)</label><input id="lsInst" class="field" value="${esc(l.instructor || "")}" placeholder="예: 기업거래심판 원준희 사무관">
+        <label for="lsRoom">강의장 (그날 강의장과 다를 때만)</label><input id="lsRoom" class="field" value="${esc(l.room || "")}" placeholder="예: 2동 심판정">
+        <label>구분</label><div class="row">${Object.keys(U.KIND_CLS).map((k) => `<label class="inline ${U.KIND_CLS[k]}" style="padding:4px 10px;border-radius:99px"><input type="radio" name="lsKind" value="${k}" ${k === (l.kind || "이론") ? "checked" : ""}> ${U.KIND_LABEL[k]}</label>`).join("")}</div>
+        <div class="row mt"><button class="btn">저장</button>${l.id ? `<button type="button" class="btn red" id="lsDel">삭제</button>` : ""}</div>
+      </form>`);
+    $("lsForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const v = { date: $("lsDate").value, period: +$("lsP").value, span: +$("lsSpan").value, title: $("lsTitle").value.trim(), instructor: $("lsInst").value.trim(), room: $("lsRoom").value.trim(), kind: (document.querySelector("[name=lsKind]:checked") || {}).value || "이론" };
+      if (v.period + v.span - 1 > P.length) return U.toast(`${P.length}교시를 넘습니다. 연속 교시 수를 줄이세요.`, "err");
+      const clash = S.lessons.find((x) => x.id !== l.id && x.date === v.date && x.period <= v.period + v.span - 1 && v.period <= x.period + (x.span || 1) - 1);
+      if (clash) return U.toast(`같은 시간에 "${clash.title}" 수업이 있습니다.`, "err");
+      await Store.set("lessons", l.id ? { ...l, ...v, id: l.id } : v);
+      m.close(); U.toast("저장했습니다.", "ok");
+    };
+    if ($("lsDel")) $("lsDel").onclick = async () => { if (!confirm(`"${l.title}" 수업을 지울까요?`)) return; await Store.del("lessons", l.id); m.close(); };
+  }
+  function bTT() {
+    if ($("ttMake")) {
+      $("ttMake").onclick = async () => {
+        const d = U.fourWeeks($("ttStart").value, +$("ttLast").value);
+        if (!d.length) return U.toast("시작일을 고르세요.", "err");
+        await Store.set("settings", { ...setting(), id: "main", eduDays: d.join("\n") });
+        U.toast(`교육일 ${d.length}일을 만들었습니다.`, "ok");
+      };
+      return;
+    }
+    const st = setting(), W = U.weeks(U.eduDays(st)), w = W[ttWeek - 1];
+    app.querySelectorAll("[data-ttw]").forEach((b) => (b.onclick = () => { ttWeek = +b.dataset.ttw; render(true); }));
+    app.querySelectorAll("[data-ttadd]").forEach((c) => (c.onclick = () => { const [d, p] = c.dataset.ttadd.split("|"); lessonForm(null, d, +p); }));
+    app.querySelectorAll("[data-tt]").forEach((c) => (c.onclick = () => lessonForm(S.lessons.find((l) => l.id === c.dataset.tt))));
+    app.querySelectorAll("[data-ttroom]").forEach((c) => (c.onclick = async () => {
+      const d = c.dataset.ttroom, rooms = { ...(setting().dayRooms || {}) };
+      const v = prompt(`${U.fmtDay(d)} 강의장 (예: 1동 355호, 오전/오후가 다르면 "2동 343호 / 1동 355호")`, rooms[d] || "");
+      if (v === null) return;
+      if (v.trim()) rooms[d] = v.trim(); else delete rooms[d];
+      await Store.set("settings", { ...setting(), id: "main", dayRooms: rooms });
+    }));
+    $("ttPdSave").onclick = async () => {
+      const p = U.periods(st).map((x) => [$(`pd_${x.no}_f`).value || x.from, $(`pd_${x.no}_t`).value || x.to]);
+      await Store.set("settings", { ...setting(), id: "main", periods: p });
+      U.toast("교시 시간을 저장했습니다.", "ok");
+    };
+    if ($("ttCopyPrev")) $("ttCopyPrev").onclick = async () => {
+      const prev = W[ttWeek - 2];
+      const src = S.lessons.filter((l) => prev.days.includes(l.date));
+      if (!src.length) return U.toast("지난주 시간표가 비어 있습니다.", "err");
+      if (S.lessons.some((l) => w.days.includes(l.date)) && !confirm("이 주에 이미 수업이 있습니다. 지우고 복사할까요?")) return;
+      await Store.delMany("lessons", S.lessons.filter((l) => w.days.includes(l.date)).map((l) => l.id));
+      const dow = (d) => (new Date(d + "T00:00").getDay() + 6) % 7;
+      for (const l of src) { const nd = w.days.find((d) => dow(d) === dow(l.date)); if (nd) { const { id, ...rest } = l; await Store.set("lessons", { ...rest, date: nd }); } }
+      U.toast("복사했습니다.", "ok");
+    };
+    $("ttPrint").onclick = () => {
+      const m = U.modal(`${C}기 ${ttWeek}주차 수업시간표`, `<div class="row between noprint mb"><span class="small muted">가로 방향으로 출력하세요.</span><button class="btn" id="ttDoPrint">인쇄</button></div>
+        <h3>${esc(st.title || "")} · ${ttWeek}주차</h3>${U.ttLegend()}${U.ttTable(S.lessons, w, st, {})}`, { wide: true });
+      $("ttDoPrint").onclick = () => { document.body.classList.add("printing"); window.print(); setTimeout(() => document.body.classList.remove("printing"), 500); };
+    };
+    $("ttCsv").onclick = () => U.downloadCSV(`${C}기_수업시간표.csv`, [["날짜", "시작교시", "교시수", "과목", "강사", "강의장", "구분", "시간"],
+      ...S.lessons.slice().sort((a, b) => a.date.localeCompare(b.date) || a.period - b.period).map((l) => [l.date, l.period, l.span || 1, l.title, l.instructor || "", l.room || (st.dayRooms || {})[l.date] || "", l.kind, U.lessonTime(l, st)])]);
+    $("ttPaste").onclick = () => {
+      const m = U.modal("엑셀에서 시간표 붙여넣기", `
+        <p class="small">엑셀에서 아래 순서의 열을 복사해 붙여 넣으세요 (첫 줄 제목은 있어도 됩니다).</p>
+        <p class="small"><code>날짜 · 시작교시 · 교시수 · 과목 · 강사 · 강의장 · 구분(이론/실습/활동/기타)</code></p>
+        <p class="small muted">예) 2027-01-04 ⇥ 1 ⇥ 2 ⇥ 입소식 및 교육 안내 ⇥ 운영지원과 ⇥ 1동 355호 ⇥ 기타</p>
+        <textarea id="ttTxt" rows="10" class="field" placeholder="여기에 붙여넣기"></textarea>
+        <label class="inline mt"><input type="checkbox" id="ttReplace"> 붙여 넣는 날짜의 기존 수업은 지우고 바꾸기</label>
+        <div class="row mt"><button class="btn" id="ttDoPaste">넣기</button><span class="small muted" id="ttPrev"></span></div>`, { wide: true });
+      $("ttTxt").oninput = () => { $("ttPrev").textContent = `${U.parseLessons($("ttTxt").value).length}개 수업 인식`; };
+      $("ttDoPaste").onclick = async () => {
+        const ls = U.parseLessons($("ttTxt").value);
+        if (!ls.length) return U.toast("인식된 수업이 없습니다. 첫 열이 날짜(YYYY-MM-DD)인지 확인하세요.", "err");
+        if ($("ttReplace").checked) { const dd = new Set(ls.map((l) => l.date)); await Store.delMany("lessons", S.lessons.filter((l) => dd.has(l.date)).map((l) => l.id)); }
+        for (const l of ls) await Store.set("lessons", l);
+        m.close(); U.toast(`${ls.length}개 수업을 넣었습니다.`, "ok");
+      };
+    };
+  }
+
   /* ================= 설문조사 ================= */
   const svResp = {};
   function loadSvResp(sv, force) {
@@ -893,9 +1009,21 @@
     const map = U.autoGroup(studs.map((s, i) => ({ ...s, id: "t" + i })), U.groupCount(studs.length));
     for (let i = 0; i < studs.length; i++) await Store.set("students", { ...studs[i], group: map["t" + i], createdAt: Date.now() });
     const t = new Date();
-    const ds = [];
-    for (let k = -3; k <= 6; k++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + k); if (d.getDay() % 6) ds.push(U.ymd(d)); }
-    if (!U.eduDays(setting()).length) await Store.set("settings", { ...setting(), id: "main", title: `${U.cfg.appTitle} ${C}기`, checkInTime: "09:00", eduDays: ds.join("\n"), welcome: "교육 기간 동안 매일 09:00까지 출석체크를 해 주세요." });
+    const ds = U.fourWeeks(U.ymd(new Date(t.getTime() - 7 * 864e5)), 3);
+    if (!U.eduDays(setting()).length) await Store.set("settings", { ...setting(), id: "main", title: `${U.cfg.appTitle} ${C}기`, eduDays: ds.join("\n"), welcome: "교육 기간 동안 매일 08:50~09:10, 12:50~13:10, 17:00~17:20에 출석 QR을 찍어 주세요.", dayRooms: Object.fromEntries(ds.map((d, i) => [d, i >= 10 && i < 15 ? "한국문화연수원" : i % 5 === 2 ? "2동 343호 / 1동 355호" : "1동 355호"])) });
+    if (!S.lessons.length) {
+      const L = [["공정거래법 개관", "경쟁정책과 김정책 서기관", "이론", 2], ["사건처리 절차 실무", "심판관리관실 이심판 사무관", "실습", 2], ["하도급법 심결 사례", "기업거래심판 원준희 사무관", "이론", 2], ["소비자보호법 이해", "소비자정책과 박소비 사무관", "이론", 2], ["조사 실무 실습", "카르텔조사과 최조사 사무관", "실습", 2], ["분임별 모의심의 준비", "", "활동", 2], ["전원회의 참관", "", "실습", 2], ["보도자료 작성 실습", "대변인실 정홍보 사무관", "실습", 2]];
+      const days = U.eduDays({ eduDays: ds.join("\n") });
+      for (let i = 0; i < days.length; i++) {
+        const d = days[i];
+        if (i === 0) await Store.set("lessons", { date: d, period: 1, span: 2, title: "입소식 및 교육 안내", instructor: "운영지원과", room: "", kind: "기타" });
+        else if (i === days.length - 1) { await Store.set("lessons", { date: d, period: 1, span: 2, title: "객관식 2차 평가", instructor: "", room: "", kind: "기타" }); await Store.set("lessons", { date: d, period: 5, span: 2, title: "수료식", instructor: "", room: "1동 355호", kind: "기타" }); continue; }
+        else { const a = L[i % L.length]; await Store.set("lessons", { date: d, period: 1, span: a[3], title: a[0], instructor: a[1], room: "", kind: a[2] }); }
+        const b = L[(i + 3) % L.length], c = L[(i + 5) % L.length];
+        await Store.set("lessons", { date: d, period: 3, span: 2, title: b[0], instructor: b[1], room: b[0] === "전원회의 참관" ? "2동 심판정" : "", kind: b[2] });
+        await Store.set("lessons", { date: d, period: 5, span: 2, title: c[0], instructor: c[1], room: "", kind: c[2] });
+      }
+    }
     await Store.set("notices", { title: "신규자교육 입교를 환영합니다", body: "교육 일정과 분임 배정을 확인해 주세요.\n분임 게시판에서 자기소개를 남겨 주세요.", important: true, createdAt: Date.now() });
     await Store.set("assignments", { title: "입교 소감문", desc: "A4 1쪽 분량, HWP 또는 PDF 파일로 제출", due: U.ymd(new Date(t.getTime() + 3 * 864e5)) + "T18:00", createdAt: Date.now() });
     U.toast("샘플 자료를 넣었습니다.", "ok");
