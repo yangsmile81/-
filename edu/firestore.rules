@@ -1,0 +1,59 @@
+rules_version = '2';
+// 공정위 신규자교육 앱 Firestore 보안 규칙
+// 1) 아래 관리자 이메일 목록을 실제 관리자 계정으로 바꾸세요.
+// 2) Firebase 콘솔 → Firestore Database → 규칙 탭에 전체를 붙여넣고 [게시]를 누르세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email in [
+        'admin@example.com'
+      ];
+    }
+
+    match /cohorts/{cohort} {
+      // 기본: 로그인(교육생은 익명 로그인)한 사람은 읽기, 관리자만 쓰기
+      match /{col}/{id} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+      // 출석체크: 본인 체크는 새로 만들기만 가능(수정 불가)
+      match /attendance/{id} {
+        allow create: if signedIn() && request.resource.data.by == 'self'
+                      && request.resource.data.status in ['출석', '지각'];
+      }
+      // 이석·결석 신청: 대기 상태로만 만들고, 대기 중일 때 취소만 가능
+      match /requests/{id} {
+        allow create: if signedIn() && request.resource.data.status == '대기';
+        allow update: if signedIn() && resource.data.status == '대기'
+                      && request.resource.data.status == '취소';
+      }
+      // 공지 확인 기록
+      match /reads/{id} {
+        allow create, update: if signedIn();
+      }
+      // 과제 제출(다시 제출 포함)
+      match /submissions/{id} {
+        allow create, update: if signedIn();
+      }
+      // 분임 게시판 글·댓글
+      match /posts/{id} {
+        allow create, update, delete: if signedIn();
+      }
+      match /comments/{id} {
+        allow create, delete: if signedIn();
+      }
+      // 제출 파일(조각으로 나누어 저장) — 문서 하나 1MB 이하
+      match /files/{fid} {
+        allow create, delete: if signedIn();
+        match /chunks/{i} {
+          allow read: if signedIn();
+          allow create: if signedIn() && request.resource.data.d.size() < 1000000;
+          allow delete: if signedIn();
+          allow write: if isAdmin();
+        }
+      }
+    }
+  }
+}
