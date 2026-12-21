@@ -55,6 +55,14 @@
     return U.DEFAULT_SLOTS.map((d) => ({ ...d, from: (s[d.key] && s[d.key].from) || d.from, to: (s[d.key] && s[d.key].to) || d.to }));
   };
   U.currentSlot = (st, hm = U.hm()) => U.slots(st).find((s) => hm >= s.from && hm <= s.to) || null;
+  /* 시간대 밖에 찍은 경우(만능 QR): 다음 시간대 시작 전까지는 앞 시간대로 본다
+     예) ~12:49 오전, 12:50~16:59 오후, 17:00~ 종료 */
+  U.slotFor = (st, hm = U.hm()) => {
+    const sl = U.slots(st);
+    let r = sl[0];
+    sl.forEach((s) => { if (hm >= s.from) r = s; });
+    return r;
+  };
   const overlaps = (r, slot) => r.from && r.to && r.from <= slot.to && r.to >= slot.from;
   /*
    * 하루 출석 판정
@@ -76,6 +84,8 @@
     const any = slots.some((s) => (ctx.checks || []).some((c) => c.slot === s.key));
     if (!any) return date === today && now < slots[0].from ? "" : "미체크";
     if (!done(slots[0])) return "지각";
+    /* 오전 시간대가 지나서 찍은 오전 체크(만능 QR)는 지각 */
+    if (!(ctx.leaves || []).some((r) => overlaps(r, slots[0])) && (ctx.checks || []).some((c) => c.slot === slots[0].key && c.late)) return "지각";
     const last = slots[slots.length - 1];
     if (passed.includes(last) && !done(last)) return "조퇴";
     return "출석";

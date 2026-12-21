@@ -433,12 +433,13 @@
         <div id="aqImg" style="max-width:420px;margin:0 auto">${allQrSvg || '<p class="muted">QR을 만드는 중…</p>'}</div>
         <p style="font-size:1.1rem">앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요</p>
         <p class="small">${U.slots(st).map((s) => `<span class="chip ${cur && cur.key === s.key ? "me" : ""}">${s.name} ${s.from}~${s.to}</span>`).join(" ")}</p>
-        <p class="small muted">교육일이면 날짜와 관계없이 이 QR 한 장으로 출석합니다.</p>
+        <p class="small muted">교육일이면 날짜·시간과 관계없이 이 QR 한 장으로 출석합니다. 시간대 밖에 찍으면 가까운 시간대로 기록되고, 오전 시간대가 지나 찍으면 지각으로 봅니다.</p>
       </div>
       <div class="card"><h3>오늘 체크 현황 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
         <div class="stats">${U.slots(st).map((s) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === s.key).length}<small style="font-size:.9rem">/${n}</small></b><span>${s.name} ${s.from}~${s.to}</span></div>`).join("")}</div></div>
       <div class="card small"><b>안내</b><ul>
         <li>이 QR은 계속 같은 그림입니다. 교실에 붙여 두거나, 이 화면을 프로젝터로 띄워 쓰면 됩니다.</li>
+        <li>찍은 시각에 따라 기록되는 시간대: 12:50 전 → 오전, 12:50~16:59 → 오후, 17:00 이후 → 종료 (설정의 시간대 시작 시각 기준). 시간대가 끝난 뒤 찍은 기록에는 '늦음'이 붙고, 오전이 늦으면 그날은 지각입니다.</li>
         <li>날짜마다 다른 QR이 필요하면 설정 › 출석 QR › <a href="#setting">날짜별 출석 QR 출력</a>을 쓰세요. 두 가지를 함께 써도 됩니다.</li>
         <li>QR 사진이 밖으로 퍼졌으면 설정 › 출석 QR › [QR 새로 만들기]로 바꾸세요(만능·날짜별 QR이 모두 바뀝니다).</li>
       </ul>${off ? "" : `<button class="btn ghost sm" id="aqOff">만능 QR 끄기 (날짜별 QR만 쓰기)</button>`}</div>`;
@@ -452,7 +453,7 @@
     }
     const sv = $("aqImg") && $("aqImg").querySelector("svg");
     if (sv) { sv.style.width = "100%"; sv.style.height = "auto"; }
-    $("aqPrint").onclick = () => printQR("만능 출석 QR", [{ head: "출석 QR", url, sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · 교육일이면 매일 사용 · ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
+    $("aqPrint").onclick = () => printQR("만능 출석 QR", [{ head: "출석 QR", url, sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · 교육일이면 매일, 아무 때나 사용 · 출석 시간 ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
     $("aqFull").onclick = () => { const b = $("aqBox"); (b.requestFullscreen || b.webkitRequestFullscreen || (() => {})).call(b); };
     const setOff = async (v) => { await Store.update("settings", "main", { allQrOff: v }); U.toast(v ? "만능 QR을 껐습니다." : "만능 QR을 켰습니다.", "ok"); };
     if ($("aqOff")) $("aqOff").onclick = () => confirm("만능 QR을 끄면 날짜별 QR로만 출석할 수 있습니다. 끌까요?") && setOff(true);

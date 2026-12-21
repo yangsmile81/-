@@ -411,13 +411,15 @@
     if (qd === "ALL" && st.allQrOff) return U.toast("만능 출석 QR은 지금 쓰지 않습니다. 오늘 날짜의 QR을 찍어 주세요.", "err");
     if (qd !== "ALL" && qd !== t) return U.toast(`이 QR은 ${U.fmtDay(qd)} 출석용입니다. 오늘 날짜의 QR을 찍어 주세요.`, "err");
     if (!isEduDay(t)) return U.toast("오늘은 교육일이 아닙니다.", "err");
-    const slot = U.currentSlot(st);
+    const time = U.hm();
+    /* 날짜별 QR은 정해진 시간대에만. 만능 QR은 아무 때나 찍을 수 있고, 시간대 밖이면 가까운 시간대로 기록(늦으면 '늦음' 표시) */
+    let slot = U.currentSlot(st), late = false;
+    if (!slot && qd === "ALL") { slot = U.slotFor(st, time); late = time > slot.to; }
     if (!slot) return U.toast("지금은 출석 시간이 아닙니다. " + U.slots(st).map((s) => `${s.name} ${s.from}~${s.to}`).join(", "), "err");
     if (myChecks(t).some((c) => c.slot === slot.key)) return U.toast(`${slot.name} 출석은 이미 기록되었습니다.`);
-    const time = U.hm();
     try {
-      await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self" });
-      U.toast(`✅ ${slot.name} 출석 완료 (${time})`, "ok");
+      await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self", ...(late ? { late: true } : {}) });
+      U.toast(`✅ ${slot.name} 출석 완료 (${time})${late ? ` · ${slot.name} 시간대(${slot.from}~${slot.to})가 지나 늦게 찍은 것으로 기록` : ""}`, "ok");
       if (navigator.vibrate) navigator.vibrate(100);
     } catch (e) { U.toast("출석 실패: " + e.message, "err"); }
   }
