@@ -10,11 +10,11 @@ window.EDU_CONFIG = {
   demoAdminPassword: "admin",       // 체험 모드 관리자 비밀번호 (운영 모드에서는 Firebase 계정으로 로그인)
   maxFileMB: 10,                    // 과제 파일 최대 크기
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyB1vx03Q6coJTZ0mKS1WAfLYkvvtnsCH1k",
+    authDomain: "kftc-edu.firebaseapp.com",
+    projectId: "kftc-edu",
+    storageBucket: "kftc-edu.firebasestorage.app",
+    messagingSenderId: "213171612892",
+    appId: "1:213171612892:web:1c55688516a4def0f51819"
   }
 };
