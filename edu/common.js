@@ -83,6 +83,18 @@
 
   /* QR 내용: 앱 주소 ?c=기수&qr=ATT.토큰 / SVY.today / SVY.설문id */
   U.appBase = () => location.href.replace(/[^/]*([?#].*)?$/, "");
+  /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
+  U.dayToken = (token, date) => {
+    let h1 = 0x811c9dc5, h2 = 5381;
+    const s = `${token}|${date}`;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = (Math.imul(h2, 33) + c) >>> 0;
+    }
+    return (h1.toString(36) + h2.toString(36)).slice(0, 10);
+  };
+  U.attCode = (token, date) => `ATT.${date}.${U.dayToken(token, date)}`;
   U.qrUrl = (c, code) => `${U.appBase()}?c=${encodeURIComponent(c)}&qr=${encodeURIComponent(code)}`;
   U.parseQR = (text) => {
     const t = String(text || "").trim();

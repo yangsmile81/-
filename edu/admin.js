@@ -400,10 +400,18 @@
     await Store.set("settings", { ...st, id: "main", attToken: token });
     return token;
   }
-  async function printAttQR() {
+  /* 날짜별 출석 QR: 교육일마다 한 장, 그날만 인정 */
+  async function printAttQR(onlyToday) {
     const token = await ensureToken();
-    const sl = U.slots(setting());
-    printQR("출석 QR", [{ head: "출석 QR", url: U.qrUrl(C, "ATT." + token), sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · ${sl.map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
+    const st = setting();
+    const sl = U.slots(st);
+    const days = onlyToday ? [U.today()] : U.eduDays(st);
+    if (!days.length) return U.toast("설정에서 교육일을 먼저 입력하세요.", "err");
+    const sub = `앱의 [📷 QR 찍고 출석]으로 찍으세요 · ${sl.map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}`;
+    printQR(onlyToday ? "오늘 출석 QR" : `날짜별 출석 QR (${days.length}장)`, days.map((d, i) => ({
+      head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)),
+      sub: `${onlyToday ? "" : `${i + 1}일차 · `}이 날짜에만 출석됩니다 · ${sub}`,
+    })));
   }
 
   /* ================= 신청 ================= */
@@ -994,8 +1002,8 @@
         <div class="mt"><button class="btn">저장</button></div>
       </form>
       <div class="card"><h3>출석 QR</h3>
-        <p class="small muted">출석 QR 한 장을 출력해 교실에 두면 매일 세 시간대에 같은 QR로 출석합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 쓸 수 없게 됩니다).</p>
-        <div class="row"><button class="btn line" id="stQr">🔳 출석 QR 출력</button><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
+        <p class="small muted">교육일마다 QR이 다릅니다(그날 QR로만 출석). 날짜별로 한 장씩 출력해 매일 교실에 그날 QR을 두면, 하루 세 시간대에 같은 QR로 출석합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
+        <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
       </div>
       <div class="card"><h3>주소 안내</h3>
         <p class="small">교육생용: <a href="${esc(sUrl)}" target="_blank">${esc(sUrl)}</a> <button class="btn ghost sm" data-copy="${esc(sUrl)}">복사</button></p>
@@ -1018,12 +1026,13 @@
       render(true);
       $("stDays").value = daysTxt;
     };
-    $("stQr").onclick = printAttQR;
+    $("stQr").onclick = () => printAttQR(false);
+    $("stQrToday").onclick = () => printAttQR(true);
     $("stQrNew").onclick = async () => {
       if (!confirm("출석 QR을 새로 만듭니다. 이미 출력한 QR은 더 이상 쓸 수 없습니다. 계속할까요?")) return;
       await Store.set("settings", { ...setting(), id: "main", attToken: Math.random().toString(36).slice(2, 10) });
       U.toast("새 QR을 만들었습니다. 다시 출력하세요.", "ok");
-      printAttQR();
+      printAttQR(false);
     };
     $("stFill").onclick = () => {
       const d = U.rangeDays($("stFrom").value, $("stTo").value, $("stSkip").checked);

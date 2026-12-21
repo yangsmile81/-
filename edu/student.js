@@ -405,8 +405,10 @@
     }
     if (!code.startsWith("ATT.")) return U.toast("이 교육의 QR이 아닙니다.", "err");
     const st = setting();
-    if (!st.attToken || code.slice(4) !== st.attToken) return U.toast("유효하지 않은 출석 QR입니다. 최신 QR인지 확인하세요.", "err");
     const t = U.today();
+    const [, qd, qt] = code.split(".");
+    if (!st.attToken || !qt || qt !== U.dayToken(st.attToken, qd)) return U.toast("유효하지 않은 출석 QR입니다. 최신 QR인지 확인하세요.", "err");
+    if (qd !== t) return U.toast(`이 QR은 ${U.fmtDay(qd)} 출석용입니다. 오늘 날짜의 QR을 찍어 주세요.`, "err");
     if (!isEduDay(t)) return U.toast("오늘은 교육일이 아닙니다.", "err");
     const slot = U.currentSlot(st);
     if (!slot) return U.toast("지금은 출석 시간이 아닙니다. " + U.slots(st).map((s) => `${s.name} ${s.from}~${s.to}`).join(", "), "err");
