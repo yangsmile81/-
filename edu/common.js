@@ -97,7 +97,7 @@
     if (window[globalName]) return Promise.resolve(window[globalName]);
     if (!libs[src]) libs[src] = new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = src; s.onload = () => res(window[globalName]); s.onerror = () => { delete libs[src]; rej(new Error("QR 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.")); };
+      s.src = src; s.onload = () => res(window[globalName]); s.onerror = () => { delete libs[src]; rej(new Error("필요한 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요.")); };
       document.head.appendChild(s);
     });
     return libs[src];
@@ -305,6 +305,209 @@
     }
     return h + `</tbody></table></div>`;
   };
+  /* ---------- 시간표 PDF 읽기 (글자가 든 PDF) ----------
+     날짜 머리(11.23.)로 열을, 교시 시각(09:10)으로 줄을 찾고, 글자 위치로 칸을 정한다.
+     합친 칸은 글자가 칸 한가운데 놓이므로, 위아래 빈 교시와 묶어 가운데가 가장 잘 맞는 범위로 본다. */
+  U.PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+  U.guessKind = (t) => /입소식|수료식|평가|시험|이동|오리엔테이션|안내|휴식/.test(t) ? "기타" : /모의심의|분임|토론|발표|과제|활동|팀/.test(t) ? "활동" : /실습|참관|작성|실무|연습|견학/.test(t) ? "실습" : "이론";
+  const isRoom = (s) => /\d\s*동|\d{3}\s*호|심판정|연수원|강당|회의실|교육장/.test(s);
+  U.splitLessonText = (text) => {
+    let t = text.replace(/\s+/g, " ").trim(), instructor = "", room = "";
+    const par = [];
+    const person = /(사무관|서기관|주무관|과장|국장|교수|위원|변호사|팀장|연구관|연구사|강사|대표|원장|실장|부장|박사|회계사|노무사)/;
+    const org = /(과|실|팀|관|국|처|원|청|부|센터|위원회|협회|공단|학회|대학교?)$/;
+    t = t.replace(/[(（]([^()（）]*)[)）]/g, (all, x) => {
+      x = x.trim();
+      if (isRoom(x) && !person.test(x) && x.length < 25) { room = room ? room + ", " + x : x; return " "; }
+      if (person.test(x) || org.test(x.split(" ")[0]) || org.test(x)) { instructor = instructor ? instructor + ", " + x : x; return " "; }
+      return all;
+    }).replace(/\s+/g, " ").trim();
+    return { title: t, instructor, room };
+  };
+  /* PDF 그림 정보에서 표의 가로줄(h)과 색칠된 칸(f)을 뽑음. 좌표는 위에서 아래로 */
+  async function pdfGraphics(lib, page, vp) {
+    const O = lib.OPS, out = { h: [], f: [] };
+    let ops;
+    try { ops = await page.getOperatorList(); } catch (e) { return out; }
+    const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    let ctm = [1, 0, 0, 1, 0, 0], fill = "#000000";
+    const stack = [];
+    let pend = { rects: [], segs: [] };
+    const pt = (x, y) => { const X = ctm[0] * x + ctm[2] * y + ctm[4], Y = ctm[1] * x + ctm[3] * y + ctm[5]; const v = vp.convertToViewportPoint(X, Y); return [v[0], v[1]]; };
+    const hex = (a) => (typeof a[0] === "string" ? a[0] : "#" + Array.from(a.slice(0, 3)).map((v) => Math.round((v > 1 ? v : v * 255)).toString(16).padStart(2, "0")).join("")).toLowerCase();
+    const white = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) > 245 && ((n >> 8) & 255) > 245 && (n & 255) > 245; };
+    const addH = (xa, xb, y) => out.h.push({ x1: Math.min(xa, xb), x2: Math.max(xa, xb), y });
+    const paint = (isFill, isStroke) => {
+      pend.rects.forEach(([x1, y1, x2, y2]) => {
+        const w = x2 - x1, h = y2 - y1;
+        if (isFill && h <= 3 && w > 5) addH(x1, x2, (y1 + y2) / 2);
+        else if (isFill && w > 8 && h > 8 && !white(fill)) out.f.push({ x1, y1, x2, y2, color: fill });
+        if (isStroke && w > 5) { addH(x1, x2, y1); addH(x1, x2, y2); }
+      });
+      if (isStroke) pend.segs.forEach(([a, b]) => { if (Math.abs(a[1] - b[1]) < 1.5 && Math.abs(a[0] - b[0]) > 5) addH(a[0], b[0], (a[1] + b[1]) / 2); });
+      pend = { rects: [], segs: [] };
+    };
+    for (let i = 0; i < ops.fnArray.length; i++) {
+      const fn = ops.fnArray[i], a = ops.argsArray[i];
+      if (fn === O.save) stack.push([ctm, fill]);
+      else if (fn === O.restore) { const s = stack.pop(); if (s) [ctm, fill] = s; }
+      else if (fn === O.transform) ctm = mul(ctm, a);
+      else if (fn === O.setFillRGBColor || fn === O.setFillGray || fn === O.setFillColor) { try { fill = hex(a.length === 1 && typeof a[0] === "number" ? [a[0], a[0], a[0]] : a); } catch (e) {} }
+      else if (fn === O.constructPath) {
+        const [sub, co] = a; let k = 0, cur = null;
+        sub.forEach((op) => {
+          if (op === O.rectangle) { const [x, y, w, h] = co.slice(k, k + 4); k += 4; const p1 = pt(x, y), p2 = pt(x + w, y + h); pend.rects.push([Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1]), Math.max(p1[0], p2[0]), Math.max(p1[1], p2[1])]); }
+          else if (op === O.moveTo) { cur = pt(co[k], co[k + 1]); k += 2; }
+          else if (op === O.lineTo) { const p = pt(co[k], co[k + 1]); k += 2; if (cur) pend.segs.push([cur, p]); cur = p; }
+          else if (op === O.curveTo) k += 6; else if (op === O.curveTo2 || op === O.curveTo3) k += 4;
+        });
+      }
+      else if (fn === O.fill || fn === O.eoFill) paint(true, false);
+      else if (fn === O.stroke || fn === O.closeStroke) paint(false, true);
+      else if (fn === O.fillStroke || fn === O.eoFillStroke || fn === O.closeFillStroke || fn === O.closeEOFillStroke) paint(true, true);
+      else if (fn === O.endPath) pend = { rects: [], segs: [] };
+    }
+    /* 겹치는 가로줄 합치기 */
+    out.h.sort((p, q) => p.y - q.y || p.x1 - q.x1);
+    const hs = [];
+    out.h.forEach((l) => { const m = hs.find((o) => Math.abs(o.y - l.y) < 1.2 && l.x1 <= o.x2 + 2 && l.x2 >= o.x1 - 2); if (m) { m.x1 = Math.min(m.x1, l.x1); m.x2 = Math.max(m.x2, l.x2); } else hs.push({ ...l }); });
+    out.h = hs;
+    return out;
+  }
+  U.readTimetablePdf = async (file, opt = {}) => {
+    const lib = await U.loadLib(U.PDFJS, "pdfjsLib");
+    lib.GlobalWorkerOptions.workerSrc = U.PDFJS.replace("pdf.min.js", "pdf.worker.min.js");
+    const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const P = opt.periods || U.periods(null);
+    const year0 = opt.year || new Date().getFullYear();
+    const lessons = [], dayRooms = {}, warn = [];
+    for (let pg = 1; pg <= pdf.numPages; pg++) {
+      const page = await pdf.getPage(pg), vp = page.getViewport({ scale: 1 });
+      const tc = await page.getTextContent();
+      const G = await pdfGraphics(lib, page, vp);
+      let items = tc.items.filter((it) => it.str && it.str.trim()).map((it) => {
+        const h = Math.abs(it.transform[3]) || Math.abs(it.transform[0]) || 8;
+        return { s: it.str, x: it.transform[4], w: it.width || it.str.length * h * 0.9, y: vp.height - it.transform[5] - h / 2, h };
+      });
+      /* 같은 줄에서 붙어 있는 조각 합치기 */
+      items.sort((a, b) => a.y - b.y || a.x - b.x);
+      const merged = [];
+      items.forEach((it) => {
+        const m = merged.find((o) => Math.abs(o.y - it.y) < Math.max(o.h, it.h) * 0.45 && it.x - (o.x + o.w) < Math.max(o.h, it.h) * 0.6 && it.x - (o.x + o.w) > -o.h);
+        if (m) { const gap = it.x - (m.x + m.w); m.s += (gap > m.h * 0.25 ? " " : "") + it.s; m.w = it.x + it.w - m.x; }
+        else merged.push({ ...it });
+      });
+      items = merged;
+      /* 날짜 머리 */
+      const dates = items.filter((it) => /^\s*\(?\s*(\d{1,2})\s*[.\/월]\s*(\d{1,2})\s*[.일]?\s*\.?\s*(\(?[월화수목금토일]\)?)?\s*$/.test(it.s) || /^\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*\(?[월화수목금]/.test(it.s))
+        .map((it) => { const m = it.s.match(/(\d{1,2})\s*[.\/월]\s*(\d{1,2})/); return { ...it, mo: +m[1], da: +m[2], cx: it.x + it.w / 2 }; })
+        .filter((d) => d.mo >= 1 && d.mo <= 12 && d.da >= 1 && d.da <= 31);
+      if (!dates.length) continue;
+      /* 날짜 머리 줄별로 표 하나씩 */
+      const heads = [];
+      dates.forEach((d) => { const g = heads.find((x) => Math.abs(x.y - d.y) < 12); if (g) g.cols.push(d); else heads.push({ y: d.y, cols: [d] }); });
+      heads.sort((a, b) => a.y - b.y);
+      heads.forEach((hd, hi) => {
+        const yTop = hd.y, yBot = hi + 1 < heads.length ? heads[hi + 1].y - 5 : Infinity;
+        const cols = hd.cols.sort((a, b) => a.cx - b.cx);
+        const colW = cols.length > 1 ? (cols[cols.length - 1].cx - cols[0].cx) / (cols.length - 1) : 120;
+        const leftEdge = cols[0].cx - colW / 2;
+        const ymd = (c) => { let y = year0; if (opt.refMonth && c.mo < opt.refMonth - 6) y++; return `${y}-${String(c.mo).padStart(2, "0")}-${String(c.da).padStart(2, "0")}`; };
+        /* 교시 줄 찾기: 왼쪽 칸의 시작 시각 */
+        const inT = (it) => it.y > yTop + 3 && it.y < yBot;
+        const left = items.filter((it) => inT(it) && it.x + it.w <= leftEdge + 8);
+        const anchors = [];
+        P.forEach((p) => {
+          const hit = left.filter((it) => it.s.replace(/\s/g, "").includes(p.from.replace(/^0/, "")) && it.s.replace(/\s/g, "").indexOf(p.from.replace(/^0/, "")) <= 1).sort((a, b) => a.y - b.y)[0]
+            || left.filter((it) => new RegExp(`^${p.no}\\s*교시`).test(it.s.trim())).sort((a, b) => a.y - b.y)[0];
+          const lab = left.filter((it) => new RegExp(`^${p.no}\\s*교시`).test(it.s.trim())).sort((a, b) => a.y - b.y)[0];
+          if (hit) anchors.push({ no: p.no, y: lab && lab !== hit && Math.abs(lab.y - hit.y) < hit.h * 2.5 ? (lab.y + hit.y) / 2 : hit.y });
+        });
+        if (anchors.length < 2) { warn.push(`${pg}쪽: 교시 시각(09:10 등)을 찾지 못해 이 표를 건너뜀`); return; }
+        anchors.sort((a, b) => a.y - b.y);
+        /* 교시 높이 맞추기: 시각 글자가 칸 가운데라고 보고, 칸 경계는 이웃 시각과의 중간 */
+        const lunchIt = left.find((it) => /점심|중식|오찬/.test(it.s));
+        const bands = anchors.map((a, i) => {
+          const prev = anchors[i - 1], next = anchors[i + 1];
+          let top = prev ? (prev.y + a.y) / 2 : a.y - ((next ? next.y - a.y : 30) / 2);
+          let bot = next ? (a.y + next.y) / 2 : a.y + ((prev ? a.y - prev.y : 30) / 2);
+          if (lunchIt && prev && lunchIt.y > prev.y && lunchIt.y < a.y) top = (lunchIt.y + a.y) / 2;
+          if (lunchIt && next && lunchIt.y > a.y && lunchIt.y < next.y) bot = (a.y + lunchIt.y) / 2;
+          return { no: a.no, top, bot, mid: a.y };
+        });
+        const tableBot = bands[bands.length - 1].bot;
+        /* 강의장(날짜 머리 아래 줄) */
+        const firstTop = bands[0].top;
+        const colOf = (x) => { let best = -1, bd = Infinity; cols.forEach((c, i) => { const d = Math.abs(c.cx - x); if (d < bd) { bd = d; best = i; } }); return bd <= colW * 0.62 ? best : -1; };
+        items.filter((it) => it.y > yTop + 3 && it.y < firstTop && it.x > leftEdge - 4 && !dates.includes(it)).forEach((it) => {
+          const ci = colOf(it.x + it.w / 2); if (ci < 0) return;
+          const d = ymd(cols[ci]); const s = it.s.trim().replace(/^[(（]|[)）]$/g, "");
+          if (/^[월화수목금토일]$|^\(?[월화수목금]\)?$/.test(s)) return;
+          dayRooms[d] = dayRooms[d] ? dayRooms[d] + " " + s : s;
+        });
+        /* 본문 글자를 열별로 모아 덩어리(칸)로 묶기. 표의 가로줄이 있으면 그것으로 칸을 나눈다 */
+        const bandOf = (y) => { const b = bands.find((bd) => y >= bd.top && y < bd.bot); return b ? bands.indexOf(b) : -1; };
+        const nearBand = (y) => { const i = bandOf(y); return i >= 0 ? i : bands.reduce((a, bd, k) => (Math.abs(bd.mid - y) < Math.abs(bands[a].mid - y) ? k : a), 0); };
+        cols.forEach((c, ci) => {
+          const x1 = c.cx - colW * 0.3, x2 = c.cx + colW * 0.3;
+          const lineBetween = (ya, yb) => G.h.some((l) => l.y > ya + 1 && l.y < yb - 1 && l.x1 <= x1 && l.x2 >= x2);
+          const its = items.filter((it) => it.y >= firstTop && it.y <= tableBot && it.x + it.w > leftEdge && colOf(it.x + it.w / 2) === ci && !/^(점심|중식)/.test(it.s.trim())).sort((a, b) => a.y - b.y || a.x - b.x);
+          const blocks = [];
+          its.forEach((it) => {
+            const b = blocks[blocks.length - 1];
+            let join = false;
+            if (b) {
+              const gap = it.y - b.y2, last = b.lines[b.lines.length - 1].s.trim();
+              if (G.h.length) join = gap < it.h * 2.2 && !lineBetween(b.y2, it.y);
+              else join = gap < it.h * 1.5 && (bandOf(it.y) === bandOf(b.y2) || /^[(（]/.test(it.s.trim()) || !/[)）]$/.test(last));
+            }
+            if (join) { b.lines.push(it); b.y2 = it.y; } else blocks.push({ lines: [it], y1: it.y, y2: it.y });
+          });
+          const used = new Set();
+          blocks.forEach((b) => {
+            const yc = (b.y1 + b.y2) / 2;
+            const occ = (k) => blocks.some((o) => o !== b && bandOf((o.y1 + o.y2) / 2) === k) || used.has(k);
+            let a0 = Math.min(nearBand(b.y1), nearBand(yc)), z0 = Math.max(nearBand(b.y2), nearBand(yc));
+            if (G.h.length) {
+              /* 가로줄이 없는 동안 위아래로 넓힘 */
+              while (a0 > 0 && !occ(a0 - 1) && !lineBetween(bands[a0 - 1].mid, Math.min(bands[a0].mid, b.y1))) a0--;
+              while (z0 < bands.length - 1 && !occ(z0 + 1) && !lineBetween(Math.max(bands[z0].mid, b.y2), bands[z0 + 1].mid)) z0++;
+            } else {
+              /* 줄 정보가 없으면: 글자 덩어리 가운데가 가장 잘 맞는 빈 교시 범위 */
+              let best = [a0, z0], bestD = Math.abs((bands[a0].top + bands[z0].bot) / 2 - yc);
+              for (let a = a0; a >= 0; a--) {
+                if (a < a0 && occ(a)) break;
+                for (let z = z0; z < bands.length; z++) {
+                  if (z > z0 && occ(z)) break;
+                  const dd = Math.abs((bands[a].top + bands[z].bot) / 2 - yc);
+                  if (dd < bestD - 2) { bestD = dd; best = [a, z]; }
+                }
+              }
+              [a0, z0] = best;
+            }
+            for (let k = a0; k <= z0; k++) used.add(k);
+            const sp = U.splitLessonText(b.lines.map((l) => l.s.trim()).join(" "));
+            if (!sp.title) return;
+            const fill = G.f.find((r) => r.x1 <= c.cx && r.x2 >= c.cx && r.y1 <= yc && r.y2 >= yc);
+            lessons.push({ date: ymd(c), period: bands[a0].no, span: bands[z0].no - bands[a0].no + 1, ...sp, kind: U.guessKind(sp.title), color: fill ? fill.color : "" });
+          });
+        });
+      });
+    }
+    /* 같은 바탕색끼리 구분을 맞춤 (이론·실습·활동을 색으로 나눈 시간표) */
+    const byColor = {};
+    lessons.filter((l) => l.color).forEach((l) => (byColor[l.color] = byColor[l.color] || []).push(l));
+    Object.values(byColor).forEach((g) => {
+      const cnt = {}; g.forEach((l) => { if (l.kind !== "기타") cnt[l.kind] = (cnt[l.kind] || 0) + 1; });
+      const k = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      if (k && g.length > 1) g.forEach((l) => { if (l.kind !== "기타") l.kind = k; });
+    });
+    lessons.forEach((l) => delete l.color);
+    lessons.sort((a, b) => a.date.localeCompare(b.date) || a.period - b.period);
+    if (!lessons.length) warn.push("수업을 하나도 찾지 못했습니다. 글자가 든 PDF인지(스캔 이미지가 아닌지) 확인하세요.");
+    return { lessons, dayRooms, warn };
+  };
+
   /* 4주 교육일 만들기: 시작 월요일부터 4주, 주말 빼고 (마지막 주 요일 수 지정 가능) */
   U.fourWeeks = (start, lastWeekDays = 5) => {
     if (!start) return [];

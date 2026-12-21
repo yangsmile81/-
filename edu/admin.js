@@ -661,7 +661,9 @@
     if (!W.length) return `<h2>수업시간표</h2><div class="card"><p>먼저 교육일을 정해 주세요.</p>
       <div class="row"><label class="inline">시작일 <input type="date" id="ttStart"></label>
       <label class="inline">4주차 수업일 <select id="ttLast"><option value="5">월~금</option><option value="3" selected>월~수</option><option value="4">월~목</option></select></label>
-      <button class="btn" id="ttMake">4주 교육일 만들기</button></div></div>`;
+      <button class="btn" id="ttMake">4주 교육일 만들기</button></div>
+      <p class="small muted mt">또는 시간표 PDF를 바로 넣으면 PDF의 날짜로 교육일까지 만듭니다.</p>
+      <label class="btn line sm" style="cursor:pointer">📄 시간표 PDF 넣기<input type="file" id="ttPdf" accept="application/pdf,.pdf" hidden></label></div>`;
     if (!ttWeek || ttWeek > W.length) ttWeek = (U.weekOf(ds, t) || W[0]).no;
     const w = W[ttWeek - 1];
     const cnt = S.lessons.filter((l) => w.days.includes(l.date)).length;
@@ -669,7 +671,7 @@
       <div class="card">
         <div class="row between mb">
           <div class="row">${W.map((x) => `<button class="btn ${x.no === ttWeek ? "" : "line"} sm" data-ttw="${x.no}">${x.no}주차</button>`).join("")}</div>
-          <div class="row"><button class="btn line sm" id="ttPrint">🖨 이 주 출력</button><button class="btn line sm" id="ttPaste">엑셀에서 붙여넣기</button><button class="btn line sm" id="ttCsv">CSV 받기</button></div>
+          <div class="row"><label class="btn sm" style="cursor:pointer">📄 시간표 PDF 넣기<input type="file" id="ttPdf" accept="application/pdf,.pdf" hidden></label><button class="btn line sm" id="ttPrint">🖨 이 주 출력</button><button class="btn line sm" id="ttPaste">엑셀에서 붙여넣기</button><button class="btn line sm" id="ttCsv">CSV 받기</button></div>
         </div>
         <div class="row between"><b>${ttWeek}주차 · ${U.fmtDay(w.days[0])} ~ ${U.fmtDay(w.days[w.days.length - 1])}</b><span class="small muted">수업 ${cnt}개 · 빈칸(+)을 눌러 넣고, 수업을 눌러 고치며, 날짜를 눌러 그날 강의장을 적습니다</span></div>
         ${U.ttLegend()}
@@ -706,7 +708,46 @@
     };
     if ($("lsDel")) $("lsDel").onclick = async () => { if (!confirm(`"${l.title}" 수업을 지울까요?`)) return; await Store.del("lessons", l.id); m.close(); };
   }
+  async function importPdf(file) {
+    const st = setting(), ds = U.eduDays(st);
+    U.toast("PDF를 읽는 중입니다…");
+    let res;
+    try {
+      const ref = ds[0] || U.today();
+      res = await U.readTimetablePdf(file, { periods: U.periods(st), year: +ref.slice(0, 4), refMonth: +ref.slice(5, 7) });
+    } catch (e) { return U.toast("PDF를 읽지 못했습니다: " + e.message, "err"); }
+    const L = res.lessons;
+    const kinds = Object.keys(U.KIND_CLS), P = U.periods(st);
+    const newDays = [...new Set(L.map((l) => l.date))].sort();
+    const m = U.modal(`시간표 PDF 확인 — ${esc(file.name)}`, `
+      ${res.warn.map((w) => `<p class="small" style="color:var(--bad)">${esc(w)}</p>`).join("")}
+      <p class="small">PDF에서 수업 <b>${L.length}개</b>, 날짜 <b>${newDays.length}일</b>${newDays.length ? ` (${U.fmtDay(newDays[0])} ~ ${U.fmtDay(newDays[newDays.length - 1])})` : ""}을 찾았습니다. 합친 칸·줄바꿈 때문에 틀릴 수 있으니 <b>확인하고 고친 뒤</b> 넣으세요. 체크를 끄면 그 줄은 빠집니다.</p>
+      ${Object.keys(res.dayRooms).length ? `<details><summary class="small">날짜별 강의장 ${Object.keys(res.dayRooms).length}일</summary><div class="small">${Object.entries(res.dayRooms).map(([d, r]) => `${U.fmtDay(d)}: <input data-pdr="${d}" value="${esc(r)}" style="width:220px">`).join("<br>")}</div></details>` : ""}
+      <div class="tbl-wrap" style="max-height:52vh;overflow:auto"><table><thead><tr><th></th><th>날짜</th><th>교시</th><th>연속</th><th>과목</th><th>강사</th><th>강의장</th><th>구분</th></tr></thead><tbody>
+        ${L.map((l, i) => `<tr><td><input type="checkbox" data-pi="${i}" checked></td><td class="small">${U.fmtDay(l.date)}</td>
+          <td><select id="pp_${i}">${P.map((p) => `<option ${p.no === l.period ? "selected" : ""}>${p.no}</option>`).join("")}</select></td>
+          <td><select id="ps_${i}">${P.map((p) => `<option ${p.no === l.span ? "selected" : ""}>${p.no}</option>`).join("")}</select></td>
+          <td><input id="pt_${i}" value="${esc(l.title)}" style="width:220px"></td><td><input id="pn_${i}" value="${esc(l.instructor)}" style="width:190px"></td>
+          <td><input id="pr_${i}" value="${esc(l.room)}" style="width:110px"></td>
+          <td><select id="pk_${i}">${kinds.map((k) => `<option value="${k}" ${k === l.kind ? "selected" : ""}>${U.KIND_LABEL[k]}</option>`).join("")}</select></td></tr>`).join("")}
+      </tbody></table></div>
+      <label class="inline mt"><input type="checkbox" id="pdReplace" checked> PDF에 있는 날짜의 기존 수업은 지우고 바꾸기</label>
+      ${newDays.some((d) => !ds.includes(d)) ? `<label class="inline mt"><input type="checkbox" id="pdDays" checked> 교육일에 없는 날짜 ${newDays.filter((d) => !ds.includes(d)).length}일을 교육일에 더하기</label>` : ""}
+      <div class="row mt"><button class="btn" id="pdGo" ${L.length ? "" : "disabled"}>시간표에 넣기</button></div>`, { wide: true });
+    $("pdGo").onclick = async () => {
+      const pick = L.map((l, i) => ({ ...l, period: +$(`pp_${i}`).value, span: +$(`ps_${i}`).value, title: $(`pt_${i}`).value.trim(), instructor: $(`pn_${i}`).value.trim(), room: $(`pr_${i}`).value.trim(), kind: $(`pk_${i}`).value, on: document.querySelector(`[data-pi="${i}"]`).checked }))
+        .filter((l) => l.on && l.title).map(({ on, ...l }) => ({ ...l, span: Math.min(l.span, P.length - l.period + 1) }));
+      if ($("pdReplace").checked) { const dd = new Set(newDays); await Store.delMany("lessons", S.lessons.filter((l) => dd.has(l.date)).map((l) => l.id)); }
+      for (const l of pick) await Store.set("lessons", l);
+      const rooms = { ...(setting().dayRooms || {}) };
+      document.querySelectorAll("[data-pdr]").forEach((i) => { if (i.value.trim()) rooms[i.dataset.pdr] = i.value.trim(); });
+      const days = $("pdDays") && $("pdDays").checked ? U.eduDays({ eduDays: ds.concat(newDays).join("\n") }).join("\n") : setting().eduDays;
+      await Store.set("settings", { ...setting(), id: "main", dayRooms: rooms, eduDays: days });
+      m.close(); U.toast(`수업 ${pick.length}개를 넣었습니다.`, "ok");
+    };
+  }
   function bTT() {
+    $("ttPdf").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importPdf(f); };
     if ($("ttMake")) {
       $("ttMake").onclick = async () => {
         const d = U.fourWeeks($("ttStart").value, +$("ttLast").value);
