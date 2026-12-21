@@ -132,6 +132,37 @@
     return q.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
   };
 
+  /* 인쇄·공유용 QR 이미지(PNG, A4 비율 1240×1754) */
+  U.qrPng = async (text, { top = "", head = "", sub = "", foot = "" } = {}) => {
+    const qrcode = await U.loadLib(U.QRGEN, "qrcode");
+    const q = qrcode(0, "M"); q.addData(text); q.make();
+    const W = 1240, H = 1754, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    const font = (px, w = 400) => `${w} ${px}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+    const wrap = (s, px, w, y, color, lh = 1.45, maxW = W - 160) => {
+      g.font = font(px, w); g.fillStyle = color;
+      String(s).split("\n").forEach((para) => {
+        let line = "";
+        for (const ch of para) { if (g.measureText(line + ch).width > maxW && line) { g.fillText(line, W / 2, y); y += px * lh; line = ch; } else line += ch; }
+        if (line) { g.fillText(line, W / 2, y); y += px * lh; }
+      });
+      return y;
+    };
+    let y = 150;
+    if (top) y = wrap(top, 40, 400, y, "#555") + 20;
+    if (head) y = wrap(head, 96, 800, y + 60, "#13315c") + 20;
+    const n = q.getModuleCount(), size = 900, cell = Math.floor(size / (n + 4)), qs = cell * (n + 4), x0 = (W - qs) / 2, y0 = y + 10;
+    g.fillStyle = "#000";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(x0 + (c + 2) * cell, y0 + (r + 2) * cell, cell, cell);
+    y = y0 + qs + 70;
+    if (sub) y = wrap(sub, 34, 400, y, "#333") + 10;
+    if (foot) wrap(foot, 26, 400, Math.max(y, H - 90), "#999");
+    return await new Promise((res) => cv.toBlob(res, "image/png"));
+  };
+
   /* QR 스캔: 카메라 실시간 인식 + 사진 찍어 인식 */
   async function decodeCanvas(canvas) {
     if ("BarcodeDetector" in window) {

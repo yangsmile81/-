@@ -391,9 +391,21 @@
       html = (await Promise.all(pages.map(async (p) => `<div class="qr-page qr-print"><h2>${esc(courseTitle())}</h2><h1 style="font-size:2rem;margin:8px 0">${esc(p.head)}</h1>
         ${await U.qrSvg(p.url, 8)}<p style="font-size:1.1rem">${esc(p.sub)}</p><p class="small muted noprint" style="word-break:break-all">${esc(p.url)}</p></div>`))).join("");
     } catch (e) { return U.toast(e.message, "err"); }
-    const m = U.modal(title, `<div class="noprint row mb"><button class="btn" id="qrPrint">🖨 인쇄</button><span class="small muted">화면에 띄워 보여 줘도 됩니다.</span></div>${html}`, { wide: true });
+    const m = U.modal(title, `<div class="noprint row mb"><button class="btn" id="qrPrint">🖨 인쇄</button><button class="btn line" id="qrDl">⬇ 이미지로 받기${pages.length > 1 ? ` (ZIP ${pages.length}장)` : " (PNG)"}</button><span class="small muted">화면에 띄워 보여 줘도 됩니다.</span></div>${html}`, { wide: true });
     $("qrPrint").onclick = () => { document.body.classList.add("printing"); window.print(); setTimeout(() => document.body.classList.remove("printing"), 500); };
+    $("qrDl").onclick = () => dlQrImages(pages, `${C}기_${U.safeName(title)}`);
     return m;
+  }
+  /* QR 이미지 내려받기: 한 장이면 PNG, 여러 장이면 ZIP */
+  async function dlQrImages(pages, base) {
+    U.toast("이미지를 만드는 중입니다…");
+    try {
+      const imgs = [];
+      for (const p of pages) imgs.push({ name: `${U.safeName(p.file || p.head)}.png`, blob: await U.qrPng(p.url, { top: courseTitle(), head: p.head, sub: p.sub, foot: p.url }) });
+      if (imgs.length === 1) U.download(`${C}기_${imgs[0].name}`, imgs[0].blob);
+      else U.download(`${base}.zip`, U.zip(await Promise.all(imgs.map(async (x) => ({ name: x.name, data: new Uint8Array(await x.blob.arrayBuffer()) })))), "application/zip");
+      U.toast("내려받기를 시작했습니다.", "ok");
+    } catch (e) { U.toast("이미지 만들기 실패: " + e.message, "err"); }
   }
   async function ensureToken() {
     if (setting().attToken) return setting().attToken;
@@ -406,17 +418,26 @@
     return token;
   }
   /* 날짜별 출석 QR: 교육일마다 한 장, 그날만 인정 */
-  async function printAttQR(onlyToday) {
+  async function attPages(onlyToday) {
     const token = await ensureToken();
     const st = setting();
     const sl = U.slots(st);
     const days = onlyToday ? [U.today()] : U.eduDays(st);
-    if (!days.length) return U.toast("설정에서 교육일을 먼저 입력하세요.", "err");
+    if (!days.length) { U.toast("설정에서 교육일을 먼저 입력하세요.", "err"); return null; }
     const sub = `앱의 [📷 QR 찍고 출석]으로 찍으세요 · ${sl.map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}`;
-    printQR(onlyToday ? "오늘 출석 QR" : `날짜별 출석 QR (${days.length}장)`, days.map((d, i) => ({
-      head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)),
+    return days.map((d, i) => ({
+      head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)), file: `${onlyToday ? "" : String(i + 1).padStart(2, "0") + "_"}${d}_출석QR`,
       sub: `${onlyToday ? "" : `${i + 1}일차 · `}이 날짜에만 출석됩니다 · ${sub}`,
-    })));
+    }));
+  }
+  async function printAttQR(onlyToday) {
+    const pages = await attPages(onlyToday);
+    if (pages) printQR(onlyToday ? "오늘 출석 QR" : `날짜별 출석 QR (${pages.length}장)`, pages);
+  }
+  async function allQrPage() {
+    const token = await ensureToken();
+    return { head: "출석 QR", file: "만능출석QR", url: U.qrUrl(C, U.attCode(token, "ALL")),
+      sub: `앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요\n교육일이면 매일, 아무 때나 사용\n출석 시간 ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` };
   }
 
   /* ================= 만능 출석 QR (어느 교육일이든 출석 시간대면 인정) ================= */
@@ -425,7 +446,9 @@
     const st = setting(), t = U.today(), n = S.students.length, cur = U.currentSlot(st);
     const off = !!st.allQrOff;
     return `<div class="row between mb"><h2 style="margin:0">만능 출석 QR</h2>
-        <div class="row"><button class="btn" id="aqFull">⛶ 전체 화면으로 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button></div></div>
+        <div class="row"><button class="btn" id="aqFull">⛶ 전체 화면으로 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button><button class="btn line" id="aqDl">⬇ 만능 QR 이미지</button></div></div>
+      <div class="card row between"><span><b>📥 QR 내려받기</b> <span class="small muted">PNG 그림 파일(A4 비율). 휴대폰에서도 받을 수 있고, 인쇄하거나 단체방에 올릴 수 있습니다.</span></span>
+        <div class="row"><button class="btn line sm" id="aqDl2">만능 QR (PNG 1장)</button><button class="btn line sm" id="aqDlDays">날짜별 QR (ZIP ${U.eduDays(st).length}장)</button><button class="btn line sm" id="aqDlToday">오늘 QR (PNG)</button></div></div>
       ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
       <div class="card" id="aqBox" style="text-align:center">
         <h3 style="margin:0">${esc(courseTitle())}</h3>
@@ -453,7 +476,10 @@
     }
     const sv = $("aqImg") && $("aqImg").querySelector("svg");
     if (sv) { sv.style.width = "100%"; sv.style.height = "auto"; }
-    $("aqPrint").onclick = () => printQR("만능 출석 QR", [{ head: "출석 QR", url, sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · 교육일이면 매일, 아무 때나 사용 · 출석 시간 ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
+    $("aqPrint").onclick = async () => printQR("만능 출석 QR", [await allQrPage()]);
+    $("aqDl").onclick = $("aqDl2").onclick = async () => dlQrImages([await allQrPage()], `${C}기_만능출석QR`);
+    $("aqDlDays").onclick = async () => { const p = await attPages(false); if (p) dlQrImages(p, `${C}기_날짜별_출석QR_${p.length}장`); };
+    $("aqDlToday").onclick = async () => { const p = await attPages(true); if (p) dlQrImages(p, `${C}기_오늘_출석QR`); };
     $("aqFull").onclick = () => { const b = $("aqBox"); (b.requestFullscreen || b.webkitRequestFullscreen || (() => {})).call(b); };
     const setOff = async (v) => { await Store.update("settings", "main", { allQrOff: v }); U.toast(v ? "만능 QR을 껐습니다." : "만능 QR을 켰습니다.", "ok"); };
     if ($("aqOff")) $("aqOff").onclick = () => confirm("만능 QR을 끄면 날짜별 QR로만 출석할 수 있습니다. 끌까요?") && setOff(true);
@@ -1296,7 +1322,7 @@
       </form>
       <div class="card"><h3>출석 QR</h3>
         <p class="small muted">교육일마다 QR이 다릅니다(그날 QR로만 출석). 날짜별로 한 장씩 출력해 매일 교실에 그날 QR을 두면, 하루 세 시간대에 같은 QR로 출석합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
-        <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
+        <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn line" id="stQrDl">⬇ 날짜별 QR 이미지 (ZIP)</button><a class="btn line" href="#qr">🔳 만능 QR</a><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
       </div>
       <div class="card"><h3>주소 안내</h3>
         <p class="small">교육생용: <a href="${esc(sUrl)}" target="_blank">${esc(sUrl)}</a> <button class="btn ghost sm" data-copy="${esc(sUrl)}">복사</button></p>
@@ -1321,6 +1347,7 @@
     };
     $("stQr").onclick = () => printAttQR(false);
     $("stQrToday").onclick = () => printAttQR(true);
+    $("stQrDl").onclick = async () => { const p = await attPages(false); if (p) dlQrImages(p, `${C}기_날짜별_출석QR_${p.length}장`); };
     $("stQrNew").onclick = async () => {
       if (!confirm("출석 QR을 새로 만듭니다. 이미 출력한 QR은 더 이상 쓸 수 없습니다. 계속할까요?")) return;
       await Store.set("settings", { ...setting(), id: "main", attToken: Math.random().toString(36).slice(2, 10) });
