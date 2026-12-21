@@ -160,7 +160,7 @@
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${n}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, 출석부에서 출석 QR을 출력해 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·급수)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, <a href="#qr">🔳 만능 출석 QR</a> 메뉴에서 QR을 출력하거나 화면에 띄워 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·급수)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -1322,7 +1322,7 @@
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
         <label>QR 출석 시간대 (하루 세 번 · 날짜별 QR은 이 시간 안에서만, 만능 QR은 아무 때나 찍고 가까운 시간대로 기록)</label>
-        ${U.slots(st).map((sl) => `<div class="row small mb"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
+        ${U.slots(st).map((sl) => `<div class="row small mb slot-row"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
         <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
         <div class="row mt small"><span>기간으로 채우기:</span><input type="date" id="stFrom"> ~ <input type="date" id="stTo">
