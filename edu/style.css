@@ -219,3 +219,5 @@ table.sortable th.on::after { content: " ▾"; }
 table.sortable th.on.asc::after { content: " ▴"; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .low { color: var(--bad); font-weight: 700; }
+#aqBox:fullscreen { background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+#aqBox:fullscreen #aqImg { width: min(70vh, 90vw); max-width: none !important; }

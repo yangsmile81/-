@@ -80,6 +80,7 @@
     ["signup", "🙋", "가입 승인"],
     ["roster", "👤", "명단·분임"],
     ["att", "✅", "출석부"],
+    ["qr", "🔳", "만능 출석 QR"],
     ["req", "📮", "이석·결석 신청"],
     ["notice", "📢", "공지사항"],
     ["task", "📝", "과제"],
@@ -97,7 +98,7 @@
     const waiting = S.requests.filter((r) => r.status === "대기").length;
     const sgWait = S.signups.filter((r) => r.status === "대기").length;
     document.title = (waiting + sgWait ? `(${waiting + sgWait}) ` : "") + "관리자 · " + courseTitle();
-    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, req: vReq, notice: vNotice, task: vTask, tt: vTT, survey: vSurvey, board: vBoard, stats: vStats, report: vReport, setting: vSetting };
+    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, qr: vQr, req: vReq, notice: vNotice, task: vTask, tt: vTT, survey: vSurvey, board: vBoard, stats: vStats, report: vReport, setting: vSetting };
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
@@ -111,7 +112,7 @@
         </div>`;
     });
     bindCommon();
-    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting }[tab] || bDash)();
+    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, qr: bQr, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting }[tab] || bDash)();
   }
   function bindCommon() {
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { location.hash = b.dataset.tab; }));
@@ -395,10 +396,13 @@
     return m;
   }
   async function ensureToken() {
-    const st = setting();
-    if (st.attToken) return st.attToken;
+    if (setting().attToken) return setting().attToken;
+    /* 화면이 막 열려 설정을 아직 못 받았을 수 있으므로 저장소에서 직접 읽고, 토큰만 더한다(다른 설정을 덮어쓰지 않게) */
+    const cur = await Store.get("settings", "main");
+    if (cur && cur.attToken) return cur.attToken;
     const token = Math.random().toString(36).slice(2, 10);
-    await Store.set("settings", { ...st, id: "main", attToken: token });
+    if (cur) await Store.update("settings", "main", { attToken: token });
+    else await Store.set("settings", { id: "main", attToken: token });
     return token;
   }
   /* 날짜별 출석 QR: 교육일마다 한 장, 그날만 인정 */
@@ -413,6 +417,46 @@
       head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)),
       sub: `${onlyToday ? "" : `${i + 1}일차 · `}이 날짜에만 출석됩니다 · ${sub}`,
     })));
+  }
+
+  /* ================= 만능 출석 QR (어느 교육일이든 출석 시간대면 인정) ================= */
+  let allQrSvg = "", allQrKey = "";
+  function vQr() {
+    const st = setting(), t = U.today(), n = S.students.length, cur = U.currentSlot(st);
+    const off = !!st.allQrOff;
+    return `<div class="row between mb"><h2 style="margin:0">만능 출석 QR</h2>
+        <div class="row"><button class="btn" id="aqFull">⛶ 전체 화면으로 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button></div></div>
+      ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
+      <div class="card" id="aqBox" style="text-align:center">
+        <h3 style="margin:0">${esc(courseTitle())}</h3>
+        <div style="font-size:2rem;font-weight:800;margin:6px 0">출석 QR</div>
+        <div id="aqImg" style="max-width:420px;margin:0 auto">${allQrSvg || '<p class="muted">QR을 만드는 중…</p>'}</div>
+        <p style="font-size:1.1rem">앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요</p>
+        <p class="small">${U.slots(st).map((s) => `<span class="chip ${cur && cur.key === s.key ? "me" : ""}">${s.name} ${s.from}~${s.to}</span>`).join(" ")}</p>
+        <p class="small muted">교육일이면 날짜와 관계없이 이 QR 한 장으로 출석합니다.</p>
+      </div>
+      <div class="card"><h3>오늘 체크 현황 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
+        <div class="stats">${U.slots(st).map((s) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === s.key).length}<small style="font-size:.9rem">/${n}</small></b><span>${s.name} ${s.from}~${s.to}</span></div>`).join("")}</div></div>
+      <div class="card small"><b>안내</b><ul>
+        <li>이 QR은 계속 같은 그림입니다. 교실에 붙여 두거나, 이 화면을 프로젝터로 띄워 쓰면 됩니다.</li>
+        <li>날짜마다 다른 QR이 필요하면 설정 › 출석 QR › <a href="#setting">날짜별 출석 QR 출력</a>을 쓰세요. 두 가지를 함께 써도 됩니다.</li>
+        <li>QR 사진이 밖으로 퍼졌으면 설정 › 출석 QR › [QR 새로 만들기]로 바꾸세요(만능·날짜별 QR이 모두 바뀝니다).</li>
+      </ul>${off ? "" : `<button class="btn ghost sm" id="aqOff">만능 QR 끄기 (날짜별 QR만 쓰기)</button>`}</div>`;
+  }
+  async function bQr() {
+    const token = await ensureToken();
+    const url = U.qrUrl(C, U.attCode(token, "ALL"));
+    if (allQrKey !== url) {
+      try { allQrSvg = await U.qrSvg(url, 10); allQrKey = url; } catch (e) { return U.toast(e.message, "err"); }
+      if ($("aqImg")) $("aqImg").innerHTML = allQrSvg;
+    }
+    const sv = $("aqImg") && $("aqImg").querySelector("svg");
+    if (sv) { sv.style.width = "100%"; sv.style.height = "auto"; }
+    $("aqPrint").onclick = () => printQR("만능 출석 QR", [{ head: "출석 QR", url, sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · 교육일이면 매일 사용 · ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
+    $("aqFull").onclick = () => { const b = $("aqBox"); (b.requestFullscreen || b.webkitRequestFullscreen || (() => {})).call(b); };
+    const setOff = async (v) => { await Store.update("settings", "main", { allQrOff: v }); U.toast(v ? "만능 QR을 껐습니다." : "만능 QR을 켰습니다.", "ok"); };
+    if ($("aqOff")) $("aqOff").onclick = () => confirm("만능 QR을 끄면 날짜별 QR로만 출석할 수 있습니다. 끌까요?") && setOff(true);
+    if ($("aqOn")) $("aqOn").onclick = () => setOff(false);
   }
 
   /* ================= 신청 ================= */
