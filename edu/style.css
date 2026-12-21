@@ -186,3 +186,36 @@ table.matrix td:first-child, table.matrix th:first-child { text-align: left; pos
 .lesson.now { box-shadow: 0 0 0 2px var(--navy2); }
 .lesson.past { opacity: .55; }
 @media print { .tt { min-width: 0; } }
+
+/* ---------- 통계 그래프 ---------- */
+.hbars { display: flex; flex-direction: column; gap: 6px; }
+.hb { display: grid; grid-template-columns: minmax(90px, 30%) 1fr minmax(64px, auto); align-items: center; gap: 8px; font-size: .86rem; }
+.hb-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-t { background: #eef1f6; border-radius: 6px; height: 14px; overflow: hidden; }
+.hb-t i { display: block; height: 100%; border-radius: 6px; }
+.hb-v { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
+.sbars-wrap { overflow-x: auto; }
+.sbars { display: grid; grid-template-columns: repeat(var(--n), minmax(26px, 1fr)); gap: 4px; align-items: end; min-width: calc(var(--n) * 30px); }
+.sb { display: flex; flex-direction: column; align-items: stretch; }
+.sb-col { height: 150px; display: flex; flex-direction: column-reverse; background: #f6f8fb; border-radius: 4px; overflow: hidden; }
+.sb-col i { display: block; width: 100%; }
+.sb-n { text-align: center; font-size: .7rem; color: var(--sub); min-height: 1em; }
+.sb-l { text-align: center; font-size: .68rem; color: var(--sub); white-space: nowrap; }
+.lg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; }
+.lg.col { flex-direction: column; gap: 4px; margin: 0; }
+.lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.donut-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.donut { width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.donut > div { width: 78px; height: 78px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.kpi .stat small { display: block; color: var(--sub); font-size: .75rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: #fff; padding: 7px 14px; cursor: pointer; font: inherit; }
+.seg button.on { background: var(--navy); color: #fff; }
+.daystrip { display: flex; flex-wrap: wrap; gap: 4px; }
+.daystrip span { width: 58px; border-radius: 6px; padding: 4px 2px; text-align: center; font-size: .72rem; color: #fff; line-height: 1.3; }
+table.sortable th { cursor: pointer; white-space: nowrap; }
+table.sortable th.on::after { content: " ▾"; }
+table.sortable th.on.asc::after { content: " ▴"; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.low { color: var(--bad); font-weight: 700; }

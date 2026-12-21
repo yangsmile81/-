@@ -628,6 +628,60 @@
   };
   U.downloadCSV = (name, rows) => U.download(name, U.csv(rows), "text/csv;charset=utf-8");
 
+  /* 엑셀(.xlsx) 저장: sheets = [{ name, rows: [[머리글...], [값...]...] }] — 여러 시트 한 파일 */
+  U.XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+  U.downloadXLSX = async (name, sheets) => {
+    const X = await U.loadLib(U.XLSX, "XLSX");
+    const wb = X.utils.book_new();
+    const used = new Set();
+    sheets.forEach((sh) => {
+      let nm = String(sh.name || "Sheet").replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "Sheet";
+      while (used.has(nm)) nm = nm.slice(0, 28) + "_" + used.size;
+      used.add(nm);
+      const rows = sh.rows && sh.rows.length ? sh.rows : [["자료 없음"]];
+      const ws = X.utils.aoa_to_sheet(rows);
+      const n = Math.max(...rows.map((r) => r.length));
+      ws["!cols"] = Array.from({ length: n }, (_, c) => ({ wch: Math.min(40, Math.max(6, ...rows.slice(0, 200).map((r) => String(r[c] == null ? "" : r[c]).replace(/[^\x00-\xff]/g, "aa").length + 1))) }));
+      if (rows.length > 1) ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: n - 1 } }) };
+      ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+      X.utils.book_append_sheet(wb, ws, nm);
+    });
+    X.writeFile(wb, name, { compression: true });
+  };
+
+  /* 간단 그래프(외부 도구 없이 HTML로) */
+  const pctTxt = (v) => (v == null || isNaN(v) ? "-" : Math.round(v * 10) / 10 + "%");
+  U.pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
+  U.pctTxt = pctTxt;
+  /* 가로 막대: items [{ label, value, max, text, color, sub }] */
+  U.hbars = (items, opt = {}) => {
+    if (!items.length) return `<p class="small muted">자료가 없습니다.</p>`;
+    const mx = opt.max || Math.max(1, ...items.map((i) => i.max || i.value || 0));
+    return `<div class="hbars">${items.map((i) => {
+      const w = Math.max(0, Math.min(100, ((i.value || 0) / (i.max || mx)) * 100));
+      return `<div class="hb"${i.title ? ` title="${U.esc(i.title)}"` : ""}><span class="hb-l">${i.html || U.esc(i.label)}</span><span class="hb-t"><i style="width:${w}%;background:${i.color || "var(--info)"}"></i></span><span class="hb-v">${U.esc(i.text != null ? i.text : i.value)}</span></div>`;
+    }).join("")}</div>`;
+  };
+  /* 세로 누적 막대: cols [{ label, parts: {키: 값}, title }], keys [[키, 색]] */
+  U.stackBars = (cols, keys, opt = {}) => {
+    if (!cols.length) return `<p class="small muted">자료가 없습니다.</p>`;
+    const mx = opt.max || Math.max(1, ...cols.map((c) => keys.reduce((s, [k]) => s + (c.parts[k] || 0), 0)));
+    return `<div class="sbars-wrap"><div class="sbars" style="--n:${cols.length}">${cols.map((c) => {
+      const tot = keys.reduce((s, [k]) => s + (c.parts[k] || 0), 0);
+      const tip = c.title || `${c.label}\n` + keys.filter(([k]) => c.parts[k]).map(([k]) => `${k} ${c.parts[k]}`).join("\n");
+      return `<div class="sb" title="${U.esc(tip)}"><div class="sb-col">${keys.map(([k, col]) => c.parts[k] ? `<i style="height:${(c.parts[k] / mx) * 100}%;background:${col}"></i>` : "").join("")}</div><div class="sb-n">${opt.showTotal === false ? "" : tot || ""}</div><div class="sb-l">${U.esc(c.label)}</div></div>`;
+    }).join("")}</div></div>${U.legend(keys)}`;
+  };
+  U.legend = (keys) => `<div class="lg">${keys.map(([k, col]) => `<span><i style="background:${col}"></i>${U.esc(k)}</span>`).join("")}</div>`;
+  /* 도넛: parts [[이름, 값, 색]] */
+  U.donut = (parts, center) => {
+    const tot = parts.reduce((s, p) => s + (p[1] || 0), 0);
+    let acc = 0;
+    const grad = tot ? parts.filter((p) => p[1]).map(([, v, col]) => { const a = acc; acc += (v / tot) * 360; return `${col} ${a}deg ${acc}deg`; }).join(",") : "#e5e9f0 0deg 360deg";
+    return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${grad})"><div>${center != null ? center : tot}</div></div>
+      <div class="lg col">${parts.map(([k, v, col]) => `<span><i style="background:${col}"></i>${U.esc(k)} <b>${v}</b>${tot ? ` <small class="muted">${pctTxt((v / tot) * 100)}</small>` : ""}</span>`).join("")}</div></div>`;
+  };
+
   /* ZIP 만들기 (압축 없이 묶기, 한글 파일명 UTF-8) */
   const CRC = (() => {
     const t = new Uint32Array(256);
