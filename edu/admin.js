@@ -572,7 +572,7 @@
         <label for="ntBody">내용</label><textarea id="ntBody" rows="6" ${noticeFresh ? 'data-fresh="1"' : ""}>${ed ? esc(ed.body) : ""}</textarea>
         <div class="row mt"><label class="inline"><input type="checkbox" id="ntImp" ${ed && ed.important ? "checked" : ""} ${noticeFresh ? 'data-fresh="1"' : ""}> 중요 공지(맨 위 고정)</label><span class="grow"></span>
           ${ed ? `<button type="button" class="btn line" id="ntCancel">취소</button>` : ""}<button class="btn">${ed ? "수정 저장" : "공지 올리기"}</button></div>
-        <p class="small muted">공지를 올리면 교육생 화면에 바로 표시되고, 알림을 켠 교육생에게 알림이 갑니다.</p>
+        <p class="small muted">공지를 올리면 교육생 화면에 바로 표시되고, 알림을 켠 교육생 휴대폰에 알림이 갑니다. 앱이 완전히 닫혀 있으면 다음에 앱을 열 때 알립니다.</p>
       </form>
       <div class="card"><h3>공지 목록 (${list.length})</h3>
         ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>제목</th><th>올린 시각</th><th class="c">확인</th><th></th></tr></thead><tbody>

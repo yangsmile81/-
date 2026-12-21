@@ -142,7 +142,7 @@
         S[col] = list;
         loaded.add(col);
         if (loaded.size === COLS.length && sessionStorage.getItem(QKEY)) { const q = sessionStorage.getItem(QKEY); sessionStorage.removeItem(QKEY); setTimeout(() => handleCode(q), 300); }
-        if (col === "notices") detectNewNotices();
+        if (col === "notices" || col === "reads") { if (loaded.has("reads") && loaded.has("notices")) detectNewNotices(); updateBadge(); }
         if (col === "students") {
           const cur = list.find((s) => s.id === me.id);
           if (!cur && list.length) return logout();
@@ -167,17 +167,36 @@
     return (a && app.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "button") || U.hasPendingFile(app);
   }
 
+  /* 새 공지 알림: 앱이 열려 있거나(뒤로 내려가 있어도) 다시 열 때, 마지막으로 본 공지 이후 새로 올라온 것을 알린다.
+     휴대폰 알림창 표시는 서비스 워커의 showNotification을 쓴다(안드로이드 크롬은 new Notification을 막음). */
+  const NKEY = `ftc-edu-seen-notices-${C}`;
   function detectNewNotices() {
-    const ids = new Set(S.notices.map((n) => n.id));
-    if (knownNotices === null) { knownNotices = ids; return; }
-    S.notices.filter((n) => !knownNotices.has(n.id)).forEach((n) => {
-      U.toast("📢 새 공지: " + n.title);
-      if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("새 공지사항", { body: n.title, tag: n.id }); } catch (e) {}
-      }
+    const ids = S.notices.map((n) => n.id);
+    if (knownNotices === null) {
+      let seen = null;
+      try { seen = JSON.parse(localStorage.getItem(NKEY) || "null"); } catch (e) {}
+      knownNotices = new Set(seen || ids); // 처음 쓰는 휴대폰이면 기존 공지는 알리지 않음
+    }
+    const fresh = S.notices.filter((n) => !knownNotices.has(n.id) && !isRead(n.id)).sort((a, b) => a.createdAt - b.createdAt);
+    if (fresh.length) {
+      U.toast(fresh.length > 1 ? `📢 새 공지 ${fresh.length}건: ${fresh[fresh.length - 1].title}` : "📢 새 공지: " + fresh[0].title);
+      fresh.forEach((n) => sysNotify(n));
       if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(200);
-    });
-    knownNotices = ids;
+    }
+    knownNotices = new Set(ids);
+    try { localStorage.setItem(NKEY, JSON.stringify(ids)); } catch (e) {}
+  }
+  function sysNotify(n) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opt = { body: n.title, tag: "notice-" + n.id, icon: "icon-192.png", badge: "icon-192.png", data: { url: `${U.studentUrl(C)}#notice` } };
+    const fallback = () => { try { new Notification((n.important ? "📌 " : "📢 ") + "새 공지사항", opt); } catch (e) {} };
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => r ? r.showNotification((n.important ? "📌 " : "📢 ") + "새 공지사항", opt) : fallback()).catch(fallback);
+    else fallback();
+  }
+  function updateBadge() { // 홈 화면에 설치한 앱 아이콘에 안 읽은 공지 수 표시(지원하는 휴대폰만)
+    if (!navigator.setAppBadge || !me) return;
+    const k = unreadCount();
+    (k ? navigator.setAppBadge(k) : navigator.clearAppBadge()).catch(() => {});
   }
 
   function logout() {
@@ -271,7 +290,7 @@
       ${todayLessons(t)}
       ${sv ? `<div class="card ${surveyDone(sv) ? "" : "hl"} row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}<br><span class="small muted">수업이 끝나면 참여해 주세요.</span></span>
         ${surveyDone(sv) ? U.badge("참여") : `<button class="btn sm" data-svy="${sv.id}">참여하기</button>`}</div>` : ""}
-      ${canNotify ? `<div class="card row between"><span>새 공지가 올라오면 알림을 받을 수 있습니다.</span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
+      ${canNotify ? `<div class="card row between"><span>🔔 새 공지가 올라오면 휴대폰 알림으로 알려 드립니다.<br><span class="small muted">앱을 열어 두었거나 다시 열 때 알립니다.</span></span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
       <div class="card">
         <div class="row between"><h3>공지사항</h3><a href="#notice" class="small">전체 보기</a></div>
         ${un.length ? `<ul class="list">${un.slice(0, 4).map((n) => `<li class="click" data-notice="${n.id}"><span class="dot"></span>${n.important ? '<span class="pin">[중요]</span>' : ""}${esc(n.title)} <span class="small muted">${U.fmtShort(n.createdAt)}</span></li>`).join("")}</ul>` : `<p class="muted small">새 공지가 없습니다.</p>`}
