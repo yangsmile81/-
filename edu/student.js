@@ -50,7 +50,7 @@
   function shell(inner) {
     app.innerHTML = `${modeBanner()}<div class="login-box">
         <div class="logo-line"><div class="k">${esc(courseTitle())}</div></div>${inner}
-        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="admin.html?c=${encodeURIComponent(C)}">관리자</a></p></div>`;
+        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="${U.adminUrl(C)}">관리자</a></p></div>`;
   }
   function deptList() {
     const depts = [...new Set(S.students.map((s) => s.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));

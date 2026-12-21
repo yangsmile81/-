@@ -51,7 +51,7 @@
           <p class="small muted mt">비밀번호는 앱에 저장하지 않습니다. 휴대폰·브라우저가 "비밀번호를 저장할까요?"라고 물으면 저장을 누르면 다음부터 자동으로 채워집니다.</p>
           ${fb ? "" : `<p class="small muted mt">체험 모드 비밀번호는 config.js 의 demoAdminPassword 값입니다(처음 값: admin).</p>`}
         </form>
-        <p class="small muted" style="text-align:center"><a href="index.html?c=${encodeURIComponent(C)}">교육생 화면</a></p>
+        <p class="small muted" style="text-align:center"><a href="${U.studentUrl(C)}">교육생 화면</a></p>
       </div>`;
     $("lg").onsubmit = async (e) => {
       e.preventDefault();
@@ -114,7 +114,7 @@
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">관리자</div></div>
-          <a class="btn sm" href="index.html?c=${encodeURIComponent(C)}" target="_blank" title="교육생 화면 새 창">교육생 ↗</a>
+          <a class="btn sm" href="${U.studentUrl(C)}" target="_blank" title="교육생 화면 새 창">교육생 ↗</a>
           <button class="btn sm" id="btnOut">로그아웃</button></div>
         ${banner()}
         <div class="a-layout">
@@ -1342,8 +1342,7 @@
   function vSetting() {
     const st = setting();
     const ds = U.eduDays(st);
-    const base = location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
-    const sUrl = `${base}?c=${encodeURIComponent(C)}`, aUrl = `${base}admin.html?c=${encodeURIComponent(C)}`;
+    const sUrl = U.studentUrl(C), aUrl = U.adminUrl(C);
     return `<h2>설정 — ${esc(C)}기</h2>
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
@@ -1397,7 +1396,7 @@
       U.toast(`${d.length}일을 넣었습니다. 저장을 눌러야 반영됩니다.`);
     };
     app.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => U.toast("복사했습니다."))));
-    $("btnGoCohort").onclick = () => { const v = $("goCohort").value.trim(); if (v) location.href = `admin.html?c=${encodeURIComponent(v)}`; };
+    $("btnGoCohort").onclick = () => { const v = $("goCohort").value.trim(); if (v) location.href = U.adminUrl(v); };
     if ($("btnWipe")) $("btnWipe").onclick = async () => {
       if (!confirm(`${C}기 체험 자료(명단·출석·공지·과제·게시판·설정)를 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?`)) return;
       await Store.wipeCohort();

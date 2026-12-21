@@ -119,7 +119,9 @@
   };
 
   /* QR 내용: 앱 주소 ?c=기수&qr=ATT.토큰 / SVY.today / SVY.설문id */
-  U.appBase = () => location.href.replace(/[^/]*([?#].*)?$/, "");
+  U.appBase = () => location.href.replace(/[^/]*([?#].*)?$/, "").replace(/admin\/$/, ""); // 교육생 앱 주소(관리자 앱은 admin/ 폴더)
+  U.studentUrl = (c) => `${U.appBase()}?c=${encodeURIComponent(c)}`;
+  U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
   U.dayToken = (token, date) => {
     let h1 = 0x811c9dc5, h2 = 5381;
