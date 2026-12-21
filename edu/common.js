@@ -44,6 +44,9 @@
     return out;
   };
 
+  /* 급수 */
+  U.GRADES = ["5급", "6급", "7급", "8급", "9급", "연구관·연구사", "기타"];
+
   /* 출석 상태 */
   U.STATUS = ["출석", "지각", "조퇴", "결석", "공결"];
   U.PRESENT = ["출석", "지각", "조퇴"];
@@ -152,7 +155,10 @@
       .map((p) => {
         // 첫 칸이 번호면 건너뜀
         if (/^\d+$/.test(p[0]) && p.length >= 3) p = p.slice(1);
-        return { name: p[0], dept: p[1] || "", group: parseInt(p[2], 10) || 0 };
+        // 셋째 칸: 숫자면 분임, 글자면 급수 / 넷째 칸: 분임
+        const third = (p[2] || "").trim();
+        const isNum = /^\d+$/.test(third);
+        return { name: p[0], dept: p[1] || "", grade: isNum ? "" : third, group: isNum ? parseInt(third, 10) : parseInt(p[3], 10) || 0 };
       }).filter((r) => r.name && !/^(이름|성명)$/.test(r.name));
 
   /* 분임 자동 배정: 5~6명, 과가 섞이도록 */

@@ -18,6 +18,11 @@ service cloud.firestore {
         allow read: if signedIn();
         allow write: if isAdmin();
       }
+      // 가입 신청: 대기 상태로만 만들 수 있음(승인·반려는 관리자)
+      match /signups/{id} {
+        allow create: if signedIn() && request.resource.data.status == '대기'
+                      && request.resource.data.name is string && request.resource.data.dept is string;
+      }
       // 출석체크: 본인 체크는 새로 만들기만 가능(수정 불가)
       match /attendance/{id} {
         allow create: if signedIn() && request.resource.data.by == 'self'

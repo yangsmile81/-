@@ -25,38 +25,99 @@
   S.settings = await Store.list("settings");
   S.students = await Store.list("students");
   document.title = courseTitle();
+  const UPKEY = "ftc-edu-signup-" + C;
+  let signupOff = null;
   try { me = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { me = null; }
   if (me && !S.students.find((s) => s.id === me.id)) me = null;
 
-  /* ---------- 로그인 ---------- */
-  function renderLogin(msg) {
+  /* ---------- 로그인 · 가입 신청 ---------- */
+  function enter(st) {
+    if (signupOff) { signupOff(); signupOff = null; }
+    me = { id: st.id, name: st.name, dept: st.dept };
+    localStorage.setItem(SKEY, JSON.stringify(me));
+    localStorage.removeItem(UPKEY);
+    start();
+  }
+  function shell(inner) {
+    app.innerHTML = `${modeBanner()}<div class="login-box">
+        <div class="logo-line"><div class="k">${esc(courseTitle())}</div></div>${inner}
+        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="admin.html?c=${encodeURIComponent(C)}">관리자</a></p></div>`;
+  }
+  function deptList() {
     const depts = [...new Set(S.students.map((s) => s.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
-    app.innerHTML = `
-      ${modeBanner()}
-      <div class="login-box">
-        <div class="logo-line"><div class="k">${esc(courseTitle())}</div><div class="muted">교육생 로그인</div></div>
-        <form class="card" id="loginForm" autocomplete="on">
-          <label for="lgName">이름</label>
-          <input id="lgName" class="field" required autocomplete="name" placeholder="홍길동">
-          <label for="lgDept">소속과</label>
-          <input id="lgDept" class="field" required list="deptList" placeholder="예: 기업거래정책과">
-          <datalist id="deptList">${depts.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>
-          ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
-          <button class="btn big mt" type="submit">들어가기</button>
-          <p class="small muted mt">관리자가 등록한 명단의 이름·소속과로 들어갑니다. 들어가지지 않으면 교육 담당자에게 문의하세요.</p>
-        </form>
-        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="admin.html?c=${encodeURIComponent(C)}">관리자</a></p>
-      </div>`;
+    return `<datalist id="deptList">${depts.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>`;
+  }
+  const findSignup = (list, name, dept) => list.filter((x) => U.norm(x.name) === U.norm(name) && U.norm(x.dept) === U.norm(dept)).sort((a, b) => b.createdAt - a.createdAt)[0];
+
+  function renderLogin(msg, mode) {
+    const signup = mode === "signup";
+    shell(`
+      <div class="row mb" style="justify-content:center">
+        <button class="btn sm ${signup ? "line" : ""}" id="tabLogin">로그인</button>
+        <button class="btn sm ${signup ? "" : "line"}" id="tabSignup">가입 신청</button>
+      </div>
+      <form class="card" id="loginForm" autocomplete="on">
+        <label for="lgName">이름</label>
+        <input id="lgName" class="field" required autocomplete="name" placeholder="홍길동">
+        <label for="lgDept">소속과</label>
+        <input id="lgDept" class="field" required list="deptList" placeholder="예: 기업거래정책과">${deptList()}
+        ${signup ? `<label for="lgGrade">급수</label>
+        <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>` : ""}
+        ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
+        <button class="btn big mt" type="submit">${signup ? "가입 신청하기" : "들어가기"}</button>
+        <p class="small muted mt">${signup ? "가입을 신청하면 교육 담당자가 확인·승인한 뒤 이용할 수 있습니다." : "처음이면 [가입 신청]을 먼저 해 주세요. 승인된 뒤에는 이름·소속과로 들어갑니다."}</p>
+      </form>`);
+    document.getElementById("tabLogin").onclick = () => renderLogin("", "login");
+    document.getElementById("tabSignup").onclick = () => renderLogin("", "signup");
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
-      const name = document.getElementById("lgName").value, dept = document.getElementById("lgDept").value;
+      const name = document.getElementById("lgName").value.trim(), dept = document.getElementById("lgDept").value.trim();
       S.students = await Store.list("students");
-      const hit = S.students.filter((s) => U.norm(s.name) === U.norm(name) && U.norm(s.dept) === U.norm(dept));
-      if (!hit.length) return renderLogin("명단에서 찾을 수 없습니다. 이름과 소속과를 다시 확인해 주세요.");
-      me = { id: hit[0].id, name: hit[0].name, dept: hit[0].dept };
-      localStorage.setItem(SKEY, JSON.stringify(me));
-      start();
+      const hit = S.students.find((s) => U.norm(s.name) === U.norm(name) && U.norm(s.dept) === U.norm(dept));
+      if (!signup) {
+        if (hit) return enter(hit);
+        const sg = findSignup(await Store.list("signups"), name, dept);
+        if (sg && sg.status === "대기") { localStorage.setItem(UPKEY, sg.id); return renderPending(sg); }
+        if (sg && sg.status === "반려") return renderLogin(`가입 신청이 반려되었습니다${sg.adminMemo ? ` (사유: ${sg.adminMemo})` : ""}. 담당자에게 문의하거나 다시 신청해 주세요.`, "login");
+        return renderLogin("승인된 교육생 명단에 없습니다. 처음이면 [가입 신청]을 해 주세요.", "login");
+      }
+      const grade = document.getElementById("lgGrade").value;
+      if (!name || !dept || !grade) return;
+      if (hit) return renderLogin("이미 승인된 교육생입니다. [로그인]으로 들어가세요.", "login");
+      const prev = findSignup(await Store.list("signups"), name, dept);
+      if (prev && prev.status === "대기") { localStorage.setItem(UPKEY, prev.id); return renderPending(prev); }
+      try {
+        const sg = await Store.set("signups", { name, dept, grade, status: "대기", createdAt: Date.now() });
+        localStorage.setItem(UPKEY, sg.id);
+        renderPending(sg);
+      } catch (er) { renderLogin("신청 실패: " + er.message, "signup"); }
     };
+  }
+
+  function renderPending(sg) {
+    const show = (x) => {
+      if (!x) { localStorage.removeItem(UPKEY); return renderLogin("", "signup"); }
+      if (x.status === "승인" && x.studentId) {
+        const st = S.students.find((s) => s.id === x.studentId);
+        if (st) return enter(st);
+        Store.list("students").then((l) => { S.students = l; const s2 = l.find((s) => s.id === x.studentId); if (s2) enter(s2); });
+        return;
+      }
+      if (x.status === "반려") {
+        shell(`<div class="card"><h3>가입 신청이 반려되었습니다</h3>
+          <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>${x.adminMemo ? `<p class="small">사유: ${esc(x.adminMemo)}</p>` : ""}
+          <button class="btn mt" id="reApply">다시 신청하기</button></div>`);
+        document.getElementById("reApply").onclick = () => { localStorage.removeItem(UPKEY); if (signupOff) { signupOff(); signupOff = null; } renderLogin("", "signup"); };
+        return;
+      }
+      shell(`<div class="card checkin"><div class="big-st">⏳ 승인 대기 중</div>
+        <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>
+        <p class="small muted">${U.fmtDT(x.createdAt)} 신청 · 교육 담당자가 승인하면 이 화면에서 바로 시작됩니다.</p>
+        <button class="btn line sm mt" id="cancelSignup">다른 이름으로 신청하기</button></div>`);
+      document.getElementById("cancelSignup").onclick = () => { localStorage.removeItem(UPKEY); if (signupOff) { signupOff(); signupOff = null; } renderLogin("", "signup"); };
+    };
+    show(sg);
+    if (!signupOff) signupOff = Store.subscribe("signups", (list) => show(list.find((x) => x.id === sg.id)));
   }
 
   function modeBanner() {
@@ -431,5 +492,10 @@
     } catch (e) { U.toast("내려받기 실패: " + e.message, "err"); }
   }
 
-  me ? start() : renderLogin();
+  if (me) start();
+  else {
+    const upId = localStorage.getItem(UPKEY);
+    const sg = upId ? await Store.get("signups", upId).catch(() => null) : null;
+    sg ? renderPending(sg) : renderLogin();
+  }
 })();
