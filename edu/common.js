@@ -314,43 +314,61 @@
   U.splitLessonText = (text) => {
     let t = text.replace(/\s+/g, " ").trim(), instructor = "", room = "";
     const par = [];
-    const person = /(사무관|서기관|주무관|과장|국장|교수|위원|변호사|팀장|연구관|연구사|강사|대표|원장|실장|부장|박사|회계사|노무사)/;
-    const org = /(과|실|팀|관|국|처|원|청|부|센터|위원회|협회|공단|학회|대학교?)$/;
-    t = t.replace(/[(（]([^()（）]*)[)）]/g, (all, x) => {
-      x = x.trim();
-      if (isRoom(x) && !person.test(x) && x.length < 25) { room = room ? room + ", " + x : x; return " "; }
-      if (person.test(x) || org.test(x.split(" ")[0]) || org.test(x)) { instructor = instructor ? instructor + ", " + x : x; return " "; }
-      return all;
-    }).replace(/\s+/g, " ").trim();
+    const person = /(사무관|서기관|주무관|조사관|과장|국장|교수|위원|자문관|변호사|팀장|연구관|연구사|강사|대표|원장|실장|부장|박사|회계사|노무사)(\s|,|$)/;
+    const org = /^[^\s,]{2,12}(과|실|팀|관|국|처|청|센터|사무소|협회|공단|연수원)$/;
+    const pars = [];
+    t.replace(/[(（]([^()（）]*)[)）]/g, (all, x) => { pars.push({ all, x: x.trim() }); return all; });
+    pars.forEach((p) => { p.type = isRoom(p.x) && !person.test(p.x) && p.x.length < 25 ? "room" : person.test(p.x) ? "person" : org.test(p.x) ? "org" : ""; });
+    const hasPerson = pars.some((p) => p.type === "person");
+    let extra = "";
+    pars.forEach((p) => {
+      if (p.type === "room") { room = room ? room + ", " + p.x : p.x; t = t.replace(p.all, " "); }
+      else if (p.type === "person" || (p.type === "org" && !hasPerson)) {
+        let who = p.x;
+        /* "(일반불공정행위, 이동원 교수)" → 부제는 과목명에, 사람은 강사에 */
+        const parts = who.split(/\s*,\s*/);
+        if (parts.length > 1 && !person.test(parts[0] + " ") && !org.test(parts[0])) { extra += " (" + parts.slice(0, -1).join(", ") + ")"; who = parts[parts.length - 1]; }
+        if (!instructor.split(", ").includes(who)) instructor = instructor ? instructor + ", " + who : who;
+        t = t.replace(p.all, " ");
+      }
+    });
+    t = (t + extra).replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").trim();
     return { title: t, instructor, room };
   };
   /* PDF 그림 정보에서 표의 가로줄(h)과 색칠된 칸(f)을 뽑음. 좌표는 위에서 아래로 */
   async function pdfGraphics(lib, page, vp) {
-    const O = lib.OPS, out = { h: [], f: [] };
+    const O = lib.OPS, out = { h: [], f: [], v: [] };
     let ops;
     try { ops = await page.getOperatorList(); } catch (e) { return out; }
     const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
-    let ctm = [1, 0, 0, 1, 0, 0], fill = "#000000";
+    let ctm = [1, 0, 0, 1, 0, 0], fill = "#000000", strokeC = "#000000";
     const stack = [];
     let pend = { rects: [], segs: [] };
     const pt = (x, y) => { const X = ctm[0] * x + ctm[2] * y + ctm[4], Y = ctm[1] * x + ctm[3] * y + ctm[5]; const v = vp.convertToViewportPoint(X, Y); return [v[0], v[1]]; };
     const hex = (a) => (typeof a[0] === "string" ? a[0] : "#" + Array.from(a.slice(0, 3)).map((v) => Math.round((v > 1 ? v : v * 255)).toString(16).padStart(2, "0")).join("")).toLowerCase();
     const white = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) > 245 && ((n >> 8) & 255) > 245 && (n & 255) > 245; };
-    const addH = (xa, xb, y) => out.h.push({ x1: Math.min(xa, xb), x2: Math.max(xa, xb), y });
+    const colored = (c) => { const n = parseInt(c.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b) > 90; };
+    let lineC = "#000000";
+    const addH = (xa, xb, y) => colored(lineC) || out.h.push({ x1: Math.min(xa, xb), x2: Math.max(xa, xb), y });
+    const addV = (ya, yb, x) => colored(lineC) || out.v.push({ y1: Math.min(ya, yb), y2: Math.max(ya, yb), x });
     const paint = (isFill, isStroke) => {
       pend.rects.forEach(([x1, y1, x2, y2]) => {
         const w = x2 - x1, h = y2 - y1;
+        lineC = isFill && (h <= 3 || w <= 3) ? fill : strokeC;
         if (isFill && h <= 3 && w > 5) addH(x1, x2, (y1 + y2) / 2);
+        else if (isFill && w <= 3 && h > 5) addV(y1, y2, (x1 + x2) / 2);
         else if (isFill && w > 8 && h > 8 && !white(fill)) out.f.push({ x1, y1, x2, y2, color: fill });
-        if (isStroke && w > 5) { addH(x1, x2, y1); addH(x1, x2, y2); }
+        if (isStroke && w > 5) { addH(x1, x2, y1); addH(x1, x2, y2); addV(y1, y2, x1); addV(y1, y2, x2); }
       });
-      if (isStroke) pend.segs.forEach(([a, b]) => { if (Math.abs(a[1] - b[1]) < 1.5 && Math.abs(a[0] - b[0]) > 5) addH(a[0], b[0], (a[1] + b[1]) / 2); });
+      lineC = strokeC;
+      if (isStroke) pend.segs.forEach(([a, b]) => { if (Math.abs(a[1] - b[1]) < 1.5 && Math.abs(a[0] - b[0]) > 5) addH(a[0], b[0], (a[1] + b[1]) / 2); else if (Math.abs(a[0] - b[0]) < 1.5 && Math.abs(a[1] - b[1]) > 5) addV(a[1], b[1], (a[0] + b[0]) / 2); });
       pend = { rects: [], segs: [] };
     };
     for (let i = 0; i < ops.fnArray.length; i++) {
       const fn = ops.fnArray[i], a = ops.argsArray[i];
-      if (fn === O.save) stack.push([ctm, fill]);
-      else if (fn === O.restore) { const s = stack.pop(); if (s) [ctm, fill] = s; }
+      if (fn === O.save) stack.push([ctm, fill, strokeC]);
+      else if (fn === O.restore) { const s = stack.pop(); if (s) [ctm, fill, strokeC] = s; }
+      else if (fn === O.setStrokeRGBColor || fn === O.setStrokeGray || fn === O.setStrokeColor) { try { strokeC = hex(a.length === 1 && typeof a[0] === "number" ? [a[0], a[0], a[0]] : a); } catch (e) {} }
       else if (fn === O.transform) ctm = mul(ctm, a);
       else if (fn === O.setFillRGBColor || fn === O.setFillGray || fn === O.setFillColor) { try { fill = hex(a.length === 1 && typeof a[0] === "number" ? [a[0], a[0], a[0]] : a); } catch (e) {} }
       else if (fn === O.constructPath) {
@@ -380,11 +398,12 @@
     const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     const P = opt.periods || U.periods(null);
     const year0 = opt.year || new Date().getFullYear();
-    const lessons = [], dayRooms = {}, warn = [];
+    const lessons = [], dayRooms = {}, warn = [], legendItems = [];
     for (let pg = 1; pg <= pdf.numPages; pg++) {
       const page = await pdf.getPage(pg), vp = page.getViewport({ scale: 1 });
       const tc = await page.getTextContent();
       const G = await pdfGraphics(lib, page, vp);
+      tc.items.forEach((it) => { if (/^\s*(이론\s*과목|실습\s*과목|교육생\s*활동(\s*과목)?)\s*$/.test(it.str)) legendItems.push({ it: { s: it.str, x: it.transform[4], y: vp.height - it.transform[5] - Math.abs(it.transform[3]) / 2 }, G }); });
       let items = tc.items.filter((it) => it.str && it.str.trim()).map((it) => {
         const h = Math.abs(it.transform[3]) || Math.abs(it.transform[0]) || 8;
         return { s: it.str, x: it.transform[4], w: it.width || it.str.length * h * 0.9, y: vp.height - it.transform[5] - h / 2, h };
@@ -440,10 +459,17 @@
         const firstTop = bands[0].top;
         const colOf = (x) => { let best = -1, bd = Infinity; cols.forEach((c, i) => { const d = Math.abs(c.cx - x); if (d < bd) { bd = d; best = i; } }); return bd <= colW * 0.62 ? best : -1; };
         items.filter((it) => it.y > yTop + 3 && it.y < firstTop && it.x > leftEdge - 4 && !dates.includes(it)).forEach((it) => {
-          const ci = colOf(it.x + it.w / 2); if (ci < 0) return;
-          const d = ymd(cols[ci]); const s = it.s.trim().replace(/^[(（]|[)）]$/g, "");
-          if (/^[월화수목금토일]$|^\(?[월화수목금]\)?$/.test(s)) return;
-          dayRooms[d] = dayRooms[d] ? dayRooms[d] + " " + s : s;
+          const s = it.s.trim();
+          if (!isRoom(s)) return;
+          /* 여러 날에 걸친 강의장(합친 칸)은 덮는 날짜 모두에 */
+          let cis = cols.map((c, i) => i).filter((i) => cols[i].cx >= it.x - 4 && cols[i].cx <= it.x + it.w + 4);
+          if (!cis.length) { const ci = colOf(it.x + it.w / 2); if (ci < 0) return; cis = [ci]; }
+          const vBetween = (xa, xb) => G.v.some((l) => l.x > Math.min(xa, xb) + 2 && l.x < Math.max(xa, xb) - 2 && l.y1 <= it.y + 1 && l.y2 >= it.y - 1);
+          if (G.v.length) {
+            while (cis[0] > 0 && !vBetween(cols[cis[0] - 1].cx, cols[cis[0]].cx)) cis.unshift(cis[0] - 1);
+            while (cis[cis.length - 1] < cols.length - 1 && !vBetween(cols[cis[cis.length - 1]].cx, cols[cis[cis.length - 1] + 1].cx)) cis.push(cis[cis.length - 1] + 1);
+          }
+          cis.forEach((ci) => { const d = ymd(cols[ci]); dayRooms[d] = dayRooms[d] ? dayRooms[d] + " " + s : s; });
         });
         /* 본문 글자를 열별로 모아 덩어리(칸)로 묶기. 표의 가로줄이 있으면 그것으로 칸을 나눈다 */
         const bandOf = (y) => { const b = bands.find((bd) => y >= bd.top && y < bd.bot); return b ? bands.indexOf(b) : -1; };
@@ -458,7 +484,7 @@
             let join = false;
             if (b) {
               const gap = it.y - b.y2, last = b.lines[b.lines.length - 1].s.trim();
-              if (G.h.length) join = gap < it.h * 2.2 && !lineBetween(b.y2, it.y);
+              if (G.h.length) join = !lineBetween(b.y2, it.y);
               else join = gap < it.h * 1.5 && (bandOf(it.y) === bandOf(b.y2) || /^[(（]/.test(it.s.trim()) || !/[)）]$/.test(last));
             }
             if (join) { b.lines.push(it); b.y2 = it.y; } else blocks.push({ lines: [it], y1: it.y, y2: it.y });
@@ -494,13 +520,28 @@
         });
       });
     }
-    /* 같은 바탕색끼리 구분을 맞춤 (이론·실습·활동을 색으로 나눈 시간표) */
+    /* 시간표의 색 범례(이론과목·실습과목·교육생 활동 과목)가 있으면 그 색으로 구분 */
+    const legend = {};
+    legendItems.forEach(({ it, G }) => {
+      const k = /실습/.test(it.s) ? "실습" : /활동/.test(it.s) ? "활동" : /이론/.test(it.s) ? "이론" : "";
+      const r = G.f.filter((r) => r.y1 <= it.y + 2 && r.y2 >= it.y - 2 && r.x2 <= it.x + 6).sort((a, b) => b.x2 - a.x2)[0];
+      if (k && r) legend[r.color] = k;
+    });
+    const hasLegend = legendItems.length >= 2;
+    lessons.forEach((l) => {
+      if (!hasLegend) return;
+      const k = l.color && legend[l.color];
+      if (U.guessKind(l.title) === "기타" && (!k || k === "이론")) l.kind = "기타";
+      else if (k) l.kind = k;
+      else if (!l.color) l.kind = U.guessKind(l.title) === "기타" ? "기타" : "이론";
+    });
+    /* 같은 바탕색끼리 구분을 맞춤 (범례가 없을 때) */
     const byColor = {};
     lessons.filter((l) => l.color).forEach((l) => (byColor[l.color] = byColor[l.color] || []).push(l));
     Object.values(byColor).forEach((g) => {
       const cnt = {}; g.forEach((l) => { if (l.kind !== "기타") cnt[l.kind] = (cnt[l.kind] || 0) + 1; });
       const k = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-      if (k && g.length > 1) g.forEach((l) => { if (l.kind !== "기타") l.kind = k; });
+      if (!hasLegend && k && g.length > 1) g.forEach((l) => { if (l.kind !== "기타") l.kind = k; });
     });
     lessons.forEach((l) => delete l.color);
     lessons.sort((a, b) => a.date.localeCompare(b.date) || a.period - b.period);
