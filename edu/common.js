@@ -44,6 +44,209 @@
     return out;
   };
 
+  /* 하루 세 번 QR 출석 시간대 */
+  U.DEFAULT_SLOTS = [
+    { key: "am", name: "오전", from: "08:50", to: "09:10" },
+    { key: "pm", name: "오후", from: "12:50", to: "13:10" },
+    { key: "end", name: "종료", from: "17:00", to: "17:20" },
+  ];
+  U.slots = (st) => {
+    const s = (st && st.slots) || {};
+    return U.DEFAULT_SLOTS.map((d) => ({ ...d, from: (s[d.key] && s[d.key].from) || d.from, to: (s[d.key] && s[d.key].to) || d.to }));
+  };
+  U.currentSlot = (st, hm = U.hm()) => U.slots(st).find((s) => hm >= s.from && hm <= s.to) || null;
+  const overlaps = (r, slot) => r.from && r.to && r.from <= slot.to && r.to >= slot.from;
+  /*
+   * 하루 출석 판정
+   *  ctx: { st(settings), att(관리자 기록), checks(그날 그 사람 QR 체크 배열), leaves(승인된 이석), absent(승인된 결석), today, now }
+   *  - 관리자가 상태를 정했으면 그 상태
+   *  - 결석 승인 → 공결
+   *  - 오전 체크 있음: 지난 시간대를 모두 찍었으면 출석, 종료 체크가 빠졌으면 조퇴
+   *  - 오전 체크 없이 오후·종료만 → 지각
+   *  - 아무것도 없음 → 미체크 (지난 날)  / 이석 승인된 시간대는 빠져도 인정
+   */
+  U.judge = (date, ctx) => {
+    if (ctx.att && ctx.att.status) return ctx.att.status;
+    if (ctx.absent) return "공결";
+    const today = ctx.today || U.today(), now = ctx.now || U.hm();
+    if (date > today) return "";
+    const slots = U.slots(ctx.st);
+    const done = (s) => (ctx.checks || []).some((c) => c.slot === s.key) || (ctx.leaves || []).some((r) => overlaps(r, s));
+    const passed = slots.filter((s) => date < today || now > s.to);
+    const any = slots.some((s) => (ctx.checks || []).some((c) => c.slot === s.key));
+    if (!any) return date === today && now < slots[0].from ? "" : "미체크";
+    if (!done(slots[0])) return "지각";
+    const last = slots[slots.length - 1];
+    if (passed.includes(last) && !done(last)) return "조퇴";
+    return "출석";
+  };
+
+  /* QR 내용: 앱 주소 ?c=기수&qr=ATT.토큰 / SVY.today / SVY.설문id */
+  U.appBase = () => location.href.replace(/[^/]*([?#].*)?$/, "");
+  U.qrUrl = (c, code) => `${U.appBase()}?c=${encodeURIComponent(c)}&qr=${encodeURIComponent(code)}`;
+  U.parseQR = (text) => {
+    const t = String(text || "").trim();
+    try { const u = new URL(t); const q = u.searchParams.get("qr"); if (q) return { code: q, c: u.searchParams.get("c") || "" }; } catch (e) {}
+    if (/^(ATT|SVY)\./.test(t)) return { code: t, c: "" };
+    return null;
+  };
+
+  /* 외부 라이브러리(필요할 때만 불러옴) */
+  const libs = {};
+  U.loadLib = (src, globalName) => {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (!libs[src]) libs[src] = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = () => res(window[globalName]); s.onerror = () => { delete libs[src]; rej(new Error("QR 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.")); };
+      document.head.appendChild(s);
+    });
+    return libs[src];
+  };
+  U.JSQR = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+  U.QRGEN = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  U.qrSvg = async (text, cell = 6) => {
+    const qrcode = await U.loadLib(U.QRGEN, "qrcode");
+    const q = qrcode(0, "M"); q.addData(text); q.make();
+    return q.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
+  };
+
+  /* QR 스캔: 카메라 실시간 인식 + 사진 찍어 인식 */
+  async function decodeCanvas(canvas) {
+    if ("BarcodeDetector" in window) {
+      try { const d = new BarcodeDetector({ formats: ["qr_code"] }); const r = await d.detect(canvas); if (r[0]) return r[0].rawValue; } catch (e) {}
+    }
+    const jsQR = await U.loadLib(U.JSQR, "jsQR");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const r = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+    return r ? r.data : null;
+  }
+  U.scanQR = (title = "QR 코드 찍기") => new Promise((resolve) => {
+    let stream = null, stop = false, done = false;
+    const m = U.modal(title, `
+      <div style="position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:1/1;max-width:420px;margin:0 auto">
+        <video id="qrVideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+        <div style="position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:14px"></div>
+      </div>
+      <p class="small muted mt" id="qrMsg" style="text-align:center">종이의 QR 코드를 네모 안에 맞춰 주세요.</p>
+      <div style="text-align:center"><label class="btn line sm" style="display:inline-block">📷 사진 찍어서 인식<input type="file" accept="image/*" capture="environment" id="qrFile" class="hidden"></label></div>`);
+    const finish = (val) => {
+      if (done) return; done = true; stop = true;
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      m.close(); resolve(val);
+    };
+    m.el.addEventListener("click", (e) => { if (e.target === m.el || e.target.closest("[data-close]")) finish(null); });
+    const msg = (t) => { const el = document.getElementById("qrMsg"); if (el) el.textContent = t; };
+    const canvas = document.createElement("canvas");
+    const video = document.getElementById("qrVideo");
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        if (stop) return stream.getTracks().forEach((t) => t.stop());
+        video.srcObject = stream; await video.play();
+        const tick = async () => {
+          if (stop) return;
+          if (!document.body.contains(m.el)) return finish(null);
+          if (video.videoWidth) {
+            const w = Math.min(640, video.videoWidth), h = Math.round((video.videoHeight * w) / video.videoWidth);
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d", { willReadFrequently: true }).drawImage(video, 0, 0, w, h);
+            try { const v = await decodeCanvas(canvas); if (v) return finish(v); } catch (e) { msg(e.message); }
+          }
+          setTimeout(tick, 250);
+        };
+        tick();
+      } catch (e) {
+        msg("카메라를 열 수 없습니다. 아래 [사진 찍어서 인식]을 눌러 주세요.");
+      }
+    })();
+    document.getElementById("qrFile").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      msg("인식 중…");
+      try {
+        const bmp = await createImageBitmap(f);
+        const w = Math.min(1200, bmp.width), h = Math.round((bmp.height * w) / bmp.width);
+        canvas.width = w; canvas.height = h; canvas.getContext("2d", { willReadFrequently: true }).drawImage(bmp, 0, 0, w, h);
+        const v = await decodeCanvas(canvas);
+        v ? finish(v) : msg("QR을 찾지 못했습니다. QR이 크게 나오게 다시 찍어 주세요.");
+      } catch (er) { msg("인식 실패: " + er.message); }
+    };
+  });
+
+  /* 구글 설문 */
+  U.formLink = (sv, me) => {
+    let url = sv.formUrl || "";
+    const add = [];
+    if (sv.nameEntry && me) add.push(`${sv.nameEntry}=${encodeURIComponent(me.name)}`);
+    if (sv.deptEntry && me) add.push(`${sv.deptEntry}=${encodeURIComponent(me.dept)}`);
+    if (add.length) url += (url.includes("?") ? "&" : "?") + "usp=pp_url&" + add.join("&");
+    return url;
+  };
+  U.parseCSV = (text) => {
+    const rows = []; let row = [], cell = "", q = false;
+    text = String(text || "").replace(/^\ufeff/, "");
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c !== ""));
+  };
+  const csvCache = {};
+  U.fetchResponses = async (csvUrl, maxAge = 60000) => {
+    const c = csvCache[csvUrl];
+    if (c && Date.now() - c.at < maxAge) return c.data;
+    const res = await fetch(csvUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error("응답 시트를 읽지 못했습니다 (" + res.status + ")");
+    const rows = U.parseCSV(await res.text());
+    const head = rows[0] || [];
+    const find = (re) => head.findIndex((h) => re.test(h));
+    const data = { head, rows: rows.slice(1), nameCol: find(/이름|성명/), deptCol: find(/소속|부서|과$/), timeCol: find(/타임스탬프|timestamp/i) };
+    csvCache[csvUrl] = { at: Date.now(), data };
+    return data;
+  };
+  U.responded = (data, name, dept) => !!(data && data.nameCol >= 0 && data.rows.some((r) => U.norm(r[data.nameCol]) === U.norm(name) && (data.deptCol < 0 || U.norm(r[data.deptCol]) === U.norm(dept))));
+  /* 문항별 통계: 숫자(척도)면 평균·분포, 선택형이면 응답 수 */
+  U.surveyStats = (data) => {
+    const skip = new Set([data.nameCol, data.deptCol, data.timeCol]);
+    return data.head.map((h, i) => {
+      if (skip.has(i)) return null;
+      const vals = data.rows.map((r) => (r[i] || "").trim()).filter(Boolean);
+      if (!vals.length) return { q: h, type: "empty", n: 0 };
+      if (vals.every((v) => /^-?\d+(\.\d+)?$/.test(v))) {
+        const nums = vals.map(Number); const dist = {};
+        nums.forEach((n) => (dist[n] = (dist[n] || 0) + 1));
+        return { q: h, type: "num", n: nums.length, avg: nums.reduce((a, b) => a + b, 0) / nums.length, dist };
+      }
+      const textLike = /건의|의견|자유|소감|하고\s*싶은|바라는|개선|기타|이유|서술/.test(h) || vals.some((v) => v.length > 40);
+      if (textLike) return { q: h, type: "text", n: vals.length, samples: vals.slice(-5) };
+      const cnt = {};
+      vals.forEach((v) => v.split(/,\s+/).forEach((x) => (cnt[x] = (cnt[x] || 0) + 1)));
+      const keys = Object.keys(cnt);
+      if (keys.length > Math.max(8, vals.length * 0.6)) return { q: h, type: "text", n: vals.length, samples: vals.slice(-5) };
+      return { q: h, type: "choice", n: vals.length, counts: keys.sort((a, b) => cnt[b] - cnt[a]).map((k) => [k, cnt[k]]) };
+    }).filter(Boolean);
+  };
+  U.statsHtml = (stats, showText) => stats.map((s) => {
+    const esc = U.esc;
+    if (s.type === "num") {
+      const max = Math.max(...Object.values(s.dist));
+      return `<div class="post"><b>${esc(s.q)}</b><div class="small muted">응답 ${s.n} · 평균 <b>${s.avg.toFixed(2)}</b></div>
+        ${Object.keys(s.dist).sort((a, b) => a - b).map((k) => `<div class="row small"><span style="width:28px">${esc(k)}</span><span class="bar" style="width:${Math.max(4, (s.dist[k] / max) * 70)}%"></span>${s.dist[k]}</div>`).join("")}</div>`;
+    }
+    if (s.type === "choice") {
+      const max = s.counts[0][1];
+      return `<div class="post"><b>${esc(s.q)}</b><div class="small muted">응답 ${s.n}</div>
+        ${s.counts.slice(0, 8).map(([k, v]) => `<div class="row small"><span style="min-width:90px">${esc(k)}</span><span class="bar" style="width:${Math.max(4, (v / max) * 55)}%"></span>${v}</div>`).join("")}</div>`;
+    }
+    if (s.type === "text") return `<div class="post"><b>${esc(s.q)}</b><div class="small muted">서술형 응답 ${s.n}건</div>${showText ? s.samples.map((v) => `<div class="small">· ${esc(v)}</div>`).join("") : ""}</div>`;
+    return "";
+  }).join("");
+
   /* 급수 */
   U.GRADES = ["5급", "6급", "7급", "8급", "9급", "연구관·연구사", "기타"];
 

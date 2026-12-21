@@ -2,16 +2,18 @@
 (async function () {
   const C = U.cohort();
   const SKEY = "ftc-edu-student-" + C;
-  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments"];
+  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "checks", "surveys", "surveyLogs"];
   const S = {};
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
   const esc = U.esc;
-  let me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
+  let resp = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
   const courseTitle = () => setting().title || `${U.cfg.appTitle} ${C}기`;
-  const checkTime = () => setting().checkInTime || "09:00";
+  const QKEY = "ftc-edu-qr-" + C;
+  // 종이 QR을 휴대폰 기본 카메라로 찍어 들어온 경우(?qr=...) 로그인 뒤 처리
+  (() => { const q = new URLSearchParams(location.search).get("qr"); if (q) { sessionStorage.setItem(QKEY, q); history.replaceState(null, "", location.pathname + "?c=" + encodeURIComponent(C) + location.hash); } })();
   const days = () => U.eduDays(setting());
   const isEduDay = (d) => { const ds = days(); return ds.length ? ds.includes(d) : true; };
 
@@ -125,10 +127,13 @@
   }
 
   /* ---------- 시작·실시간 연동 ---------- */
+  const loaded = new Set();
   function start() {
     COLS.forEach((col) =>
       Store.subscribe(col, (list) => {
         S[col] = list;
+        loaded.add(col);
+        if (loaded.size === COLS.length && sessionStorage.getItem(QKEY)) { const q = sessionStorage.getItem(QKEY); sessionStorage.removeItem(QKEY); setTimeout(() => handleCode(q), 300); }
         if (col === "notices") detectNewNotices();
         if (col === "students") {
           const cur = list.find((s) => s.id === me.id);
@@ -182,11 +187,21 @@
   const mySub = (aid) => S.submissions.find((s) => s.id === `${aid}_${me.id}`);
   const todoAssign = () => S.assignments.filter((a) => !mySub(a.id));
   const sortedNotices = () => S.notices.slice().sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || b.createdAt - a.createdAt);
-  function dayStatus(d) {
-    const a = myAtt(d);
-    if (a) return a.status;
-    if (approvedReq(d, "결석")) return "공결";
-    return d < U.today() ? "미체크" : "";
+  const myChecks = (d) => S.checks.filter((c) => c.date === d && c.studentId === me.id);
+  const myLeaves = (d) => S.requests.filter((r) => r.studentId === me.id && r.date === d && r.type === "이석" && r.status === "승인");
+  const dayStatus = (d) => U.judge(d, { st: setting(), att: myAtt(d), checks: myChecks(d), leaves: myLeaves(d), absent: approvedReq(d, "결석") });
+  const myLog = (sid) => S.surveyLogs.find((l) => l.id === `${sid}_${me.id}`);
+  const surveyDone = (sv) => { const l = myLog(sv.id); return !!(l && l.doneAt) || (resp[sv.id] && U.responded(resp[sv.id].data, me.name, me.dept)); };
+  const todaySurvey = () => S.surveys.filter((s) => s.date === U.today()).sort((a, b) => b.createdAt - a.createdAt)[0];
+  function slotCards(d) {
+    const now = U.hm(), t = U.today(), ch = myChecks(d), lv = myLeaves(d);
+    return `<div class="slots">${U.slots(setting()).map((s) => {
+      const c = ch.find((x) => x.slot === s.key);
+      const ex = lv.some((r) => r.from <= s.to && r.to >= s.from);
+      const live = d === t && now >= s.from && now <= s.to;
+      const missed = !c && !ex && (d < t || (d === t && now > s.to));
+      return `<div class="slot ${c ? "ok" : live ? "now" : missed ? "miss" : ""}"><b>${s.name}</b>${s.from}~${s.to}<div>${c ? "✓ " + esc(c.time) : ex ? "이석" : live ? "지금 출석" : missed ? "미출석" : "예정"}</div></div>`;
+    }).join("")}</div>`;
   }
 
   /* ---------- 그리기 ---------- */
@@ -200,10 +215,11 @@
       ["home", "🏠", "홈", 0],
       ["att", "✅", "출석", 0],
       ["notice", "📢", "공지", un],
+      ["survey", "📋", "설문", todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0],
       ["task", "📝", "과제", todo],
       ["group", "👥", "분임", 0],
     ];
-    const body = { home: viewHome, att: viewAtt, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
+    const body = { home: viewHome, att: viewAtt, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar"><div class="title grow">${esc(courseTitle())}</div>
@@ -222,13 +238,17 @@
     if (!isEduDay(t)) {
       const next = days().find((d) => d > t);
       check = `<div class="big-st muted">오늘은 교육일이 아닙니다</div>${next ? `<div class="muted">다음 교육일: ${U.fmtDay(next)}</div>` : ""}`;
+    } else if (approvedReq(t, "결석")) {
+      check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
     } else {
-      const a = myAtt(t);
-      if (a) check = `<div class="big-st">${U.badge(a.status)}</div><div class="muted">${esc(a.time || "")} ${a.by === "admin" ? "(관리자 처리)" : "출석체크 완료"}</div>`;
-      else if (approvedReq(t, "결석")) check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
-      else check = `<p class="muted">${esc(checkTime())} 이후에 체크하면 지각으로 기록됩니다.</p><button class="btn big" id="btnCheck">출석체크</button>`;
+      const ds = dayStatus(t), cur = U.currentSlot(st);
+      check = `${ds ? `<div>${U.badge(ds)}</div>` : ""}${slotCards(t)}
+        <button class="btn big" id="btnScan">📷 QR 찍고 ${cur ? cur.name + " 출석" : "출석·설문"}</button>
+        <p class="small muted mt">교실에 놓인 출석 QR을 찍으면 기록됩니다. 시간대 안에서만 출석할 수 있습니다.</p>`;
     }
     const lv = approvedReq(t, "이석");
+    const sv = todaySurvey();
+    if (sv) loadResp(sv);
     const un = sortedNotices().filter((n) => !isRead(n.id));
     const todo = todoAssign();
     const canNotify = "Notification" in window && Notification.permission === "default";
@@ -239,6 +259,8 @@
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
       </div>
+      ${sv ? `<div class="card ${surveyDone(sv) ? "" : "hl"} row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}<br><span class="small muted">수업이 끝나면 참여해 주세요.</span></span>
+        ${surveyDone(sv) ? U.badge("참여") : `<button class="btn sm" data-svy="${sv.id}">참여하기</button>`}</div>` : ""}
       ${canNotify ? `<div class="card row between"><span>새 공지가 올라오면 알림을 받을 수 있습니다.</span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
       <div class="card">
         <div class="row between"><h3>공지사항</h3><a href="#notice" class="small">전체 보기</a></div>
@@ -262,10 +284,14 @@
       <div class="card">
         <h3>내 출석 현황</h3>
         <div class="stats">${["출석", "지각", "조퇴", "결석", "공결"].map((k) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k}</span></div>`).join("")}<div class="stat"><b>${leaves.length}</b><span>이석</span></div></div>
-        ${ds.length ? `<div class="tbl-wrap mt"><table><thead><tr><th>교육일</th><th>상태</th><th>시각</th><th>비고</th></tr></thead><tbody>
-          ${ds.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d);
-            return `<tr${d === t ? ' style="background:#f3f8ff"' : ""}><td>${U.fmtDay(d)}</td><td>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</td><td>${esc((a && a.time) || "")}</td><td class="small">${esc((a && a.memo) || "")}${lv.map((r) => ` 이석 ${esc(r.from)}~${esc(r.to)}`).join("")}</td></tr>`; }).join("")}
-        </tbody></table></div>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
+        ${ds.length ? `<div class="tbl-wrap mt"><table><thead><tr><th>교육일</th><th>판정</th>${U.slots(setting()).map((s) => `<th class="c">${s.name}<br><span class="small muted">${s.from}~${s.to}</span></th>`).join("")}<th>비고</th></tr></thead><tbody>
+          ${ds.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
+            return `<tr${d === t ? ' style="background:#f3f8ff"' : ""}><td>${U.fmtDay(d)}</td><td>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</td>
+              ${U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c small">${c ? "✓ " + esc(c.time) : ""}</td>`; }).join("")}
+              <td class="small wrap">${esc((a && a.memo) || "")}${lv.map((r) => ` 이석 ${esc(r.from)}~${esc(r.to)}`).join("")}</td></tr>`; }).join("")}
+        </tbody></table></div>
+        <p class="small muted">판정: 세 번 모두 찍으면 출석 · 오전을 놓치면 지각 · 종료를 놓치면 조퇴 (승인된 이석 시간대는 빠져도 인정)</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
+        <button class="btn mt" id="btnScan">📷 QR 찍고 출석</button>
       </div>
       <form class="card" id="reqForm">
         <h3>이석·결석 신청</h3>
@@ -289,6 +315,84 @@
           ${r.status === "대기" ? `<button class="btn line sm" data-cancel="${r.id}">취소</button>` : ""}</div>
           <div class="small muted">${esc(r.reason)}${r.adminMemo ? ` · 담당자: ${esc(r.adminMemo)}` : ""}</div></li>`).join("")}</ul>` : `<p class="muted small">신청 내역이 없습니다.</p>`}
       </div>`;
+  }
+
+  function loadResp(sv) {
+    if (!sv.csvUrl || (resp[sv.id] && Date.now() - resp[sv.id].at < 60000) || (resp[sv.id] && resp[sv.id].loading)) return;
+    resp[sv.id] = { ...(resp[sv.id] || {}), loading: true, at: Date.now() };
+    U.fetchResponses(sv.csvUrl).then((data) => { resp[sv.id] = { data, at: Date.now() }; schedule(); })
+      .catch((e) => { resp[sv.id] = { err: e.message, at: Date.now() }; schedule(); });
+  }
+  function viewSurvey() {
+    const list = S.surveys.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    list.forEach(loadResp);
+    const done = list.filter(surveyDone).length;
+    return `<h2>설문조사</h2>
+      <div class="card"><div class="row between"><span>내 참여 <b>${done}</b> / ${list.length}회${list.length ? ` (${Math.round((done / list.length) * 100)}%)` : ""}</span>
+        <button class="btn sm" id="btnScan">📷 설문 QR 찍기</button></div>
+        <p class="small muted">매일 수업이 끝나면 나눠 드리는 종이의 QR을 찍거나 아래 [참여하기]를 누르세요. 응답은 구글 설문(구글시트)에 저장됩니다.</p></div>
+      ${list.length ? list.map((sv) => {
+        const ok = surveyDone(sv), r = resp[sv.id], n = S.students.length;
+        const parts = S.surveyLogs.filter((l) => l.surveyId === sv.id && l.doneAt).length;
+        const cnt = r && r.data ? r.data.rows.length : parts;
+        return `<div class="card ${!ok && sv.date === U.today() ? "hl" : ""}">
+          <div class="row between"><h3>${esc(sv.title.includes(U.fmtDay(sv.date)) ? sv.title : U.fmtDay(sv.date) + " · " + sv.title)}</h3>${U.badge(ok ? "참여" : "미참여")}</div>
+          <div class="small muted">참여 ${cnt}명${n ? ` / ${n}명 (${Math.round((cnt / n) * 100)}%)` : ""}</div>
+          ${ok ? "" : `<button class="btn mt" data-svy="${sv.id}">참여하기</button>`}
+          ${r && r.data ? `<details class="mt"><summary class="small">결과 통계 보기</summary>${U.statsHtml(U.surveyStats(r.data), false)}</details>` : ""}
+        </div>`;
+      }).join("") : `<div class="card"><p class="empty">등록된 설문이 없습니다.</p></div>`}`;
+  }
+
+  /* 설문 열기: 구글 설문으로 이동하고 참여 기록 */
+  function openSurvey(sv) {
+    if (!sv) return U.toast("오늘 등록된 설문이 없습니다.", "err");
+    const url = U.formLink(sv, me);
+    const m = U.modal("📋 " + sv.title, `
+      <p>${U.fmtDay(sv.date)} 수업 설문입니다. 아래 버튼을 누르면 구글 설문이 새 창으로 열립니다.</p>
+      <a class="btn big" id="svGo" href="${esc(url)}" target="_blank" rel="noopener">설문 시작하기</a>
+      <p class="small muted mt">설문을 제출한 뒤 이 화면으로 돌아와 아래 버튼을 눌러 주세요.</p>
+      <button class="btn line" id="svDone">제출 완료했어요</button>`);
+    document.getElementById("svGo").onclick = () => {
+      const l = myLog(sv.id);
+      Store.set("surveyLogs", { ...(l || {}), id: `${sv.id}_${me.id}`, surveyId: sv.id, studentId: me.id, name: me.name, dept: me.dept, openedAt: (l && l.openedAt) || Date.now() }).catch(() => {});
+    };
+    document.getElementById("svDone").onclick = async () => {
+      const l = myLog(sv.id);
+      await Store.set("surveyLogs", { ...(l || {}), id: `${sv.id}_${me.id}`, surveyId: sv.id, studentId: me.id, name: me.name, dept: me.dept, openedAt: (l && l.openedAt) || Date.now(), doneAt: Date.now() });
+      m.close(); U.toast("설문 참여가 기록되었습니다. 감사합니다!", "ok");
+    };
+  }
+
+  /* QR 처리: 출석(ATT.토큰) / 설문(SVY.today, SVY.id) */
+  async function handleCode(code) {
+    if (!code) return;
+    if (code.startsWith("SVY.")) {
+      const id = code.slice(4);
+      return openSurvey(id === "today" ? todaySurvey() : S.surveys.find((s) => s.id === id));
+    }
+    if (!code.startsWith("ATT.")) return U.toast("이 교육의 QR이 아닙니다.", "err");
+    const st = setting();
+    if (!st.attToken || code.slice(4) !== st.attToken) return U.toast("유효하지 않은 출석 QR입니다. 최신 QR인지 확인하세요.", "err");
+    const t = U.today();
+    if (!isEduDay(t)) return U.toast("오늘은 교육일이 아닙니다.", "err");
+    const slot = U.currentSlot(st);
+    if (!slot) return U.toast("지금은 출석 시간이 아닙니다. " + U.slots(st).map((s) => `${s.name} ${s.from}~${s.to}`).join(", "), "err");
+    if (myChecks(t).some((c) => c.slot === slot.key)) return U.toast(`${slot.name} 출석은 이미 기록되었습니다.`);
+    const time = U.hm();
+    try {
+      await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self" });
+      U.toast(`✅ ${slot.name} 출석 완료 (${time})`, "ok");
+      if (navigator.vibrate) navigator.vibrate(100);
+    } catch (e) { U.toast("출석 실패: " + e.message, "err"); }
+  }
+  async function scan() {
+    const text = await U.scanQR("QR 찍기 (출석·설문)");
+    if (!text) return;
+    const p = U.parseQR(text);
+    if (!p) return U.toast("인식한 QR이 이 교육용이 아닙니다.", "err");
+    if (p.c && p.c !== C) return U.toast(`다른 기수(${p.c}기)의 QR입니다.`, "err");
+    handleCode(p.code);
   }
 
   function viewNotice() {
@@ -365,7 +469,8 @@
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
     app.querySelectorAll("[data-notice]").forEach((li) => (li.onclick = () => openNotice(li.dataset.notice)));
 
-    if ($("btnCheck")) $("btnCheck").onclick = checkIn;
+    app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));
+    app.querySelectorAll("[data-svy]").forEach((b) => (b.onclick = () => openSurvey(S.surveys.find((s) => s.id === b.dataset.svy))));
     if ($("btnNotify")) $("btnNotify").onclick = () => Notification.requestPermission().then((p) => { U.toast(p === "granted" ? "알림을 켰습니다." : "알림이 허용되지 않았습니다."); render(true); });
     if ($("btnBack")) $("btnBack").onclick = () => { noticeOpen = null; render(true); };
 
@@ -435,22 +540,6 @@
     window.scrollTo(0, 0);
     if (!isRead(id)) {
       try { await Store.set("reads", { id: `${id}_${me.id}`, noticeId: id, studentId: me.id, at: Date.now() }); } catch (e) { console.warn(e); }
-    }
-  }
-
-  async function checkIn() {
-    const t = U.today();
-    if (myAtt(t)) return;
-    const time = U.hm();
-    const status = time > checkTime() ? "지각" : "출석";
-    const btn = document.getElementById("btnCheck");
-    btn.disabled = true;
-    try {
-      await Store.set("attendance", { id: `${t}_${me.id}`, date: t, studentId: me.id, status, time, at: Date.now(), by: "self" });
-      U.toast(status === "출석" ? `출석 완료 (${time})` : `지각으로 기록되었습니다 (${time})`, status === "출석" ? "ok" : "");
-    } catch (e) {
-      btn.disabled = false;
-      U.toast("출석체크 실패: " + e.message, "err");
     }
   }
 

@@ -1,7 +1,7 @@
 /* 관리자 화면 */
 (async function () {
   const C = U.cohort();
-  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups"];
+  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs"];
   const S = {};
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
@@ -11,7 +11,6 @@
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
   const courseTitle = () => setting().title || `${U.cfg.appTitle} ${C}기`;
-  const checkTime = () => setting().checkInTime || "09:00";
   const studentsSorted = () => S.students.slice().sort(U.byGroupName);
   const groupMax = () => Math.max(0, ...S.students.map((s) => s.group || 0));
   function days() {
@@ -21,12 +20,8 @@
   }
   const att = (d, sid) => S.attendance.find((a) => a.id === `${d}_${sid}`);
   const approved = (d, sid, type) => S.requests.find((r) => r.studentId === sid && r.date === d && r.type === type && r.status === "승인");
-  function stat(d, sid) {
-    const a = att(d, sid);
-    if (a) return a.status;
-    if (approved(d, sid, "결석")) return "공결";
-    return d <= U.today() ? "미체크" : "";
-  }
+  const stat = (d, sid) => U.judge(d, { st: setting(), att: att(d, sid), checks: S.checks.filter((c) => c.date === d && c.studentId === sid),
+    leaves: S.requests.filter((r) => r.studentId === sid && r.date === d && r.type === "이석" && r.status === "승인"), absent: approved(d, sid, "결석") });
   const studentById = (id) => S.students.find((s) => s.id === id) || {};
 
   try {
@@ -88,6 +83,7 @@
     ["req", "📮", "이석·결석 신청"],
     ["notice", "📢", "공지사항"],
     ["task", "📝", "과제"],
+    ["survey", "📋", "설문조사"],
     ["board", "👥", "분임 게시판"],
     ["report", "⬇️", "실적 다운로드"],
     ["setting", "⚙️", "설정"],
@@ -99,7 +95,7 @@
     const waiting = S.requests.filter((r) => r.status === "대기").length;
     const sgWait = S.signups.filter((r) => r.status === "대기").length;
     document.title = (waiting + sgWait ? `(${waiting + sgWait}) ` : "") + "관리자 · " + courseTitle();
-    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, req: vReq, notice: vNotice, task: vTask, board: vBoard, report: vReport, setting: vSetting };
+    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, req: vReq, notice: vNotice, task: vTask, survey: vSurvey, board: vBoard, report: vReport, setting: vSetting };
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
@@ -113,7 +109,7 @@
         </div>`;
     });
     bindCommon();
-    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, req: bReq, notice: bNotice, task: bTask, board: bBoard, report: bReport, setting: bSetting }[tab] || bDash)();
+    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, req: bReq, notice: bNotice, task: bTask, survey: bSurvey, board: bBoard, report: bReport, setting: bSetting }[tab] || bDash)();
   }
   function bindCommon() {
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { location.hash = b.dataset.tab; }));
@@ -140,7 +136,8 @@
           ${Object.keys(cnt).map((k) => `<div class="stat"><b>${cnt[k]}</b><span>${k}</span></div>`).join("")}
         </div>
         ${missing.length && n ? `<p class="small mt"><b>미체크:</b> ${missing.sort(U.byGroupName).map((s) => esc(s.name)).join(", ")}</p>` : ""}
-        <p class="small muted">지각 기준 ${esc(checkTime())} · 교육일 ${ds.length}일</p>
+        <div class="row small mt">${U.slots(setting()).map((sl) => `<span class="chip">${sl.name} ${sl.from}~${sl.to} · QR ${S.checks.filter((c) => c.date === d && c.slot === sl.key).length}/${n}</span>`).join("")}</div>
+        <p class="small muted">교육일 ${ds.length}일</p>
       </div>
       ${S.signups.some((r) => r.status === "대기") ? `<div class="card hl row between"><span>🙋 가입 승인 대기 <b>${S.signups.filter((r) => r.status === "대기").length}명</b></span><button class="btn sm" data-go="signup">가입 승인</button></div>` : ""}
       <div class="grid2">
@@ -151,10 +148,13 @@
           ${notices.length ? `<ul class="list">${notices.map((x) => { const r = S.reads.filter((y) => y.noticeId === x.id).length; return `<li class="row between"><span>${esc(x.title)}</span><span class="small"><b>${r}</b>/${n}</span></li>`; }).join("")}</ul>` : `<p class="muted small">공지가 없습니다.</p>`}
         </div>
       </div>
+      ${(() => { const sv = S.surveys.filter((x) => x.date === t).sort((a, b) => b.createdAt - a.createdAt)[0];
+        if (sv) loadSvResp(sv);
+        return `<div class="card row between"><span>📋 <b>오늘의 설문</b> ${sv ? `${esc(sv.title)} · 참여 <b>${S.students.filter((s) => svDone(sv, s)).length}</b>/${n}` : '<span class="muted small">오늘 등록된 설문이 없습니다</span>'}</span><button class="btn line sm" data-go="survey">설문 관리</button></div>`; })()}
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${n}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·지각 기준 시각을 정합니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·급수)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, 출석부에서 출석 QR을 출력해 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·급수)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -310,63 +310,66 @@
     if (!attDate) attDate = ds.includes(t) ? t : ds.filter((x) => x <= t).pop() || ds[0] || t;
     const opts = [...new Set([...ds, attDate])].sort();
     const list = studentsSorted();
+    const slots = U.slots(setting());
     const leaves = S.requests.filter((r) => r.type === "이석" && r.status === "승인" && r.date === attDate);
+    const n = list.length;
+    const slotCnt = slots.map((sl) => S.checks.filter((c) => c.date === attDate && c.slot === sl.key && S.students.some((s) => s.id === c.studentId)).length);
     return `<h2>출석부</h2>
       <div class="card">
         <div class="row">
           <select id="attDate" data-fresh="1">${opts.map((d) => `<option value="${d}" ${d === attDate ? "selected" : ""}>${U.fmtDay(d)}${ds.includes(d) ? "" : " (교육일 아님)"}</option>`).join("")}</select>
           <input type="date" id="attDatePick" data-fresh="1" value="${attDate}" aria-label="다른 날짜">
           <span class="grow"></span>
+          <button class="btn line sm" id="btnQrAtt">🔳 출석 QR 출력</button>
           <button class="btn line sm" id="btnAbsentAll">미체크 → 결석 처리</button>
         </div>
-        <p class="small muted">상태를 바꾸면 바로 저장됩니다. 교육생이 직접 체크하면 ${esc(checkTime())} 이후는 지각으로 기록됩니다.</p>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th>소속과</th><th>상태</th><th>시각</th><th>메모</th><th>이석</th></tr></thead><tbody>
+        <div class="stats mt">${slots.map((sl, i) => `<div class="stat"><b>${slotCnt[i]}<small style="font-size:.9rem">/${n}</small></b><span>${sl.name} ${sl.from}~${sl.to}</span></div>`).join("")}</div>
+        <p class="small muted">교육생이 시간대 안에 출석 QR을 찍으면 ✓가 기록됩니다. 칸을 눌러 직접 넣거나 뺄 수 있고, 판정을 직접 정하면 자동 판정보다 우선합니다.<br>자동 판정: 세 번 모두 → 출석 · 오전 놓침 → 지각 · 종료 놓침 → 조퇴 · 없음 → 미체크 (승인된 이석 시간대는 인정)</p>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th>소속과</th>${slots.map((sl) => `<th class="c">${sl.name}</th>`).join("")}<th>판정</th><th>직접 정하기</th><th>메모</th><th>이석</th></tr></thead><tbody>
           ${list.map((s) => { const a = att(attDate, s.id); const st = stat(attDate, s.id) || "미체크";
             const lv = leaves.filter((r) => r.studentId === s.id);
+            const ch = S.checks.filter((c) => c.date === attDate && c.studentId === s.id);
             return `<tr><td>${s.group ? s.group : "-"}</td><td>${esc(s.name)}</td><td class="small">${esc(s.dept)}</td>
-              <td><select data-st="${s.id}"><option value="">미체크</option>${U.STATUS.map((k) => `<option ${st === k ? "selected" : ""}>${k}</option>`).join("")}</select>${a && a.by === "self" ? ' <span class="small muted">본인</span>' : ""}</td>
-              <td><input type="time" id="tm_${s.id}" data-fresh="1" data-tm="${s.id}" value="${esc((a && a.time) || "")}" style="width:110px"></td>
-              <td><input id="mm_${s.id}" data-fresh="1" data-mm="${s.id}" value="${esc((a && a.memo) || "")}" placeholder="메모" style="width:160px"></td>
+              ${slots.map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c"><label class="inline small"><input type="checkbox" data-slot="${s.id}|${sl.key}" ${c ? "checked" : ""}> ${c ? esc(c.time) + (c.by === "admin" ? "*" : "") : ""}</label></td>`; }).join("")}
+              <td>${U.badge(st)}</td>
+              <td><select data-st="${s.id}"><option value="">자동</option>${U.STATUS.map((k) => `<option ${a && a.status === k ? "selected" : ""}>${k}</option>`).join("")}</select></td>
+              <td><input id="mm_${s.id}" data-fresh="1" data-mm="${s.id}" value="${esc((a && a.memo) || "")}" placeholder="메모" style="width:150px"></td>
               <td class="small">${lv.map((r) => esc(r.from + "~" + r.to)).join("<br>")}</td></tr>`; }).join("")}
-        </tbody></table></div>` : `<p class="empty">명단을 먼저 등록하세요.</p>`}
+        </tbody></table></div><p class="small muted">* 관리자가 넣은 체크</p>` : `<p class="empty">명단을 먼저 등록하세요.</p>`}
       </div>
-      ${ds.length && list.length ? `<div class="card"><h3>전체 출석 현황</h3><div class="tbl-wrap" style="max-height:480px"><table class="matrix"><thead><tr><th>이름</th>${ds.map((d) => `<th>${d.slice(5).replace("-", "/")}</th>`).join("")}<th>출석률</th></tr></thead><tbody>
+      ${ds.length && list.length ? `<div class="card"><h3>전체 출석 현황</h3><div class="tbl-wrap" style="max-height:480px"><table class="matrix"><thead><tr><th>이름</th>${ds.map((d) => `<th>${d.slice(5).replace("-", "/")}</th>`).join("")}<th>출석률</th><th>QR 체크</th></tr></thead><tbody>
         ${list.map((s) => { let pres = 0, past = 0; const cells = ds.map((d) => { const st = stat(d, s.id); if (d <= t) { past++; if (U.PRESENT.includes(st)) pres++; } return `<td>${st ? short(st) : ""}</td>`; }).join("");
-          return `<tr><td>${esc(s.name)}</td>${cells}<td>${past ? Math.round((pres / past) * 100) + "%" : "-"}</td></tr>`; }).join("")}
-      </tbody></table></div><p class="small muted">○출석 △지각 ▽조퇴 ×결석 공=공결 ?=미체크 · 출석률 = (출석+지각+조퇴) ÷ 오늘까지 교육일</p></div>` : ""}`;
+          const qc = S.checks.filter((c) => c.studentId === s.id && ds.includes(c.date)).length;
+          return `<tr><td>${esc(s.name)}</td>${cells}<td>${past ? Math.round((pres / past) * 100) + "%" : "-"}</td><td>${qc}/${past * slots.length}</td></tr>`; }).join("")}
+      </tbody></table></div><p class="small muted">○출석 △지각 ▽조퇴 ×결석 공=공결 ?=미체크 · 출석률 = (출석+지각+조퇴) ÷ 오늘까지 교육일 · QR 체크 = 찍은 횟수 ÷ (교육일 × 3)</p></div>` : ""}`;
   }
   const short = (st) => ({ 출석: "○", 지각: '<span style="color:var(--warn)">△</span>', 조퇴: '<span style="color:var(--warn)">▽</span>', 결석: '<span style="color:var(--bad)">×</span>', 공결: '<span style="color:var(--info)">공</span>', 미체크: '<span class="muted">?</span>' }[st] || "");
   async function saveAtt(sid, patch) {
     const id = `${attDate}_${sid}`;
-    const cur = att(attDate, sid);
-    const status = "status" in patch ? patch.status : cur && cur.status;
-    if (!status) {
-      if (cur) await Store.del("attendance", id);
-      return;
-    }
-    await Store.set("attendance", { ...(cur || {}), id, date: attDate, studentId: sid, ...patch, status, by: "admin", editedAt: Date.now() });
+    const cur = att(attDate, sid) || {};
+    const v = { ...cur, id, date: attDate, studentId: sid, ...patch, by: "admin", editedAt: Date.now() };
+    if (!v.status && !v.memo) { if (cur.id) await Store.del("attendance", id); return; }
+    await Store.set("attendance", v);
   }
   function bAtt() {
     if ($("attDate")) $("attDate").onchange = (e) => { attDate = e.target.value; render(true); };
     if ($("attDatePick")) $("attDatePick").onchange = (e) => { if (e.target.value) { attDate = e.target.value; render(true); } };
+    if ($("btnQrAtt")) $("btnQrAtt").onclick = printAttQR;
     app.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = async () => {
-      const sid = sel.dataset.st, v = sel.value;
-      const cur = att(attDate, sid);
-      const patch = { status: v };
-      if (v && U.PRESENT.includes(v) && !(cur && cur.time)) patch.time = U.hm();
-      await saveAtt(sid, patch);
+      await saveAtt(sel.dataset.st, { status: sel.value });
       sel.blur();
-      U.toast("저장했습니다.");
+      U.toast(sel.value ? "판정을 " + sel.value + "(으)로 정했습니다." : "자동 판정으로 되돌렸습니다.");
     }));
-    app.querySelectorAll("[data-tm]").forEach((inp) => (inp.onchange = async () => {
-      const sid = inp.dataset.tm; const cur = att(attDate, sid);
-      if (!cur) return U.toast("먼저 상태를 선택하세요.", "err");
-      await saveAtt(sid, { time: inp.value });
+    app.querySelectorAll("[data-slot]").forEach((cb) => (cb.onchange = async () => {
+      const [sid, key] = cb.dataset.slot.split("|");
+      const id = `${attDate}_${sid}_${key}`;
+      const sl = U.slots(setting()).find((x) => x.key === key);
+      if (cb.checked) await Store.set("checks", { id, date: attDate, studentId: sid, slot: key, time: attDate === U.today() ? U.hm() : sl.from, at: Date.now(), by: "admin" });
+      else await Store.del("checks", id);
+      cb.blur();
     }));
     app.querySelectorAll("[data-mm]").forEach((inp) => (inp.onchange = async () => {
-      const sid = inp.dataset.mm; const cur = att(attDate, sid);
-      if (!cur) return U.toast("먼저 상태를 선택하세요.", "err");
-      await saveAtt(sid, { memo: inp.value.trim() });
+      await saveAtt(inp.dataset.mm, { memo: inp.value.trim() });
       U.toast("메모 저장");
     }));
     if ($("btnAbsentAll")) $("btnAbsentAll").onclick = async () => {
@@ -376,6 +379,30 @@
       for (const s of miss) await saveAtt(s.id, { status: "결석" });
       U.toast(`${miss.length}명 결석 처리`, "ok");
     };
+  }
+
+  /* 인쇄용 QR 페이지 */
+  async function printQR(title, pages) {
+    let html;
+    try {
+      html = (await Promise.all(pages.map(async (p) => `<div class="qr-page qr-print"><h2>${esc(courseTitle())}</h2><h1 style="font-size:2rem;margin:8px 0">${esc(p.head)}</h1>
+        ${await U.qrSvg(p.url, 8)}<p style="font-size:1.1rem">${esc(p.sub)}</p><p class="small muted noprint" style="word-break:break-all">${esc(p.url)}</p></div>`))).join("");
+    } catch (e) { return U.toast(e.message, "err"); }
+    const m = U.modal(title, `<div class="noprint row mb"><button class="btn" id="qrPrint">🖨 인쇄</button><span class="small muted">화면에 띄워 보여 줘도 됩니다.</span></div>${html}`, { wide: true });
+    $("qrPrint").onclick = () => { document.body.classList.add("printing"); window.print(); setTimeout(() => document.body.classList.remove("printing"), 500); };
+    return m;
+  }
+  async function ensureToken() {
+    const st = setting();
+    if (st.attToken) return st.attToken;
+    const token = Math.random().toString(36).slice(2, 10);
+    await Store.set("settings", { ...st, id: "main", attToken: token });
+    return token;
+  }
+  async function printAttQR() {
+    const token = await ensureToken();
+    const sl = U.slots(setting());
+    printQR("출석 QR", [{ head: "출석 QR", url: U.qrUrl(C, "ATT." + token), sub: `앱의 [📷 QR 찍고 출석]으로 찍으세요 · ${sl.map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` }]);
   }
 
   /* ================= 신청 ================= */
@@ -625,6 +652,95 @@
     app.querySelectorAll("[data-cdel]").forEach((b) => (b.onclick = () => confirm("댓글을 삭제할까요?") && Store.del("comments", b.dataset.cdel)));
   }
 
+  /* ================= 설문조사 ================= */
+  const svResp = {};
+  function loadSvResp(sv, force) {
+    if (!sv.csvUrl) return;
+    const r = svResp[sv.id];
+    if (!force && r && (r.loading || Date.now() - r.at < 60000)) return;
+    svResp[sv.id] = { ...(r || {}), loading: true, at: Date.now() };
+    U.fetchResponses(sv.csvUrl, force ? 0 : 60000).then((data) => { svResp[sv.id] = { data, at: Date.now() }; schedule(); })
+      .catch((e) => { svResp[sv.id] = { err: e.message, at: Date.now() }; schedule(); });
+  }
+  const svDone = (sv, s) => { const l = S.surveyLogs.find((x) => x.id === `${sv.id}_${s.id}`); const r = svResp[sv.id] && svResp[sv.id].data; return !!(l && l.doneAt) || (r ? U.responded(r, s.name, s.dept) : false); };
+  function vSurvey() {
+    const st = setting(), dft = st.surveyDefaults || {};
+    const n = S.students.length;
+    const list = S.surveys.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    list.forEach((sv) => loadSvResp(sv));
+    const t = U.today();
+    return `<h2>설문조사</h2>
+      <div class="card"><div class="row between"><h3>오늘의 설문 QR</h3><button class="btn line sm" id="svQrToday">🔳 '오늘의 설문' QR 출력</button></div>
+        <p class="small muted">이 QR 한 장을 매일 수업 끝에 나눠 주면, 교육생이 앱에서 찍을 때 <b>그날 등록된 설문</b>으로 넘어갑니다. 설문은 구글 설문지로 만들고 응답은 연결된 구글시트에 쌓입니다.</p></div>
+      <form class="card" id="svForm"><h3>설문 등록</h3>
+        <div class="row"><label class="inline">날짜 <input type="date" id="svDate" value="${t}"></label><input id="svTitle" class="grow" placeholder="제목 (비우면 '날짜 수업 설문')"></div>
+        <label for="svUrl">구글 설문지 주소 (응답자용 링크, …/viewform)</label><input id="svUrl" class="field" required placeholder="https://docs.google.com/forms/d/e/…/viewform" value="${esc(dft.formUrl || "")}">
+        <details class="mt"><summary class="small">고급: 이름·소속 자동 입력, 응답 통계 연결</summary>
+          <p class="small muted">구글 설문 ⋮ › <b>미리 채워진 링크 가져오기</b>에서 이름·소속 칸에 아무 값이나 넣고 링크를 복사하면 <code>entry.숫자=</code>가 보입니다. 그 <code>entry.숫자</code>를 적으면 교육생 이름·소속과가 자동으로 채워져, 응답시트에서 누가 냈는지 앱이 확인할 수 있습니다.</p>
+          <div class="row"><input id="svName" placeholder="이름 칸 entry.123…" value="${esc(dft.nameEntry || "")}"><input id="svDept" placeholder="소속 칸 entry.456…" value="${esc(dft.deptEntry || "")}"></div>
+          <label for="svCsv">응답 시트 CSV 주소 (선택: 통계용)</label>
+          <input id="svCsv" class="field" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" value="${esc(dft.csvUrl || "")}">
+          <p class="small muted">응답 구글시트 › 파일 › 공유 › <b>웹에 게시</b> › 응답 시트 · CSV를 고르고 나온 주소를 넣으면 앱에 문항별 통계와 제출 여부가 나타납니다. <b>웹에 게시하면 주소를 아는 누구나 응답을 볼 수 있으니</b> 이름이 담긴 응답이면 주의하세요.</p>
+          <label for="svSheet">응답 구글시트 주소 (선택: 관리자 바로가기용)</label><input id="svSheet" class="field" placeholder="https://docs.google.com/spreadsheets/d/…/edit" value="${esc(dft.sheetUrl || "")}">
+        </details>
+        <div class="row mt"><label class="inline"><input type="checkbox" id="svKeep" checked> 이 주소들을 다음 설문 기본값으로 기억</label><span class="grow"></span><button class="btn">설문 등록</button></div>
+      </form>
+      <div class="card"><h3>설문 목록</h3>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>날짜</th><th>제목</th><th class="c">참여</th><th class="c">응답시트</th><th></th></tr></thead><tbody>
+          ${list.map((sv) => { const r = svResp[sv.id]; const done = S.students.filter((s) => svDone(sv, s)).length;
+            return `<tr><td>${U.fmtDay(sv.date)}${sv.date === t ? " <b>(오늘)</b>" : ""}</td><td>${esc(sv.title)}</td>
+              <td class="c"><button class="btn line sm" data-svv="${sv.id}">${done}/${n}명</button></td>
+              <td class="c small">${!sv.csvUrl ? '<span class="muted">미연결</span>' : r && r.data ? `응답 ${r.data.rows.length}건` : r && r.err ? '<span style="color:var(--bad)">읽기 실패</span>' : "읽는 중…"}</td>
+              <td class="right" style="white-space:nowrap"><button class="btn ghost sm" data-svq="${sv.id}">QR</button><a class="btn ghost sm" href="${esc(sv.formUrl)}" target="_blank" rel="noopener">설문</a>${sv.sheetUrl ? `<a class="btn ghost sm" href="${esc(sv.sheetUrl)}" target="_blank" rel="noopener">시트</a>` : ""}<button class="btn ghost sm" data-svd="${sv.id}">삭제</button></td></tr>`; }).join("")}
+        </tbody></table></div>` : `<p class="empty">등록된 설문이 없습니다.</p>`}
+      </div>`;
+  }
+  function bSurvey() {
+    $("svQrToday").onclick = () => printQR("오늘의 설문 QR", [{ head: "오늘의 수업 설문", url: U.qrUrl(C, "SVY.today"), sub: "앱의 [📷 QR 찍기]로 찍으면 오늘 설문으로 이동합니다" }]);
+    $("svForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const date = $("svDate").value || U.today();
+      const formUrl = $("svUrl").value.trim();
+      if (!/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\//.test(formUrl)) return U.toast("구글 설문지 주소(https://docs.google.com/forms/… 또는 forms.gle/…)를 넣어 주세요.", "err");
+      const v = { date, title: $("svTitle").value.trim() || `${U.fmtDay(date)} 수업 설문`, formUrl, nameEntry: $("svName").value.trim(), deptEntry: $("svDept").value.trim(), csvUrl: $("svCsv").value.trim(), sheetUrl: $("svSheet").value.trim(), createdAt: Date.now() };
+      await Store.set("surveys", v);
+      if ($("svKeep").checked) await Store.set("settings", { ...setting(), id: "main", surveyDefaults: { formUrl: v.formUrl, nameEntry: v.nameEntry, deptEntry: v.deptEntry, csvUrl: v.csvUrl, sheetUrl: v.sheetUrl } });
+      $("svTitle").value = "";
+      document.activeElement && document.activeElement.blur();
+      U.toast("설문을 등록했습니다.", "ok");
+      render(true);
+    };
+    app.querySelectorAll("[data-svv]").forEach((b) => (b.onclick = () => showSurvey(b.dataset.svv)));
+    app.querySelectorAll("[data-svq]").forEach((b) => (b.onclick = () => {
+      const sv = S.surveys.find((x) => x.id === b.dataset.svq);
+      printQR("설문 QR", [{ head: sv.title, url: U.qrUrl(C, "SVY." + sv.id), sub: "앱의 [📷 QR 찍기]로 찍으면 설문으로 이동합니다" }]);
+    }));
+    app.querySelectorAll("[data-svd]").forEach((b) => (b.onclick = async () => {
+      const sv = S.surveys.find((x) => x.id === b.dataset.svd);
+      if (!confirm(`"${sv.title}" 설문을 앱에서 삭제할까요? (구글시트 응답은 그대로 남습니다)`)) return;
+      await Store.delMany("surveyLogs", S.surveyLogs.filter((l) => l.surveyId === sv.id).map((l) => l.id));
+      await Store.del("surveys", sv.id);
+    }));
+  }
+  function showSurvey(id) {
+    const sv = S.surveys.find((x) => x.id === id);
+    const r = svResp[sv.id];
+    const rows = studentsSorted().map((s) => ({ s, l: S.surveyLogs.find((x) => x.id === `${sv.id}_${s.id}`), ok: svDone(sv, s), sheet: r && r.data ? U.responded(r.data, s.name, s.dept) : null }));
+    const done = rows.filter((x) => x.ok).length;
+    const m = U.modal(`설문 참여 — ${sv.title}`, `
+      <div class="row between mb"><span><b>참여 ${done}명</b> · 미참여 ${rows.length - done}명${r && r.data ? ` · 응답시트 ${r.data.rows.length}건` : ""}</span>
+        <span>${sv.csvUrl ? `<button class="btn line sm" id="svReload">응답 새로 읽기</button>` : ""} <button class="btn line sm" id="svCsvDl">참여 명단 CSV</button></span></div>
+      ${r && r.err ? `<p class="small" style="color:var(--bad)">응답 시트를 읽지 못했습니다: ${esc(r.err)} — '웹에 게시' CSV 주소인지 확인하세요.</p>` : ""}
+      ${r && r.data ? `<details open><summary><b>문항별 통계</b></summary>${U.statsHtml(U.surveyStats(r.data), true)}</details>` : sv.csvUrl ? "" : `<p class="small muted">응답 시트 CSV를 연결하면 문항별 통계가 여기에 나옵니다. 응답 원본은 구글시트에서 보세요.</p>`}
+      <h4 class="mt">참여 현황 ${rows.filter((x) => !x.ok).length ? `<span class="small muted">미참여: ${rows.filter((x) => !x.ok).map((x) => esc(x.s.name)).join(", ")}</span>` : ""}</h4>
+      <div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th>소속과</th><th>상태</th><th>설문 연 시각</th><th>제출 확인</th>${r && r.data ? "<th>응답시트</th>" : ""}</tr></thead><tbody>
+        ${rows.map((x) => `<tr><td>${x.s.group || "-"}</td><td>${esc(x.s.name)}</td><td class="small">${esc(x.s.dept)}</td><td>${U.badge(x.ok ? "참여" : "미참여")}</td>
+          <td class="small">${x.l ? U.fmtShort(x.l.openedAt) : ""}</td><td class="small">${x.l && x.l.doneAt ? U.fmtShort(x.l.doneAt) : ""}</td>${r && r.data ? `<td class="small">${x.sheet ? "있음" : "-"}</td>` : ""}</tr>`).join("")}
+      </tbody></table></div>`, { wide: true });
+    if ($("svReload")) $("svReload").onclick = () => { m.close(); loadSvResp(sv, true); setTimeout(() => showSurvey(id), 1500); };
+    $("svCsvDl").onclick = () => U.downloadCSV(`${C}기_설문참여_${sv.date}.csv`, [["분임", "이름", "소속과", "참여여부", "설문 연 시각", "제출 확인 시각"], ...rows.map((x) => [x.s.group || "", x.s.name, x.s.dept, x.ok ? "참여" : "미참여", x.l ? U.fmtDT(x.l.openedAt) : "", x.l ? U.fmtDT(x.l.doneAt) : ""])]);
+  }
+
   /* ================= 실적 다운로드 ================= */
   function taskCsvRows(tasks) {
     const rows = [["과제명", "마감", "분임", "이름", "소속과", "제출여부", "제출시각", "지각제출", "제출글", "파일명", "파일크기"]];
@@ -638,32 +754,43 @@
     ["roster", "명단", "이름·소속과·급수·분임"],
     ["tasks", "과제 제출", "과제별 제출 여부·시각·제출글·파일명"],
     ["reads", "공지 확인", "공지별 교육생 확인 여부와 시각"],
+    ["survey", "설문 참여", "설문별 교육생 참여 여부와 시각"],
   ];
   function reportRows(kind) {
     const list = studentsSorted();
     const ds = days(), t = U.today();
     const past = ds.filter((d) => d <= t);
     if (kind === "summary") {
-      const rows = [["분임", "이름", "소속과", "급수", "교육일수(오늘까지)", "출석", "지각", "조퇴", "결석", "공결", "미체크", "이석", "출석률(%)", "과제제출", "과제수", "공지확인", "공지수"]];
+      const rows = [["분임", "이름", "소속과", "급수", "교육일수(오늘까지)", "출석", "지각", "조퇴", "결석", "공결", "미체크", "이석", "출석률(%)", "오전QR", "오후QR", "종료QR", "과제제출", "과제수", "공지확인", "공지수", "설문참여", "설문수"]];
       list.forEach((s) => {
         const c = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
         past.forEach((d) => { const st = stat(d, s.id); if (st in c) c[st]++; });
         const lv = S.requests.filter((r) => r.studentId === s.id && r.type === "이석" && r.status === "승인").length;
         const pres = c.출석 + c.지각 + c.조퇴;
-        rows.push([s.group || "", s.name, s.dept, s.grade || "", past.length, c.출석, c.지각, c.조퇴, c.결석, c.공결, c.미체크, lv, past.length ? Math.round((pres / past.length) * 1000) / 10 : "",
+        const qr = (k) => S.checks.filter((x) => x.studentId === s.id && x.slot === k && ds.includes(x.date)).length;
+        rows.push([s.group || "", s.name, s.dept, s.grade || "", past.length, c.출석, c.지각, c.조퇴, c.결석, c.공결, c.미체크, lv, past.length ? Math.round((pres / past.length) * 1000) / 10 : "", qr("am"), qr("pm"), qr("end"),
           S.submissions.filter((x) => x.studentId === s.id && S.assignments.some((a) => a.id === x.assignmentId)).length, S.assignments.length,
-          S.reads.filter((x) => x.studentId === s.id && S.notices.some((n) => n.id === x.noticeId)).length, S.notices.length]);
+          S.reads.filter((x) => x.studentId === s.id && S.notices.some((n) => n.id === x.noticeId)).length, S.notices.length,
+          S.surveys.filter((sv) => svDone(sv, s)).length, S.surveys.length]);
       });
       return rows;
     }
     if (kind === "daily") {
       const rows = [["분임", "이름", "소속과", ...ds]];
-      list.forEach((s) => rows.push([s.group || "", s.name, s.dept, ...ds.map((d) => { const st = stat(d, s.id); const a = att(d, s.id); return st ? st + (a && a.time ? " " + a.time : "") : ""; })]));
+      list.forEach((s) => rows.push([s.group || "", s.name, s.dept, ...ds.map((d) => { const st = stat(d, s.id); const a = att(d, s.id); const ch = S.checks.filter((c) => c.date === d && c.studentId === s.id); return st ? st + (ch.length ? " (" + U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return sl.name + " " + (c ? c.time : "-"); }).join(", ") + ")" : "") + (a && a.memo ? " " + a.memo : "") : ""; })]));
       return rows;
     }
     if (kind === "requests") {
       const rows = [["신청일시", "분임", "이름", "소속과", "구분", "날짜", "시작", "종료", "사유", "상태", "처리메모", "처리일시"]];
       S.requests.slice().sort((a, b) => a.createdAt - b.createdAt).forEach((r) => rows.push([U.fmtDT(r.createdAt), studentById(r.studentId).group || "", r.name, r.dept, r.type, r.date, r.from || "", r.to || "", r.reason, r.status, r.adminMemo || "", U.fmtDT(r.decidedAt)]));
+      return rows;
+    }
+    if (kind === "survey") {
+      const rows = [["설문일", "설문제목", "분임", "이름", "소속과", "참여여부", "설문 연 시각", "제출 확인 시각", "응답시트 확인"]];
+      S.surveys.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((sv) => list.forEach((s) => {
+        const l = S.surveyLogs.find((x) => x.id === `${sv.id}_${s.id}`); const r = svResp[sv.id] && svResp[sv.id].data;
+        rows.push([sv.date, sv.title, s.group || "", s.name, s.dept, svDone(sv, s) ? "참여" : "미참여", l ? U.fmtDT(l.openedAt) : "", l ? U.fmtDT(l.doneAt) : "", r ? (U.responded(r, s.name, s.dept) ? "응답있음" : "응답없음") : ""]);
+      }));
       return rows;
     }
     if (kind === "roster") return [["연번", "분임", "이름", "소속과", "급수"], ...list.map((s, i) => [i + 1, s.group || "", s.name, s.dept, s.grade || ""])];
@@ -679,7 +806,7 @@
     return `<h2>실적 다운로드</h2>
       <div class="card"><p class="small muted">CSV 파일은 엑셀에서 바로 열립니다(한글 깨짐 없음). 과제 제출물 원본은 과제 메뉴의 <b>ZIP 일괄 다운로드</b>를 쓰세요.</p>
         <ul class="list">${REPORTS.map(([k, nm, d]) => `<li class="row between"><span><b>${nm}</b><br><span class="small muted">${d}</span></span><button class="btn line" data-rep="${k}">⬇ CSV</button></li>`).join("")}</ul>
-        <div class="mt"><button class="btn" id="repAll">6종 모두 ZIP으로 받기</button></div>
+        <div class="mt"><button class="btn" id="repAll">${REPORTS.length}종 모두 ZIP으로 받기</button></div>
       </div>`;
   }
   function bReport() {
@@ -700,7 +827,8 @@
     return `<h2>설정 — ${esc(C)}기</h2>
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
-        <label for="stTime">지각 기준 시각</label><input type="time" id="stTime" value="${esc(st.checkInTime || "09:00")}">
+        <label>QR 출석 시간대 (하루 세 번, 이 시간 안에서만 출석 가능)</label>
+        ${U.slots(st).map((sl) => `<div class="row small mb"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
         <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
         <div class="row mt small"><span>기간으로 채우기:</span><input type="date" id="stFrom"> ~ <input type="date" id="stTo">
@@ -708,6 +836,10 @@
         <label for="stWelcome">교육생 홈 안내 문구 (선택)</label><textarea id="stWelcome" rows="3" placeholder="예: 교육장 3층 대회의실, 09:00까지 출석체크 해 주세요.">${esc(st.welcome || "")}</textarea>
         <div class="mt"><button class="btn">저장</button></div>
       </form>
+      <div class="card"><h3>출석 QR</h3>
+        <p class="small muted">출석 QR 한 장을 출력해 교실에 두면 매일 세 시간대에 같은 QR로 출석합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 쓸 수 없게 됩니다).</p>
+        <div class="row"><button class="btn line" id="stQr">🔳 출석 QR 출력</button><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
+      </div>
       <div class="card"><h3>주소 안내</h3>
         <p class="small">교육생용: <a href="${esc(sUrl)}" target="_blank">${esc(sUrl)}</a> <button class="btn ghost sm" data-copy="${esc(sUrl)}">복사</button></p>
         <p class="small">관리자용: <a href="${esc(aUrl)}" target="_blank">${esc(aUrl)}</a> <button class="btn ghost sm" data-copy="${esc(aUrl)}">복사</button></p>
@@ -723,11 +855,18 @@
     $("stForm").onsubmit = async (e) => {
       e.preventDefault();
       const daysTxt = U.eduDays({ eduDays: $("stDays").value }).join("\n");
-      await Store.set("settings", { ...setting(), id: "main", title: $("stTitle").value.trim(), checkInTime: $("stTime").value || "09:00", eduDays: daysTxt, welcome: $("stWelcome").value.trim(), updatedAt: Date.now() });
+      await Store.set("settings", { ...setting(), id: "main", title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim(), updatedAt: Date.now() });
       document.activeElement && document.activeElement.blur();
       U.toast("설정을 저장했습니다.", "ok");
       render(true);
       $("stDays").value = daysTxt;
+    };
+    $("stQr").onclick = printAttQR;
+    $("stQrNew").onclick = async () => {
+      if (!confirm("출석 QR을 새로 만듭니다. 이미 출력한 QR은 더 이상 쓸 수 없습니다. 계속할까요?")) return;
+      await Store.set("settings", { ...setting(), id: "main", attToken: Math.random().toString(36).slice(2, 10) });
+      U.toast("새 QR을 만들었습니다. 다시 출력하세요.", "ok");
+      printAttQR();
     };
     $("stFill").onclick = () => {
       const d = U.rangeDays($("stFrom").value, $("stTo").value, $("stSkip").checked);

@@ -23,10 +23,14 @@ service cloud.firestore {
         allow create: if signedIn() && request.resource.data.status == '대기'
                       && request.resource.data.name is string && request.resource.data.dept is string;
       }
-      // 출석체크: 본인 체크는 새로 만들기만 가능(수정 불가)
-      match /attendance/{id} {
+      // QR 출석 체크(오전·오후·종료): 본인 체크는 새로 만들기만 가능(수정·삭제 불가)
+      match /checks/{id} {
         allow create: if signedIn() && request.resource.data.by == 'self'
-                      && request.resource.data.status in ['출석', '지각'];
+                      && request.resource.data.slot in ['am', 'pm', 'end'];
+      }
+      // 설문 참여 기록
+      match /surveyLogs/{id} {
+        allow create, update: if signedIn();
       }
       // 이석·결석 신청: 대기 상태로만 만들고, 대기 중일 때 취소만 가능
       match /requests/{id} {
