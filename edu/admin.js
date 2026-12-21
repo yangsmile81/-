@@ -32,24 +32,35 @@
   }
 
   /* ---------- 로그인 ---------- */
+  const REM = "ftc-edu-admin-remember";
   function renderLogin(msg) {
     const fb = Store.mode === "firebase";
+    let rem = {};
+    try { rem = JSON.parse(localStorage.getItem(REM) || "{}"); } catch (e) {}
+    const keep = rem.keep !== false;
     app.innerHTML = `
       ${banner()}
       <div class="login-box">
         <div class="logo-line"><div class="k">신규자교육 관리자</div><div class="muted">${esc(C)}기</div></div>
-        <form class="card" id="lg">
-          ${fb ? `<label for="lgEmail">관리자 이메일</label><input id="lgEmail" type="email" class="field" required autocomplete="username">` : ""}
-          <label for="lgPw">비밀번호</label><input id="lgPw" type="password" class="field" required autocomplete="current-password">
+        <form class="card" id="lg" method="post" action="#" autocomplete="on">
+          ${fb ? `<label for="lgEmail">관리자 이메일</label><input id="lgEmail" name="email" type="email" class="field" required autocomplete="username" value="${esc(rem.email || "")}">` : ""}
+          <label for="lgPw">비밀번호</label><input id="lgPw" name="password" type="password" class="field" required autocomplete="current-password">
+          <label class="check mt"><input type="checkbox" id="lgKeep" ${keep ? "checked" : ""}><span>로그인 정보 저장<span class="muted">${fb ? "이메일을 기억하고, " : ""}로그아웃할 때까지 로그인을 유지합니다</span></span></label>
           ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
-          <button class="btn big mt">로그인</button>
+          <button class="btn big mt" type="submit">로그인</button>
+          <p class="small muted mt">비밀번호는 앱에 저장하지 않습니다. 휴대폰·브라우저가 "비밀번호를 저장할까요?"라고 물으면 저장을 누르면 다음부터 자동으로 채워집니다.</p>
           ${fb ? "" : `<p class="small muted mt">체험 모드 비밀번호는 config.js 의 demoAdminPassword 값입니다(처음 값: admin).</p>`}
         </form>
         <p class="small muted" style="text-align:center"><a href="index.html?c=${encodeURIComponent(C)}">교육생 화면</a></p>
       </div>`;
     $("lg").onsubmit = async (e) => {
       e.preventDefault();
-      try { await Store.adminLogin(fb ? $("lgEmail").value : null, $("lgPw").value); start(); }
+      const k = $("lgKeep").checked;
+      try {
+        await Store.adminLogin(fb ? $("lgEmail").value.trim() : null, $("lgPw").value, k);
+        localStorage.setItem(REM, JSON.stringify(k ? { keep: true, email: fb ? $("lgEmail").value.trim() : "" } : { keep: false }));
+        start();
+      }
       catch (er) { renderLogin(fb ? "로그인 실패: " + er.message : er.message); }
     };
   }

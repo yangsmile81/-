@@ -175,16 +175,22 @@
     wipeCohort: () => (USE_FB ? Promise.reject(new Error("운영 모드에서는 Firebase 콘솔에서 삭제하세요")) : demo.wipeCohort()),
 
     /* 관리자 로그인 */
-    async adminLogin(email, password) {
-      if (USE_FB) { await auth.signInWithEmailAndPassword(email, password); return true; }
-      if (password === (CFG.demoAdminPassword || "admin")) { sessionStorage.setItem(ADMIN_KEY(), "1"); return true; }
+    // keep=true: 브라우저를 닫아도 로그인 유지, false: 브라우저(앱)를 닫으면 로그아웃
+    async adminLogin(email, password, keep = true) {
+      if (USE_FB) {
+        const P = firebase.auth.Auth.Persistence;
+        await auth.setPersistence(keep ? P.LOCAL : P.SESSION);
+        await auth.signInWithEmailAndPassword(email, password);
+        return true;
+      }
+      if (password === (CFG.demoAdminPassword || "admin")) { (keep ? localStorage : sessionStorage).setItem(ADMIN_KEY(), "1"); return true; }
       throw new Error("비밀번호가 맞지 않습니다.");
     },
     isAdmin() {
       if (USE_FB) return !!(auth && auth.currentUser && !auth.currentUser.isAnonymous);
-      return sessionStorage.getItem(ADMIN_KEY()) === "1";
+      return sessionStorage.getItem(ADMIN_KEY()) === "1" || localStorage.getItem(ADMIN_KEY()) === "1";
     },
     adminEmail() { return USE_FB && auth && auth.currentUser ? auth.currentUser.email : ""; },
-    async adminLogout() { if (USE_FB) await auth.signOut(); sessionStorage.removeItem(ADMIN_KEY()); },
+    async adminLogout() { if (USE_FB) await auth.signOut(); sessionStorage.removeItem(ADMIN_KEY()); localStorage.removeItem(ADMIN_KEY()); },
   };
 })();

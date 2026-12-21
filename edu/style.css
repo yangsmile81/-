@@ -263,3 +263,6 @@ details.redo > summary { cursor: pointer; color: var(--navy2); font-weight: 600;
 .slot-row { flex-wrap: nowrap; gap: 6px; }
 .slot-row span { flex: none; }
 .slot-row input[type=time] { flex: 1 1 0; min-width: 0; width: auto; padding: 8px 6px; }
+label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; font-size: 14px; line-height: 1.4; cursor: pointer; }
+label.check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--pri, #12366b); }
+label.check .muted { display: block; font-size: 12px; font-weight: 400; }

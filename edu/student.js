@@ -29,14 +29,20 @@
   document.title = courseTitle();
   const UPKEY = "ftc-edu-signup-" + C;
   let signupOff = null;
-  try { me = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { me = null; }
+  const REM = "ftc-edu-remember-" + C; // 로그인 정보 저장(이름·소속과, 저장 여부)
+  let rem = {};
+  try { rem = JSON.parse(localStorage.getItem(REM) || "{}"); } catch (e) { rem = {}; }
+  try { me = JSON.parse(localStorage.getItem(SKEY) || sessionStorage.getItem(SKEY) || "null"); } catch (e) { me = null; }
   if (me && !S.students.find((s) => s.id === me.id)) me = null;
 
   /* ---------- 로그인 · 가입 신청 ---------- */
-  function enter(st) {
+  function enter(st, keep = rem.keep !== false) {
     if (signupOff) { signupOff(); signupOff = null; }
     me = { id: st.id, name: st.name, dept: st.dept };
-    localStorage.setItem(SKEY, JSON.stringify(me));
+    localStorage.removeItem(SKEY); sessionStorage.removeItem(SKEY);
+    (keep ? localStorage : sessionStorage).setItem(SKEY, JSON.stringify(me));
+    rem = keep ? { keep: true, name: st.name, dept: st.dept } : { keep: false };
+    localStorage.setItem(REM, JSON.stringify(rem));
     localStorage.removeItem(UPKEY);
     start();
   }
@@ -60,9 +66,10 @@
       </div>
       <form class="card" id="loginForm" autocomplete="on">
         <label for="lgName">이름</label>
-        <input id="lgName" class="field" required autocomplete="name" placeholder="홍길동">
+        <input id="lgName" name="name" class="field" required autocomplete="name" placeholder="홍길동" value="${esc(rem.name || "")}">
         <label for="lgDept">소속과</label>
-        <input id="lgDept" class="field" required list="deptList" placeholder="예: 기업거래정책과">${deptList()}
+        <input id="lgDept" name="dept" class="field" required list="deptList" placeholder="예: 기업거래정책과" value="${esc(rem.dept || "")}">${deptList()}
+        ${signup ? "" : `<label class="check mt"><input type="checkbox" id="lgKeep" ${rem.keep !== false ? "checked" : ""}><span>로그인 정보 저장<span class="muted">이름·소속과를 기억하고, 다음부터 바로 들어갑니다</span></span></label>`}
         ${signup ? `<label for="lgGrade">직급</label>
         <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>` : ""}
         ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
@@ -77,7 +84,7 @@
       S.students = await Store.list("students");
       const hit = S.students.find((s) => U.norm(s.name) === U.norm(name) && U.norm(s.dept) === U.norm(dept));
       if (!signup) {
-        if (hit) return enter(hit);
+        if (hit) return enter(hit, document.getElementById("lgKeep").checked);
         const sg = findSignup(await Store.list("signups"), name, dept);
         if (sg && sg.status === "대기") { localStorage.setItem(UPKEY, sg.id); return renderPending(sg); }
         if (sg && sg.status === "반려") return renderLogin(`가입 신청이 반려되었습니다${sg.adminMemo ? ` (사유: ${sg.adminMemo})` : ""}. 담당자에게 문의하거나 다시 신청해 주세요.`, "login");
@@ -174,6 +181,7 @@
 
   function logout() {
     localStorage.removeItem(SKEY);
+    sessionStorage.removeItem(SKEY);
     location.hash = "";
     location.reload();
   }
