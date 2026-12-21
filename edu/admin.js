@@ -19,7 +19,7 @@
     return [...new Set(S.attendance.map((a) => a.date))].sort();
   }
   const att = (d, sid) => S.attendance.find((a) => a.id === `${d}_${sid}`);
-  const approved = (d, sid, type) => S.requests.find((r) => r.studentId === sid && r.date === d && r.type === type && r.status === "승인");
+  const approved = (d, sid, type) => S.requests.find((r) => r.studentId === sid && U.reqOn(r, d) && r.type === type && r.status === "승인");
   const stat = (d, sid) => U.judge(d, { st: setting(), att: att(d, sid), checks: S.checks.filter((c) => c.date === d && c.studentId === sid),
     leaves: S.requests.filter((r) => r.studentId === sid && r.date === d && r.type === "이석" && r.status === "승인"), absent: approved(d, sid, "결석") });
   const studentById = (id) => S.students.find((s) => s.id === id) || {};
@@ -159,7 +159,7 @@
       ${S.signups.some((r) => r.status === "대기") ? `<div class="card hl row between"><span>🙋 가입 승인 대기 <b>${S.signups.filter((r) => r.status === "대기").length}명</b></span><button class="btn sm" data-go="signup">가입 승인</button></div>` : ""}
       <div class="grid2">
         <div class="card"><div class="row between"><h3>승인 대기 신청 ${waiting.length}건</h3><button class="btn line sm" data-go="req">신청 관리</button></div>
-          ${waiting.length ? `<ul class="list">${waiting.slice(0, 6).map((r) => `<li>${U.badge(r.type)} <b>${esc(r.name)}</b> <span class="small muted">${esc(r.dept)} · ${U.fmtDay(r.date)} ${r.type === "이석" ? esc(r.from + "~" + r.to) : ""}</span></li>`).join("")}</ul>` : `<p class="muted small">대기 중인 신청이 없습니다.</p>`}
+          ${waiting.length ? `<ul class="list">${waiting.slice(0, 6).map((r) => `<li>${U.badge(r.type)} <b>${esc(r.name)}</b> <span class="small muted">${esc(r.dept)} · ${esc(U.reqWhen(r))}</span></li>`).join("")}</ul>` : `<p class="muted small">대기 중인 신청이 없습니다.</p>`}
         </div>
         <div class="card"><div class="row between"><h3>공지 확인율</h3><button class="btn line sm" data-go="notice">공지 관리</button></div>
           ${notices.length ? `<ul class="list">${notices.map((x) => { const r = S.reads.filter((y) => y.noticeId === x.id).length; return `<li class="row between"><span>${esc(x.title)}</span><span class="small"><b>${r}</b>/${n}</span></li>`; }).join("")}</ul>` : `<p class="muted small">공지가 없습니다.</p>`}
@@ -514,8 +514,9 @@
           return `<div class="item ${r.status === "대기" ? "wait" : ""}">
             <div class="item-main">
               <div>${U.badge(r.type)} <b>${esc(r.name)}</b> <span class="small muted">${g ? g + "분임 · " : ""}${esc(r.dept)}</span></div>
-              <div class="mt-xs"><b>${U.fmtDay(r.date)}</b>${r.type === "이석" ? ` · ${esc(r.from + "~" + r.to)}` : ""}</div>
+              <div class="mt-xs"><b>${esc(U.reqWhen(r))}</b></div>
               <div class="small">${esc(r.reason)}</div>
+              ${r.fileId ? `<div class="mt-xs"><button class="btn line sm" data-rqview="${r.id}">📎 ${r.type}계 보기</button> <span class="small muted">${esc(r.fileName || "")}${r.fileSize ? " · " + U.size(r.fileSize) : ""}</span></div>` : ""}
               ${r.adminMemo ? `<div class="small muted">↳ 담당자 메모: ${esc(r.adminMemo)}</div>` : ""}
               <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.decidedAt && r.status !== "대기" ? ` · ${U.fmtShort(r.decidedAt)} 처리` : ""}</div>
             </div>
@@ -531,10 +532,10 @@
     if (status === "승인") { const m = prompt("메모(선택, 교육생에게 보입니다)", memo); if (m == null) return; memo = m.trim(); }
     await Store.set("requests", { ...r, status, adminMemo: memo, decidedAt: Date.now() });
     // 결석 승인 → 출석부 공결 반영 / 승인 취소 → 되돌림
-    const aid = `${r.date}_${r.studentId}`;
-    const a = S.attendance.find((x) => x.id === aid);
-    if (r.type === "결석") {
-      if (status === "승인" && (!a || a.status === "결석")) await Store.set("attendance", { id: aid, date: r.date, studentId: r.studentId, status: "공결", memo: "결석 신청 승인", by: "admin", editedAt: Date.now() });
+    if (r.type === "결석") for (const d of U.reqDates(r)) {
+      const aid = `${d}_${r.studentId}`;
+      const a = S.attendance.find((x) => x.id === aid);
+      if (status === "승인" && (!a || a.status === "결석")) await Store.set("attendance", { id: aid, date: d, studentId: r.studentId, status: "공결", memo: "결석 신청 승인", by: "admin", editedAt: Date.now() });
       if (status !== "승인" && a && a.status === "공결" && a.memo === "결석 신청 승인") await Store.del("attendance", aid);
     }
     U.toast(`${r.name} ${r.type} 신청: ${status === "대기" ? "대기로 되돌림" : status}`, "ok");
@@ -544,6 +545,20 @@
     app.querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => decide(b.dataset.ok, "승인")));
     app.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => decide(b.dataset.no, "반려")));
     app.querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => decide(b.dataset.undo, "대기")));
+    app.querySelectorAll("[data-rqview]").forEach((b) => (b.onclick = () => viewReqFile(S.requests.find((x) => x.id === b.dataset.rqview))));
+  }
+  async function viewReqFile(r) {
+    if (!r || !r.fileId) return;
+    try {
+      const blob = await Store.getFile(r.fileId);
+      if (!blob) return U.toast("파일이 없습니다.", "err");
+      const url = URL.createObjectURL(blob), img = /^image\//.test(blob.type);
+      const dl = `<button class="btn line sm" id="rqDl">⬇ 내려받기</button>`;
+      U.modal(`${r.name} · ${r.type}계`, `<p class="small muted">${esc(U.reqWhen(r))}</p>
+        ${img ? `<img src="${url}" alt="${r.type}계" style="max-width:100%;border-radius:8px;border:1px solid var(--line)">` : `<p>${esc(r.fileName || "파일")} (${U.size(blob.size)})</p><a class="btn" href="${url}" target="_blank" rel="noopener">열기</a>`}
+        <div class="row mt">${dl}</div>`);
+      document.getElementById("rqDl").onclick = () => U.download(U.safeName(`${r.name}_${r.type}계_${r.date}`) + ((r.fileName || "").match(/\.\w+$/) || [""])[0], blob);
+    } catch (e) { U.toast("불러오기 실패: " + e.message, "err"); }
   }
 
   /* ================= 공지 ================= */
@@ -1171,7 +1186,7 @@
         return `<span title="${esc(tip)}" style="background:${st ? ST_COLOR[st] || "#999" : "#e5e9f0"};color:${st ? "#fff" : "#8a94a3"}">${d.slice(5).replace("-", "/")}<br>${esc(st || "예정")}</span>`; }).join("")}</div>${U.legend(ST_KEYS)}</div>
       <div class="grid2">
         <div class="card"><h3>과제</h3>${subs.length ? `<ul class="list">${subs.map(({ a, x }) => `<li class="row between"><span>${esc(a.title)}</span><span class="small">${x ? `✅ ${U.fmtDT(x.submittedAt)}${x.late ? " <b style='color:var(--warn)'>지각</b>" : ""}` : "<b style='color:var(--bad)'>미제출</b>"}</span></li>`).join("")}</ul>` : `<p class="small muted">과제가 없습니다.</p>`}</div>
-        <div class="card"><h3>이석·결석 신청</h3>${reqs.length ? `<ul class="list">${reqs.map((r) => `<li>${U.badge(r.type)} ${U.fmtDay(r.date)} ${r.type === "이석" ? esc(r.from + "~" + r.to) : ""} <span class="small muted">${esc(r.reason || "")}</span> ${U.badge(r.status)}</li>`).join("")}</ul>` : `<p class="small muted">신청이 없습니다.</p>`}</div>
+        <div class="card"><h3>이석·결석 신청</h3>${reqs.length ? `<ul class="list">${reqs.map((r) => `<li>${U.badge(r.type)} ${esc(U.reqWhen(r))} <span class="small muted">${esc(r.reason || "")}</span> ${U.badge(r.status)}</li>`).join("")}</ul>` : `<p class="small muted">신청이 없습니다.</p>`}</div>
         <div class="card"><h3>공지 확인</h3>${S.notices.length ? `<ul class="list">${S.notices.slice().sort((a, b) => b.createdAt - a.createdAt).map((x) => { const r = S.reads.find((y) => y.id === `${x.id}_${m.s.id}`); return `<li class="row between"><span>${esc(x.title)}</span><span class="small">${r ? "✅ " + U.fmtDT(r.at) : "<span class='muted'>미확인</span>"}</span></li>`; }).join("")}</ul>` : `<p class="small muted">공지가 없습니다.</p>`}</div>
         <div class="card"><h3>설문</h3>${S.surveys.length ? `<ul class="list">${S.surveys.slice().sort((a, b) => a.date.localeCompare(b.date)).map((sv) => `<li class="row between"><span>${U.fmtDay(sv.date)} ${esc(sv.title)}</span><span class="small">${svDone(sv, m.s) ? "✅ 참여" : sv.date > t ? "<span class='muted'>예정</span>" : "<span class='muted'>미참여</span>"}</span></li>`).join("")}</ul>` : `<p class="small muted">설문이 없습니다.</p>`}</div>
       </div>`;
@@ -1197,7 +1212,7 @@
       ...M.map((m) => [m.s.group || "", m.s.name, m.s.dept, m.s.grade || "", m.past, m.c.출석, m.c.지각, m.c.조퇴, m.c.결석, m.c.공결, m.c.미체크, r1(m.attRate), r1(m.fullRate), m.qr.am, m.qr.pm, m.qr.end, r1(m.qrRate), m.leave, m.absReq, m.reqTot, m.sub, m.taskN, m.subLate, r1(m.subRate), m.read, m.noticeN, r1(m.readRate), m.sv, m.svN, r1(m.svRate), m.posts, m.cmts])];
     const daily = [["날짜", "요일", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "오전QR", "오후QR", "종료QR", "이석승인", "결석신청"],
       ...ds.map((d) => { const x = dayStats(d); const pr = (x.p.출석 || 0) + (x.p.지각 || 0) + (x.p.조퇴 || 0); return [d, WD[new Date(d + "T00:00").getDay()], x.p.출석 || 0, x.p.지각 || 0, x.p.조퇴 || 0, x.p.결석 || 0, x.p.공결 || 0, x.p.미체크 || 0, d <= t ? r1(U.pct(pr, n)) : "", x.q.am, x.q.pm, x.q.end,
-        S.requests.filter((r) => r.date === d && r.type === "이석" && r.status === "승인").length, S.requests.filter((r) => r.date === d && r.type === "결석").length]; })];
+        S.requests.filter((r) => r.date === d && r.type === "이석" && r.status === "승인").length, S.requests.filter((r) => U.reqOn(r, d) && r.type === "결석").length]; })];
     const grp = (key, label) => { const keys = [...new Set(M.map(key))].sort((a, b) => (typeof a === "number" ? a - b : String(a).localeCompare(String(b))));
       return [[label, "인원", "출석률(%)", "QR체크율(%)", "지각", "조퇴", "결석", "공결", "과제제출률(%)", "공지확인률(%)", "설문참여율(%)", "게시글", "댓글"],
         ...keys.map((g) => { const L = M.filter((m) => key(m) === g); return [label === "분임" ? gName(g) : g, L.length, r1(avg(L.map((m) => m.attRate))), r1(avg(L.map((m) => m.qrRate))), ...["지각", "조퇴", "결석", "공결"].map((k) => L.reduce((a, m) => a + m.c[k], 0)), r1(avg(L.map((m) => m.subRate))), r1(avg(L.map((m) => m.readRate))), r1(avg(L.map((m) => m.svRate))), L.reduce((a, m) => a + m.posts, 0), L.reduce((a, m) => a + m.cmts, 0)]; })]; };

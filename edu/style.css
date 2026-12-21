@@ -266,3 +266,6 @@ details.redo > summary { cursor: pointer; color: var(--navy2); font-weight: 600;
 label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; font-size: 14px; line-height: 1.4; cursor: pointer; }
 label.check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--pri, #12366b); }
 label.check .muted { display: block; font-size: 12px; font-weight: 400; }
+.pick-list { display: grid; gap: 6px; margin: 4px 0 6px; }
+.pick-list label.check { padding: 8px 10px; border: 1px solid var(--line, #dde3ec); border-radius: 10px; background: #fff; }
+.pick-list label.check:has(input:checked) { border-color: var(--pri, #12366b); background: #eef3fb; }

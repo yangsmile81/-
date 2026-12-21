@@ -45,6 +45,32 @@
     return out;
   };
 
+  U.addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return U.ymd(new Date(y, m - 1, d + n)); };
+
+  /* 이석·결석 신청: 결석은 여러 날(dates), 이석은 하루(date) */
+  U.reqDates = (r) => (Array.isArray(r.dates) && r.dates.length ? r.dates : [r.date]);
+  U.reqOn = (r, d) => U.reqDates(r).includes(d);
+  U.reqWhen = (r) => {
+    const ds = U.reqDates(r);
+    if (r.type === "결석") return ds.length > 1 ? `${U.fmtMD(ds[0])} ~ ${U.fmtMD(ds[ds.length - 1])} (${ds.length}일)` : U.fmtDay(ds[0]);
+    const ls = (r.lessons || []).map((l) => l.title).filter(Boolean);
+    return `${U.fmtDay(r.date)} · ${r.from}~${r.to}${ls.length ? ` · ${ls.join(", ")}` : ""}`;
+  };
+  /* 사진은 긴 변 1600px JPEG로 줄여 올린다(그 밖의 파일은 그대로) */
+  U.shrinkImage = async (file, max = 1600) => {
+    if (!/^image\/(jpeg|png|webp|heic|heif)/i.test(file.type) || file.size < 400 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], (file.name || "photo").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (e) { return file; }
+  };
+
   /* 하루 세 번 QR 출석 시간대 */
   U.DEFAULT_SLOTS = [
     { key: "am", name: "오전", from: "08:50", to: "09:10" },

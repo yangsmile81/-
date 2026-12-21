@@ -7,6 +7,7 @@
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
   const esc = U.esc;
+  let rq = { type: "이석", date: "", dateTo: "", lessons: [], from: "", to: "", reason: "" };
   let resp = {}, redoOpen = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
@@ -189,7 +190,7 @@
   /* ---------- 데이터 도우미 ---------- */
   const myAtt = (d) => S.attendance.find((a) => a.id === `${d}_${me.id}`);
   const myReqs = () => S.requests.filter((r) => r.studentId === me.id).sort((a, b) => b.createdAt - a.createdAt);
-  const approvedReq = (d, type) => S.requests.find((r) => r.studentId === me.id && r.date === d && r.type === type && r.status === "승인");
+  const approvedReq = (d, type) => S.requests.find((r) => r.studentId === me.id && U.reqOn(r, d) && r.type === type && r.status === "승인");
   const isRead = (nid) => S.reads.some((r) => r.id === `${nid}_${me.id}`);
   const unreadCount = () => S.notices.filter((n) => !isRead(n.id)).length;
   const mySub = (aid) => S.submissions.find((s) => s.id === `${aid}_${me.id}`);
@@ -333,28 +334,63 @@
         <p class="small muted">판정: 세 번 모두 찍으면 출석 · 오전을 놓치면 지각 · 종료를 놓치면 조퇴 (승인된 이석 시간대는 빠져도 인정)</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
         <button class="btn mt" id="btnScan">📷 QR 찍고 출석</button>
       </div>
-      <form class="card" id="reqForm">
-        <h3>이석·결석 신청</h3>
-        <div class="row">
-          <label class="inline"><input type="radio" name="rqType" value="이석" checked> 이석</label>
-          <label class="inline"><input type="radio" name="rqType" value="결석"> 결석</label>
-        </div>
-        <label for="rqDate">날짜</label>
-        <input type="date" id="rqDate" value="${t}" required>
-        <div id="rqTimes" class="row mt">
-          <input type="time" id="rqFrom" aria-label="시작 시각"> ~ <input type="time" id="rqTo" aria-label="종료 시각">
-        </div>
-        <label for="rqReason">사유</label>
-        <textarea id="rqReason" required placeholder="예: 병원 진료, 부서 긴급 업무 등"></textarea>
-        <button class="btn mt" type="submit">신청하기</button>
-      </form>
+      ${reqFormHtml()}
       <div class="card">
         <h3>내 신청 내역</h3>
         ${reqs.length ? `<ul class="list">${reqs.map((r) => `<li>
-          <div class="row between"><span>${U.badge(r.status)} <b>${esc(r.type)}</b> ${U.fmtDay(r.date)} ${r.type === "이석" ? esc(r.from + "~" + r.to) : ""}</span>
+          <div class="row between"><span>${U.badge(r.status)} <b>${esc(r.type)}</b> ${esc(U.reqWhen(r))}</span>
           ${r.status === "대기" ? `<button class="btn line sm" data-cancel="${r.id}">취소</button>` : ""}</div>
-          <div class="small muted">${esc(r.reason)}${r.adminMemo ? ` · 담당자: ${esc(r.adminMemo)}` : ""}</div></li>`).join("")}</ul>` : `<p class="muted small">신청 내역이 없습니다.</p>`}
+          <div class="small muted">${esc(r.reason)}${r.fileId ? ` · <a href="#" data-rqfile="${r.id}">📎 ${esc(r.fileName || "첨부")}</a>` : ""}${r.adminMemo ? ` · 담당자: ${esc(r.adminMemo)}` : ""}</div></li>`).join("")}</ul>` : `<p class="muted small">신청 내역이 없습니다.</p>`}
       </div>`;
+  }
+
+  /* 이석·결석 신청 양식 (입력 중인 내용은 rq에 보관해 화면이 새로 그려져도 유지) */
+  function reqFormHtml() {
+    const t = U.today();
+    if (!rq.date) rq.date = t;
+    const ab = rq.type === "결석";
+    const ls = U.lessonsOn(S.lessons, rq.date), st = setting();
+    const quick = [["오늘 하루", 0], ["오늘~내일", 1], ["오늘~모레", 2]];
+    return `<form class="card" id="reqForm">
+        <h3>이석·결석 신청</h3>
+        <div class="row">
+          <label class="inline"><input type="radio" name="rqType" value="이석" ${ab ? "" : "checked"}> 이석 (수업 일부)</label>
+          <label class="inline"><input type="radio" name="rqType" value="결석" ${ab ? "checked" : ""}> 결석 (하루 이상)</label>
+        </div>
+        ${ab ? `
+        <label>결석 기간</label>
+        <div class="row small mb">${quick.map(([k, n]) => `<button type="button" class="btn sm ${rq.date === t && (rq.dateTo || t) === U.addDays(t, n) ? "" : "line"}" data-rqq="${n}">${k}</button>`).join("")}</div>
+        <div class="row slot-row"><input type="date" id="rqDate" data-fresh="1" value="${rq.date}" aria-label="시작일"> ~ <input type="date" id="rqDateTo" data-fresh="1" value="${rq.dateTo || rq.date}" aria-label="종료일"></div>
+        <p class="small muted">${(() => { const n = absentDays().length; return n ? `교육일 ${n}일이 결석 신청됩니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
+        : `
+        <label for="rqDate">날짜</label>
+        <input type="date" id="rqDate" data-fresh="1" value="${rq.date}" required>
+        <label>이석하는 수업 ${ls.length ? "(여러 개 고를 수 있습니다)" : ""}</label>
+        ${ls.length ? `<div class="pick-list">${ls.map((l) => `<label class="check"><input type="checkbox" data-rql="${l.id}" ${rq.lessons.includes(l.id) ? "checked" : ""}><span>${esc(U.periodLabel(l))} ${esc(l.title || "")}<span class="muted">${esc(U.lessonTime(l, st))}${l.instructor ? " · " + esc(l.instructor) : ""}</span></span></label>`).join("")}</div>
+          <p class="small muted">수업을 고르면 이석 시각이 자동으로 채워집니다. 필요하면 고쳐 쓰세요.</p>`
+          : `<p class="small muted">이 날짜에 등록된 수업이 없습니다. 이석 시각을 직접 넣어 주세요.</p>`}
+        <div class="row mt slot-row"><input type="time" id="rqFrom" data-fresh="1" value="${rq.from}" aria-label="시작 시각"> ~ <input type="time" id="rqTo" data-fresh="1" value="${rq.to}" aria-label="종료 시각"></div>`}
+        <label for="rqReason">사유</label>
+        <textarea id="rqReason" data-fresh="1" required placeholder="예: 병원 진료, 부서 긴급 업무 등">${esc(rq.reason)}</textarea>
+        <label for="rqFile">${ab ? "결석계" : "이석계"} 사진·파일 (선택)</label>
+        <input type="file" id="rqFile" accept="image/*,application/pdf" class="field">
+        <p class="small muted">서류를 휴대폰으로 찍어 올리면 됩니다. 사진은 자동으로 줄여서 올립니다.</p>
+        <button class="btn mt" type="submit">신청하기</button>
+      </form>`;
+  }
+  function absentDays() {
+    const a = rq.date, b = rq.dateTo && rq.dateTo >= rq.date ? rq.dateTo : rq.date;
+    const all = U.rangeDays(a, b), edu = days();
+    return edu.length ? all.filter((d) => edu.includes(d)) : all;
+  }
+  function fillLeaveTimes() {
+    const st = setting(), P = U.periods(st);
+    const picked = U.lessonsOn(S.lessons, rq.date).filter((l) => rq.lessons.includes(l.id));
+    if (!picked.length) return;
+    const fr = picked.map((l) => (P[l.period - 1] || {}).from).filter(Boolean).sort();
+    const to = picked.map((l) => (P[Math.min(P.length, l.period + (l.span || 1) - 1) - 1] || {}).to).filter(Boolean).sort();
+    if (fr.length) rq.from = fr[0];
+    if (to.length) rq.to = to[to.length - 1];
   }
 
   function loadResp(sv) {
@@ -525,24 +561,53 @@
     // 신청
     const rf = $("reqForm");
     if (rf) {
-      const sync = () => { const t = rf.querySelector("[name=rqType]:checked").value; $("rqTimes").classList.toggle("hidden", t !== "이석"); };
-      rf.querySelectorAll("[name=rqType]").forEach((r) => (r.onchange = sync));
-      sync();
+      const rerender = () => { rf.outerHTML = reqFormHtml(); bind(); };
+      rf.querySelectorAll("[name=rqType]").forEach((r) => (r.onchange = () => { rq.type = r.value; if (rq.type === "결석") rq.dateTo = rq.dateTo || rq.date; rerender(); }));
+      rf.querySelectorAll("[data-rqq]").forEach((b) => (b.onclick = () => { const t = U.today(); rq.date = t; rq.dateTo = U.addDays(t, +b.dataset.rqq); rerender(); }));
+      $("rqDate").onchange = (e) => { rq.date = e.target.value; if (rq.type === "이석") rq.lessons = []; else if (!rq.dateTo || rq.dateTo < rq.date) rq.dateTo = rq.date; rerender(); };
+      if ($("rqDateTo")) $("rqDateTo").onchange = (e) => { rq.dateTo = e.target.value; rerender(); };
+      rf.querySelectorAll("[data-rql]").forEach((c) => (c.onchange = () => {
+        rq.lessons = c.checked ? [...new Set([...rq.lessons, c.dataset.rql])] : rq.lessons.filter((x) => x !== c.dataset.rql);
+        fillLeaveTimes(); $("rqFrom").value = rq.from; $("rqTo").value = rq.to;
+      }));
+      if ($("rqFrom")) { $("rqFrom").oninput = (e) => (rq.from = e.target.value); $("rqTo").oninput = (e) => (rq.to = e.target.value); }
+      $("rqReason").oninput = (e) => (rq.reason = e.target.value);
       rf.onsubmit = async (e) => {
         e.preventDefault();
-        const type = rf.querySelector("[name=rqType]:checked").value;
-        const date = $("rqDate").value, from = $("rqFrom").value, to = $("rqTo").value, reason = $("rqReason").value.trim();
-        if (!date || !reason) return U.toast("날짜와 사유를 입력하세요.", "err");
-        if (type === "이석" && (!from || !to || from >= to)) return U.toast("이석 시작·종료 시각을 바르게 입력하세요.", "err");
+        const type = rq.type, reason = $("rqReason").value.trim(), file = $("rqFile").files[0];
+        const max = (U.cfg.maxFileMB || 10) * 1024 * 1024;
+        if (!rq.date || !reason) return U.toast("날짜와 사유를 입력하세요.", "err");
+        let extra;
+        if (type === "결석") {
+          const ds = absentDays();
+          if (!ds.length) return U.toast("결석 기간에 교육일이 없습니다. 날짜를 확인하세요.", "err");
+          extra = { date: ds[0], dates: ds, from: "", to: "", lessons: [] };
+        } else {
+          const from = $("rqFrom").value, to = $("rqTo").value;
+          if (!from || !to || from >= to) return U.toast("이석할 수업을 고르거나 시작·종료 시각을 바르게 입력하세요.", "err");
+          const lessons = U.lessonsOn(S.lessons, rq.date).filter((l) => rq.lessons.includes(l.id)).map((l) => ({ id: l.id, period: l.period, span: l.span || 1, title: l.title || "" }));
+          extra = { date: rq.date, from, to, lessons };
+        }
+        if (file && file.size > max * 3) return U.toast(`파일이 너무 큽니다 (${U.size(file.size)}).`, "err");
+        const btn = rf.querySelector("button[type=submit]");
+        btn.disabled = true; btn.textContent = file ? "올리는 중…" : "신청 중…";
         try {
-          await Store.set("requests", { studentId: me.id, name: me.name, dept: me.dept, type, date, from: type === "이석" ? from : "", to: type === "이석" ? to : "", reason, status: "대기", createdAt: Date.now() });
-          $("rqReason").value = ""; $("rqFrom").value = ""; $("rqTo").value = "";
+          let fileMeta = {};
+          if (file) {
+            const f2 = await U.shrinkImage(file);
+            if (f2.size > max) throw new Error(`파일이 너무 큽니다 (${U.size(f2.size)}). ${U.cfg.maxFileMB || 10}MB 이하로 올려 주세요.`);
+            const fileId = await Store.putFile(f2, { name: f2.name, studentId: me.id, kind: "request" });
+            fileMeta = { fileId, fileName: f2.name, fileSize: f2.size, fileType: f2.type };
+          }
+          await Store.set("requests", { studentId: me.id, name: me.name, dept: me.dept, type, ...extra, reason, ...fileMeta, status: "대기", createdAt: Date.now() });
+          rq = { type, date: U.today(), dateTo: "", lessons: [], from: "", to: "", reason: "" };
           document.activeElement && document.activeElement.blur();
           U.toast("신청했습니다. 담당자 승인을 기다려 주세요.", "ok");
           render(true);
-        } catch (er) { U.toast("신청 실패: " + er.message, "err"); }
+        } catch (er) { U.toast("신청 실패: " + er.message, "err"); btn.disabled = false; btn.textContent = "신청하기"; }
       };
     }
+    app.querySelectorAll("[data-rqfile]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const r = S.requests.find((x) => x.id === a.dataset.rqfile); if (r) downloadFile(r.fileId, r.fileName); }));
     app.querySelectorAll("[data-cancel]").forEach((b) => (b.onclick = async () => {
       if (!confirm("이 신청을 취소할까요?")) return;
       await Store.update("requests", b.dataset.cancel, { status: "취소", canceledAt: Date.now() });
