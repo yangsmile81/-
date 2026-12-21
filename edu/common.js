@@ -23,6 +23,7 @@
     const [y, m, d] = s.split("-").map(Number);
     return `${m}월 ${d}일(${WD[new Date(y, m - 1, d).getDay()]})`;
   };
+  U.fmtMD = (s) => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return `${m}.${d}(${WD[new Date(y, m - 1, d).getDay()]})`; };
   U.norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
   U.size = (b) => (b < 1024 ? b + "B" : b < 1048576 ? Math.round(b / 1024) + "KB" : (b / 1048576).toFixed(1) + "MB");
   U.safeName = (s) => String(s || "").replace(/[\\/:*?"<>|\r\n\t]+/g, "_").trim().slice(0, 80) || "파일";
@@ -631,8 +632,9 @@
     t.className = "toast " + (type || "");
     t.textContent = msg;
     box.appendChild(t);
-    setTimeout(() => t.classList.add("hide"), 3200);
-    setTimeout(() => t.remove(), 3700);
+    const ms = Math.min(9000, 2600 + String(msg).length * 45);
+    setTimeout(() => t.classList.add("hide"), ms);
+    setTimeout(() => t.remove(), ms + 500);
   };
 
   /* 팝업 창 */

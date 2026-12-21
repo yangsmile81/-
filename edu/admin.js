@@ -54,7 +54,7 @@
     };
   }
   function banner() {
-    return Store.mode === "demo" ? `<div class="mode-banner">체험 모드: 자료가 이 브라우저에만 저장됩니다. 같은 브라우저에서 교육생 화면을 열면 서로 연동됩니다. 실제 운영은 README의 Firebase 설정 후 사용하세요.</div>` : "";
+    return Store.mode === "demo" ? `<div class="mode-banner">체험 모드: 자료가 이 브라우저에만 저장됩니다.</div>` : "";
   }
 
   /* ---------- 시작 ---------- */
@@ -102,8 +102,8 @@
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar"><div class="title grow">${esc(courseTitle())}<small>관리자</small></div>
-          <a class="btn sm" href="index.html?c=${encodeURIComponent(C)}" target="_blank">교육생 화면 ↗</a>
+        <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">관리자</div></div>
+          <a class="btn sm" href="index.html?c=${encodeURIComponent(C)}" target="_blank" title="교육생 화면 새 창">교육생 ↗</a>
           <button class="btn sm" id="btnOut">로그아웃</button></div>
         ${banner()}
         <div class="a-layout">
@@ -112,6 +112,9 @@
         </div>`;
     });
     bindCommon();
+    /* 휴대폰에서 가로로 넘기는 메뉴: 지금 메뉴가 가운데 보이게 */
+    const nav = app.querySelector(".a-nav"), on = nav && nav.querySelector("button.on");
+    if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
     ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, qr: bQr, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting }[tab] || bDash)();
   }
   function bindCommon() {
@@ -173,11 +176,13 @@
         <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·급수</b>로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
         <div class="row mb">${["대기", "승인", "반려", "전체"].map((k) => `<button class="btn sm ${sgFilter === k ? "" : "line"}" data-sf="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}
           <span class="grow"></span>${c("대기") ? `<button class="btn green sm" id="sgAll">대기 ${c("대기")}명 모두 승인</button>` : ""}</div>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>신청일시</th><th>이름</th><th>소속과</th><th>급수</th><th>상태</th><th>처리</th></tr></thead><tbody>
-          ${list.map((r) => `<tr><td class="small">${U.fmtShort(r.createdAt)}</td><td>${esc(r.name)}${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</td>
-            <td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td>${U.badge(r.status)}${r.adminMemo ? `<div class="small muted">${esc(r.adminMemo)}</div>` : ""}</td>
-            <td style="white-space:nowrap">${r.status === "대기" ? `<button class="btn green sm" data-sok="${r.id}">승인</button> <button class="btn red sm" data-sno="${r.id}">반려</button>` : r.status === "반려" ? `<button class="btn ghost sm" data-sok="${r.id}">승인으로 변경</button>` : ""}</td></tr>`).join("")}
-        </tbody></table></div>` : `<p class="empty">${sgFilter === "전체" ? "" : sgFilter + " "}가입 신청이 없습니다.</p>`}
+        ${list.length ? `<div class="items">${list.map((r) => `<div class="item ${r.status === "대기" ? "wait" : ""}">
+            <div class="item-main">
+              <div><b>${esc(r.name)}</b> <span class="small">${esc(r.dept)}</span> <span class="small muted">${esc(r.grade || "")}</span>${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</div>
+              <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
+            </div>
+            <div class="item-act">${U.badge(r.status)}${r.status === "대기" ? `<button class="btn green sm" data-sok="${r.id}">승인</button><button class="btn red sm" data-sno="${r.id}">반려</button>` : r.status === "반려" ? `<button class="btn ghost sm" data-sok="${r.id}">승인으로 변경</button>` : ""}</div>
+          </div>`).join("")}</div>` : `<p class="empty">${sgFilter === "전체" ? "" : sgFilter + " "}가입 신청이 없습니다.</p>`}
       </div>`;
   }
   async function approveSignup(r) {
@@ -323,17 +328,17 @@
           <select id="attDate" data-fresh="1">${opts.map((d) => `<option value="${d}" ${d === attDate ? "selected" : ""}>${U.fmtDay(d)}${ds.includes(d) ? "" : " (교육일 아님)"}</option>`).join("")}</select>
           <input type="date" id="attDatePick" data-fresh="1" value="${attDate}" aria-label="다른 날짜">
           <span class="grow"></span>
-          <button class="btn line sm" id="btnQrAtt">🔳 출석 QR 출력</button>
+          <button class="btn line sm" id="btnQrAtt">🔳 출석 QR</button>
           <button class="btn line sm" id="btnAbsentAll">미체크 → 결석 처리</button>
         </div>
         <div class="stats mt">${slots.map((sl, i) => `<div class="stat"><b>${slotCnt[i]}<small style="font-size:.9rem">/${n}</small></b><span>${sl.name} ${sl.from}~${sl.to}</span></div>`).join("")}</div>
-        <p class="small muted">교육생이 시간대 안에 출석 QR을 찍으면 ✓가 기록됩니다. 칸을 눌러 직접 넣거나 뺄 수 있고, 판정을 직접 정하면 자동 판정보다 우선합니다.<br>자동 판정: 세 번 모두 → 출석 · 오전 놓침 → 지각 · 종료 놓침 → 조퇴 · 없음 → 미체크 (승인된 이석 시간대는 인정)</p>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th>소속과</th>${slots.map((sl) => `<th class="c">${sl.name}</th>`).join("")}<th>판정</th><th>직접 정하기</th><th>메모</th><th>이석</th></tr></thead><tbody>
+        <p class="small muted">교육생이 출석 QR을 찍으면 ✓와 시각이 기록됩니다(날짜별 QR은 시간대 안에서만, 만능 QR은 아무 때나 · 시간대가 지난 기록은 "늦음"). 칸을 눌러 직접 넣거나 뺄 수 있고, 판정을 직접 정하면 자동 판정보다 우선합니다.<br>자동 판정: 세 번 모두 → 출석 · 오전 놓침 → 지각 · 종료 놓침 → 조퇴 · 없음 → 미체크 (승인된 이석 시간대는 인정)</p>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th class="hide-m">소속과</th>${slots.map((sl) => `<th class="c">${sl.name}</th>`).join("")}<th>판정</th><th>직접 정하기</th><th>메모</th><th>이석</th></tr></thead><tbody>
           ${list.map((s) => { const a = att(attDate, s.id); const st = stat(attDate, s.id) || "미체크";
             const lv = leaves.filter((r) => r.studentId === s.id);
             const ch = S.checks.filter((c) => c.date === attDate && c.studentId === s.id);
-            return `<tr><td>${s.group ? s.group : "-"}</td><td>${esc(s.name)}</td><td class="small">${esc(s.dept)}</td>
-              ${slots.map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c"><label class="inline small"><input type="checkbox" data-slot="${s.id}|${sl.key}" ${c ? "checked" : ""}> ${c ? esc(c.time) + (c.by === "admin" ? "*" : "") : ""}</label></td>`; }).join("")}
+            return `<tr><td>${s.group ? s.group : "-"}</td><td><b>${esc(s.name)}</b></td><td class="small hide-m">${esc(s.dept)}</td>
+              ${slots.map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c"><label class="inline small ck"><input type="checkbox" data-slot="${s.id}|${sl.key}" ${c ? "checked" : ""}> ${c ? `<span${c.late ? ' class="late" title="시간대가 지나 찍음"' : ""}>${esc(c.time)}${c.by === "admin" ? "*" : ""}</span>` : ""}</label></td>`; }).join("")}
               <td>${U.badge(st)}</td>
               <td><select data-st="${s.id}"><option value="">자동</option>${U.STATUS.map((k) => `<option ${a && a.status === k ? "selected" : ""}>${k}</option>`).join("")}</select></td>
               <td><input id="mm_${s.id}" data-fresh="1" data-mm="${s.id}" value="${esc((a && a.memo) || "")}" placeholder="메모" style="width:150px"></td>
@@ -357,7 +362,7 @@
   function bAtt() {
     if ($("attDate")) $("attDate").onchange = (e) => { attDate = e.target.value; render(true); };
     if ($("attDatePick")) $("attDatePick").onchange = (e) => { if (e.target.value) { attDate = e.target.value; render(true); } };
-    if ($("btnQrAtt")) $("btnQrAtt").onclick = printAttQR;
+    if ($("btnQrAtt")) $("btnQrAtt").onclick = () => { location.hash = "qr"; };
     app.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = async () => {
       await saveAtt(sel.dataset.st, { status: sel.value });
       sel.blur();
@@ -494,12 +499,17 @@
     return `<h2>이석·결석 신청</h2>
       <div class="card">
         <div class="row mb">${["대기", "승인", "반려", "취소", "전체"].map((k) => `<button class="btn sm ${reqFilter === k ? "" : "line"}" data-rf="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}</div>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>신청일시</th><th>이름</th><th>소속과</th><th>구분</th><th>날짜</th><th>시간</th><th>사유</th><th>상태</th><th>처리</th></tr></thead><tbody>
-          ${list.map((r) => `<tr><td class="small">${U.fmtShort(r.createdAt)}</td><td>${esc(r.name)}</td><td class="small">${esc(r.dept)}</td><td>${esc(r.type)}</td>
-            <td>${U.fmtDay(r.date)}</td><td>${r.type === "이석" ? esc(r.from + "~" + r.to) : ""}</td><td class="small" style="max-width:260px">${esc(r.reason)}${r.adminMemo ? `<div class="muted">↳ ${esc(r.adminMemo)}</div>` : ""}</td>
-            <td>${U.badge(r.status)}</td>
-            <td style="white-space:nowrap">${r.status === "대기" ? `<button class="btn green sm" data-ok="${r.id}">승인</button> <button class="btn red sm" data-no="${r.id}">반려</button>` : r.status === "승인" || r.status === "반려" ? `<button class="btn ghost sm" data-undo="${r.id}">대기로</button>` : ""}</td></tr>`).join("")}
-        </tbody></table></div>` : `<p class="empty">${reqFilter === "전체" ? "" : reqFilter + " "}신청이 없습니다.</p>`}
+        ${list.length ? `<div class="items">${list.map((r) => { const g = studentById(r.studentId).group;
+          return `<div class="item ${r.status === "대기" ? "wait" : ""}">
+            <div class="item-main">
+              <div>${U.badge(r.type)} <b>${esc(r.name)}</b> <span class="small muted">${g ? g + "분임 · " : ""}${esc(r.dept)}</span></div>
+              <div class="mt-xs"><b>${U.fmtDay(r.date)}</b>${r.type === "이석" ? ` · ${esc(r.from + "~" + r.to)}` : ""}</div>
+              <div class="small">${esc(r.reason)}</div>
+              ${r.adminMemo ? `<div class="small muted">↳ 담당자 메모: ${esc(r.adminMemo)}</div>` : ""}
+              <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.decidedAt && r.status !== "대기" ? ` · ${U.fmtShort(r.decidedAt)} 처리` : ""}</div>
+            </div>
+            <div class="item-act">${U.badge(r.status)}${r.status === "대기" ? `<button class="btn green sm" data-ok="${r.id}">승인</button><button class="btn red sm" data-no="${r.id}">반려</button>` : r.status === "승인" || r.status === "반려" ? `<button class="btn ghost sm" data-undo="${r.id}">대기로</button>` : ""}</div>
+          </div>`; }).join("")}</div>` : `<p class="empty">${reqFilter === "전체" ? "" : reqFilter + " "}신청이 없습니다.</p>`}
       </div>`;
   }
   async function decide(id, status) {
@@ -799,7 +809,7 @@
     const L = res.lessons;
     const kinds = Object.keys(U.KIND_CLS), P = U.periods(st);
     const newDays = [...new Set(L.map((l) => l.date))].sort();
-    const m = U.modal(`시간표 PDF 확인 — ${esc(file.name)}`, `
+    const m = U.modal(`시간표 PDF 확인 — ${file.name}`, `
       ${res.warn.map((w) => `<p class="small" style="color:var(--bad)">${esc(w)}</p>`).join("")}
       <p class="small">PDF에서 수업 <b>${L.length}개</b>, 날짜 <b>${newDays.length}일</b>${newDays.length ? ` (${U.fmtDay(newDays[0])} ~ ${U.fmtDay(newDays[newDays.length - 1])})` : ""}을 찾았습니다. 합친 칸·줄바꿈 때문에 틀릴 수 있으니 <b>확인하고 고친 뒤</b> 넣으세요. 체크를 끄면 그 줄은 빠집니다.</p>
       ${Object.keys(res.dayRooms).length ? `<details><summary class="small">날짜별 강의장 ${Object.keys(res.dayRooms).length}일</summary><div class="small">${Object.entries(res.dayRooms).map(([d, r]) => `${U.fmtDay(d)}: <input data-pdr="${d}" value="${esc(r)}" style="width:220px">`).join("<br>")}</div></details>` : ""}
@@ -822,7 +832,7 @@
       const rooms = { ...(setting().dayRooms || {}) };
       document.querySelectorAll("[data-pdr]").forEach((i) => { if (i.value.trim()) rooms[i.dataset.pdr] = i.value.trim(); });
       const days = $("pdDays") && $("pdDays").checked ? U.eduDays({ eduDays: ds.concat(newDays).join("\n") }).join("\n") : setting().eduDays;
-      await Store.set("settings", { ...setting(), id: "main", dayRooms: rooms, eduDays: days });
+      await Store.update("settings", "main", { dayRooms: rooms, eduDays: days });
       m.close(); U.toast(`수업 ${pick.length}개를 넣었습니다.`, "ok");
     };
   }
@@ -832,7 +842,7 @@
       $("ttMake").onclick = async () => {
         const d = U.fourWeeks($("ttStart").value, +$("ttLast").value);
         if (!d.length) return U.toast("시작일을 고르세요.", "err");
-        await Store.set("settings", { ...setting(), id: "main", eduDays: d.join("\n") });
+        await Store.update("settings", "main", { eduDays: d.join("\n") });
         U.toast(`교육일 ${d.length}일을 만들었습니다.`, "ok");
       };
       return;
@@ -846,11 +856,11 @@
       const v = prompt(`${U.fmtDay(d)} 강의장 (예: 1동 355호, 오전/오후가 다르면 "2동 343호 / 1동 355호")`, rooms[d] || "");
       if (v === null) return;
       if (v.trim()) rooms[d] = v.trim(); else delete rooms[d];
-      await Store.set("settings", { ...setting(), id: "main", dayRooms: rooms });
+      await Store.update("settings", "main", { dayRooms: rooms });
     }));
     $("ttPdSave").onclick = async () => {
       const p = U.periods(st).map((x) => [$(`pd_${x.no}_f`).value || x.from, $(`pd_${x.no}_t`).value || x.to]);
-      await Store.set("settings", { ...setting(), id: "main", periods: p });
+      await Store.update("settings", "main", { periods: p });
       U.toast("교시 시간을 저장했습니다.", "ok");
     };
     if ($("ttCopyPrev")) $("ttCopyPrev").onclick = async () => {
@@ -941,7 +951,7 @@
       if (!/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\//.test(formUrl)) return U.toast("구글 설문지 주소(https://docs.google.com/forms/… 또는 forms.gle/…)를 넣어 주세요.", "err");
       const v = { date, title: $("svTitle").value.trim() || `${U.fmtDay(date)} 수업 설문`, formUrl, nameEntry: $("svName").value.trim(), deptEntry: $("svDept").value.trim(), csvUrl: $("svCsv").value.trim(), sheetUrl: $("svSheet").value.trim(), createdAt: Date.now() };
       await Store.set("surveys", v);
-      if ($("svKeep").checked) await Store.set("settings", { ...setting(), id: "main", surveyDefaults: { formUrl: v.formUrl, nameEntry: v.nameEntry, deptEntry: v.deptEntry, csvUrl: v.csvUrl, sheetUrl: v.sheetUrl } });
+      if ($("svKeep").checked) await Store.update("settings", "main", { surveyDefaults: { formUrl: v.formUrl, nameEntry: v.nameEntry, deptEntry: v.deptEntry, csvUrl: v.csvUrl, sheetUrl: v.sheetUrl } });
       $("svTitle").value = "";
       document.activeElement && document.activeElement.blur();
       U.toast("설문을 등록했습니다.", "ok");
@@ -1311,7 +1321,7 @@
     return `<h2>설정 — ${esc(C)}기</h2>
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
-        <label>QR 출석 시간대 (하루 세 번, 이 시간 안에서만 출석 가능)</label>
+        <label>QR 출석 시간대 (하루 세 번 · 날짜별 QR은 이 시간 안에서만, 만능 QR은 아무 때나 찍고 가까운 시간대로 기록)</label>
         ${U.slots(st).map((sl) => `<div class="row small mb"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
         <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
@@ -1321,7 +1331,7 @@
         <div class="mt"><button class="btn">저장</button></div>
       </form>
       <div class="card"><h3>출석 QR</h3>
-        <p class="small muted">교육일마다 QR이 다릅니다(그날 QR로만 출석). 날짜별로 한 장씩 출력해 매일 교실에 그날 QR을 두면, 하루 세 시간대에 같은 QR로 출석합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
+        <p class="small muted">두 가지 QR을 쓸 수 있습니다. <b>만능 QR</b>은 한 장으로 교육 기간 내내 쓰고, <b>날짜별 QR</b>은 그날만 쓸 수 있어 사진 돌려쓰기를 막습니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
         <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn line" id="stQrDl">⬇ 날짜별 QR 이미지 (ZIP)</button><a class="btn line" href="#qr">🔳 만능 QR</a><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
       </div>
       <div class="card"><h3>주소 안내</h3>
@@ -1339,7 +1349,7 @@
     $("stForm").onsubmit = async (e) => {
       e.preventDefault();
       const daysTxt = U.eduDays({ eduDays: $("stDays").value }).join("\n");
-      await Store.set("settings", { ...setting(), id: "main", title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim(), updatedAt: Date.now() });
+      await Store.update("settings", "main", { title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim(), updatedAt: Date.now() });
       document.activeElement && document.activeElement.blur();
       U.toast("설정을 저장했습니다.", "ok");
       render(true);
@@ -1350,7 +1360,7 @@
     $("stQrDl").onclick = async () => { const p = await attPages(false); if (p) dlQrImages(p, `${C}기_날짜별_출석QR_${p.length}장`); };
     $("stQrNew").onclick = async () => {
       if (!confirm("출석 QR을 새로 만듭니다. 이미 출력한 QR은 더 이상 쓸 수 없습니다. 계속할까요?")) return;
-      await Store.set("settings", { ...setting(), id: "main", attToken: Math.random().toString(36).slice(2, 10) });
+      await Store.update("settings", "main", { attToken: Math.random().toString(36).slice(2, 10) });
       U.toast("새 QR을 만들었습니다. 다시 출력하세요.", "ok");
       printAttQR(false);
     };
@@ -1380,7 +1390,7 @@
     for (let i = 0; i < studs.length; i++) await Store.set("students", { ...studs[i], group: map["t" + i], createdAt: Date.now() });
     const t = new Date();
     const ds = U.fourWeeks(U.ymd(new Date(t.getTime() - 7 * 864e5)), 3);
-    if (!U.eduDays(setting()).length) await Store.set("settings", { ...setting(), id: "main", title: `${U.cfg.appTitle} ${C}기`, eduDays: ds.join("\n"), welcome: "교육 기간 동안 매일 08:50~09:10, 12:50~13:10, 17:00~17:20에 출석 QR을 찍어 주세요.", dayRooms: Object.fromEntries(ds.map((d, i) => [d, i >= 10 && i < 15 ? "한국문화연수원" : i % 5 === 2 ? "2동 343호 / 1동 355호" : "1동 355호"])) });
+    if (!U.eduDays(setting()).length) await Store.update("settings", "main", { title: `${U.cfg.appTitle} ${C}기`, eduDays: ds.join("\n"), welcome: "교육 기간 동안 매일 08:50~09:10, 12:50~13:10, 17:00~17:20에 출석 QR을 찍어 주세요.", dayRooms: Object.fromEntries(ds.map((d, i) => [d, i >= 10 && i < 15 ? "한국문화연수원" : i % 5 === 2 ? "2동 343호 / 1동 355호" : "1동 355호"])) });
     if (!S.lessons.length) {
       const L = [["공정거래법 개관", "경쟁정책과 김정책 서기관", "이론", 2], ["사건처리 절차 실무", "심판관리관실 이심판 사무관", "실습", 2], ["하도급법 심결 사례", "기업거래심판 원준희 사무관", "이론", 2], ["소비자보호법 이해", "소비자정책과 박소비 사무관", "이론", 2], ["조사 실무 실습", "카르텔조사과 최조사 사무관", "실습", 2], ["분임별 모의심의 준비", "", "활동", 2], ["전원회의 참관", "", "실습", 2], ["보도자료 작성 실습", "대변인실 정홍보 사무관", "실습", 2]];
       const days = U.eduDays({ eduDays: ds.join("\n") });

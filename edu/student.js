@@ -7,7 +7,7 @@
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
   const esc = U.esc;
-  let resp = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
+  let resp = {}, redoOpen = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
   const courseTitle = () => setting().title || `${U.cfg.appTitle} ${C}기`;
@@ -167,7 +167,7 @@
       if ("Notification" in window && Notification.permission === "granted") {
         try { new Notification("새 공지사항", { body: n.title, tag: n.id }); } catch (e) {}
       }
-      if (navigator.vibrate) navigator.vibrate(200);
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(200);
     });
     knownNotices = ids;
   }
@@ -223,8 +223,7 @@
     const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar"><div class="title grow">${esc(courseTitle())}</div>
-          <span class="small">${esc(me.name)} · ${esc(me.dept)}</span>
+        <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
         <main class="s-main">${body()}</main>
@@ -245,7 +244,7 @@
       const ds = dayStatus(t), cur = U.currentSlot(st);
       check = `${ds ? `<div>${U.badge(ds)}</div>` : ""}${slotCards(t)}
         <button class="btn big" id="btnScan">📷 QR 찍고 ${cur ? cur.name + " 출석" : "출석·설문"}</button>
-        <p class="small muted mt">교실에 놓인 출석 QR을 찍으면 기록됩니다. 시간대 안에서만 출석할 수 있습니다.</p>`;
+        <p class="small muted mt">교실의 출석 QR을 찍으면 기록됩니다. 휴대폰 기본 카메라로 찍어도 됩니다.</p>`;
     }
     const lv = approvedReq(t, "이석");
     const sv = todaySurvey();
@@ -316,12 +315,13 @@
       <div class="card">
         <h3>내 출석 현황</h3>
         <div class="stats">${["출석", "지각", "조퇴", "결석", "공결"].map((k) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k}</span></div>`).join("")}<div class="stat"><b>${leaves.length}</b><span>이석</span></div></div>
-        ${ds.length ? `<div class="tbl-wrap mt"><table><thead><tr><th>교육일</th><th>판정</th>${U.slots(setting()).map((s) => `<th class="c">${s.name}<br><span class="small muted">${s.from}~${s.to}</span></th>`).join("")}<th>비고</th></tr></thead><tbody>
+        ${ds.length ? `<div class="days mt"><div class="dr dh"><span>교육일</span><span>판정</span>${U.slots(setting()).map((s) => `<span class="c">${s.name}</span>`).join("")}</div>
           ${ds.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
-            return `<tr${d === t ? ' style="background:#f3f8ff"' : ""}><td>${U.fmtDay(d)}</td><td>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</td>
-              ${U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c small">${c ? "✓ " + esc(c.time) : ""}</td>`; }).join("")}
-              <td class="small wrap">${esc((a && a.memo) || "")}${lv.map((r) => ` 이석 ${esc(r.from)}~${esc(r.to)}`).join("")}</td></tr>`; }).join("")}
-        </tbody></table></div>
+            const note = [(a && a.memo) || "", ...lv.map((r) => `이석 ${r.from}~${r.to}`)].filter(Boolean).join(" · ");
+            return `<div class="dr${d === t ? " today" : ""}${d > t ? " future" : ""}"><span>${U.fmtMD(d)}</span><span>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</span>
+              ${U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<span class="c small">${c ? `<span class="tick${c.late ? " late" : ""}">${esc(c.time)}</span>` : d < t || (d === t && U.hm() > sl.to) ? '<span class="muted">-</span>' : ""}</span>`; }).join("")}
+              ${note ? `<span class="note small muted">${esc(note)}</span>` : ""}</div>`; }).join("")}
+        </div>
         <p class="small muted">판정: 세 번 모두 찍으면 출석 · 오전을 놓치면 지각 · 종료를 놓치면 조퇴 (승인된 이석 시간대는 빠져도 인정)</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
         <button class="btn mt" id="btnScan">📷 QR 찍고 출석</button>
       </div>
@@ -365,7 +365,7 @@
         <p class="small muted">매일 수업이 끝나면 나눠 드리는 종이의 QR을 찍거나 아래 [참여하기]를 누르세요. 응답은 구글 설문(구글시트)에 저장됩니다.</p></div>
       ${list.length ? list.map((sv) => {
         const ok = surveyDone(sv), r = resp[sv.id], n = S.students.length;
-        const parts = S.surveyLogs.filter((l) => l.surveyId === sv.id && l.doneAt).length;
+        const parts = S.surveyLogs.filter((l) => (l.surveyId === sv.id || String(l.id).startsWith(sv.id + "_")) && l.doneAt).length;
         const cnt = r && r.data ? r.data.rows.length : parts;
         return `<div class="card ${!ok && sv.date === U.today() ? "hl" : ""}">
           <div class="row between"><h3>${esc(sv.title.includes(U.fmtDay(sv.date)) ? sv.title : U.fmtDay(sv.date) + " · " + sv.title)}</h3>${U.badge(ok ? "참여" : "미참여")}</div>
@@ -463,13 +463,14 @@
           ${a.desc ? `<div class="notice-body mt">${U.nl2br(a.desc)}</div>` : ""}
           ${s ? `<div class="post mt"><div class="meta">제출 ${U.fmtDT(s.submittedAt)}</div>${s.text ? `<div class="body">${U.nl2br(s.text)}</div>` : ""}
             ${s.fileId ? `<button class="btn line sm" data-dl="${s.fileId}" data-name="${esc(s.fileName)}">📎 ${esc(s.fileName)} (${U.size(s.fileSize || 0)})</button>` : ""}</div>` : ""}
+          ${s ? `<details class="mt redo" data-a="${a.id}" ${redoOpen[a.id] ? "open" : ""}><summary class="small">다시 제출하기 (덮어쓰기)</summary>` : ""}
           <form data-submit="${a.id}" class="mt">
-            <label for="tx_${a.id}">${s ? "다시 제출(덮어쓰기)" : "제출 내용"}</label>
+            <label for="tx_${a.id}">${s ? "새 제출 내용" : "제출 내용"}</label>
             <textarea id="tx_${a.id}" placeholder="글로 제출하거나 아래에 파일을 붙이세요"></textarea>
             <label for="fl_${a.id}">파일 (${max}MB까지, HWP·PDF·워드·엑셀·사진 등)</label>
-            <input type="file" id="fl_${a.id}">
+            <input type="file" id="fl_${a.id}" class="field">
             <div class="mt"><button class="btn" type="submit">${s ? "다시 제출" : "제출하기"}</button></div>
-          </form></div>`;
+          </form>${s ? "</details>" : ""}</div>`;
       }).join("") : `<div class="card"><p class="empty">등록된 과제가 없습니다.</p></div>`}`;
   }
 
@@ -541,6 +542,7 @@
     }));
 
     // 과제
+    app.querySelectorAll("details.redo").forEach((d) => (d.ontoggle = () => { redoOpen[d.dataset.a] = d.open; }));
     app.querySelectorAll("form[data-submit]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); submitTask(f.dataset.submit); }));
     app.querySelectorAll("[data-dl]").forEach((b) => (b.onclick = () => downloadFile(b.dataset.dl, b.dataset.name)));
 
@@ -602,7 +604,7 @@
       const late = !!(a && a.due && new Date(a.due) < new Date());
       await Store.set("submissions", { id: `${aid}_${me.id}`, assignmentId: aid, studentId: me.id, name: me.name, dept: me.dept, text, ...(file ? fileMeta : { fileId: "", fileName: "", fileSize: 0 }), submittedAt: Date.now(), late });
       if (old && old.fileId && old.fileId !== fileMeta.fileId) Store.delFile(old.fileId);
-      fl.value = "";
+      fl.value = ""; redoOpen[aid] = false;
       const t2 = document.getElementById("tx_" + aid); if (t2) t2.value = "";
       U.toast("제출했습니다.", "ok");
       render(true);
