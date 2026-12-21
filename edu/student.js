@@ -63,7 +63,7 @@
         <input id="lgName" class="field" required autocomplete="name" placeholder="홍길동">
         <label for="lgDept">소속과</label>
         <input id="lgDept" class="field" required list="deptList" placeholder="예: 기업거래정책과">${deptList()}
-        ${signup ? `<label for="lgGrade">급수</label>
+        ${signup ? `<label for="lgGrade">직급</label>
         <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>` : ""}
         ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
         <button class="btn big mt" type="submit">${signup ? "가입 신청하기" : "들어가기"}</button>

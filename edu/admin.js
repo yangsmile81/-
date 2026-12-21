@@ -160,7 +160,7 @@
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${n}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, <a href="#qr">🔳 만능 출석 QR</a> 메뉴에서 QR을 출력하거나 화면에 띄워 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·급수)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${n ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, <a href="#qr">🔳 만능 출석 QR</a> 메뉴에서 QR을 출력하거나 화면에 띄워 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -173,7 +173,7 @@
     const dup = (r) => S.students.some((s) => U.norm(s.name) === U.norm(r.name) && U.norm(s.dept) === U.norm(r.dept));
     return `<h2>가입 승인</h2>
       <div class="card">
-        <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·급수</b>로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
+        <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·직급</b>으로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
         <div class="row mb">${["대기", "승인", "반려", "전체"].map((k) => `<button class="btn sm ${sgFilter === k ? "" : "line"}" data-sf="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}
           <span class="grow"></span>${c("대기") ? `<button class="btn green sm" id="sgAll">대기 ${c("대기")}명 모두 승인</button>` : ""}</div>
         ${list.length ? `<div class="items">${list.map((r) => `<div class="item ${r.status === "대기" ? "wait" : ""}">
@@ -225,7 +225,7 @@
     return `<h2>명단·분임</h2>
       <div class="grid2">
         <div class="card"><h3>명단 일괄 등록</h3>
-          <p class="small muted">엑셀에서 <b>이름 · 소속과 · 급수</b> 칸(넷째 칸 분임 번호는 선택)을 복사해 붙여넣으세요. 제목 줄은 자동으로 건너뜁니다. 여기서 등록한 사람은 가입 승인 없이 바로 쓸 수 있습니다.</p>
+          <p class="small muted">엑셀에서 <b>이름 · 소속과 · 직급</b> 칸(넷째 칸 분임 번호는 선택)을 복사해 붙여넣으세요. 제목 줄은 자동으로 건너뜁니다. 여기서 등록한 사람은 가입 승인 없이 바로 쓸 수 있습니다.</p>
           <textarea id="rosterText" rows="8" placeholder="홍길동&#9;기업거래정책과&#9;5급&#10;김공정&#9;소비자정책과&#9;7급"></textarea>
           <div class="row mt"><label class="inline"><input type="checkbox" id="rosterReplace"> 기존 명단을 지우고 새로 등록</label>
           <span class="grow"></span><button class="btn" id="btnRoster">등록</button></div>
@@ -237,7 +237,7 @@
           <span class="small muted">${list.length}명 → 분임당 약 ${list.length ? (list.length / (U.groupCount(list.length) || 1)).toFixed(1) : 0}명</span></div>
           <button class="btn mt" id="btnAutoGroup" ${list.length ? "" : "disabled"}>자동 배정</button>
           <h3 class="mt">한 명 추가</h3>
-          <div class="row"><input id="addName" placeholder="이름" style="width:110px"><input id="addDept" placeholder="소속과" class="grow"><select id="addGrade"><option value="">급수</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select><button class="btn line" id="btnAdd">추가</button></div>
+          <div class="row"><input id="addName" placeholder="이름" style="width:110px"><input id="addDept" placeholder="소속과" class="grow"><select id="addGrade"><option value="">직급</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select><button class="btn line" id="btnAdd">추가</button></div>
         </div>
       </div>
       ${gmax ? `<div class="card"><h3>분임 구성</h3><div class="tbl-wrap"><table><thead><tr><th>분임</th><th class="c">인원</th><th>구성원 (소속과)</th></tr></thead><tbody>
@@ -246,7 +246,7 @@
       </tbody></table></div></div>` : ""}
       <div class="card"><div class="row between"><h3>교육생 명단 (${list.length}명)</h3>
         ${list.length ? `<button class="btn red sm" id="btnClearRoster">명단 전체 삭제</button>` : ""}</div>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>분임</th><th>이름</th><th>소속과</th><th>급수</th><th></th></tr></thead><tbody>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>분임</th><th>이름</th><th>소속과</th><th>직급</th><th></th></tr></thead><tbody>
           ${list.map((s, i) => `<tr><td class="c">${i + 1}</td><td><select data-grp="${s.id}">${opts(s.group || 0)}</select></td>
             <td>${esc(s.name)}</td><td>${esc(s.dept)}</td><td>${esc(s.grade || "")}</td>
             <td class="right"><button class="btn ghost sm" data-edit="${s.id}">수정</button><button class="btn ghost sm" data-del="${s.id}">삭제</button></td></tr>`).join("")}
@@ -297,7 +297,7 @@
       const s = studentById(b.dataset.edit);
       const name = prompt("이름", s.name); if (name == null) return;
       const dept = prompt("소속과", s.dept); if (dept == null) return;
-      const grade = prompt("급수 (예: 5급, 7급, 9급)", s.grade || ""); if (grade == null) return;
+      const grade = prompt("직급 (예: 5급, 7급, 전문임기제 나급)", s.grade || ""); if (grade == null) return;
       await Store.set("students", { ...s, name: name.trim(), dept: dept.trim(), grade: grade.trim() });
     }));
     app.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
@@ -1182,7 +1182,7 @@
       ["공지 수", S.notices.length, ""], ["공지 확인률(%)", r1(U.pct(sum((m) => m.read), S.notices.length * n)), ""],
       ["설문 수(오늘까지)", S.surveys.filter((s) => s.date <= t).length, ""], ["설문 참여율(%)", r1(avg(M.map((m) => m.svRate))), ""],
       ["게시글", S.posts.length, ""], ["댓글", S.comments.length, ""]];
-    const person = [["분임", "이름", "소속과", "급수", "교육일수", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "정상출석률(%)", "오전QR", "오후QR", "종료QR", "QR체크율(%)", "이석승인", "결석신청", "신청합계", "과제제출", "과제수", "지각제출", "과제제출률(%)", "공지확인", "공지수", "공지확인률(%)", "설문참여", "설문수", "설문참여율(%)", "게시글", "댓글"],
+    const person = [["분임", "이름", "소속과", "직급", "교육일수", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "정상출석률(%)", "오전QR", "오후QR", "종료QR", "QR체크율(%)", "이석승인", "결석신청", "신청합계", "과제제출", "과제수", "지각제출", "과제제출률(%)", "공지확인", "공지수", "공지확인률(%)", "설문참여", "설문수", "설문참여율(%)", "게시글", "댓글"],
       ...M.map((m) => [m.s.group || "", m.s.name, m.s.dept, m.s.grade || "", m.past, m.c.출석, m.c.지각, m.c.조퇴, m.c.결석, m.c.공결, m.c.미체크, r1(m.attRate), r1(m.fullRate), m.qr.am, m.qr.pm, m.qr.end, r1(m.qrRate), m.leave, m.absReq, m.reqTot, m.sub, m.taskN, m.subLate, r1(m.subRate), m.read, m.noticeN, r1(m.readRate), m.sv, m.svN, r1(m.svRate), m.posts, m.cmts])];
     const daily = [["날짜", "요일", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "오전QR", "오후QR", "종료QR", "이석승인", "결석신청"],
       ...ds.map((d) => { const x = dayStats(d); const pr = (x.p.출석 || 0) + (x.p.지각 || 0) + (x.p.조퇴 || 0); return [d, WD[new Date(d + "T00:00").getDay()], x.p.출석 || 0, x.p.지각 || 0, x.p.조퇴 || 0, x.p.결석 || 0, x.p.공결 || 0, x.p.미체크 || 0, d <= t ? r1(U.pct(pr, n)) : "", x.q.am, x.q.pm, x.q.end,
@@ -1209,7 +1209,7 @@
   function oneSheets(s) {
     const m = metrics(s), ds = days(), t = U.today();
     return [
-      { name: "요약", rows: [["항목", "값"], ["이름", s.name], ["소속과", s.dept], ["급수", s.grade || ""], ["분임", s.group || ""], ["교육일수(지난 날)", m.past], ...ST_KEYS.map(([k]) => [k, m.c[k]]), ["출석률(%)", r1(m.attRate)], ["QR체크율(%)", r1(m.qrRate)], ["이석 승인", m.leave],
+      { name: "요약", rows: [["항목", "값"], ["이름", s.name], ["소속과", s.dept], ["직급", s.grade || ""], ["분임", s.group || ""], ["교육일수(지난 날)", m.past], ...ST_KEYS.map(([k]) => [k, m.c[k]]), ["출석률(%)", r1(m.attRate)], ["QR체크율(%)", r1(m.qrRate)], ["이석 승인", m.leave],
         ["과제 제출", `${m.sub}/${m.taskN}`], ["지각 제출", m.subLate], ["공지 확인", `${m.read}/${m.noticeN}`], ["설문 참여", `${m.sv}/${m.svN}`], ["게시글", m.posts], ["댓글", m.cmts]] },
       { name: "일자별 출석", rows: [["날짜", "요일", "상태", ...U.slots(setting()).map((sl) => sl.name + " QR"), "메모"], ...ds.map((d) => { const ch = S.checks.filter((c) => c.date === d && c.studentId === s.id); const a = att(d, s.id);
         return [d, WD[new Date(d + "T00:00").getDay()], d <= t ? stat(d, s.id) || "미체크" : "예정", ...U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return c ? c.time : ""; }), (a && a.memo) || ""]; })] },
@@ -1243,7 +1243,7 @@
     ["summary", "출석 실적", "교육생별 출석·지각·조퇴·결석·공결·이석 횟수, 출석률, 과제 제출, 공지 확인 수"],
     ["daily", "일자별 출석", "교육생 × 교육일 표 (상태와 체크 시각)"],
     ["requests", "신청 내역", "이석·결석 신청 전체와 처리 결과"],
-    ["roster", "명단", "이름·소속과·급수·분임"],
+    ["roster", "명단", "이름·소속과·직급·분임"],
     ["tasks", "과제 제출", "과제별 제출 여부·시각·제출글·파일명"],
     ["reads", "공지 확인", "공지별 교육생 확인 여부와 시각"],
     ["survey", "설문 참여", "설문별 교육생 참여 여부와 시각"],
@@ -1253,7 +1253,7 @@
     const ds = days(), t = U.today();
     const past = ds.filter((d) => d <= t);
     if (kind === "summary") {
-      const rows = [["분임", "이름", "소속과", "급수", "교육일수(오늘까지)", "출석", "지각", "조퇴", "결석", "공결", "미체크", "이석", "출석률(%)", "오전QR", "오후QR", "종료QR", "과제제출", "과제수", "공지확인", "공지수", "설문참여", "설문수"]];
+      const rows = [["분임", "이름", "소속과", "직급", "교육일수(오늘까지)", "출석", "지각", "조퇴", "결석", "공결", "미체크", "이석", "출석률(%)", "오전QR", "오후QR", "종료QR", "과제제출", "과제수", "공지확인", "공지수", "설문참여", "설문수"]];
       list.forEach((s) => {
         const c = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
         past.forEach((d) => { const st = stat(d, s.id); if (st in c) c[st]++; });
@@ -1285,7 +1285,7 @@
       }));
       return rows;
     }
-    if (kind === "roster") return [["연번", "분임", "이름", "소속과", "급수"], ...list.map((s, i) => [i + 1, s.group || "", s.name, s.dept, s.grade || ""])];
+    if (kind === "roster") return [["연번", "분임", "이름", "소속과", "직급"], ...list.map((s, i) => [i + 1, s.group || "", s.name, s.dept, s.grade || ""])];
     if (kind === "tasks") return taskCsvRows(S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt));
     if (kind === "reads") {
       const rows = [["공지제목", "올린시각", "분임", "이름", "소속과", "확인여부", "확인시각"]];
