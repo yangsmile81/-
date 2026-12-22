@@ -23,6 +23,9 @@
   const stat = (d, sid) => U.judge(d, { st: setting(), att: att(d, sid), checks: S.checks.filter((c) => c.date === d && c.studentId === sid),
     leaves: S.requests.filter((r) => r.studentId === sid && r.date === d && r.type === "이석" && r.status === "승인"), absent: approved(d, sid, "결석") });
   const studentById = (id) => S.students.find((s) => s.id === id) || {};
+  /* 과목별 출석: 한 사람의 하루(수업별 상태·참여 시간) */
+  const dayA = (d, sid) => U.dayAtt(d, { st: setting(), lessons: S.lessons, checks: S.checks.filter((c) => c.date === d && c.studentId === sid),
+    leaves: S.requests.filter((r) => r.studentId === sid && r.date === d && r.type === "이석" && r.status === "승인"), absent: !!approved(d, sid, "결석") });
   /* 통계·실적 대상: 테스트 교육생 제외. ssOn(d): 그날이 교육 대상 기간인 사람 */
   const SS = () => S.students.filter((s) => !s.test);
   const ssOn = (d) => SS().filter((s) => U.inRange(s, d));
@@ -157,9 +160,11 @@
     const d = ds.includes(t) ? t : ds.filter((x) => x <= t).pop() || ds[0] || t;
     const tgt = ssOn(d), n = tgt.length, nAll = SS().length;
     const dLabel = d === t ? "(오늘)" : d < t ? `(마지막 교육일${ds.length && t > ds[ds.length - 1] ? " · 교육 종료" : ""})` : "(첫 교육일 · 교육 시작 전)";
-    const cnt = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
-    const missing = [];
-    tgt.forEach((s) => { const st = stat(d, s.id) || (d <= t ? "미체크" : ""); if (!st) return; cnt[st] = (cnt[st] || 0) + 1; if (st === "미체크") missing.push(s); });
+    const L0 = U.attLessons(setting(), S.lessons, d);
+    const DA = tgt.map((s) => ({ s, x: dayA(d, s.id) }));
+    const missing = DA.filter((o) => o.x.rows.some((r) => r.st === "미출석")).map((o) => o.s);
+    const lc = (lid, st) => DA.filter((o) => (o.x.rows.find((r) => r.l.id === lid) || {}).st === st).length;
+    const partAll = DA.reduce((a, o) => a + o.x.part, 0), totAll = DA.reduce((a, o) => a + o.x.pastTotal, 0);
     const waiting = S.requests.filter((r) => r.status === "대기").sort((a, b) => a.createdAt - b.createdAt);
     const notices = S.notices.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
     const tasks = S.assignments.slice().sort((a, b) => b.createdAt - a.createdAt);
@@ -176,7 +181,7 @@
       ["미확인 공지", unread, "건", "notice"],
       ["설문 미응답", svMiss, "명", "survey"],
       ["과제 미제출", unsub, "건", "task"],
-      ["미체크 출석", d <= t ? missing.length : 0, "명", "att"],
+      ["수업 미출석", d <= t ? missing.length : 0, "명", "att"],
     ];
     return `<h2>현황</h2>
       <p class="small muted">${U.fmtDay(d)} ${dLabel} · 아래 수치는 이 날 기준입니다. 테스트 교육생과 교육 대상 기간 밖인 사람은 빠집니다.</p>
@@ -184,10 +189,13 @@
       <div class="card"><div class="row between"><h3>${U.fmtDay(d)} 출석 ${dLabel}</h3><button class="btn line sm" data-go="att">출석부 열기</button></div>
         <div class="stats">
           <div class="stat"><b>${n}</b><span>대상 교육생</span></div>
-          ${Object.keys(cnt).map((k) => `<div class="stat"><b>${cnt[k]}</b><span>${k}</span></div>`).join("")}
+          <div class="stat"><b>${L0.length}</b><span>수업</span></div>
+          <div class="stat"><b>${U.pctTxt(U.pct(partAll, totAll))}</b><span>참여율(지난 수업)</span></div>
+          <div class="stat"><b>${missing.length}</b><span>미출석 있는 교육생</span></div>
         </div>
-        ${missing.length && n ? `<p class="small mt"><b>미체크:</b> ${missing.sort(U.byGroupName).map((s) => esc(s.name)).join(", ")}</p>` : ""}
-        <div class="row small mt">${U.slots(setting()).map((sl) => `<span class="chip">${sl.name} ${sl.from}~${sl.to} · QR ${S.checks.filter((c) => c.date === d && c.slot === sl.key && tgt.some((s) => s.id === c.studentId)).length}/${n}</span>`).join("")}</div>
+        ${missing.length && n ? `<p class="small mt"><b>미출석 수업이 있는 교육생:</b> ${missing.sort(U.byGroupName).map((s) => esc(s.name)).join(", ")}</p>` : ""}
+        ${L0.length ? `<div class="tbl-wrap mt"><table><thead><tr><th>교시</th><th>수업</th><th>시간</th><th class="num">출석</th><th class="num">지각</th><th class="num">이석·공결</th><th class="num">미출석</th></tr></thead><tbody>
+          ${L0.map((x) => `<tr><td>${esc(U.periodLabel(x.l))}</td><td>${esc(x.l.title)}</td><td class="small">${x.from}~${x.to}</td><td class="num">${lc(x.l.id, "출석")}/${n}</td><td class="num">${lc(x.l.id, "지각")}</td><td class="num">${lc(x.l.id, "이석") + lc(x.l.id, "공결")}</td><td class="num">${lc(x.l.id, "미출석") ? `<b style="color:var(--bad)">${lc(x.l.id, "미출석")}</b>` : 0}</td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted mt">이 날 시간표에 수업이 없습니다.</p>`}
         <p class="small muted">교육일 ${ds.length}일${S.students.length !== nAll ? ` · 테스트 교육생 ${S.students.length - nAll}명은 집계에서 뺌` : ""}${nAll !== n ? ` · 이날 대상이 아닌 ${nAll - n}명 제외` : ""}</p>
       </div>
       ${S.signups.some((r) => r.status === "대기") ? `<div class="card hl row between"><span>🙋 가입 승인 대기 <b>${S.signups.filter((r) => r.status === "대기").length}명</b></span><button class="btn sm" data-go="signup">가입 승인</button></div>` : ""}
@@ -205,7 +213,7 @@
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id && SS().some((x) => x.id === y.studentId)).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${nAll}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일·출석 시간대를 정하고, <a href="#qr">🔳 만능 출석 QR</a> 메뉴에서 QR을 출력하거나 화면에 띄워 교실에 둡니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일을, 수업시간표에서 수업과 교시 시간을 넣고, <a href="#qr">🔳 출석 QR</a> 메뉴에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -453,47 +461,42 @@
     };
   }
 
-  /* ================= 출석부 ================= */
+  /* ================= 출석부 (과목별) ================= */
   function vAtt() {
     const ds = days();
     const t = U.today();
     if (!attDate) attDate = ds.includes(t) ? t : ds.filter((x) => x <= t).pop() || ds[0] || t;
     const opts = [...new Set([...ds, attDate])].sort();
     const list = studentsSorted();
-    const slots = U.slots(setting());
-    const leaves = S.requests.filter((r) => r.type === "이석" && r.status === "승인" && r.date === attDate);
+    const L = U.attLessons(setting(), S.lessons, attDate);
     const tgt = list.filter((s) => !s.test && U.inRange(s, attDate)), n = tgt.length;
-    const slotCnt = slots.map((sl) => S.checks.filter((c) => c.date === attDate && c.slot === sl.key && tgt.some((s) => s.id === c.studentId)).length);
-    return `<h2>출석부</h2>
+    const D = Object.fromEntries(list.map((s) => [s.id, dayA(attDate, s.id)]));
+    const cnt = (lid, ...sts) => tgt.filter((s) => sts.includes((D[s.id].rows.find((r) => r.l.id === lid) || {}).st)).length;
+    const cell = (r) => r.st === "예정" ? '<span class="muted small">예정</span>' : `${r.st === "지금" ? '<span class="badge warn">출석 시간</span>' : U.badge(r.st)}${r.c ? `<div class="small">${esc(r.c.time)}${r.c.by === "admin" ? "*" : ""}</div>` : ""}`;
+    return `<h2>출석부 <span class="small muted">과목(수업)별</span></h2>
       <div class="card">
         <div class="row">
           <select id="attDate" data-fresh="1">${opts.map((d) => `<option value="${d}" ${d === attDate ? "selected" : ""}>${U.fmtDay(d)}${ds.includes(d) ? "" : " (교육일 아님)"}</option>`).join("")}</select>
           <input type="date" id="attDatePick" data-fresh="1" value="${attDate}" aria-label="다른 날짜">
           <span class="grow"></span>
-          <button class="btn line sm" id="btnQrAtt">🔳 출석 QR</button>
-          <button class="btn line sm" id="btnAbsentAll">미체크 → 결석 처리</button>
+          <button class="btn line sm" id="btnQrAtt">🔳 출석 QR (날짜별·수업별)</button>
         </div>
-        <div class="stats mt">${slots.map((sl, i) => `<div class="stat"><b>${slotCnt[i]}<small style="font-size:.9rem">/${n}</small></b><span>${sl.name} ${sl.from}~${sl.to}</span></div>`).join("")}</div>
-        <p class="small muted">교육생이 출석 QR을 찍으면 ✓와 시각이 기록됩니다(날짜별 QR은 시간대 안에서만, 만능 QR은 아무 때나 · 시간대가 지난 기록은 "늦음"). 칸을 눌러 직접 넣거나 뺄 수 있고, 판정을 직접 정하면 자동 판정보다 우선합니다.<br>자동 판정: 세 번 모두 → 출석 · 오전 놓침 → 지각 · 종료 놓침 → 조퇴 · 없음 → 미체크 (승인된 이석 시간대는 인정)</p>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th class="hide-m">소속과</th>${slots.map((sl) => `<th class="c">${sl.name}</th>`).join("")}<th>판정</th><th>직접 정하기</th><th>메모</th><th>이석</th></tr></thead><tbody>
-          ${list.map((s) => { const a = att(attDate, s.id); const out = !U.inRange(s, attDate); const st = out ? "" : stat(attDate, s.id) || (attDate <= U.today() ? "미체크" : "");
-            const lv = leaves.filter((r) => r.studentId === s.id);
-            const ch = S.checks.filter((c) => c.date === attDate && c.studentId === s.id);
+        ${L.length ? `<div class="stats mt">${L.map((x) => `<div class="stat"><b>${cnt(x.l.id, "출석", "지각")}<small style="font-size:.9rem">/${n}</small></b><span>${esc(U.periodLabel(x.l))} ${esc(x.l.title)}<br>${x.from}~${x.to}${cnt(x.l.id, "미출석") ? ` · <b style="color:var(--bad)">미출석 ${cnt(x.l.id, "미출석")}</b>` : ""}</span></div>`).join("")}</div>` : `<p class="muted small mt">이 날 시간표에 수업이 없습니다. 수업시간표에서 먼저 넣어 주세요.</p>`}
+        <p class="small muted">수업마다 시작 10분 전~10분 후 QR은 출석, 30분 후까지는 지각(찍은 뒤부터 참여 시간), 그 뒤는 미출석입니다. 2교시 이상 이어지는 수업은 시작할 때 한 번 찍습니다. 하루 참여 시간은 최대 6시간. 승인된 이석 수업은 '이석', 승인된 결석일은 '공결'.<br><b>칸을 누르면</b> 기록 없음 → 출석 → 지각(도착 시각 입력) → 지우기 순으로 바뀝니다. * = 관리자가 넣은 기록</p>
+        ${list.length && L.length ? `<div class="tbl-wrap"><table><thead><tr><th>분임</th><th>이름</th><th class="hide-m">소속과</th>${L.map((x) => `<th class="c" title="${esc(x.l.title)}">${esc(U.periodLabel(x.l))}<div class="small muted" style="font-weight:400;max-width:110px;overflow:hidden;text-overflow:ellipsis">${esc(x.l.title)}</div></th>`).join("")}<th>참여 시간</th><th>메모</th></tr></thead><tbody>
+          ${list.map((s) => { const a = att(attDate, s.id); const out = !U.inRange(s, attDate); const x = D[s.id];
             return `<tr${out ? ' class="muted"' : ""}><td>${s.group ? s.group : "-"}</td><td><b>${esc(s.name)}</b>${s.test ? ' <span class="badge">테스트</span>' : ""}</td><td class="small hide-m">${esc(s.dept)}</td>
-              ${slots.map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<td class="c"><label class="inline small ck"><input type="checkbox" data-slot="${s.id}|${sl.key}" ${c ? "checked" : ""}> ${c ? `<span${c.late ? ' class="late" title="시간대가 지나 찍음"' : ""}>${esc(c.time)}${c.by === "admin" ? "*" : ""}</span>` : ""}</label></td>`; }).join("")}
-              <td>${out ? '<span class="small">대상 기간 아님</span>' : st ? U.badge(st) : '<span class="small muted">예정</span>'}</td>
-              <td><select data-st="${s.id}"><option value="">자동</option>${U.STATUS.map((k) => `<option ${a && a.status === k ? "selected" : ""}>${k}</option>`).join("")}</select></td>
-              <td><input id="mm_${s.id}" data-fresh="1" data-mm="${s.id}" value="${esc((a && a.memo) || "")}" placeholder="메모" style="width:150px"></td>
-              <td class="small">${lv.map((r) => esc(r.from + "~" + r.to)).join("<br>")}</td></tr>`; }).join("")}
-        </tbody></table></div><p class="small muted">* 관리자가 넣은 체크</p>` : `<p class="empty">명단을 먼저 등록하세요.</p>`}
+              ${out ? `<td colspan="${L.length}" class="small">교육 대상 기간 아님</td>` : x.rows.map((r) => `<td class="c"><button class="att-cell" data-lc="${s.id}|${r.l.id}" aria-label="${esc(s.name)} ${esc(r.l.title)} ${r.st}">${cell(r)}</button></td>`).join("")}
+              <td class="small">${out ? "" : `<b>${U.durTxt(x.part)}</b> / ${U.durTxt(x.total)}`}</td>
+              <td><input id="mm_${s.id}" data-fresh="1" data-mm="${s.id}" value="${esc((a && a.memo) || "")}" placeholder="메모" style="width:140px"></td></tr>`; }).join("")}
+        </tbody></table></div>` : list.length ? "" : `<p class="empty">명단을 먼저 등록하세요.</p>`}
       </div>
-      ${ds.length && list.length ? `<div class="card"><h3>전체 출석 현황</h3><div class="tbl-wrap" style="max-height:480px"><table class="matrix"><thead><tr><th>이름</th>${ds.map((d) => `<th>${d.slice(5).replace("-", "/")}</th>`).join("")}<th>출석률</th><th>QR 체크</th></tr></thead><tbody>
-        ${list.map((s) => { let pres = 0, past = 0; const cells = ds.map((d) => { if (!U.inRange(s, d)) return '<td class="muted" title="교육 대상 기간 아님">·</td>'; const st = stat(d, s.id); if (d <= t) { past++; if (U.PRESENT.includes(st)) pres++; } return `<td>${st ? short(st) : ""}</td>`; }).join("");
-          const qc = S.checks.filter((c) => c.studentId === s.id && ds.includes(c.date) && c.date <= t && U.inRange(s, c.date)).length;
-          return `<tr><td>${esc(s.name)}</td>${cells}<td>${past ? Math.round((pres / past) * 100) + "%" : "-"}</td><td>${qc}/${past * slots.length}</td></tr>`; }).join("")}
-      </tbody></table></div><p class="small muted">○출석 △지각 ▽조퇴 ×결석 공=공결 ?=미체크 ·=교육 대상 기간 아님 · 출석률 = (출석+지각+조퇴) ÷ 오늘까지 교육일 · QR 체크 = 찍은 횟수 ÷ (교육일 × 3)</p></div>` : ""}`;
+      ${ds.length && list.length ? `<div class="card"><h3>전체 참여 현황 <span class="small muted">(날짜별 참여율)</span></h3><div class="tbl-wrap" style="max-height:480px"><table class="matrix"><thead><tr><th>이름</th>${ds.map((d) => `<th>${d.slice(5).replace("-", "/")}</th>`).join("")}<th>참여 시간</th><th>참여율</th></tr></thead><tbody>
+        ${list.map((s) => { let P = 0, T = 0; const cells = ds.map((d) => { if (!U.inRange(s, d)) return '<td class="muted" title="교육 대상 기간 아님">·</td>'; if (d > t) return "<td></td>"; const x = dayA(d, s.id); P += x.part; T += x.pastTotal; const r = x.pastTotal ? Math.round((x.part / x.pastTotal) * 100) : null;
+            return `<td title="${esc(`참여 ${U.durTxt(x.part)} / ${U.durTxt(x.pastTotal)}`)}" style="color:${r == null ? "" : rateColor(r)}">${r == null ? "-" : r}</td>`; }).join("");
+          return `<tr><td>${esc(s.name)}</td>${cells}<td class="small">${U.durTxt(P)}/${U.durTxt(T)}</td><td>${T ? Math.round((P / T) * 100) + "%" : "-"}</td></tr>`; }).join("")}
+      </tbody></table></div><p class="small muted">숫자 = 그날 참여율(%) · ·=교육 대상 기간 아님 · 참여율 = 참여 시간 ÷ 지난 수업 시간(하루 최대 6시간)</p></div>` : ""}`;
   }
-  const short = (st) => ({ 출석: "○", 지각: '<span style="color:var(--warn)">△</span>', 조퇴: '<span style="color:var(--warn)">▽</span>', 결석: '<span style="color:var(--bad)">×</span>', 공결: '<span style="color:var(--info)">공</span>', 미체크: '<span class="muted">?</span>' }[st] || "");
   async function saveAtt(sid, patch) {
     const id = `${attDate}_${sid}`;
     const cur = att(attDate, sid) || {};
@@ -505,36 +508,31 @@
     if ($("attDate")) $("attDate").onchange = (e) => { attDate = e.target.value; render(true); };
     if ($("attDatePick")) $("attDatePick").onchange = (e) => { if (e.target.value) { attDate = e.target.value; render(true); } };
     if ($("btnQrAtt")) $("btnQrAtt").onclick = () => { location.hash = "qr"; };
-    app.querySelectorAll("[data-st]").forEach((sel) => (sel.onchange = async () => {
-      await saveAtt(sel.dataset.st, { status: sel.value });
-      sel.blur();
-      U.toast(sel.value ? "판정을 " + sel.value + "(으)로 정했습니다." : "자동 판정으로 되돌렸습니다.");
-    }));
-    app.querySelectorAll("[data-slot]").forEach((cb) => (cb.onchange = async () => {
-      const [sid, key] = cb.dataset.slot.split("|");
-      const id = `${attDate}_${sid}_${key}`;
-      const sl = U.slots(setting()).find((x) => x.key === key);
-      if (cb.checked) await Store.set("checks", { id, date: attDate, studentId: sid, slot: key, time: attDate === U.today() ? U.hm() : sl.from, at: Date.now(), by: "admin" });
-      else await Store.del("checks", id);
-      cb.blur();
+    app.querySelectorAll("[data-lc]").forEach((b) => (b.onclick = async () => {
+      const [sid, lid] = b.dataset.lc.split("|");
+      const x = U.attLessons(setting(), S.lessons, attDate).find((y) => y.l.id === lid);
+      if (!x) return;
+      const id = `${attDate}_${sid}_L_${lid}`, cur = S.checks.find((c) => c.id === id), who = studentById(sid).name;
+      try {
+        if (!cur) { await Store.set("checks", { id, date: attDate, studentId: sid, slot: "L_" + lid, lessonId: lid, time: x.from, at: Date.now(), by: "admin" }); U.toast(`${who} · ${x.l.title} 출석으로 넣었습니다.`, "ok"); }
+        else if (!(cur.late || cur.time > x.win[1])) {
+          const tm = prompt(`${who} · ${x.l.title}\n지각으로 바꿉니다. 도착 시각(예: ${U.fromMin(U.toMin(x.from) + 20)})을 넣어 주세요.\n참여 시간은 도착 시각부터 수업 끝(${x.to})까지로 계산합니다.`, U.fromMin(U.toMin(x.from) + 20));
+          if (tm == null) return;
+          if (!/^\d{1,2}:\d{2}$/.test(tm.trim())) return U.toast("시각은 09:20처럼 넣어 주세요.", "err");
+          const hm = tm.trim().padStart(5, "0");
+          if (hm >= x.to) return U.toast(`수업 끝(${x.to})보다 앞선 시각을 넣어 주세요.`, "err");
+          await Store.set("checks", { ...cur, time: hm, late: true, by: "admin", at: Date.now() });
+        } else {
+          if (!confirm(`${who} · ${x.l.title} (${cur.time}${cur.by === "admin" ? ", 관리자 입력" : ", 본인 QR"}) 출석 기록을 지울까요?`)) return;
+          await Store.del("checks", id);
+        }
+      } catch (e) { U.toast("저장하지 못했습니다. " + U.errMsg(e, ""), "err"); }
     }));
     app.querySelectorAll("[data-mm]").forEach((inp) => (inp.onchange = async () => {
       await saveAtt(inp.dataset.mm, { memo: inp.value.trim() });
       U.toast("메모 저장");
     }));
-    if ($("btnAbsentAll")) $("btnAbsentAll").onclick = async () => {
-      const t = U.today(), sl = U.slots(setting()), endTo = sl[sl.length - 1].to;
-      if (attDate > t) return U.toast("아직 오지 않은 날은 결석 처리할 수 없습니다.", "err");
-      const miss = S.students.filter((s) => U.inRange(s, attDate) && stat(attDate, s.id) === "미체크");
-      if (!miss.length) return U.toast("미체크 인원이 없습니다. (공결·승인된 이석·교육 대상 기간 밖인 사람은 빠집니다)");
-      if (!days().includes(attDate) && !confirm(`${U.fmtDay(attDate)}은(는) 교육일이 아닙니다. 그래도 진행할까요?`)) return;
-      if (attDate === t && U.hm() <= endTo && !confirm(`오늘 교육이 아직 끝나지 않았습니다(종료 출석 ${endTo}까지).\n지금 결석으로 정하면 나중에 QR을 찍어도 "결석"으로 남습니다. 그래도 진행할까요?`)) return;
-      if (!confirm(`${U.fmtDay(attDate)} 미체크 ${miss.length}명을 결석으로 정합니다.\n\n${miss.slice().sort(U.byGroupName).map((s) => s.name).join(", ")}\n\n공결·승인된 이석·교육 대상 기간 밖인 사람은 빠집니다. 되돌리려면 그 사람의 [직접 정하기]를 [자동]으로 바꾸세요.`)) return;
-      for (const s of miss) await saveAtt(s.id, { status: "결석" });
-      U.toast(`${miss.length}명 결석 처리`, "ok");
-    };
   }
-
   /* 인쇄용 QR 페이지 */
   async function printQR(title, pages) {
     let html;
@@ -572,14 +570,23 @@
   async function attPages(onlyToday) {
     const token = await ensureToken();
     const st = setting();
-    const sl = U.slots(st);
     const days = onlyToday ? [U.today()] : U.eduDays(st);
     if (!days.length) { U.toast("설정에서 교육일을 먼저 입력하세요.", "err"); return null; }
-    const sub = `앱의 [📷 QR 찍고 출석]으로 찍으세요 · ${sl.map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}`;
+    const sub = `앱의 [📷 QR 출석하기]나 휴대폰 카메라로 찍으세요 · 그 시각에 진행 중인 수업에 출석(수업 시작 10분 전~10분 후 출석, 30분 후까지 지각)`;
     return days.map((d, i) => ({
       head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)), file: `${onlyToday ? "" : String(i + 1).padStart(2, "0") + "_"}${d}_출석QR`,
       sub: `${onlyToday ? "" : `${i + 1}일차 · `}이 날짜에만 출석됩니다 · ${sub}`,
     }));
+  }
+  /* 수업별 출석 QR: 수업마다 한 장, 그 수업의 출석 시간에만 인정 */
+  async function lessonPages(dates) {
+    const token = await ensureToken(), st = setting(), out = [];
+    dates.forEach((d) => U.attLessons(st, S.lessons, d).forEach((x) => out.push({
+      head: `${U.fmtDay(d)} ${U.periodLabel(x.l)}`, url: U.qrUrl(C, U.lessonCode(token, d, x.l.id)), file: `${d}_${String(x.l.period).padStart(2, "0")}교시_${U.safeName(x.l.title).slice(0, 20)}`,
+      sub: `${x.l.title} (${x.from}~${x.to})\n출석 ${x.win[0]}~${x.win[1]} · 지각 ~${x.win[2]} · 이 수업에만 출석됩니다`,
+    })));
+    if (!out.length) { U.toast("고른 날에 시간표 수업이 없습니다. 수업시간표를 먼저 넣어 주세요.", "err"); return null; }
+    return out;
   }
   async function printAttQR(onlyToday) {
     const pages = await attPages(onlyToday);
@@ -588,16 +595,29 @@
   async function allQrPage() {
     const token = await ensureToken();
     return { head: "출석 QR", file: "만능출석QR", url: U.qrUrl(C, U.attCode(token, "ALL")),
-      sub: `앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요\n교육일이면 매일, 아무 때나 사용\n출석 시간 ${U.slots(setting()).map((s) => `${s.name} ${s.from}~${s.to}`).join(" · ")}` };
+      sub: `앱의 [📷 QR 출석하기] 또는 휴대폰 카메라로 찍으세요\n교육일이면 매일 사용 · 그 시각에 진행 중인 수업에 출석\n수업 시작 10분 전~10분 후 출석 · 30분 후까지 지각` };
   }
 
-  /* ================= 만능 출석 QR (어느 교육일이든 출석 시간대면 인정) ================= */
-  let allQrSvg = "", allQrKey = "";
+  /* ================= 출석 QR (만능 · 날짜별 · 수업별) ================= */
+  let allQrSvg = "", allQrKey = "", lqDate = "";
   function vQr() {
-    const st = setting(), t = U.today(), n = S.students.length, cur = U.currentSlot(st);
-    const off = !!st.allQrOff;
-    return `<div class="row between mb"><h2 style="margin:0">만능 출석 QR</h2>
+    const st = setting(), t = U.today(), n = SS().length, cur = U.lessonFor(st, S.lessons, t);
+    const off = !!st.allQrOff, LT = U.attLessons(st, S.lessons, t), ds = U.eduDays(st);
+    if (!lqDate || !ds.includes(lqDate)) lqDate = ds.includes(t) ? t : ds[0] || t;
+    return `<div class="row between mb"><h2 style="margin:0">출석 QR</h2>
         <div class="row"><button class="btn" id="aqFull">⛶ 전체 화면으로 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button><button class="btn line" id="aqDl">⬇ 만능 QR 이미지</button></div></div>
+      <div class="card"><h3>QR 세 가지 — 어떻게 다른가요?</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>종류</th><th>찍을 수 있는 때</th><th>쓰는 법</th></tr></thead><tbody>
+          <tr><td><b>만능 QR</b> (1장)</td><td>교육일 아무 날 · 진행 중인 수업의 출석 시간</td><td>교실에 붙여 두거나 화면에 띄움. 가장 간편하지만 사진을 돌려 쓸 수 있음</td></tr>
+          <tr><td><b>날짜별 QR</b> (하루 1장)</td><td>그날만 · 진행 중인 수업의 출석 시간</td><td>그날 아침에 붙이거나 띄움. 다른 날 사진으로는 출석 안 됨 <b>(권장)</b></td></tr>
+          <tr><td><b>수업별 QR</b> (수업마다 1장)</td><td>그 수업의 출석 시간(시작 10분 전~30분 후)에만</td><td>강사·운영자가 수업 시작 때 띄움. 가장 엄격함</td></tr>
+        </tbody></table></div>
+        <p class="small muted">어느 QR이든 수업 시작 10분 전~10분 후는 출석, 30분 후까지는 지각으로 기록되고, 같은 수업은 한 번만 기록됩니다.</p></div>
+      <div class="card"><h3>📚 수업별 QR</h3>
+        <div class="row"><select id="lqDate">${ds.map((d) => `<option value="${d}" ${d === lqDate ? "selected" : ""}>${U.fmtDay(d)} (${U.attLessons(st, S.lessons, d).length}개 수업)</option>`).join("")}</select>
+          <button class="btn sm" id="lqPrint">🖨 이 날 수업별 QR 인쇄</button><button class="btn line sm" id="lqDl">⬇ 이 날 이미지(ZIP)</button><button class="btn line sm" id="lqDlAll">⬇ 전체 교육일 수업별 QR(ZIP)</button></div>
+        <ul class="list small mt">${U.attLessons(st, S.lessons, lqDate).map((x) => `<li class="row between"><span>${esc(U.periodLabel(x.l))} <b>${esc(x.l.title)}</b> ${x.from}~${x.to} <span class="muted">· 출석 ${x.win[0]}~${x.win[1]} · 지각 ~${x.win[2]}</span></span><button class="btn ghost sm" data-lq1="${x.l.id}">⛶ 띄우기</button></li>`).join("") || '<li class="muted">이 날 시간표에 수업이 없습니다.</li>'}</ul></div>
+      <div class="card"><h3>📅 날짜별 QR</h3><div class="row"><button class="btn sm" id="dqPrintToday">🖨 오늘 QR 인쇄</button><button class="btn line sm" id="dqPrintAll">🖨 전체 교육일 인쇄 (${ds.length}장)</button></div></div>
       <div class="card row between"><span><b>📥 QR 내려받기</b> <span class="small muted">PNG 그림 파일(A4 비율). 휴대폰에서도 받을 수 있고, 인쇄하거나 단체방에 올릴 수 있습니다.</span></span>
         <div class="row"><button class="btn line sm" id="aqDl2">만능 QR (PNG 1장)</button><button class="btn line sm" id="aqDlDays">날짜별 QR (ZIP ${U.eduDays(st).length}장)</button><button class="btn line sm" id="aqDlToday">오늘 QR (PNG)</button></div></div>
       ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
@@ -606,16 +626,15 @@
         <div style="font-size:2rem;font-weight:800;margin:6px 0">출석 QR</div>
         <div id="aqImg" style="max-width:420px;margin:0 auto">${allQrSvg || '<p class="muted">QR을 만드는 중…</p>'}</div>
         <p style="font-size:1.1rem">앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요</p>
-        <p class="small">${U.slots(st).map((s) => `<span class="chip ${cur && cur.key === s.key ? "me" : ""}">${s.name} ${s.from}~${s.to}</span>`).join(" ")}</p>
-        <p class="small muted">교육일이면 날짜·시간과 관계없이 이 QR 한 장으로 출석합니다. 시간대 밖에 찍으면 가까운 시간대로 기록되고, 오전 시간대가 지나 찍으면 지각으로 봅니다.</p>
+        <p class="small">${cur ? `<span class="chip me">지금: ${esc(U.periodLabel(cur.l))} ${esc(cur.l.title)} ${cur.late ? "(지각 시간)" : "(출석 시간)"}</span>` : '<span class="chip">지금은 출석 시간인 수업이 없습니다</span>'}</p>
+        <p class="small muted">만능 QR · 교육일이면 그 시각에 진행 중인 수업(시작 10분 전~30분 후)에 출석합니다.</p>
       </div>
-      <div class="card"><h3>오늘 체크 현황 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
-        <div class="stats">${U.slots(st).map((s) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === s.key).length}<small style="font-size:.9rem">/${n}</small></b><span>${s.name} ${s.from}~${s.to}</span></div>`).join("")}</div></div>
+      <div class="card"><h3>오늘 수업별 출석 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
+        ${LT.length ? `<div class="stats">${LT.map((x) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === "L_" + x.l.id && SS().some((s) => s.id === c.studentId)).length}<small style="font-size:.9rem">/${n}</small></b><span>${esc(U.periodLabel(x.l))} ${esc(x.l.title)}<br>${x.from}~${x.to}</span></div>`).join("")}</div>` : '<p class="small muted">오늘은 시간표 수업이 없습니다.</p>'}</div>
       <div class="card small"><b>안내</b><ul>
-        <li>이 QR은 계속 같은 그림입니다. 교실에 붙여 두거나, 이 화면을 프로젝터로 띄워 쓰면 됩니다.</li>
-        <li>찍은 시각에 따라 기록되는 시간대: 12:50 전 → 오전, 12:50~16:59 → 오후, 17:00 이후 → 종료 (설정의 시간대 시작 시각 기준). 시간대가 끝난 뒤 찍은 기록에는 '늦음'이 붙고, 오전이 늦으면 그날은 지각입니다.</li>
-        <li>날짜마다 다른 QR이 필요하면 설정 › 출석 QR › <a href="#setting">날짜별 출석 QR 출력</a>을 쓰세요. 두 가지를 함께 써도 됩니다.</li>
-        <li>QR 사진이 밖으로 퍼졌으면 설정 › 출석 QR › [QR 새로 만들기]로 바꾸세요(만능·날짜별 QR이 모두 바뀝니다).</li>
+        <li>만능 QR은 계속 같은 그림입니다. 교실에 붙여 두거나, 이 화면을 프로젝터로 띄워 쓰면 됩니다.</li>
+        <li>출석 시간은 수업시간표의 교시 시간으로 정해집니다. 시간표가 바뀌면 출석 시간도 따라 바뀝니다.</li>
+        <li>QR 사진이 밖으로 퍼졌으면 설정 › 출석 QR › [QR 새로 만들기]로 바꾸세요(만능·날짜별·수업별 QR이 모두 바뀝니다. 이미 뽑은 QR은 다시 뽑아야 합니다).</li>
       </ul>${off ? "" : `<button class="btn ghost sm" id="aqOff">만능 QR 끄기 (날짜별 QR만 쓰기)</button>`}</div>`;
   }
   async function bQr() {
@@ -632,6 +651,13 @@
     $("aqDlDays").onclick = async () => { const p = await attPages(false); if (p) dlQrImages(p, `${C}기_날짜별_출석QR_${p.length}장`); };
     $("aqDlToday").onclick = async () => { const p = await attPages(true); if (p) dlQrImages(p, `${C}기_오늘_출석QR`); };
     $("aqFull").onclick = () => { const b = $("aqBox"); (b.requestFullscreen || b.webkitRequestFullscreen || (() => {})).call(b); };
+    if ($("lqDate")) $("lqDate").onchange = (e) => { lqDate = e.target.value; render(true); };
+    $("lqPrint").onclick = async () => { const p = await lessonPages([lqDate]); if (p) printQR(`${U.fmtDay(lqDate)} 수업별 출석 QR (${p.length}장)`, p); };
+    $("lqDl").onclick = async () => { const p = await lessonPages([lqDate]); if (p) dlQrImages(p, `${C}기_${lqDate}_수업별QR_${p.length}장`); };
+    $("lqDlAll").onclick = async () => { const p = await lessonPages(U.eduDays(setting())); if (p) dlQrImages(p, `${C}기_전체_수업별QR_${p.length}장`); };
+    app.querySelectorAll("[data-lq1]").forEach((b) => (b.onclick = async () => { const p = (await lessonPages([lqDate])) || []; const one = p.filter((x) => x.url.includes(encodeURIComponent("~" + b.dataset.lq1 + "."))); if (one.length) printQR("수업별 출석 QR", one); }));
+    $("dqPrintToday").onclick = () => printAttQR(true);
+    $("dqPrintAll").onclick = () => printAttQR(false);
     const setOff = async (v) => { await Store.update("settings", "main", { allQrOff: v }); U.toast(v ? "만능 QR을 껐습니다." : "만능 QR을 켰습니다.", "ok"); };
     if ($("aqOff")) $("aqOff").onclick = () => confirm("만능 QR을 끄면 날짜별 QR로만 출석할 수 있습니다. 끌까요?") && setOff(true);
     if ($("aqOn")) $("aqOn").onclick = () => setOff(false);
@@ -931,7 +957,7 @@
       </div>
       <div class="card"><h3>교시 시간</h3>
         <div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px">${U.periods(st).map((p) => `<span class="row" style="gap:6px"><b style="width:44px">${p.no}교시</b><input type="time" id="pd_${p.no}_f" value="${p.from}" style="width:135px">~<input type="time" id="pd_${p.no}_t" value="${p.to}" style="width:135px"></span>`).join("")}</div>
-        <div class="row mt"><button class="btn line sm" id="ttPdSave">교시 시간 저장</button><span class="small muted">출석 QR 오전 시간대(${U.slots(st)[0].from}~${U.slots(st)[0].to})는 1교시 시작에 맞춰 두세요.</span></div>
+        <div class="row mt"><button class="btn line sm" id="ttPdSave">교시 시간 저장</button><span class="small muted">교시 시간은 과목별 출석 시간(시작 10분 전~30분 후) 계산에 쓰입니다.</span></div>
       </div>`;
   }
   function lessonForm(l, date, period) {
@@ -1275,7 +1301,7 @@
   }
 
   /* ================= 통계 ================= */
-  const ST_KEYS = [["출석", "#1b8a4c"], ["지각", "#e08a00"], ["조퇴", "#d4b106"], ["결석", "#c8312e"], ["공결", "#2a6fd6"], ["미체크", "#b5bdc9"]];
+  const ST_KEYS = U.LST; // 수업 단위: 출석 · 지각 · 이석 · 공결 · 미출석
   const ST_COLOR = Object.fromEntries(ST_KEYS);
   const WD = ["일", "월", "화", "수", "목", "금", "토"];
   let statMode = "all", statSid = "", statSort = { k: "attRate", asc: true };
@@ -1283,22 +1309,20 @@
   /* 교육생 한 명의 모든 지표 */
   function metrics(s) {
     const ds = days(), t = U.today(), past = ds.filter((d) => d <= t && U.inRange(s, d));
-    const c = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
+    const c = { 출석: 0, 지각: 0, 이석: 0, 공결: 0, 미출석: 0 };
     const byDay = {};
-    past.forEach((d) => { const st = stat(d, s.id) || "미체크"; byDay[d] = st; if (st in c) c[st]++; });
-    const ck = S.checks.filter((x) => x.studentId === s.id && past.includes(x.date));
-    const qr = { am: 0, pm: 0, end: 0 };
-    ck.forEach((x) => { if (x.slot in qr) qr[x.slot]++; });
+    let total = 0, part = 0, exc = 0, nL = 0;
+    past.forEach((d) => { const x = dayA(d, s.id); byDay[d] = x; x.rows.forEach((r) => { if (r.st in c) { c[r.st]++; nL++; } }); total += x.pastTotal; part += x.part; exc += x.excused; });
+    const ck = S.checks.filter((x) => x.studentId === s.id && past.includes(x.date) && String(x.slot).startsWith("L_") && x.by !== "admin");
     const rq = S.requests.filter((r) => r.studentId === s.id && validReq(r));
     const tasks = S.assignments;
     const subs = S.submissions.filter((x) => x.studentId === s.id && tasks.some((a) => a.id === x.assignmentId));
     const reads = S.reads.filter((x) => x.studentId === s.id && S.notices.some((n) => n.id === x.noticeId));
     const svs = svItems().filter((x) => U.inRange(s, x.date));
     const svOk = svs.filter((x) => x.done(s));
-    const pres = c.출석 + c.지각 + c.조퇴;
     return {
-      s, past: past.length, c, byDay, qr, qrTot: ck.length,
-      attRate: U.pct(pres, past.length), fullRate: U.pct(c.출석, past.length), qrRate: U.pct(ck.length, past.length * 3),
+      s, past: past.length, c, byDay, total, part, exc, nL, qrTot: ck.length,
+      attRate: U.pct(part, total), fullRate: U.pct(c.출석, nL), qrRate: U.pct(c.출석 + c.지각, nL),
       leave: rq.filter((r) => r.type === "이석" && r.status === "승인").length, absReq: rq.filter((r) => r.type === "결석").length,
       reqTot: rq.length, reqWait: rq.filter((r) => r.status === "대기").length, reqOk: rq.filter((r) => r.status === "승인").length, reqNo: rq.filter((r) => r.status === "반려").length,
       sub: subs.length, subLate: subs.filter((x) => x.late).length, taskN: tasks.length, subRate: U.pct(subs.length, tasks.length),
@@ -1312,10 +1336,9 @@
   function dayStats(d) {
     const p = {};
     const tg = ssOn(d);
-    tg.forEach((s) => { const st = stat(d, s.id) || (d <= U.today() ? "미체크" : ""); if (st) p[st] = (p[st] || 0) + 1; });
-    const q = { am: 0, pm: 0, end: 0 };
-    S.checks.filter((c) => c.date === d && tg.some((s) => s.id === c.studentId)).forEach((c) => { if (c.slot in q) q[c.slot]++; });
-    return { p, q, n: tg.length };
+    let total = 0, part = 0, nL = U.attLessons(setting(), S.lessons, d).length;
+    tg.forEach((s) => { const x = dayA(d, s.id); x.rows.forEach((r) => { if (r.st in ST_COLOR) p[r.st] = (p[r.st] || 0) + 1; }); total += x.pastTotal; part += x.part; });
+    return { p, n: tg.length, nL, total, part, rate: U.pct(part, total) };
   }
   const groupsOf = () => [...new Set(SS().map((s) => s.group || 0))].sort((a, b) => a - b);
   const gName = (g) => (g ? `${g}분임` : "미배정");
@@ -1323,10 +1346,10 @@
     ["group", "분임", (m) => m.s.group || 0, (m) => m.s.group || "-"],
     ["name", "이름", (m) => m.s.name],
     ["dept", "소속과", (m) => m.s.dept],
-    ["attRate", "출석률", (m) => m.attRate, (m) => U.pctTxt(m.attRate), true],
-    ["지각", "지각", (m) => m.c.지각, null, true], ["조퇴", "조퇴", (m) => m.c.조퇴, null, true], ["결석", "결석", (m) => m.c.결석, null, true],
-    ["공결", "공결", (m) => m.c.공결, null, true], ["미체크", "미체크", (m) => m.c.미체크, null, true],
-    ["qrRate", "QR체크율", (m) => m.qrRate, (m) => U.pctTxt(m.qrRate), true],
+    ["attRate", "참여율", (m) => m.attRate, (m) => U.pctTxt(m.attRate), true],
+    ["part", "참여시간", (m) => m.part, (m) => `${U.durTxt(m.part)} / ${U.durTxt(m.total)}`, true],
+    ["출석", "출석", (m) => m.c.출석, null, true], ["지각", "지각", (m) => m.c.지각, null, true], ["미출석", "미출석", (m) => m.c.미출석, null, true],
+    ["이석수업", "이석", (m) => m.c.이석, null, true], ["공결", "공결", (m) => m.c.공결, null, true],
     ["leave", "이석", (m) => m.leave, null, true],
     ["subRate", "과제", (m) => m.subRate, (m) => `${m.sub}/${m.taskN}`, true],
     ["readRate", "공지확인", (m) => m.readRate, (m) => `${m.read}/${m.noticeN}`, true],
@@ -1345,17 +1368,18 @@
   function vStatAll() {
     const n = SS().length, ds = days(), t = U.today(), past = ds.filter((d) => d <= t);
     const M = SS().map(metrics);
-    const tot = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
+    const tot = { 출석: 0, 지각: 0, 이석: 0, 공결: 0, 미출석: 0 };
     M.forEach((m) => Object.keys(tot).forEach((k) => (tot[k] += m.c[k])));
+    const allL = Object.values(tot).reduce((a, b) => a + b, 0), totMin = M.reduce((a, m) => a + m.total, 0), partMin = M.reduce((a, m) => a + m.part, 0);
     const allDays = M.reduce((a, m) => a + m.past, 0), SV = svItems(), svT = M.reduce((a, m) => a + m.svN, 0), svK = M.reduce((a, m) => a + m.sv, 0), rqV = S.requests.filter(validReq);
     const kpi = [
       ["교육생", n, `${groupsOf().filter(Boolean).length}개 분임`],
       ["교육일", `${past.length}/${ds.length}`, "지난 날 / 전체"],
-      ["평균 출석률", U.pctTxt(U.pct(tot.출석 + tot.지각 + tot.조퇴, allDays)), "출석+지각+조퇴"],
-      ["정상 출석률", U.pctTxt(U.pct(tot.출석, allDays)), "지각·조퇴 제외"],
-      ["지각 / 조퇴", `${tot.지각} / ${tot.조퇴}`, "누적 건수"],
-      ["결석 / 공결", `${tot.결석} / ${tot.공결}`, "누적 건수"],
-      ["QR 체크율", U.pctTxt(U.pct(M.reduce((a, m) => a + m.qrTot, 0), allDays * 3)), "하루 3회 기준"],
+      ["평균 참여율", U.pctTxt(U.pct(partMin, totMin)), "참여 시간 ÷ 총 수업 시간"],
+      ["1인 평균 참여", U.durTxt(n ? partMin / n : 0), `총 수업 ${U.durTxt(n ? totMin / n : 0)} (하루 최대 6시간)`],
+      ["수업 출석 / 지각", `${tot.출석} / ${tot.지각}`, "수업 단위 누적"],
+      ["미출석 수업", tot.미출석, "수업 단위 누적"],
+      ["이석 / 공결 수업", `${tot.이석} / ${tot.공결}`, "승인된 신청"],
       ["과제 제출률", U.pctTxt(U.pct(S.submissions.filter((x) => S.assignments.some((a) => a.id === x.assignmentId)).length, S.assignments.length * n)), `과제 ${S.assignments.length}개`],
       ["공지 확인률", U.pctTxt(U.pct(S.reads.filter((x) => S.notices.some((a) => a.id === x.noticeId)).length, S.notices.length * n)), `공지 ${S.notices.length}개`],
       ["설문 참여율", U.pctTxt(U.pct(svK, svT)), `응답 ${svK}/${svT} · 앱 ${SV.filter((x) => x.app).length}일${SV.some((x) => !x.app) ? ` · 구글 ${SV.filter((x) => !x.app).length}개` : ""}`],
@@ -1363,28 +1387,28 @@
       ["게시글 / 댓글", `${S.posts.length} / ${S.comments.length}`, "분임 게시판"],
     ];
     const dayCols = ds.map((d) => { const x = dayStats(d); return { label: d.slice(5).replace("-", "/"), parts: x.p, title: `${U.fmtDay(d)}\n` + ST_KEYS.filter(([k]) => x.p[k]).map(([k]) => `${k} ${x.p[k]}명`).join("\n") }; });
-    const qrCols = ds.filter((d) => d <= t).map((d) => { const x = dayStats(d); return { label: d.slice(5).replace("-", "/"), parts: { 오전: x.q.am, 오후: x.q.pm, 종료: x.q.end } }; });
+    const dayMax = Math.max(1, ...ds.map((d) => n * U.attLessons(setting(), S.lessons, d).length));
     const wd = {};
-    past.forEach((d) => { const w = new Date(d + "T00:00").getDay(); const x = dayStats(d).p; wd[w] = wd[w] || { p: 0, all: 0, late: 0 }; wd[w].p += (x.출석 || 0) + (x.지각 || 0) + (x.조퇴 || 0); wd[w].late += x.지각 || 0; wd[w].all += ssOn(d).length; });
+    past.forEach((d) => { const w = new Date(d + "T00:00").getDay(); const x = dayStats(d); wd[w] = wd[w] || { p: 0, all: 0, late: 0 }; wd[w].p += x.part; wd[w].late += x.p.지각 || 0; wd[w].all += x.total; });
     const rqType = {}, rqStatus = {};
     S.requests.forEach((r) => { rqType[r.type] = (rqType[r.type] || 0) + 1; rqStatus[r.status] = (rqStatus[r.status] || 0) + 1; });
-    const late = M.filter((m) => m.c.지각 + m.c.조퇴 + m.c.결석 + m.c.미체크 > 0).sort((a, b) => (a.attRate ?? 101) - (b.attRate ?? 101) || (b.c.지각 + b.c.결석) - (a.c.지각 + a.c.결석)).slice(0, 10);
+    const late = M.filter((m) => m.c.지각 + m.c.미출석 > 0).sort((a, b) => (a.attRate ?? 101) - (b.attRate ?? 101) || (b.c.지각 + b.c.미출석) - (a.c.지각 + a.c.미출석)).slice(0, 10);
     return `
       <div class="card"><h3>한눈에 보기</h3><div class="kpi">${kpi.map(([k, v, sub]) => `<div class="stat"><b>${esc(v)}</b><span>${k}</span><small>${esc(sub)}</small></div>`).join("")}</div></div>
       <div class="grid2">
-        <div class="card"><h3>출석 상태 분포 <span class="small muted">(교육생별 대상 교육일 합계 ${allDays})</span></h3>${U.donut(ST_KEYS.map(([k, c]) => [k, tot[k], c]), U.pctTxt(U.pct(tot.출석 + tot.지각 + tot.조퇴, allDays)))}</div>
-        <div class="card"><h3>요일별 출석률·지각</h3>${U.hbars([1, 2, 3, 4, 5, 6, 0].filter((w) => wd[w]).map((w) => ({ label: `${WD[w]}요일`, value: U.pct(wd[w].p, wd[w].all), max: 100, text: `${U.pctTxt(U.pct(wd[w].p, wd[w].all))} · 지각 ${wd[w].late}`, color: rateColor(U.pct(wd[w].p, wd[w].all)) })))}</div>
+        <div class="card"><h3>수업 출석 상태 분포 <span class="small muted">(교육생 × 지난 수업 ${allL}건)</span></h3>${U.donut(ST_KEYS.map(([k, c]) => [k, tot[k], c]), U.pctTxt(U.pct(partMin, totMin)))}</div>
+        <div class="card"><h3>요일별 참여율·지각</h3>${U.hbars([1, 2, 3, 4, 5, 6, 0].filter((w) => wd[w]).map((w) => ({ label: `${WD[w]}요일`, value: U.pct(wd[w].p, wd[w].all), max: 100, text: `${U.pctTxt(U.pct(wd[w].p, wd[w].all))} · 지각 ${wd[w].late}`, color: rateColor(U.pct(wd[w].p, wd[w].all)) })))}</div>
       </div>
-      <div class="card"><h3>일자별 출석 현황</h3>${U.stackBars(dayCols, ST_KEYS, { max: n })}</div>
-      <div class="card"><h3>일자별 QR 체크 (오전·오후·종료)</h3>${U.stackBars(qrCols, [["오전", "#12366b"], ["오후", "#2a6fd6"], ["종료", "#8fb4ea"]], { max: n * 3 })}</div>
+      <div class="card"><h3>일자별 수업 출석 현황 <span class="small muted">(교육생 × 수업)</span></h3>${U.stackBars(dayCols, ST_KEYS, { max: dayMax })}</div>
+      <div class="card"><h3>일자별 참여율</h3>${U.hbars(past.map((d) => { const x = dayStats(d); return { label: `${d.slice(5).replace("-", "/")} (${x.nL}개 수업)`, value: x.rate, max: 100, text: `${U.pctTxt(x.rate)} · ${U.durTxt(x.n ? x.part / x.n : 0)}/${U.durTxt(x.n ? x.total / x.n : 0)}`, color: rateColor(x.rate) }; }))}</div>
       <div class="grid2">
         <div class="card"><h3>과제별 제출률</h3>${U.hbars(S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt).map((a) => { const k = S.submissions.filter((x) => x.assignmentId === a.id); const v = U.pct(k.length, n); return { label: a.title, value: v, max: 100, text: `${k.length}/${n}${k.some((x) => x.late) ? ` (지각 ${k.filter((x) => x.late).length})` : ""}`, color: rateColor(v) }; }))}</div>
         <div class="card"><h3>공지별 확인률</h3>${U.hbars(S.notices.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 15).map((x) => { const k = S.reads.filter((y) => y.noticeId === x.id).length; const v = U.pct(k, n); return { label: x.title, value: v, max: 100, text: `${k}/${n}`, color: rateColor(v) }; }))}</div>
         <div class="card"><h3>설문별 참여율</h3>${SV.length ? U.hbars(SV.map((x) => { const tg = ssOn(x.date); const k = tg.filter((s) => x.done(s)).length; const v = U.pct(k, tg.length); return { label: `${x.date.slice(5)} ${x.title}`, value: v, max: 100, text: `${k}/${tg.length}`, color: rateColor(v) }; })) : `<p class="small muted">아직 설문할 날이 없습니다.</p>`}</div>
         <div class="card"><h3>이석·결석 신청</h3>${S.requests.length ? `<div class="grid2">${U.donut(Object.entries(rqType).map(([k, v], i) => [k, v, ["#12366b", "#c8312e", "#8fb4ea"][i % 3]]), S.requests.length)}${U.donut(Object.entries(rqStatus).map(([k, v]) => [k, v, { 대기: "#e08a00", 승인: "#1b8a4c", 반려: "#c8312e", 취소: "#b5bdc9" }[k] || "#999"]))}</div>` : `<p class="small muted">신청이 없습니다.</p>`}</div>
       </div>
-      <div class="card"><h3>살펴볼 교육생 <span class="small muted">(출석률 낮은 순 10명)</span></h3>
-        ${late.length ? U.hbars(late.map((m) => ({ html: `<a href="#" data-one="${esc(m.s.id)}">${esc(m.s.name)}</a> <span class="small muted">${esc(m.s.dept)}</span>`, value: m.attRate || 0, max: 100, text: U.pctTxt(m.attRate), color: rateColor(m.attRate), title: ST_KEYS.map(([k]) => `${k} ${m.c[k]}`).join(" · ") }))) : `<p class="small muted">지각·결석이 없습니다.</p>`}</div>
+      <div class="card"><h3>살펴볼 교육생 <span class="small muted">(참여율 낮은 순 10명)</span></h3>
+        ${late.length ? U.hbars(late.map((m) => ({ html: `<a href="#" data-one="${esc(m.s.id)}">${esc(m.s.name)}</a> <span class="small muted">${esc(m.s.dept)}</span>`, value: m.attRate || 0, max: 100, text: U.pctTxt(m.attRate), color: rateColor(m.attRate), title: ST_KEYS.map(([k]) => `${k} ${m.c[k]}`).join(" · ") }))) : `<p class="small muted">지각·미출석이 없습니다.</p>`}</div>
       ${statTable(M)}`;
   }
   function statTable(M) {
@@ -1396,16 +1420,16 @@
   function vStatGroup() {
     const M = SS().map(metrics);
     const agg = (list) => ({ n: list.length, att: avg(list.map((m) => m.attRate)), qr: avg(list.map((m) => m.qrRate)), sub: avg(list.map((m) => m.subRate)), read: avg(list.map((m) => m.readRate)), sv: avg(list.map((m) => m.svRate)),
-      late: list.reduce((a, m) => a + m.c.지각, 0), abs: list.reduce((a, m) => a + m.c.결석, 0), posts: list.reduce((a, m) => a + m.posts, 0), cmts: list.reduce((a, m) => a + m.cmts, 0) });
+      late: list.reduce((a, m) => a + m.c.지각, 0), abs: list.reduce((a, m) => a + m.c.미출석, 0), posts: list.reduce((a, m) => a + m.posts, 0), cmts: list.reduce((a, m) => a + m.cmts, 0) });
     const G = groupsOf().map((g) => ({ k: gName(g), ...agg(M.filter((m) => (m.s.group || 0) === g)) }));
     const D = [...new Set(SS().map((s) => s.dept))].sort().map((d) => ({ k: d, ...agg(M.filter((m) => m.s.dept === d)) }));
     const bar = (list, f, fmt) => U.hbars(list.map((x) => ({ label: x.k, value: x[f], max: fmt ? undefined : 100, text: fmt ? x[f] : U.pctTxt(x[f]), color: fmt ? "var(--info)" : rateColor(x[f]) })));
-    const table = (list, first) => `<div class="tbl-wrap"><table><thead><tr><th>${first}</th><th class="num">인원</th><th class="num">출석률</th><th class="num">QR체크율</th><th class="num">지각</th><th class="num">결석</th><th class="num">과제</th><th class="num">공지확인</th><th class="num">설문</th><th class="num">글</th><th class="num">댓글</th></tr></thead>
+    const table = (list, first) => `<div class="tbl-wrap"><table><thead><tr><th>${first}</th><th class="num">인원</th><th class="num">참여율</th><th class="num">수업출석률</th><th class="num">지각</th><th class="num">미출석</th><th class="num">과제</th><th class="num">공지확인</th><th class="num">설문</th><th class="num">글</th><th class="num">댓글</th></tr></thead>
       <tbody>${list.map((x) => `<tr><td>${esc(x.k)}</td><td class="num">${x.n}</td><td class="num">${U.pctTxt(x.att)}</td><td class="num">${U.pctTxt(x.qr)}</td><td class="num">${x.late}</td><td class="num">${x.abs}</td><td class="num">${U.pctTxt(x.sub)}</td><td class="num">${U.pctTxt(x.read)}</td><td class="num">${U.pctTxt(x.sv)}</td><td class="num">${x.posts}</td><td class="num">${x.cmts}</td></tr>`).join("")}</tbody></table></div>`;
     return `
       <div class="card"><h3>분임별 비교</h3>${table(G, "분임")}</div>
       <div class="grid2">
-        <div class="card"><h3>분임별 출석률</h3>${bar(G, "att")}</div>
+        <div class="card"><h3>분임별 참여율</h3>${bar(G, "att")}</div>
         <div class="card"><h3>분임별 과제 제출률</h3>${bar(G, "sub")}</div>
         <div class="card"><h3>분임별 설문 참여율</h3>${bar(G, "sv")}</div>
         <div class="card"><h3>분임 게시판 활동 (글+댓글)</h3>${U.hbars(G.map((x) => ({ label: x.k, value: x.posts + x.cmts, text: `글 ${x.posts} · 댓글 ${x.cmts}` })))}</div>
@@ -1413,7 +1437,7 @@
       <div class="card"><h3>소속과별 비교</h3>${table(D, "소속과")}</div>
       <div class="grid2">
         <div class="card"><h3>소속과별 인원</h3>${bar(D, "n", true)}</div>
-        <div class="card"><h3>소속과별 출석률</h3>${bar(D, "att")}</div>
+        <div class="card"><h3>소속과별 참여율</h3>${bar(D, "att")}</div>
       </div>`;
   }
   function vStatOne() {
@@ -1424,13 +1448,14 @@
     const A = (f) => avg(all.map((x) => x[f]));
     const ds = days(), t = U.today();
     const sel = `<select id="stOne" class="field" style="max-width:320px">${list.map((s) => `<option value="${esc(s.id)}" ${s.id === statSid ? "selected" : ""}>${s.group ? s.group + "분임 · " : ""}${esc(s.name)} (${esc(s.dept)})</option>`).join("")}</select>`;
-    const cmp = [["출석률", "attRate"], ["QR 체크율", "qrRate"], ["과제 제출률", "subRate"], ["공지 확인률", "readRate"], ["설문 참여율", "svRate"]];
+    const cmp = [["참여율", "attRate"], ["수업 출석률", "qrRate"], ["과제 제출률", "subRate"], ["공지 확인률", "readRate"], ["설문 참여율", "svRate"]];
     const subs = S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt).map((a) => ({ a, x: S.submissions.find((y) => y.id === `${a.id}_${m.s.id}`) }));
     const reqs = S.requests.filter((r) => r.studentId === m.s.id).sort((a, b) => b.createdAt - a.createdAt);
     return `
       <div class="card row between"><div class="row">${sel}<span class="small muted">${esc([m.s.dept, m.s.grade, m.s.group ? m.s.group + "분임" : ""].filter(Boolean).join(" · "))}</span></div><button class="btn line" id="stOneXlsx">📗 이 교육생 엑셀</button></div>
       <div class="card"><h3>${esc(m.s.name)} 한눈에 보기</h3><div class="kpi">
-        <div class="stat"><b>${U.pctTxt(m.attRate)}</b><span>출석률</span><small>전체 평균 ${U.pctTxt(A("attRate"))}</small></div>
+        <div class="stat"><b>${U.pctTxt(m.attRate)}</b><span>참여율</span><small>전체 평균 ${U.pctTxt(A("attRate"))}</small></div>
+        <div class="stat"><b>${U.durTxt(m.part)}</b><span>참여 시간</span><small>총 수업 ${U.durTxt(m.total)}</small></div>
         ${ST_KEYS.map(([k]) => `<div class="stat"><b>${m.c[k]}</b><span>${k}</span></div>`).join("")}
         <div class="stat"><b>${m.leave}</b><span>이석(승인)</span></div>
         <div class="stat"><b>${m.sub}/${m.taskN}</b><span>과제 제출</span><small>지각 제출 ${m.subLate}</small></div>
@@ -1439,12 +1464,12 @@
         <div class="stat"><b>${m.posts} / ${m.cmts}</b><span>글 / 댓글</span></div>
       </div></div>
       <div class="grid2">
-        <div class="card"><h3>출석 상태</h3>${U.donut(ST_KEYS.map(([k, c]) => [k, m.c[k], c]), U.pctTxt(m.attRate))}</div>
+        <div class="card"><h3>수업 출석 상태</h3>${U.donut(ST_KEYS.map(([k, c]) => [k, m.c[k], c]), U.pctTxt(m.attRate))}</div>
         <div class="card"><h3>전체 평균과 비교</h3>${cmp.map(([nm, f]) => `<div class="small mb"><b>${nm}</b>${U.hbars([{ label: "본인", value: m[f], max: 100, text: U.pctTxt(m[f]), color: rateColor(m[f]) }, { label: "전체 평균", value: A(f), max: 100, text: U.pctTxt(A(f)), color: "#b5bdc9" }])}</div>`).join("")}</div>
       </div>
-      <div class="card"><h3>일자별 출석</h3>${U.periodTxt(m.s) ? `<p class="small muted">교육 대상 기간 ${esc(U.periodTxt(m.s))}</p>` : ""}<div class="daystrip">${ds.filter((d) => U.inRange(m.s, d)).map((d) => { const st = d <= t ? stat(d, m.s.id) || "미체크" : ""; const ch = S.checks.filter((c) => c.date === d && c.studentId === m.s.id);
-        const tip = `${U.fmtDay(d)} ${st}\n` + U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `${sl.name} ${c ? c.time : "-"}`; }).join("\n");
-        return `<span title="${esc(tip)}" style="background:${st ? ST_COLOR[st] || "#999" : "#e5e9f0"};color:${st ? "#fff" : "#8a94a3"}">${d.slice(5).replace("-", "/")}<br>${esc(st || "예정")}</span>`; }).join("")}</div>${U.legend(ST_KEYS)}</div>
+      <div class="card"><h3>일자별 출석</h3>${U.periodTxt(m.s) ? `<p class="small muted">교육 대상 기간 ${esc(U.periodTxt(m.s))}</p>` : ""}<div class="daystrip">${ds.filter((d) => U.inRange(m.s, d)).map((d) => { const x = dayA(d, m.s.id), r = d <= t && x.pastTotal ? U.pct(x.part, x.pastTotal) : null;
+        const tip = `${U.fmtDay(d)} 참여 ${U.durTxt(x.part)} / ${U.durTxt(x.total)}\n` + x.rows.map((y) => `${U.periodLabel(y.l)} ${y.l.title}: ${y.st}${y.c ? " " + y.c.time : ""}`).join("\n");
+        return `<span title="${esc(tip)}" style="background:${r == null ? "#e5e9f0" : rateColor(r)};color:${r == null ? "#8a94a3" : "#fff"}">${d.slice(5).replace("-", "/")}<br>${r == null ? "예정" : Math.round(r) + "%"}</span>`; }).join("")}</div><p class="small muted">칸 = 그날 참여율 (참여 시간 ÷ 지난 수업 시간) · 칸에 손가락/마우스를 대면 수업별 상태</p></div>
       <div class="grid2">
         <div class="card"><h3>과제</h3>${subs.length ? `<ul class="list">${subs.map(({ a, x }) => `<li class="row between"><span>${esc(a.title)}</span><span class="small">${x ? `✅ ${U.fmtDT(x.submittedAt)}${x.late ? " <b style='color:var(--warn)'>지각</b>" : ""}` : "<b style='color:var(--bad)'>미제출</b>"}</span></li>`).join("")}</ul>` : `<p class="small muted">과제가 없습니다.</p>`}</div>
         <div class="card"><h3>이석·결석 신청</h3>${reqs.length ? `<ul class="list">${reqs.map((r) => `<li>${U.badge(r.type)} ${esc(U.reqWhen(r))} <span class="small muted">${esc(r.reason || "")}</span> ${U.badge(r.status)}</li>`).join("")}</ul>` : `<p class="small muted">신청이 없습니다.</p>`}</div>
@@ -1460,24 +1485,24 @@
     const allDays = M.reduce((a, m) => a + m.past, 0), SV = svItems(), rqV = S.requests.filter(validReq);
     const summary = [["항목", "값", "설명"],
       ["기수", `${C}기`, courseTitle()], ["작성일", U.today(), ""], ["교육생 수", n, ""], ["교육일(지난 날)", past.length, `전체 ${ds.length}일`],
-      ["평균 출석률(%)", r1(U.pct(sum((m) => m.c.출석 + m.c.지각 + m.c.조퇴), allDays)), "출석+지각+조퇴 / 교육생별 대상 교육일(오늘까지) 합계"],
-      ["정상 출석률(%)", r1(U.pct(sum((m) => m.c.출석), allDays)), ""],
-      ...ST_KEYS.map(([k]) => [`${k}(건)`, sum((m) => m.c[k]), "누적"]),
-      ["QR 체크율(%)", r1(U.pct(sum((m) => m.qrTot), allDays * 3)), "하루 3회 기준"],
+      ["출석 방식", "과목(수업)별", "시작 10분 전~10분 후 출석, 30분 후까지 지각, 하루 참여 최대 6시간"],
+      ["평균 참여율(%)", r1(U.pct(sum((m) => m.part), sum((m) => m.total))), "참여 시간 ÷ 총 수업 시간(오늘까지)"],
+      ["총 수업 시간(분, 합계)", sum((m) => m.total), "교육생별 합계"], ["참여 시간(분, 합계)", sum((m) => m.part), ""],
+      ...ST_KEYS.map(([k]) => [`${k}(수업 건)`, sum((m) => m.c[k]), "누적"]),
       ["이석 승인(건)", sum((m) => m.leave), ""], ["이석·결석 신청(건)", rqV.length, `취소 ${S.requests.length - rqV.length}건 제외`],
       ["과제 수", S.assignments.length, ""], ["과제 제출률(%)", r1(U.pct(sum((m) => m.sub), S.assignments.length * n)), ""],
       ["공지 수", S.notices.length, ""], ["공지 확인률(%)", r1(U.pct(sum((m) => m.read), S.notices.length * n)), ""],
       ["설문 수(오늘까지)", SV.length, `앱 만족도 설문 ${SV.filter((x) => x.app).length}일 · 구글 설문 ${SV.filter((x) => !x.app).length}개`], ["설문 참여율(%)", r1(U.pct(sum((m) => m.sv), sum((m) => m.svN))), "응답 / 교육생별 대상 설문 합계"],
       ["테스트 교육생(집계 제외)", S.students.length - n, ""],
       ["게시글", S.posts.length, ""], ["댓글", S.comments.length, ""]];
-    const person = [["분임", "이름", "소속과", "직급", "교육일수", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "정상출석률(%)", "오전QR", "오후QR", "종료QR", "QR체크율(%)", "이석승인", "결석신청", "신청합계", "과제제출", "과제수", "지각제출", "과제제출률(%)", "공지확인", "공지수", "공지확인률(%)", "설문참여", "설문수", "설문참여율(%)", "게시글", "댓글"],
-      ...M.map((m) => [m.s.group || "", m.s.name, m.s.dept, m.s.grade || "", m.past, m.c.출석, m.c.지각, m.c.조퇴, m.c.결석, m.c.공결, m.c.미체크, r1(m.attRate), r1(m.fullRate), m.qr.am, m.qr.pm, m.qr.end, r1(m.qrRate), m.leave, m.absReq, m.reqTot, m.sub, m.taskN, m.subLate, r1(m.subRate), m.read, m.noticeN, r1(m.readRate), m.sv, m.svN, r1(m.svRate), m.posts, m.cmts])];
-    const daily = [["날짜", "요일", "출석", "지각", "조퇴", "결석", "공결", "미체크", "출석률(%)", "오전QR", "오후QR", "종료QR", "이석승인", "결석신청"],
-      ...ds.map((d) => { const x = dayStats(d); const pr = (x.p.출석 || 0) + (x.p.지각 || 0) + (x.p.조퇴 || 0); return [d, WD[new Date(d + "T00:00").getDay()], x.p.출석 || 0, x.p.지각 || 0, x.p.조퇴 || 0, x.p.결석 || 0, x.p.공결 || 0, x.p.미체크 || 0, d <= t ? r1(U.pct(pr, x.n)) : "", x.q.am, x.q.pm, x.q.end,
+    const person = [["분임", "이름", "소속과", "직급", "교육일수", "총수업시간(분)", "참여시간(분)", "참여율(%)", "출석(수업)", "지각(수업)", "미출석(수업)", "이석(수업)", "공결(수업)", "수업출석률(%)", "이석승인", "결석신청", "신청합계", "과제제출", "과제수", "지각제출", "과제제출률(%)", "공지확인", "공지수", "공지확인률(%)", "설문참여", "설문수", "설문참여율(%)", "게시글", "댓글"],
+      ...M.map((m) => [m.s.group || "", m.s.name, m.s.dept, m.s.grade || "", m.past, m.total, m.part, r1(m.attRate), m.c.출석, m.c.지각, m.c.미출석, m.c.이석, m.c.공결, r1(m.qrRate), m.leave, m.absReq, m.reqTot, m.sub, m.taskN, m.subLate, r1(m.subRate), m.read, m.noticeN, r1(m.readRate), m.sv, m.svN, r1(m.svRate), m.posts, m.cmts])];
+    const daily = [["날짜", "요일", "수업 수", "대상 인원", "출석(수업)", "지각(수업)", "미출석(수업)", "이석(수업)", "공결(수업)", "참여율(%)", "1인 평균 참여(분)", "이석승인", "결석신청"],
+      ...ds.map((d) => { const x = dayStats(d); return [d, WD[new Date(d + "T00:00").getDay()], x.nL, x.n, x.p.출석 || 0, x.p.지각 || 0, x.p.미출석 || 0, x.p.이석 || 0, x.p.공결 || 0, d <= t ? r1(x.rate) : "", x.n ? Math.round(x.part / x.n) : "",
         S.requests.filter((r) => r.date === d && r.type === "이석" && r.status === "승인").length, S.requests.filter((r) => U.reqOn(r, d) && r.type === "결석" && validReq(r)).length]; })];
     const grp = (key, label) => { const keys = [...new Set(M.map(key))].sort((a, b) => (typeof a === "number" ? a - b : String(a).localeCompare(String(b))));
-      return [[label, "인원", "출석률(%)", "QR체크율(%)", "지각", "조퇴", "결석", "공결", "과제제출률(%)", "공지확인률(%)", "설문참여율(%)", "게시글", "댓글"],
-        ...keys.map((g) => { const L = M.filter((m) => key(m) === g); return [label === "분임" ? gName(g) : g, L.length, r1(avg(L.map((m) => m.attRate))), r1(avg(L.map((m) => m.qrRate))), ...["지각", "조퇴", "결석", "공결"].map((k) => L.reduce((a, m) => a + m.c[k], 0)), r1(avg(L.map((m) => m.subRate))), r1(avg(L.map((m) => m.readRate))), r1(avg(L.map((m) => m.svRate))), L.reduce((a, m) => a + m.posts, 0), L.reduce((a, m) => a + m.cmts, 0)]; })]; };
+      return [[label, "인원", "참여율(%)", "수업출석률(%)", "지각", "미출석", "이석", "공결", "과제제출률(%)", "공지확인률(%)", "설문참여율(%)", "게시글", "댓글"],
+        ...keys.map((g) => { const L = M.filter((m) => key(m) === g); return [label === "분임" ? gName(g) : g, L.length, r1(avg(L.map((m) => m.attRate))), r1(avg(L.map((m) => m.qrRate))), ...["지각", "미출석", "이석", "공결"].map((k) => L.reduce((a, m) => a + m.c[k], 0)), r1(avg(L.map((m) => m.subRate))), r1(avg(L.map((m) => m.readRate))), r1(avg(L.map((m) => m.svRate))), L.reduce((a, m) => a + m.posts, 0), L.reduce((a, m) => a + m.cmts, 0)]; })]; };
     const taskSum = [["과제명", "마감", "제출", "미제출", "지각제출", "제출률(%)"], ...S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt).map((a) => { const k = S.submissions.filter((x) => x.assignmentId === a.id); return [a.title, (a.due || "").replace("T", " "), k.length, n - k.length, k.filter((x) => x.late).length, r1(U.pct(k.length, n))]; })];
     const noticeSum = [["공지제목", "올린시각", "확인", "미확인", "확인률(%)"], ...S.notices.slice().sort((a, b) => a.createdAt - b.createdAt).map((x) => { const k = S.reads.filter((y) => y.noticeId === x.id).length; return [x.title, U.fmtDT(x.createdAt), k, n - k, r1(U.pct(k, n))]; })];
     const svSum = [["설문일", "설문", "대상", "참여", "미참여", "참여율(%)"], ...SV.map((x) => { const tg = ssOn(x.date); const k = tg.filter((s) => x.done(s)).length; return [x.date, x.title, tg.length, k, tg.length - k, r1(U.pct(k, tg.length))]; })];
@@ -1497,10 +1522,10 @@
   function oneSheets(s) {
     const m = metrics(s), ds = days(), t = U.today();
     return [
-      { name: "요약", rows: [["항목", "값"], ["이름", s.name], ["소속과", s.dept], ["직급", s.grade || ""], ["분임", s.group || ""], ["교육일수(지난 날)", m.past], ["교육 대상 기간", U.periodTxt(s) || "전체"], ...ST_KEYS.map(([k]) => [k, m.c[k]]), ["출석률(%)", r1(m.attRate)], ["QR체크율(%)", r1(m.qrRate)], ["이석 승인", m.leave],
+      { name: "요약", rows: [["항목", "값"], ["이름", s.name], ["소속과", s.dept], ["직급", s.grade || ""], ["분임", s.group || ""], ["교육일수(지난 날)", m.past], ["교육 대상 기간", U.periodTxt(s) || "전체"], ["총 수업 시간", U.durTxt(m.total)], ["참여 시간", U.durTxt(m.part)], ["참여율(%)", r1(m.attRate)], ...ST_KEYS.map(([k]) => [`${k}(수업)`, m.c[k]]), ["수업 출석률(%)", r1(m.qrRate)], ["이석 승인", m.leave],
         ["과제 제출", `${m.sub}/${m.taskN}`], ["지각 제출", m.subLate], ["공지 확인", `${m.read}/${m.noticeN}`], ["설문 참여", `${m.sv}/${m.svN}`], ["게시글", m.posts], ["댓글", m.cmts]] },
-      { name: "일자별 출석", rows: [["날짜", "요일", "상태", ...U.slots(setting()).map((sl) => sl.name + " QR"), "메모"], ...ds.map((d) => { const ch = S.checks.filter((c) => c.date === d && c.studentId === s.id); const a = att(d, s.id);
-        return [d, WD[new Date(d + "T00:00").getDay()], !U.inRange(s, d) ? "대상 기간 아님" : d <= t ? stat(d, s.id) || "미체크" : "예정", ...U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return c ? c.time : ""; }), (a && a.memo) || ""]; })] },
+      { name: "수업별 출석", rows: [["날짜", "요일", "교시", "수업", "수업시간", "수업(분)", "상태", "찍은 시각", "참여(분)"], ...ds.flatMap((d) => { if (!U.inRange(s, d)) return [[d, WD[new Date(d + "T00:00").getDay()], "", "", "", "", "대상 기간 아님", "", ""]]; const x = dayA(d, s.id);
+        return x.rows.map((r) => [d, WD[new Date(d + "T00:00").getDay()], U.periodLabel(r.l), r.l.title, `${r.from}~${r.to}`, r.min, r.st, r.c ? r.c.time : "", r.part]); })] },
       { name: "과제", rows: [["과제명", "마감", "제출여부", "제출시각", "지각제출", "파일명"], ...S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt).map((a) => { const x = S.submissions.find((y) => y.id === `${a.id}_${s.id}`); return [a.title, (a.due || "").replace("T", " "), x ? "제출" : "미제출", x ? U.fmtDT(x.submittedAt) : "", x && x.late ? "Y" : "", x ? x.fileName || "" : ""]; })] },
       { name: "공지 확인", rows: [["공지제목", "확인여부", "확인시각"], ...S.notices.slice().sort((a, b) => a.createdAt - b.createdAt).map((x) => { const r = S.reads.find((y) => y.id === `${x.id}_${s.id}`); return [x.title, r ? "확인" : "미확인", r ? U.fmtDT(r.at) : ""]; })] },
       { name: "설문", rows: [["설문일", "설문", "참여여부"], ...svItems().filter((x) => U.inRange(s, x.date)).map((x) => [x.date, x.title, x.done(s) ? "참여" : "미참여"])] },
@@ -1528,8 +1553,8 @@
     return rows;
   }
   const REPORTS = [
-    ["summary", "출석 실적", "교육생별 출석·지각·조퇴·결석·공결·이석 횟수, 출석률, 과제 제출, 공지 확인 수"],
-    ["daily", "일자별 출석", "교육생 × 교육일 표 (상태와 체크 시각)"],
+    ["summary", "출석 실적", "교육생별 총 수업 시간·참여 시간·참여율, 수업별 출석·지각·미출석·이석·공결 수, 과제·공지·설문"],
+    ["daily", "일자별 출석", "교육생 × 교육일 표 (그날 참여 시간과 수업별 상태·찍은 시각)"],
     ["requests", "신청 내역", "이석·결석 신청 전체와 처리 결과"],
     ["roster", "명단", "이름·소속과·직급·분임"],
     ["tasks", "과제 제출", "과제별 제출 여부·시각·제출글·파일명"],
@@ -1541,16 +1566,11 @@
     const ds = days(), t = U.today();
     const past = ds.filter((d) => d <= t);
     if (kind === "summary") {
-      const rows = [["분임", "이름", "소속과", "직급", "교육 대상 기간", "교육일수(오늘까지)", "출석", "지각", "조퇴", "결석", "공결", "미체크", "이석", "출석률(%)", "오전QR", "오후QR", "종료QR", "과제제출", "과제수", "공지확인", "공지수", "설문참여", "설문수"]];
+      const rows = [["분임", "이름", "소속과", "직급", "교육 대상 기간", "교육일수(오늘까지)", "총수업시간(분)", "참여시간(분)", "참여율(%)", "출석(수업)", "지각(수업)", "미출석(수업)", "이석(수업)", "공결(수업)", "과제제출", "과제수", "공지확인", "공지수", "설문참여", "설문수"]];
       list.forEach((s) => {
-        const c = { 출석: 0, 지각: 0, 조퇴: 0, 결석: 0, 공결: 0, 미체크: 0 };
-        const past = ds.filter((d) => d <= t && U.inRange(s, d));
-        past.forEach((d) => { const st = stat(d, s.id) || "미체크"; if (st in c) c[st]++; });
-        const lv = S.requests.filter((r) => r.studentId === s.id && r.type === "이석" && r.status === "승인").length;
-        const pres = c.출석 + c.지각 + c.조퇴;
-        const qr = (k) => S.checks.filter((x) => x.studentId === s.id && x.slot === k && past.includes(x.date)).length;
+        const m = metrics(s);
         const svL = svItems().filter((x) => U.inRange(s, x.date));
-        rows.push([s.group || "", s.name, s.dept, s.grade || "", U.periodTxt(s) || "전체", past.length, c.출석, c.지각, c.조퇴, c.결석, c.공결, c.미체크, lv, past.length ? Math.round((pres / past.length) * 1000) / 10 : "", qr("am"), qr("pm"), qr("end"),
+        rows.push([s.group || "", s.name, s.dept, s.grade || "", U.periodTxt(s) || "전체", m.past, m.total, m.part, r1(m.attRate), m.c.출석, m.c.지각, m.c.미출석, m.c.이석, m.c.공결,
           S.submissions.filter((x) => x.studentId === s.id && S.assignments.some((a) => a.id === x.assignmentId)).length, S.assignments.length,
           S.reads.filter((x) => x.studentId === s.id && S.notices.some((n) => n.id === x.noticeId)).length, S.notices.length,
           svL.filter((x) => x.done(s)).length, svL.length]);
@@ -1559,7 +1579,8 @@
     }
     if (kind === "daily") {
       const rows = [["분임", "이름", "소속과", ...ds]];
-      list.forEach((s) => rows.push([s.group || "", s.name, s.dept, ...ds.map((d) => { if (!U.inRange(s, d)) return "대상 기간 아님"; const st = stat(d, s.id); const a = att(d, s.id); const ch = S.checks.filter((c) => c.date === d && c.studentId === s.id); return st ? st + (ch.length ? " (" + U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return sl.name + " " + (c ? c.time : "-"); }).join(", ") + ")" : "") + (a && a.memo ? " " + a.memo : "") : ""; })]));
+      list.forEach((s) => rows.push([s.group || "", s.name, s.dept, ...ds.map((d) => { if (!U.inRange(s, d)) return "대상 기간 아님"; if (d > t) return ""; const x = dayA(d, s.id);
+        return `참여 ${x.part}분/${x.total}분 (` + x.rows.map((r) => `${U.periodLabel(r.l)} ${r.st}${r.c ? " " + r.c.time : ""}`).join(", ") + ")"; })]));
       return rows;
     }
     if (kind === "requests") {
@@ -1611,9 +1632,8 @@
       <div class="card row between" style="border-left:4px solid ${Store.mode === "demo" ? "var(--warn)" : "var(--navy)"}"><span>현재 기수 <b>${esc(C)}기</b>${Store.mode === "demo" ? " · 체험(테스트) — 실제 운영 자료와 분리" : " · 운영 자료"}</span><span class="small muted">교육일 ${ds.length}일 · 교육생 ${S.students.length}명</span></div>
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
-        <label>QR 출석 시간대 (하루 세 번 · 날짜별 QR은 이 시간 안에서만, 만능 QR은 아무 때나 찍고 가까운 시간대로 기록)</label>
-        ${U.slots(st).map((sl) => `<div class="row small mb slot-row"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
-        <p class="small" style="color:var(--warn)">⚠ 시간대를 바꿔도 이미 찍힌 출석 기록은 지우지 않습니다. 바꾼 시간대는 그 뒤에 찍는 QR부터 적용됩니다.</p>
+        <label>출석 방식</label>
+        <p class="small">과목(수업)별 출석 · 수업 시작 10분 전~10분 후 <b>출석</b>, 30분 후까지 <b>지각</b>(찍은 뒤부터 참여 시간), 그 뒤 <b>미출석</b> · 2교시 이상 수업은 시작 때 한 번 · 하루 참여 시간 최대 6시간 · 입소식·수료식·시험 등 모든 수업 포함. 출석 시간은 <a href="#tt">수업시간표</a>의 교시 시간을 따릅니다.</p>
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
         <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
         <div class="row mt small"><span>기간으로 채우기:</span><input type="date" id="stFrom"> ~ <input type="date" id="stTo">
@@ -1640,13 +1660,11 @@
     $("stForm").onsubmit = (e) => {
       e.preventDefault();
       const st = setting(), daysTxt = U.eduDays({ eduDays: $("stDays").value }).join("\n");
-      const v = { title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim() };
-      for (const k of Object.keys(v.slots)) if (v.slots[k].from >= v.slots[k].to) return U.toast("QR 시간대의 끝 시각이 시작보다 빨라요. 확인해 주세요.", "err");
+      const v = { title: $("stTitle").value.trim(), eduDays: daysTxt, welcome: $("stWelcome").value.trim() };
       const oldD = U.eduDays(st), newD = daysTxt ? daysTxt.split("\n") : [];
       const add = newD.filter((d) => !oldD.includes(d)), del = oldD.filter((d) => !newD.includes(d));
       const ch = [];
       if (v.title !== (st.title || `${U.cfg.appTitle} ${C}기`)) ch.push(`교육 제목: ${esc(v.title)}`);
-      U.slots(st).forEach((sl) => { const n2 = v.slots[sl.key]; if (n2.from !== sl.from || n2.to !== sl.to) ch.push(`${sl.name} 시간대: ${sl.from}~${sl.to} → <b>${n2.from}~${n2.to}</b>`); });
       if (add.length) ch.push(`교육일 추가 ${add.length}일 (${add.slice(0, 4).map(U.fmtMD).join(", ")}${add.length > 4 ? " …" : ""})`);
       if (del.length) ch.push(`교육일 삭제 ${del.length}일 (${del.slice(0, 4).map(U.fmtMD).join(", ")}${del.length > 4 ? " …" : ""})`);
       if (v.welcome !== (st.welcome || "")) ch.push("교육생 홈 안내 문구");
@@ -1655,7 +1673,6 @@
       const m = U.modal("설정 저장 확인", `<p><b>${esc(C)}기</b> 설정을 다음과 같이 바꿉니다.</p><ul>${ch.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="issue-box"><b>기존 기록에 미치는 영향</b><ul>
           <li>이미 찍힌 출석 기록은 지우지 않습니다.</li>
-          ${ch.some((x) => x.includes("시간대")) ? "<li>바뀐 시간대는 이후에 찍는 QR부터 적용됩니다.</li>" : ""}
           ${del.length ? `<li>삭제하는 교육일의 기록 ${delRec}건은 남지만 출석·통계에서 빠집니다.</li>` : ""}
           ${add.length ? "<li>추가하는 교육일은 출석부·설문 대상에 들어갑니다.</li>" : ""}</ul></div>
         <div class="row mt"><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn" id="stGo">저장</button></div>`);
@@ -1701,7 +1718,7 @@
     for (let i = 0; i < studs.length; i++) await Store.set("students", { ...studs[i], group: map["t" + i], createdAt: Date.now() });
     const t = new Date();
     const ds = U.fourWeeks(U.ymd(new Date(t.getTime() - 7 * 864e5)), 3);
-    if (!U.eduDays(setting()).length) await Store.update("settings", "main", { title: `${U.cfg.appTitle} ${C}기`, eduDays: ds.join("\n"), welcome: "교육 기간 동안 매일 08:50~09:10, 12:50~13:10, 17:00~17:20에 출석 QR을 찍어 주세요.", dayRooms: Object.fromEntries(ds.map((d, i) => [d, i >= 10 && i < 15 ? "한국문화연수원" : i % 5 === 2 ? "2동 343호 / 1동 355호" : "1동 355호"])) });
+    if (!U.eduDays(setting()).length) await Store.update("settings", "main", { title: `${U.cfg.appTitle} ${C}기`, eduDays: ds.join("\n"), welcome: "수업마다 시작 10분 전~10분 후에 출석 QR을 찍어 주세요. (30분 후까지는 지각)", dayRooms: Object.fromEntries(ds.map((d, i) => [d, i >= 10 && i < 15 ? "한국문화연수원" : i % 5 === 2 ? "2동 343호 / 1동 355호" : "1동 355호"])) });
     if (!S.lessons.length) {
       const L = [["공정거래법 개관", "경쟁정책과 김정책 서기관", "이론", 2], ["사건처리 절차 실무", "심판관리관실 이심판 사무관", "실습", 2], ["하도급법 심결 사례", "기업거래심판 원준희 사무관", "이론", 2], ["소비자보호법 이해", "소비자정책과 박소비 사무관", "이론", 2], ["조사 실무 실습", "카르텔조사과 최조사 사무관", "실습", 2], ["분임별 모의심의 준비", "", "활동", 2], ["전원회의 참관", "", "실습", 2], ["보도자료 작성 실습", "대변인실 정홍보 사무관", "실습", 2]];
       const days = U.eduDays({ eduDays: ds.join("\n") });

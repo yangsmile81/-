@@ -296,21 +296,20 @@
   const sortedNotices = () => S.notices.slice().sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || b.createdAt - a.createdAt);
   const myChecks = (d) => S.checks.filter((c) => c.date === d && c.studentId === me.id);
   const myLeaves = (d) => S.requests.filter((r) => r.studentId === me.id && r.date === d && r.type === "이석" && r.status === "승인");
-  const dayStatus = (d) => U.judge(d, { st: setting(), att: myAtt(d), checks: myChecks(d), leaves: myLeaves(d), absent: approvedReq(d, "결석") });
+  /* 과목별 출석: 그날 수업마다 상태와 참여 시간 */
+  const myDay = (d) => U.dayAtt(d, { st: setting(), lessons: S.lessons, checks: myChecks(d), leaves: myLeaves(d), absent: !!approvedReq(d, "결석") });
   const myLog = (sid) => S.surveyLogs.find((l) => l.id === `${sid}_${me.id}`);
   const surveyDone = (sv) => { const l = myLog(sv.id); return !!(l && l.doneAt) || (resp[sv.id] && U.responded(resp[sv.id].data, me.name, me.dept)); };
   const todaySurvey = () => S.surveys.filter((s) => s.date === U.today()).sort((a, b) => b.createdAt - a.createdAt)[0];
   function slotCards(d) {
-    const now = U.hm(), t = U.today(), ch = myChecks(d), lv = myLeaves(d);
-    return `<div class="slots">${U.slots(setting()).map((s) => {
-      const c = ch.find((x) => x.slot === s.key);
-      const ex = lv.some((r) => r.from <= s.to && r.to >= s.from);
-      const live = d === t && now >= s.from && now <= s.to;
-      const missed = !c && !ex && (d < t || (d === t && now > s.to));
-      return `<div class="slot ${c ? "ok" : live ? "now" : missed ? "miss" : ""}"><b>${s.name}</b>${s.from}~${s.to}<div>${c ? "✓ " + esc(c.time) : ex ? "이석" : live ? "지금 출석" : missed ? "미출석" : "예정"}</div></div>`;
-    }).join("")}</div>`;
+    const x = myDay(d);
+    if (!x.rows.length) return `<p class="muted small">이 날 시간표에 수업이 없습니다.</p>`;
+    return `<div class="lsn-list">${x.rows.map((r) => `<div class="lsn ${r.st === "지금" ? "now" : r.st === "출석" ? "ok" : r.st === "미출석" ? "miss" : ""}">
+        <div class="lt"><b>${esc(U.periodLabel(r.l))}</b><br><span class="small">${r.from}~${r.to}</span></div>
+        <div class="grow"><b>${esc(r.l.title)}</b><div class="small muted">출석 ${r.win[0]}~${r.win[1]} · 지각 ~${r.win[2]}</div></div>
+        <div class="right">${r.st === "지금" ? '<span class="badge warn">지금 출석</span>' : U.badge(r.st)}${r.c ? `<div class="small">${esc(r.c.time)}</div>` : ""}</div></div>`).join("")}</div>
+      <p class="small mt">참여 <b>${U.durTxt(x.part)}</b> / 총 수업 ${U.durTxt(x.total)}${x.excused ? ` <span class="muted">(이석·공결 ${U.durTxt(x.excused)})</span>` : ""}</p>`;
   }
-
   /* ---------- 그리기 ---------- */
   function render(force) {
     if (!me) return;
@@ -353,9 +352,9 @@
     } else if (approvedReq(t, "결석")) {
       check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
     } else {
-      const ds2 = dayStatus(t), cur = U.currentSlot(st);
-      check = `${ds2 ? `<div>${U.badge(ds2)}</div>` : ""}${slotCards(t)}
-        <button class="btn big accent" id="btnScan">📷 QR 출석하기${cur ? ` · ${cur.name}` : ""}</button>
+      const cur = U.lessonFor(st, S.lessons, t);
+      check = `${slotCards(t)}
+        <button class="btn big accent" id="btnScan">📷 QR 출석하기${cur ? ` · ${esc(cur.l.title)}` : ""}</button>
         <p class="small muted mt">교실의 출석 QR을 찍으면 기록됩니다. 휴대폰 기본 카메라로 찍어도 됩니다.</p>`;
     }
     const lv = approvedReq(t, "이석");
@@ -440,8 +439,8 @@
   function viewAtt() {
     const ds = myDays();
     const t = U.today();
-    const cnt = {};
-    ds.forEach((d) => { const s = dayStatus(d); if (s) cnt[s] = (cnt[s] || 0) + 1; });
+    const cnt = {}; let tot = 0, part = 0, exc = 0;
+    ds.filter((d) => d <= t).forEach((d) => { const x = myDay(d); x.rows.forEach((r) => (cnt[r.st] = (cnt[r.st] || 0) + 1)); tot += x.pastTotal; part += x.part; exc += x.excused; });
     const leaves = myReqs().filter((r) => r.type === "이석" && r.status === "승인");
     const reqs = myReqs().slice().sort((a, b) => b.createdAt - a.createdAt);
     const evNow = isEduDay(t) && U.inRange(me, t);
@@ -454,18 +453,17 @@
       </div>
       <div class="card">
         <h3>내 출석 현황</h3>${U.periodTxt(me) ? `<p class="small muted">내 교육 대상 기간: ${esc(U.periodTxt(me))}</p>` : ""}
-        <div class="stats">${["출석", "지각", "조퇴", "결석", "공결"].map((k) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k}</span></div>`).join("")}<div class="stat"><b>${leaves.length}</b><span>이석</span></div></div>
+        <div class="stats"><div class="stat"><b>${U.durTxt(part)}</b><span>참여 시간</span></div><div class="stat"><b>${U.durTxt(tot)}</b><span>총 수업 시간(지난 수업)</span></div><div class="stat"><b>${tot ? Math.round((part / tot) * 100) : 0}%</b><span>참여율</span></div></div>
+        <div class="stats mt">${U.LST.map(([k]) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k} (수업)</span></div>`).join("")}</div>
+        ${exc ? `<p class="small muted">이석·공결로 인정된 시간 ${U.durTxt(exc)}</p>` : ""}
       </div>
       <div class="card">
         <div class="row between"><h3>${attAll ? "전체 출석 내역" : "최근 출석 내역"}</h3>${ds.length > shown.length || attAll ? `<button class="btn ghost sm" id="attAllBtn">${attAll ? "최근만 보기" : `전체 ${ds.length}일 기록 보기 ›`}</button>` : ""}</div>
-        ${ds.length ? `<div class="days mt"><div class="dr dh"><span>교육일</span><span>판정</span>${U.slots(setting()).map((s) => `<span class="c">${s.name}</span>`).join("")}</div>
-          ${shown.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
-            const note = [(a && a.memo) || "", ...lv.map((r) => `이석 ${r.from}~${r.to}`)].filter(Boolean).join(" · ");
-            return `<div class="dr${d === t ? " today" : ""}${d > t ? " future" : ""}"><span>${U.fmtMD(d)}</span><span>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</span>
-              ${U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<span class="c small">${c ? `<span class="tick${c.late ? " late" : ""}">${esc(c.time)}</span>` : d < t || (d === t && U.hm() > sl.to) ? '<span class="muted">-</span>' : ""}</span>`; }).join("")}
-              ${note ? `<span class="note small muted">${esc(note)}</span>` : ""}</div>`; }).join("")}
-        </div>
-        <p class="small muted">판정: 세 번 모두 찍으면 출석 · 오전을 놓치면 지각 · 종료를 놓치면 조퇴 (승인된 이석 시간대는 빠져도 인정)</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
+        ${ds.length ? shown.map((d) => { const x = myDay(d), a = myAtt(d);
+            return `<div class="att-day${d === t ? " today" : ""}${d > t ? " future" : ""}"><div class="row between"><b>${U.fmtDay(d)}${d === t ? " · 오늘" : ""}</b><span class="small">${d > t ? '<span class="muted">예정</span>' : `참여 <b>${U.durTxt(x.part)}</b> / ${U.durTxt(x.total)}`}</span></div>
+              <div class="lsn-chips">${x.rows.map((r) => `<span class="lchip ${r.st}" title="${esc(r.l.title)} ${r.from}~${r.to}">${esc(U.periodLabel(r.l))} ${r.st === "예정" ? "" : r.st}${r.c ? " " + esc(r.c.time) : ""}</span>`).join("") || '<span class="small muted">수업 없음</span>'}</div>
+              ${a && a.memo ? `<div class="small muted">${esc(a.memo)}</div>` : ""}</div>`; }).join("")
+          + `<p class="small muted mt">수업마다 시작 10분 전~10분 후에 QR을 찍으면 출석, 30분 후까지는 지각(찍은 뒤부터 참여 시간), 그 뒤는 미출석입니다. 2교시 이상 이어지는 수업은 시작할 때 한 번만 찍습니다. 하루 참여 시간은 최대 6시간까지 셉니다.</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
       </div>
       ${reqFormHtml()}
       <div class="card">
@@ -721,23 +719,31 @@
     if (!code.startsWith("ATT.")) return U.toast("이 교육의 QR이 아닙니다.", "err");
     const st = setting();
     const t = U.today();
-    const [, qd, qt] = code.split(".");
+    const parts = code.split("."), qd = parts[1] || "", qt = parts[2] || "";
     if (!st.attToken || !qt || qt !== U.dayToken(st.attToken, qd)) return U.toast("유효하지 않은 출석 QR입니다. 최신 QR인지 확인하세요.", "err");
-    if (qd === "ALL" && st.allQrOff) return U.toast("만능 출석 QR은 지금 쓰지 않습니다. 오늘 날짜의 QR을 찍어 주세요.", "err");
-    if (qd !== "ALL" && qd !== t) return U.toast(`이 QR은 ${U.fmtDay(qd)} 출석용입니다. 오늘 날짜의 QR을 찍어 주세요.`, "err");
+    const [qDate, qLid] = qd.split("~");
+    if (qDate === "ALL" && st.allQrOff) return U.toast("만능 출석 QR은 지금 쓰지 않습니다. 오늘 날짜의 QR을 찍어 주세요.", "err");
+    if (qDate !== "ALL" && qDate !== t) return U.toast(`이 QR은 ${U.fmtDay(qDate)} 출석용입니다. 오늘 날짜의 QR을 찍어 주세요.`, "err");
     if (!isEduDay(t)) return U.toast("오늘은 교육일이 아닙니다.", "err");
+    if (!U.inRange(me, t)) return U.toast("오늘은 내 교육 대상 기간이 아닙니다.", "err");
     const time = U.hm();
-    /* 날짜별 QR은 정해진 시간대에만. 만능 QR은 아무 때나 찍을 수 있고, 시간대 밖이면 가까운 시간대로 기록(늦으면 '늦음' 표시) */
-    let slot = U.currentSlot(st), late = false;
-    if (!slot && qd === "ALL") { slot = U.slotFor(st, time); late = time > slot.to; }
-    if (!slot) return U.toast("지금은 출석 시간이 아닙니다. " + U.slots(st).map((s) => `${s.name} ${s.from}~${s.to}`).join(", "), "err");
-    if (myChecks(t).some((c) => c.slot === slot.key)) return U.toast(`${slot.name} 출석은 이미 기록되었습니다.`);
+    /* 지금 출석 시간(시작 10분 전 ~ 30분 후)인 수업에 기록. 수업별 QR은 그 수업에만 */
+    const hit = U.lessonFor(st, S.lessons, t, time, qLid || null);
+    if (!hit) {
+      const L = U.attLessons(st, S.lessons, t), nx = L.find((x) => x.win[0] > time);
+      if (qLid) { const me2 = L.find((x) => x.l.id === qLid); return U.toast(me2 ? `이 QR은 "${me2.l.title}" 수업용입니다. 출석은 ${me2.win[0]}~${me2.win[2]}에 찍을 수 있습니다.` : "이 QR의 수업이 오늘 시간표에 없습니다.", "err"); }
+      return U.toast(`지금은 출석 시간이 아닙니다.${nx ? ` 다음 수업 "${nx.l.title}"은 ${nx.win[0]}부터 찍을 수 있습니다.` : " 오늘 남은 수업이 없습니다."}`, "err");
+    }
+    const slotKey = U.lessonSlot(hit.l), late = hit.late;
+    if (myChecks(t).some((c) => c.slot === slotKey)) return U.toast(`"${hit.l.title}" 출석은 이미 기록되었습니다.`);
+    if (approvedReq(t, "결석")) return U.toast("오늘은 결석(공결)이 승인되어 있습니다. 출석하려면 담당자에게 알려 주세요.", "err");
     try {
-      await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self", ...(late ? { late: true } : {}) });
+      await Store.set("checks", { id: `${t}_${me.id}_${slotKey}`, date: t, studentId: me.id, slot: slotKey, lessonId: hit.l.id, time, at: Date.now(), by: "self", ...(late ? { late: true } : {}) });
       if (navigator.vibrate) navigator.vibrate(100);
+      const partMin = late ? U.toMin(hit.to) - U.toMin(time) : hit.min;
       const m = U.modal("QR 인증 완료", `<div class="qr-done"><div class="ok-ic">✓</div>
-        <dl class="kv"><dt>시간대</dt><dd>${slot.name} (${slot.from}~${slot.to})</dd><dt>기록 시각</dt><dd>${time}</dd><dt>결과</dt><dd>${late ? '<span class="badge warn">늦게 기록</span> 시간대가 지난 뒤 찍었습니다' : '<span class="badge ok">정상 기록</span>'}</dd></dl>
-        <p class="small muted">같은 시간대는 한 번만 기록됩니다. 다시 찍어도 바뀌지 않습니다.</p>
+        <dl class="kv"><dt>수업</dt><dd>${esc(U.periodLabel(hit.l))} ${esc(hit.l.title)} (${hit.from}~${hit.to})</dd><dt>기록 시각</dt><dd>${time}</dd><dt>결과</dt><dd>${late ? `<span class="badge warn">지각</span> 참여 ${U.durTxt(partMin)} 인정` : `<span class="badge ok">출석</span> 참여 ${U.durTxt(partMin)}`}</dd></dl>
+        <p class="small muted">같은 수업은 한 번만 기록됩니다. 다시 찍어도 바뀌지 않습니다.</p>
         <button class="btn big" id="qrDoneGo">출석 내역 확인</button></div>`);
       $("qrDoneGo").onclick = () => { m.close(); go("att"); };
     } catch (e) { U.toast("출석을 기록하지 못했습니다. " + U.errMsg(e, "") + " 다시 찍어 주세요.", "err"); }

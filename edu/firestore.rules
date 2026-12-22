@@ -81,7 +81,8 @@ service cloud.firestore {
       match /checks/{id} {
         allow read: if own();
         allow create: if ownNew() && request.resource.data.by == 'self'
-                      && request.resource.data.slot in ['am', 'pm', 'end']
+                      // 4기까지: 오전·오후·종료 / 5기부터: 수업별 'L_수업id'
+                      && (request.resource.data.slot in ['am', 'pm', 'end'] || request.resource.data.slot.matches('L_[A-Za-z0-9_-]{1,40}'))
                       && id == request.resource.data.date + '_' + myId() + '_' + request.resource.data.slot;
       }
       // 이석·결석 신청: 대기 상태로만 만들고, 대기 중일 때 취소만
