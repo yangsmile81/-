@@ -50,7 +50,7 @@
   function shell(inner) {
     app.innerHTML = `${modeBanner()}<div class="login-box">
         <div class="logo-line"><div class="k">${esc(courseTitle())}</div></div>${inner}
-        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="${U.adminUrl(C)}">관리자</a></p></div>`;
+        <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="${U.adminUrl(C)}">관리자</a></p>${U.manualFoot("student")}</div>`;
   }
   function deptList() {
     const depts = [...new Set(S.students.map((s) => s.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
@@ -254,7 +254,7 @@
         <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
-        <main class="s-main">${body()}</main>
+        <main class="s-main">${body()}${U.manualFoot("student")}</main>
         <nav class="tabbar">${tabs.map(([k, ic, nm, cnt]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}"><span class="ic">${ic}</span>${nm}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</nav>`;
     });
     bind();

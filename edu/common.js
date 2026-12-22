@@ -121,6 +121,7 @@
   /* QR 내용: 앱 주소 ?c=기수&qr=ATT.토큰 / SVY.today / SVY.설문id */
   U.appBase = () => location.href.replace(/([?#].*)?$/, "").replace(/[^/]*$/, "").replace(/admin\/$/, ""); // 교육생 앱 주소(관리자 앱은 admin/ 폴더)
   U.studentUrl = (c) => `${U.appBase()}index.html?c=${encodeURIComponent(c)}`;
+  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=1" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">📘 사용설명서 내려받기 (PDF)</a></div>`; // 화면 하단 설명서 버튼
   U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
   U.dayToken = (token, date) => {

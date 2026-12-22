@@ -52,6 +52,7 @@
           ${fb ? "" : `<p class="small muted mt">체험 모드 비밀번호는 config.js 의 demoAdminPassword 값입니다(처음 값: admin).</p>`}
         </form>
         <p class="small muted" style="text-align:center"><a href="${U.studentUrl(C)}">교육생 화면</a></p>
+        ${U.manualFoot("admin")}
       </div>`;
     $("lg").onsubmit = async (e) => {
       e.preventDefault();
@@ -119,7 +120,7 @@
         ${banner()}
         <div class="a-layout">
           <nav class="a-nav">${TABS.map(([k, ic, nm]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${ic} ${nm}${k === "req" && waiting ? `<span class="cnt">${waiting}</span>` : ""}${k === "signup" && sgWait ? `<span class="cnt">${sgWait}</span>` : ""}</button>`).join("")}</nav>
-          <main class="a-main">${body}</main>
+          <main class="a-main">${body}${U.manualFoot("admin")}</main>
         </div>`;
     });
     bindCommon();
