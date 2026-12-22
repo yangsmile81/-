@@ -344,3 +344,25 @@ input.pin { letter-spacing: .3em; font-size: 1.15rem; }
 .todo-card b small { font-size: .8rem; margin-left: 2px; font-weight: 600; }
 .todo-card.on { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
 .todo-card.on b { color: var(--accent); }@media (max-width: 560px) { .todo-grid { grid-template-columns: repeat(2, 1fr); } }
+.ev-prog { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; position: sticky; top: 58px; z-index: 5; }
+.ev-prog .bar { height: 6px; background: #eef1f5; border-radius: 99px; margin: 6px 0 8px; overflow: hidden; }
+.ev-prog .bar i { display: block; height: 100%; background: var(--accent); }
+.ev-dots { display: flex; gap: 6px; overflow-x: auto; }
+.ev-dots button { flex-shrink: 0; min-height: 36px; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 0 10px; font: inherit; font-size: .8rem; cursor: pointer; }
+.ev-dots button.ok { border-color: var(--ok); color: var(--ok); }
+.ev-dots button.ok::before { content: "✓ "; }
+.ev-dots button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ev-nav { display: flex; gap: 10px; margin: 6px 0; }
+.ev-nav .btn { min-height: 52px; }
+.ev-lt { font-size: 1.1rem; color: var(--navy); }.grp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: 55vh; overflow: auto; }
+.grp-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fafbfd; }
+.issue-box { background: #fff4e8; border: 1px solid #f3c99d; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.issue-box ul { margin: 6px 0; padding-left: 18px; }.seg-full { display: flex; width: 100%; margin-bottom: 6px; }
+.seg-full label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; min-height: 46px; cursor: pointer; background: #fff; font-weight: 700; }
+.seg-full label input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-full label.on { background: var(--navy); color: #fff; }
+.rq-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.file-pick { display: flex; align-items: center; gap: 8px; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 4px; }
+.qr-done { text-align: center; }
+.qr-done .ok-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 2.2rem; line-height: 64px; margin: 4px auto 8px; }
+.qr-done .kv { text-align: left; }

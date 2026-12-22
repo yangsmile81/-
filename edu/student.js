@@ -8,6 +8,7 @@
   const app = document.getElementById("app");
   const esc = U.esc;
   let rq = { type: "이석", date: "", dateTo: "", lessons: [], from: "", to: "", reason: "" };
+  let attAll = false, rqFileObj = null;
   let resp = {}, redoOpen = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0, evOpen = null, ev = null;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
@@ -202,11 +203,12 @@
   /* 보안 규칙에 맞춰 본인 기록은 본인 것만, 분임 게시판은 내 분임 것만 받는다 */
   const OWN = ["attendance", "checks", "requests", "reads", "submissions", "surveyLogs"], GRP = ["posts", "comments"];
   let grpOff = [], curGroup = null;
+  function maybeQr() { if (COLS.every((c) => loaded.has(c)) && sessionStorage.getItem(QKEY)) { const q = sessionStorage.getItem(QKEY); sessionStorage.removeItem(QKEY); setTimeout(() => handleCode(q), 300); } }
   function subscribeGroup(g) {
     grpOff.forEach((f) => f()); grpOff = []; curGroup = g || 0;
     GRP.forEach((col) => {
       if (!g) { S[col] = []; loaded.add(col); return; }
-      grpOff.push(Store.subscribe(col, (list) => { S[col] = list; loaded.add(col); schedule(); }, { where: ["group", g] }));
+      grpOff.push(Store.subscribe(col, (list) => { S[col] = list; loaded.add(col); maybeQr(); schedule(); }, { where: ["group", g] }));
     });
   }
   function start() {
@@ -217,7 +219,7 @@
       Store.subscribe(col, (list) => {
         S[col] = list;
         loaded.add(col);
-        if (loaded.size === COLS.length && sessionStorage.getItem(QKEY)) { const q = sessionStorage.getItem(QKEY); sessionStorage.removeItem(QKEY); setTimeout(() => handleCode(q), 300); }
+        maybeQr();
         if (col === "notices" || col === "reads") { if (loaded.has("reads") && loaded.has("notices")) detectNewNotices(); updateBadge(); }
         if (col === "students") {
           const cur = list.find((s) => s.id === me.id);
@@ -441,28 +443,42 @@
     const cnt = {};
     ds.forEach((d) => { const s = dayStatus(d); if (s) cnt[s] = (cnt[s] || 0) + 1; });
     const leaves = myReqs().filter((r) => r.type === "이석" && r.status === "승인");
-    const reqs = myReqs();
+    const reqs = myReqs().slice().sort((a, b) => b.createdAt - a.createdAt);
+    const evNow = isEduDay(t) && U.inRange(me, t);
+    const shown = attAll ? ds : ds.filter((d) => d <= t).slice(-5).concat(ds.filter((d) => d > t).slice(0, 1));
     return `
+      <div class="card">
+        <div class="row between"><h3>오늘 출석</h3><span class="small muted">${U.fmtDay(t)}</span></div>
+        ${evNow ? (approvedReq(t, "결석") ? `<p>${U.badge("공결")} 결석 신청이 승인되었습니다.</p>` : slotCards(t)) : `<p class="muted small">오늘은 ${isEduDay(t) ? "내 교육 대상 기간이 아닙니다" : "교육일이 아닙니다"}.</p>`}
+        <div class="row mt">${evNow ? `<button class="btn accent grow" id="btnScan">📷 QR 출석하기</button>` : ""}<a class="btn line grow" href="#reqForm" id="goReq">이석·결석 신청</a></div>
+      </div>
       <div class="card">
         <h3>내 출석 현황</h3>${U.periodTxt(me) ? `<p class="small muted">내 교육 대상 기간: ${esc(U.periodTxt(me))}</p>` : ""}
         <div class="stats">${["출석", "지각", "조퇴", "결석", "공결"].map((k) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k}</span></div>`).join("")}<div class="stat"><b>${leaves.length}</b><span>이석</span></div></div>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>${attAll ? "전체 출석 내역" : "최근 출석 내역"}</h3>${ds.length > shown.length || attAll ? `<button class="btn ghost sm" id="attAllBtn">${attAll ? "최근만 보기" : `전체 ${ds.length}일 기록 보기 ›`}</button>` : ""}</div>
         ${ds.length ? `<div class="days mt"><div class="dr dh"><span>교육일</span><span>판정</span>${U.slots(setting()).map((s) => `<span class="c">${s.name}</span>`).join("")}</div>
-          ${ds.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
+          ${shown.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
             const note = [(a && a.memo) || "", ...lv.map((r) => `이석 ${r.from}~${r.to}`)].filter(Boolean).join(" · ");
             return `<div class="dr${d === t ? " today" : ""}${d > t ? " future" : ""}"><span>${U.fmtMD(d)}</span><span>${s ? U.badge(s) : '<span class="muted small">예정</span>'}</span>
               ${U.slots(setting()).map((sl) => { const c = ch.find((x) => x.slot === sl.key); return `<span class="c small">${c ? `<span class="tick${c.late ? " late" : ""}">${esc(c.time)}</span>` : d < t || (d === t && U.hm() > sl.to) ? '<span class="muted">-</span>' : ""}</span>`; }).join("")}
               ${note ? `<span class="note small muted">${esc(note)}</span>` : ""}</div>`; }).join("")}
         </div>
         <p class="small muted">판정: 세 번 모두 찍으면 출석 · 오전을 놓치면 지각 · 종료를 놓치면 조퇴 (승인된 이석 시간대는 빠져도 인정)</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
-        <button class="btn mt" id="btnScan">📷 QR 찍고 출석</button>
       </div>
       ${reqFormHtml()}
       <div class="card">
         <h3>내 신청 내역</h3>
-        ${reqs.length ? `<ul class="list">${reqs.map((r) => `<li>
-          <div class="row between"><span>${U.badge(r.status)} <b>${esc(r.type)}</b> ${esc(U.reqWhen(r))}</span>
-          ${r.status === "대기" ? `<button class="btn line sm" data-cancel="${r.id}">취소</button>` : ""}</div>
-          <div class="small muted">${esc(r.reason)}${r.fileId ? ` · <a href="#" data-rqfile="${r.id}">📎 ${esc(r.fileName || "첨부")}</a>` : ""}${r.adminMemo ? ` · 담당자: ${esc(r.adminMemo)}` : ""}</div></li>`).join("")}</ul>` : `<p class="muted small">신청 내역이 없습니다.</p>`}
+        ${reqs.length ? reqs.map((r) => { const n = r.type === "결석" ? (r.dates || [r.date]).length : 1;
+          return `<div class="rq-card">
+          <div class="row between"><span><span class="badge ${r.type === "결석" ? "bad" : "info"}">${esc(r.type)}</span> ${U.badge(r.status)}</span><span class="small muted">${U.fmtShort(r.createdAt)} 신청</span></div>
+          <div class="mt"><b>${esc(U.reqWhen(r))}</b> <span class="small muted">· 해당 교육일 ${n}일</span></div>
+          <div class="small">사유: ${esc(r.reason)}${r.fileId ? ` · <a href="#" data-rqfile="${r.id}">📎 ${esc(r.fileName || "첨부")}</a>` : ""}</div>
+          ${r.status === "대기" ? `<div class="row mt"><span class="small muted grow">담당자 확인 중입니다.</span><button class="btn line sm" data-cancel="${r.id}">신청 취소</button></div>`
+            : r.status === "승인" ? `<p class="small mt" style="color:var(--ok)">✓ 출석부에 승인 결과가 반영되었습니다.${r.adminMemo ? ` (담당자: ${esc(r.adminMemo)})` : ""}</p>`
+            : r.status === "반려" ? `<div class="reject-box small"><b>반려 사유</b><br>${esc(r.adminMemo || "사유가 적혀 있지 않습니다. 담당자에게 문의하세요.")}</div>` : ""}
+          </div>`; }).join("") : `<p class="muted small">신청 내역이 없습니다.</p>`}
       </div>`;
   }
 
@@ -475,29 +491,30 @@
     const quick = [["오늘 하루", 0], ["오늘~내일", 1], ["오늘~모레", 2]];
     return `<form class="card" id="reqForm">
         <h3>이석·결석 신청</h3>
-        <div class="row">
-          <label class="inline"><input type="radio" name="rqType" value="이석" ${ab ? "" : "checked"}> 이석 (수업 일부)</label>
-          <label class="inline"><input type="radio" name="rqType" value="결석" ${ab ? "checked" : ""}> 결석 (하루 이상)</label>
+        <div class="seg seg-full" role="radiogroup" aria-label="신청 유형">
+          <label class="${ab ? "" : "on"}"><input type="radio" name="rqType" value="이석" ${ab ? "" : "checked"}> 이석 <span class="small">(수업 일부)</span></label>
+          <label class="${ab ? "on" : ""}"><input type="radio" name="rqType" value="결석" ${ab ? "checked" : ""}> 결석 <span class="small">(하루 이상)</span></label>
         </div>
         ${ab ? `
-        <label>결석 기간</label>
+        <label>결석 기간 (시작일 <span class="req">*</span> ~ 종료일 <span class="req">*</span>)</label>
         <div class="row small mb">${quick.map(([k, n]) => `<button type="button" class="btn sm ${rq.date === t && (rq.dateTo || t) === U.addDays(t, n) ? "" : "line"}" data-rqq="${n}">${k}</button>`).join("")}</div>
         <div class="row slot-row"><input type="date" id="rqDate" data-fresh="1" value="${rq.date}" aria-label="시작일"> ~ <input type="date" id="rqDateTo" data-fresh="1" value="${rq.dateTo || rq.date}" aria-label="종료일"></div>
-        <p class="small ${rq.dateTo && rq.dateTo < rq.date ? "" : "muted"}" ${rq.dateTo && rq.dateTo < rq.date ? 'style="color:var(--bad)"' : ""}>${(() => { if (rq.dateTo && rq.dateTo < rq.date) return "종료일이 시작일보다 빠릅니다."; const ds = absentDays(); return ds.length ? `교육일 ${ds.length}일(${ds.map(U.fmtMD).join(", ")})이 결석 신청됩니다. 주말·휴일은 빠집니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
+        <p class="small ${rq.dateTo && rq.dateTo < rq.date ? "" : "muted"}" ${rq.dateTo && rq.dateTo < rq.date ? 'style="color:var(--bad)"' : ""}>${(() => { if (rq.dateTo && rq.dateTo < rq.date) return "종료일이 시작일보다 빠릅니다."; const ds = absentDays(); return ds.length ? `해당 교육일 <b>${ds.length}일</b> (${ds.map(U.fmtMD).join(", ")}) · 주말·휴일은 빠집니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
         : `
-        <label for="rqDate">날짜</label>
+        <label for="rqDate">날짜 <span class="req">*</span></label>
         <input type="date" id="rqDate" data-fresh="1" value="${rq.date}" required>
         <label>이석하는 수업 ${ls.length ? "(여러 개 고를 수 있습니다)" : ""}</label>
         ${ls.length ? `<div class="pick-list">${ls.map((l) => `<label class="check"><input type="checkbox" data-rql="${l.id}" ${rq.lessons.includes(l.id) ? "checked" : ""}><span>${esc(U.periodLabel(l))} ${esc(l.title || "")}<span class="muted">${esc(U.lessonTime(l, st))}${l.instructor ? " · " + esc(l.instructor) : ""}</span></span></label>`).join("")}</div>
           <p class="small muted">수업을 고르면 이석 시각이 자동으로 채워집니다. 필요하면 고쳐 쓰세요.</p>`
           : `<p class="small muted">이 날짜에 등록된 수업이 없습니다. 이석 시각을 직접 넣어 주세요.</p>`}
         <div class="row mt slot-row"><input type="time" id="rqFrom" data-fresh="1" value="${rq.from}" aria-label="시작 시각"> ~ <input type="time" id="rqTo" data-fresh="1" value="${rq.to}" aria-label="종료 시각"></div>`}
-        <label for="rqReason">사유</label>
+        <label for="rqReason">사유 <span class="req">*</span></label>
         <textarea id="rqReason" data-fresh="1" required placeholder="예: 병원 진료, 부서 긴급 업무 등">${esc(rq.reason)}</textarea>
         <label for="rqFile">${ab ? "결석계" : "이석계"} 사진·파일 (선택)</label>
-        <input type="file" id="rqFile" accept="image/*,application/pdf" class="field">
-        <p class="small muted">서류를 휴대폰으로 찍어 올리면 됩니다. 사진은 자동으로 줄여서 올립니다.</p>
-        <button class="btn mt" type="submit">신청하기</button>
+        <input type="file" id="rqFile" accept="image/*,application/pdf" class="${rqFileObj ? "hidden" : "field"}">
+        ${rqFileObj ? `<div class="file-pick">📎 <span class="grow">${esc(rqFileObj.name)} <span class="muted small">(${U.size(rqFileObj.size)})</span></span><button type="button" class="btn line sm" id="rqFileRe">교체</button><button type="button" class="btn ghost sm" id="rqFileDel">삭제</button></div>` : ""}
+        <p class="small muted">사진 또는 PDF · ${U.cfg.maxFileMB || 10}MB 이하. 서류를 휴대폰으로 찍어 올리면 되고, 사진은 자동으로 줄여서 올립니다.</p>
+        <button class="btn big mt" type="submit">신청 제출</button>
       </form>`;
   }
   function absentDays() {
@@ -557,8 +574,18 @@
     U.evLessons(S.lessons, d).forEach((l) => {
       ev.lessons[l.id] = { title: l.title, instructor: l.instructor || "", period: l.period, span: l.span || 1, skip: false, time: "", s: [0, 0, 0, 0, 0, 0, 0], ...(ev.lessons[l.id] || {}) };
     });
+    ev.step = ev.step || 0;
     evOpen = d;
   }
+  /* 단계형 설문(시안): 수업마다 한 화면 → 마지막에 전반 평가·일반사항·건의 */
+  const evIds = () => Object.keys(ev.lessons).sort((a, b) => ev.lessons[a].period - ev.lessons[b].period);
+  const evSteps = () => [...evIds().map((id) => "L_" + id), "end"];
+  const lessonDone = (L) => L.skip || (L.time && L.s.every((x) => x));
+  function evMiss(k) {
+    if (k === "end") return [...(!ev.gender || !ev.age || !ev.grade || !ev.tenure ? ["info"] : []), ...(!ev.q1 ? ["q1"] : [])];
+    return lessonDone(ev.lessons[k.slice(2)]) ? [] : [k];
+  }
+  const evDraft = (d) => { try { return JSON.parse(localStorage.getItem(EVK + "-" + d) || "null"); } catch (e) { return null; } };
   function evSaveDraft() { if (ev && !myEval(ev.date)) try { localStorage.setItem(EVK + "-" + ev.date, JSON.stringify(ev)); } catch (e) {} }
   function evRadio(name, opts, cur, cls = "", vals) {
     return `<div class="ev-opts ${cls}">${opts.map((o, i) => { const v = vals ? vals[i] : o; return `<label class="ev-opt"><input type="radio" name="${name}" value="${esc(v)}" ${String(cur) === String(v) ? "checked" : ""}><span>${esc(o)}</span></label>`; }).join("")}</div>`;
@@ -570,6 +597,11 @@
       <div class="row between"><h2>교육 만족도 설문</h2><button type="button" class="btn line sm" id="evBack">← 목록</button></div>
       <div class="card hl"><b>신규자교육 ${esc(C)}기 ${(() => { const w = U.weekOf(U.eduDays(st), d); return w ? `(${w.no}주차)` : ""; })()}</b> · ${U.fmtDay(d)}
         <p class="small muted">교육과정 운영에 대한 의견을 객관적으로 응답해 주세요. 응답은 교육 개선에만 쓰입니다.${old ? "<br><b>이미 제출한 설문입니다. 고친 뒤 다시 제출하면 바뀝니다.</b>" : ""}</p></div>
+      ${(() => { const S2 = evSteps(), k = S2[ev.step] || "end", nL = S2.length - 1, doneN = evIds().filter((id) => lessonDone(ev.lessons[id])).length;
+        return `<div class="ev-prog"><div class="row between small"><b>${k === "end" ? "전체 평가 · 일반사항" : `${ev.step + 1} / ${nL} 수업`}</b><span class="muted">수업 ${doneN} / ${nL} 평가 완료 · 입력 자동 저장됨</span></div>
+          <div class="bar"><i style="width:${Math.round(((ev.step + 1) / S2.length) * 100)}%"></i></div>
+          <div class="ev-dots">${S2.map((s, i) => `<button type="button" class="${i === ev.step ? "on" : ""} ${s === "end" ? (evMiss("end").length ? "" : "ok") : lessonDone(ev.lessons[s.slice(2)]) ? "ok" : ""}" data-evgo="${i}" aria-label="${s === "end" ? "전체 평가" : ev.lessons[s.slice(2)].period + "교시"}">${s === "end" ? "전체" : ev.lessons[s.slice(2)].period + "교시"}</button>`).join("")}</div></div>`; })()}
+      <div class="${(evSteps()[ev.step] || "end") === "end" ? "" : "hidden"}">
       <div class="card" data-evsec="info"><h3>일반적 사항</h3>
         <div class="ev-q">성별</div>${evRadio("gender", U.EV.gender, ev.gender)}
         <div class="ev-q">연령</div>${evRadio("age", U.EV.age, ev.age)}
@@ -577,16 +609,18 @@
         <div class="ev-q">근무기간</div>${evRadio("tenure", U.EV.tenure, ev.tenure)}
         <p class="small muted">일반적 사항은 한 번 고르면 다음 설문에 미리 채워집니다.</p></div>
       <div class="card" data-evsec="q1"><h3>1. 오늘 교육 내용에 대하여 전반적으로 만족하십니까?</h3>${evRadio("q1", U.EV.sat, ev.q1, "ev-col", [1, 2, 3, 4, 5])}</div>
-      <h3 class="mt">2·3. 수업별 평가</h3>
-      <p class="small muted">수업마다 강의 시간이 적절했는지와 7개 항목을 골라 주세요. <b>1 매우 부정적 · 2 부정적 · 3 보통 · 4 긍정적 · 5 매우 긍정적</b></p>
-      ${ids.map((id) => { const L = ev.lessons[id]; return `<div class="card ev-lesson ${L.skip ? "skip" : ""}" data-evsec="L_${id}">
-        <div><b>${L.period}${L.span > 1 ? "~" + (L.period + L.span - 1) : ""}교시 ${esc(L.title)}</b>${L.instructor ? `<div class="small muted">${esc(L.instructor)}</div>` : ""}</div>
+      <div class="card"><h3>4. 개선을 위한 건의사항</h3><textarea id="evSug" name="suggestion" class="field" rows="4" placeholder="자유롭게 적어 주세요 (선택)">${esc(ev.suggestion || "")}</textarea></div>
+      </div>
+      ${ids.map((id) => { const L = ev.lessons[id]; return `<div class="card ev-lesson ${L.skip ? "skip" : ""} ${evSteps()[ev.step] === "L_" + id ? "" : "hidden"}" data-evsec="L_${id}">
+        <div class="small muted">2·3. 수업별 평가 · 1 매우 부정적 · 2 부정적 · 3 보통 · 4 긍정적 · 5 매우 긍정적</div>
+        <div class="mt"><b class="ev-lt">${L.period}${L.span > 1 ? "~" + (L.period + L.span - 1) : ""}교시 평가 · ${esc(L.title)}</b>${L.instructor ? `<div class="small muted">${esc(L.instructor)}</div>` : ""}</div>
         <label class="check mt"><input type="checkbox" data-evskip="${id}" ${L.skip ? "checked" : ""}> 이 수업은 듣지 않았어요 (이석·결석 등)</label>
         ${L.skip ? "" : `<div class="ev-q">강의 시간</div>${evRadio("t_" + id, U.EV.time, L.time)}
           ${U.EV.items.map((it, i) => `<div class="ev-item"><span>${esc(it)}</span>${evRadio(`s_${id}_${i}`, ["1", "2", "3", "4", "5"], L.s[i] || "", "ev-scale", [1, 2, 3, 4, 5])}</div>`).join("")}`}
       </div>`; }).join("")}
-      <div class="card"><h3>4. 개선을 위한 건의사항</h3><textarea id="evSug" name="suggestion" class="field" rows="4" placeholder="자유롭게 적어 주세요 (선택)">${esc(ev.suggestion || "")}</textarea></div>
-      <button class="btn big" type="submit">${old ? "고쳐서 다시 제출" : "설문 제출"}</button>
+      <div class="ev-nav"><button type="button" class="btn line" id="evPrev" ${ev.step ? "" : "disabled"}>‹ 이전</button>
+        ${(evSteps()[ev.step] || "end") === "end" ? `<button class="btn accent grow" type="submit">${old ? "고쳐서 다시 제출" : "설문 제출"}</button>` : `<button type="button" class="btn grow" id="evNext">${evSteps()[ev.step + 1] === "end" ? "다음: 전체 평가 ›" : "다음 수업 ›"}</button>`}</div>
+      <p class="small muted">점수는 미리 정해져 있지 않습니다. 항목마다 직접 골라 주세요.</p>
     </form>`;
   }
   function bindEval() {
@@ -604,6 +638,14 @@
       evSaveDraft();
     };
     $("evSug").oninput = (e) => { ev.suggestion = e.target.value; evSaveDraft(); };
+    const goStep = (i) => { ev.step = Math.max(0, Math.min(evSteps().length - 1, i)); evSaveDraft(); f.outerHTML = evFormHtml(); bindEval(); scrollTo(0, 0); };
+    $("evPrev").onclick = () => goStep(ev.step - 1);
+    if ($("evNext")) $("evNext").onclick = () => {
+      const k = evSteps()[ev.step], miss = evMiss(k);
+      if (miss.length) { miss.forEach((m) => { const x = f.querySelector(`[data-evsec="${m}"]`); x && x.classList.add("ev-miss"); }); return U.toast("이 수업의 강의 시간과 7개 항목을 모두 골라 주세요. (듣지 않은 수업은 위 체크)", "err"); }
+      goStep(ev.step + 1);
+    };
+    f.querySelectorAll("[data-evgo]").forEach((b) => (b.onclick = () => goStep(+b.dataset.evgo)));
     f.onsubmit = async (e) => {
       e.preventDefault();
       ev.suggestion = $("evSug").value.trim();
@@ -613,12 +655,15 @@
       Object.keys(ev.lessons).forEach((id) => { const L = ev.lessons[id]; if (!L.skip && (!L.time || L.s.some((x) => !x))) miss.push("L_" + id); });
       f.querySelectorAll(".ev-miss").forEach((x) => x.classList.remove("ev-miss"));
       if (miss.length) {
+        const si = evSteps().findIndex((k) => evMiss(k).length);
+        if (si >= 0 && si !== ev.step) { goStep(si); U.toast("아직 고르지 않은 수업이 있어 그 화면으로 이동했습니다.", "err"); return; }
         miss.forEach((k) => { const x = f.querySelector(`[data-evsec="${k}"]`); x && x.classList.add("ev-miss"); });
         const first = f.querySelector(".ev-miss"); first && first.scrollIntoView({ behavior: "smooth", block: "start" });
         return U.toast(`아직 고르지 않은 항목이 있습니다 (${miss.length}곳). 빨간 테두리를 확인하세요.`, "err");
       }
       const old = myEval(ev.date), now = Date.now();
-      const doc = { ...ev, id: U.evId(ev.date, me.id), kind: "eval", studentId: me.id, name: me.name, dept: me.dept, group: me.group || "", doneAt: (old && old.doneAt) || now, updatedAt: now };
+      const { step, ...evData } = ev;
+      const doc = { ...evData, id: U.evId(ev.date, me.id), kind: "eval", studentId: me.id, name: me.name, dept: me.dept, group: me.group || "", doneAt: (old && old.doneAt) || now, updatedAt: now };
       try { await Store.set("surveyLogs", doc); } catch (er) { return U.toast("제출하지 못했습니다. 작성한 내용은 이 휴대폰에 남아 있습니다. " + U.errMsg(er, ""), "err"); }
       try { localStorage.setItem(EVK + "-prof", JSON.stringify({ gender: ev.gender, age: ev.age, grade: ev.grade, tenure: ev.tenure })); localStorage.removeItem(EVK + "-" + ev.date); } catch (er) {}
       evOpen = null; ev = null;
@@ -633,8 +678,8 @@
       <div class="card"><h3>📝 교육 만족도 설문</h3>
         <p class="small muted">매일 교육이 끝나면 그날 수업별로 작성해 주세요. 작성하지 못한 날은 나중에라도 작성할 수 있고, 제출한 설문도 고칠 수 있습니다.</p>
         ${days.length ? `<p>내 작성 <b>${done}</b> / ${days.length}일${done < days.length ? ` · <span style="color:var(--bad)">미작성 ${days.length - done}일</span>` : " · 모두 작성했습니다 👍"}</p>
-        <ul class="list">${days.map((d) => { const m = myEval(d), k = U.evLessons(S.lessons, d).length; return `<li class="row between ${!m ? "ev-todo" : ""}"><span>${U.fmtDay(d)}${d === t ? " <b>(오늘)</b>" : ""}<br><span class="small muted">수업 ${k}개${m ? " · " + U.fmtDT(m.updatedAt || m.doneAt) + " 제출" : ""}</span></span>
-          ${m ? `<span class="row">${U.badge("참여")}<button class="btn line sm" data-evopen="${d}">보기·수정</button></span>` : `<button class="btn sm" data-evopen="${d}">작성하기</button>`}</li>`; }).join("")}</ul>`
+        <ul class="list">${days.map((d) => { const m = myEval(d), k = U.evLessons(S.lessons, d).length; return `<li class="row between ${!m ? "ev-todo" : ""}"><span>${U.fmtDay(d)}${d === t ? " <b>(오늘)</b>" : ""}<br><span class="small muted">${m ? `수업 ${k}개 · ${U.fmtDT(m.updatedAt || m.doneAt)} 제출` : (() => { const dr = evDraft(d); return dr ? `수업 ${Object.values(dr.lessons || {}).filter(lessonDone).length} / ${k} 평가 완료 · 전체 평가는 마지막 단계` : `수업 ${k}개`; })()}</span></span>
+          ${m ? `<span class="row">${U.badge("참여")}<button class="btn line sm" data-evopen="${d}">보기·수정</button></span>` : evDraft(d) ? `<span class="row"><span class="badge warn">작성 중</span><button class="btn sm accent" data-evopen="${d}">이어서 작성</button></span>` : `<span class="row"><span class="badge">미작성</span><button class="btn sm" data-evopen="${d}">작성하기</button></span>`}</li>`; }).join("")}</ul>`
         : `<p class="empty">아직 설문할 교육일이 없습니다. 교육일에 시간표가 등록되면 여기에 나타납니다.</p>`}
       </div>
       ${viewGSurvey()}`;
@@ -688,8 +733,12 @@
     if (myChecks(t).some((c) => c.slot === slot.key)) return U.toast(`${slot.name} 출석은 이미 기록되었습니다.`);
     try {
       await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self", ...(late ? { late: true } : {}) });
-      U.toast(`✅ ${slot.name} 출석 완료 (${time})${late ? ` · ${slot.name} 시간대(${slot.from}~${slot.to})가 지나 늦게 찍은 것으로 기록` : ""}`, "ok");
       if (navigator.vibrate) navigator.vibrate(100);
+      const m = U.modal("QR 인증 완료", `<div class="qr-done"><div class="ok-ic">✓</div>
+        <dl class="kv"><dt>시간대</dt><dd>${slot.name} (${slot.from}~${slot.to})</dd><dt>기록 시각</dt><dd>${time}</dd><dt>결과</dt><dd>${late ? '<span class="badge warn">늦게 기록</span> 시간대가 지난 뒤 찍었습니다' : '<span class="badge ok">정상 기록</span>'}</dd></dl>
+        <p class="small muted">같은 시간대는 한 번만 기록됩니다. 다시 찍어도 바뀌지 않습니다.</p>
+        <button class="btn big" id="qrDoneGo">출석 내역 확인</button></div>`);
+      $("qrDoneGo").onclick = () => { m.close(); go("att"); };
     } catch (e) { U.toast("출석을 기록하지 못했습니다. " + U.errMsg(e, "") + " 다시 찍어 주세요.", "err"); }
   }
   async function scan() {
@@ -713,32 +762,37 @@
       noticeOpen = null;
     }
     const list = sortedNotices();
+    const unN = list.filter((n) => !isRead(n.id)).length;
     return `<h2>공지사항</h2>
+      ${list.length ? `<p class="mb">${unN ? `미확인 <b class="accent-t">${unN}건</b>` : "모두 확인했습니다 ✓"} <span class="small muted">· 전체 ${list.length}건</span></p>` : ""}
       <div class="card">${list.length ? `<ul class="list">${list.map((n) => `<li class="click" data-notice="${n.id}">
-        ${isRead(n.id) ? "" : '<span class="dot" title="안 읽음"></span>'}${n.important ? '<span class="pin">[중요]</span>' : ""}<b>${esc(n.title)}</b>
-        <div class="small muted">${U.fmtDT(n.createdAt)}</div></li>`).join("")}</ul>` : `<p class="empty">공지가 없습니다.</p>`}</div>`;
+        <div>${n.important ? '<span class="badge bad">중요</span> ' : ""}${isRead(n.id) ? "" : '<span class="badge warn">미확인</span> '}<b>${esc(n.title)}</b></div>
+        <div class="small muted">${U.fmtDT(n.createdAt)} · 교육 담당자${isRead(n.id) ? ' · <span style="color:var(--ok)">✓ 확인 완료</span>' : ""}</div></li>`).join("")}</ul>` : `<p class="empty">공지가 없습니다.</p>`}</div>
+      <p class="small muted">알림을 허용하지 않아도 이 화면에서 공지를 확인할 수 있습니다.</p>`;
   }
 
   function viewTask() {
     const list = S.assignments.slice().sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || a.createdAt - b.createdAt);
     const max = U.cfg.maxFileMB || 10;
+    const unsubN = list.filter((a) => !mySub(a.id)).length;
     return `<h2>과제 제출</h2>
+      ${list.length ? `<p class="mb">${unsubN ? `미제출 <b class="accent-t">${unsubN}건</b>` : "모든 과제를 제출했습니다 ✓"} <span class="small muted">· 전체 ${list.length}건</span></p>` : ""}
       ${list.length ? list.map((a) => {
         const s = mySub(a.id);
         const over = a.due && new Date(a.due) < new Date();
         return `<div class="card ${s ? "" : "hl"}">
-          <div class="row between"><h3>${esc(a.title)}</h3>${s ? U.badge(s.late ? "지각제출" : "제출") : U.badge("미제출")}</div>
+          <div class="row between"><h3>${esc(a.title)}</h3>${s ? `<span class="badge ok">${s.late ? "제출 완료(마감 후)" : "제출 완료"}</span>` : over ? '<span class="badge bad">마감 경과</span>' : '<span class="badge warn">미제출</span>'}</div>
           ${a.due ? `<div class="small ${over && !s ? "" : "muted"}" ${over && !s ? 'style="color:var(--bad)"' : ""}>마감 ${esc(a.due.replace("T", " "))}${over ? " (마감 지남)" : ""}</div>` : ""}
           ${a.desc ? `<div class="notice-body mt">${U.nl2br(a.desc)}</div>` : ""}
-          ${s ? `<div class="post mt"><div class="meta">제출 ${U.fmtDT(s.submittedAt)}</div>${s.text ? `<div class="body">${U.nl2br(s.text)}</div>` : ""}
+          ${s ? `<div class="post mt"><div class="meta">제출 내역 · ${U.fmtDT(s.submittedAt)}${s.fileName ? ` · ${esc(s.fileName)}` : ""}</div>${s.text ? `<div class="body">${U.nl2br(s.text)}</div>` : ""}
             ${s.fileId ? `<button class="btn line sm" data-dl="${s.fileId}" data-name="${esc(s.fileName)}">📎 ${esc(s.fileName)} (${U.size(s.fileSize || 0)})</button>` : ""}</div>` : ""}
           ${s ? `<details class="mt redo" data-a="${a.id}" ${redoOpen[a.id] ? "open" : ""}><summary class="small">다시 제출하기 (덮어쓰기)</summary>` : ""}
           <form data-submit="${a.id}" class="mt">
             <label for="tx_${a.id}">${s ? "새 제출 내용" : "제출 내용"}</label>
             <textarea id="tx_${a.id}" placeholder="글로 제출하거나 아래에 파일을 붙이세요"></textarea>
-            <label for="fl_${a.id}">파일 (${max}MB까지, HWP·PDF·워드·엑셀·사진 등)</label>
+            <label for="fl_${a.id}">첨부 파일 <span class="small muted">(${max}MB 이하 · HWP·PDF·워드·엑셀·사진 등)</span></label>
             <input type="file" id="fl_${a.id}" class="field">
-            <div class="mt"><button class="btn" type="submit">${s ? "다시 제출" : "제출하기"}</button></div>
+            <div class="mt"><button class="btn ${s ? "" : "accent"}" type="submit">${s ? "다시 제출" : "과제 제출"}</button></div>
           </form>${s ? "</details>" : ""}</div>`;
       }).join("") : `<div class="card"><p class="empty">등록된 과제가 없습니다.</p></div>`}`;
   }
@@ -779,6 +833,8 @@
     app.querySelectorAll("[data-notice]").forEach((li) => (li.onclick = () => openNotice(li.dataset.notice)));
 
     app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));
+    if ($("attAllBtn")) $("attAllBtn").onclick = () => { attAll = !attAll; render(true); };
+    if ($("goReq")) $("goReq").onclick = (e) => { e.preventDefault(); const f = $("reqForm"); f && f.scrollIntoView({ behavior: "smooth", block: "start" }); };
     app.querySelectorAll("[data-svy]").forEach((b) => (b.onclick = () => openSurvey(S.surveys.find((s) => s.id === b.dataset.svy))));
     app.querySelectorAll("[data-evopen]").forEach((b) => (b.onclick = () => { evStart(b.dataset.evopen); if (tab !== "survey") { tab = "survey"; history.replaceState(null, "", "#survey"); } render(true); scrollTo(0, 0); }));
     bindEval();
@@ -799,9 +855,12 @@
       }));
       if ($("rqFrom")) { $("rqFrom").oninput = (e) => (rq.from = e.target.value); $("rqTo").oninput = (e) => (rq.to = e.target.value); }
       $("rqReason").oninput = (e) => (rq.reason = e.target.value);
+      $("rqFile").onchange = (e) => { rqFileObj = e.target.files[0] || null; rerender(); };
+      if ($("rqFileRe")) $("rqFileRe").onclick = () => $("rqFile").click();
+      if ($("rqFileDel")) $("rqFileDel").onclick = () => { rqFileObj = null; rerender(); };
       rf.onsubmit = async (e) => {
         e.preventDefault();
-        const type = rq.type, reason = $("rqReason").value.trim(), file = $("rqFile").files[0];
+        const type = rq.type, reason = $("rqReason").value.trim(), file = rqFileObj;
         const max = (U.cfg.maxFileMB || 10) * 1024 * 1024;
         if (!rq.date || !reason) return U.toast("날짜와 사유를 입력하세요.", "err");
         let extra;
@@ -835,11 +894,11 @@
             fileMeta = { fileId, fileName: f2.name, fileSize: f2.size, fileType: f2.type };
           }
           await Store.set("requests", { studentId: me.id, name: me.name, dept: me.dept, type, ...extra, reason, ...fileMeta, status: "대기", createdAt: Date.now() });
-          rq = { type, date: U.today(), dateTo: "", lessons: [], from: "", to: "", reason: "" };
+          rq = { type, date: U.today(), dateTo: "", lessons: [], from: "", to: "", reason: "" }; rqFileObj = null;
           document.activeElement && document.activeElement.blur();
           U.toast("신청했습니다. 담당자 승인을 기다려 주세요.", "ok");
           render(true);
-        } catch (er) { U.toast("신청을 보내지 못했습니다. " + U.errMsg(er, ""), "err"); btn.disabled = false; btn.textContent = "신청하기"; }
+        } catch (er) { U.toast("신청을 보내지 못했습니다. " + U.errMsg(er, ""), "err"); btn.disabled = false; btn.textContent = "신청 제출"; }
       };
     }
     app.querySelectorAll("[data-rqfile]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const r = S.requests.find((x) => x.id === a.dataset.rqfile); if (r) downloadFile(r.fileId, r.fileName); }));

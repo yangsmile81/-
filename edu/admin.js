@@ -209,19 +209,22 @@
 
   /* ================= 가입 승인 ================= */
   let sgFilter = "대기";
+  let sgQ = "";
   function vSignup() {
     const all = S.signups.slice().sort((a, b) => b.createdAt - a.createdAt);
-    const list = sgFilter === "전체" ? all : all.filter((r) => r.status === sgFilter);
+    const q = U.norm(sgQ || "");
+    const list = (sgFilter === "전체" ? all : all.filter((r) => r.status === sgFilter)).filter((r) => !q || U.norm(r.name + r.dept).includes(q));
     const c = (k) => all.filter((r) => r.status === k).length;
     const dup = (r) => S.students.some((s) => U.norm(s.name) === U.norm(r.name) && U.norm(s.dept) === U.norm(r.dept));
     return `<h2>가입 승인</h2>
       <div class="card">
         <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·직급</b>으로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
         <div class="row mb">${["대기", "승인", "반려", "전체"].map((k) => `<button class="btn sm ${sgFilter === k ? "" : "line"}" data-sf="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}
-          <span class="grow"></span>${c("대기") ? `<button class="btn green sm" id="sgAll">대기 ${c("대기")}명 모두 승인</button>` : ""}</div>
+          <input id="sgQ" type="search" placeholder="이름·소속과 검색" value="${esc(sgQ || "")}" style="width:170px">
+          <span class="grow"></span>${c("대기") ? `<button class="btn line sm" id="sgPick">선택 승인</button><button class="btn green sm" id="sgAll">대기 ${c("대기")}명 일괄 승인</button>` : ""}</div>
         ${list.length ? `<div class="items">${list.map((r) => `<div class="item ${r.status === "대기" ? "wait" : ""}">
             <div class="item-main">
-              <div><b>${esc(r.name)}</b> <span class="small">${esc(r.dept)}</span> <span class="small muted">${esc(r.grade || "")}</span>${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</div>
+              <div>${r.status === "대기" ? `<input type="checkbox" data-sgc="${r.id}" aria-label="${esc(r.name)} 선택" style="width:20px;height:20px;vertical-align:middle;margin-right:6px">` : ""}<b>${esc(r.name)}</b> <span class="small">${esc(r.dept)}</span> <span class="small muted">${esc(r.grade || "")}</span>${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</div>
               <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
             </div>
             <div class="item-act">${U.badge(r.status)}${r.status === "대기" ? `<button class="btn green sm" data-sok="${r.id}">승인</button><button class="btn red sm" data-sno="${r.id}">반려</button>` : r.status === "반려" ? `<button class="btn ghost sm" data-sok="${r.id}">승인으로 변경</button>` : ""}</div>
@@ -285,12 +288,23 @@
       await Store.set("signups", { ...r, status: "반려", adminMemo: m.trim(), decidedAt: Date.now() });
       U.toast(`${r.name} 반려`);
     }));
-    if ($("sgAll")) $("sgAll").onclick = async () => {
-      const w = S.signups.filter((r) => r.status === "대기");
-      if (!confirm(`대기 중인 ${w.length}명을 모두 승인할까요?`)) return;
-      for (const r of w) { await approveSignup(r); S.students = await Store.list("students"); }
-      U.toast(`${w.length}명 승인`, "ok");
+    if ($("sgQ")) $("sgQ").oninput = (e) => { sgQ = e.target.value; clearTimeout(bSignup.qt); bSignup.qt = setTimeout(() => { render(true); const i = $("sgQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
+    const bulk = (w) => {
+      if (!w.length) return U.toast("승인할 신청을 선택하세요.", "err");
+      const m = U.modal("가입 일괄 승인 확인", `
+        <p><b>${esc(C)}기</b> 가입 신청 <b>${w.length}명</b>을 승인합니다.</p>
+        <p class="small muted">승인하면 교육생 명단에 들어가고, 가입할 때 정한 확인 번호로 바로 앱을 쓸 수 있습니다. 명단에 같은 이름·소속과가 이미 있으면 새로 만들지 않고 그 사람으로 연결합니다.</p>
+        <div class="tbl-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>이름</th><th>소속과</th><th>직급</th><th>신청일</th></tr></thead><tbody>${w.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td class="small">${U.fmtShort(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="row mt"><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn green" id="sgGo">${w.length}명 승인</button></div>`);
+      $("sgGo").onclick = async () => {
+        $("sgGo").disabled = true; $("sgGo").textContent = "승인 중…";
+        let ok = 0;
+        try { for (const r of w) { await approveSignup(r); ok++; } } catch (e) { U.toast(`${ok}명 승인 뒤 멈췄습니다. ` + U.errMsg(e, ""), "err"); }
+        m.close(); if (ok === w.length) U.toast(`${ok}명 승인했습니다.`, "ok");
+      };
     };
+    if ($("sgAll")) $("sgAll").onclick = () => bulk(S.signups.filter((r) => r.status === "대기"));
+    if ($("sgPick")) $("sgPick").onclick = () => bulk([...app.querySelectorAll("[data-sgc]:checked")].map((c) => S.signups.find((r) => r.id === c.dataset.sgc)).filter(Boolean));
   }
 
   /* ================= 명단·분임 ================= */
@@ -314,7 +328,8 @@
           <p class="small muted">한 분임 5~6명, 같은 과가 한 분임에 몰리지 않게 섞어 배정합니다.</p>
           <div class="row"><label class="inline">분임 수 <input type="number" id="grpCount" min="1" max="50" value="${U.groupCount(list.length) || 1}" style="width:80px"></label>
           <span class="small muted">${list.length}명 → 분임당 약 ${list.length ? (list.length / (U.groupCount(list.length) || 1)).toFixed(1) : 0}명</span></div>
-          <button class="btn mt" id="btnAutoGroup" ${list.length ? "" : "disabled"}>자동 배정</button>
+          <button class="btn mt" id="btnAutoGroup" ${list.length ? "" : "disabled"}>자동 배정 미리보기</button>
+          <p class="small muted">미리보기에서 분임별 인원·소속과 분포를 확인한 뒤 [검토 결과 확정]을 눌러야 저장됩니다. 한 사람씩은 아래 명단의 분임 칸에서 직접 바꿀 수 있습니다(수동 배정).</p>
           <h3 class="mt">한 명 추가</h3>
           <div class="row"><input id="addName" placeholder="이름" style="width:110px"><input id="addDept" placeholder="소속과" class="grow"><select id="addGrade"><option value="">직급</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select><button class="btn line" id="btnAdd">추가</button></div>
         </div>
@@ -354,12 +369,28 @@
       U.toast(`${added}명 등록${skip ? `, 중복 ${skip}명 건너뜀` : ""}`, "ok");
       render(true);
     };
-    $("btnAutoGroup").onclick = async () => {
+    $("btnAutoGroup").onclick = () => {
       const g = parseInt($("grpCount").value, 10) || U.groupCount(S.students.length);
-      if (groupMax() && !confirm("이미 배정된 분임을 모두 새로 배정합니다. 계속할까요?")) return;
-      const map = U.autoGroup(S.students, g);
-      for (const s of S.students) if (s.group !== map[s.id]) await Store.set("students", { ...s, group: map[s.id] });
-      U.toast(`${g}개 분임으로 배정했습니다.`, "ok");
+      let map = U.autoGroup(S.students, g);
+      const draw = () => {
+        const gs = Array.from({ length: g }, (_, i) => S.students.filter((s) => map[s.id] === i + 1));
+        const un = S.students.filter((s) => !map[s.id]);
+        return `<p class="small">${S.students.length}명 → <b>${g}개 분임</b> · 분임당 ${Math.min(...gs.map((x) => x.length))}~${Math.max(...gs.map((x) => x.length))}명 · 미배정 ${un.length}명${groupMax() ? ` · <span style="color:var(--bad)">확정하면 지금 배정(${groupMax()}개 분임)이 바뀝니다</span>` : ""}</p>
+          <div class="grp-cards">${gs.map((m2, i) => { const dc = {}; m2.forEach((s) => (dc[s.dept || "-"] = (dc[s.dept || "-"] || 0) + 1)); const dupD = Object.values(dc).some((v) => v > 1);
+            return `<div class="grp-card"><div class="row between"><b>${i + 1}분임</b><span class="small">${m2.length}명</span></div>
+              <div class="small">${m2.map((s) => esc(s.name)).join(", ")}</div>
+              <div class="small muted mt">${Object.entries(dc).map(([d, v]) => `${esc(d)} ${v}`).join(" · ")}${dupD ? ' <span class="badge warn">같은 과 2명 이상</span>' : ""}</div></div>`; }).join("")}</div>
+          ${un.length ? `<p class="small">미배정: ${un.map((s) => esc(s.name)).join(", ")}</p>` : ""}`;
+      };
+      const m = U.modal("분임 자동 배정 미리보기", `<div id="agBody">${draw()}</div>
+        <div class="row mt"><button class="btn line" id="agAgain">다시 섞기</button><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn" id="agOk">검토 결과 확정</button></div>`, { wide: true });
+      $("agAgain").onclick = () => { map = U.autoGroup(S.students, g); $("agBody").innerHTML = draw(); };
+      $("agOk").onclick = async () => {
+        $("agOk").disabled = true;
+        const ops = S.students.filter((s) => s.group !== map[s.id]).map((s) => ({ col: "students", v: { ...s, group: map[s.id] } }));
+        for (let i = 0; i < ops.length; i += 400) await Store.batch(ops.slice(i, i + 400));
+        m.close(); U.toast(`${g}개 분임으로 배정했습니다.`, "ok");
+      };
     };
     $("btnAdd").onclick = async () => {
       const name = $("addName").value.trim(), dept = $("addDept").value.trim(), grade = $("addGrade").value;
@@ -926,6 +957,22 @@
     };
     if ($("lsDel")) $("lsDel").onclick = async () => { if (!confirm(`"${l.title}" 수업을 지울까요?`)) return; await Store.del("lessons", l.id); m.close(); };
   }
+  /* 저장 전 검사: 겹치는 교시, 하루 교시 수 초과, 교육일이 아닌 날, 과목명 없음 */
+  function lessonIssues(ls, replaceDays) {
+    const st = setting(), P = U.periods(st).length, ds = new Set(U.eduDays(st)), out = [];
+    const keep = S.lessons.filter((l) => !(replaceDays && replaceDays.has(l.date)));
+    const all = [...keep.map((l) => ({ ...l, old: true })), ...ls];
+    ls.forEach((l, i) => {
+      const tag = `${U.fmtDay(l.date)} ${l.period}교시 "${l.title || "(과목명 없음)"}"`;
+      if (!l.title) out.push(`${tag}: 과목명이 비어 있습니다.`);
+      if (l.period + (l.span || 1) - 1 > P) out.push(`${tag}: ${P}교시를 넘습니다.`);
+      if (!ds.has(l.date)) out.push(`${tag}: 교육일에 없는 날짜입니다.`);
+      const clash = all.find((x) => x !== l && x.date === l.date && x.period <= l.period + (l.span || 1) - 1 && l.period <= x.period + (x.span || 1) - 1 && (x.old || all.indexOf(x) < all.indexOf(l)));
+      if (clash) out.push(`${tag}: ${clash.old ? "기존 수업" : "같이 넣는 수업"} "${clash.title}"(${clash.period}교시)과 시간이 겹칩니다.`);
+    });
+    return out;
+  }
+  const issueBox = (iss) => iss.length ? `<div class="issue-box"><b>저장 전 확인할 점 ${iss.length}건</b><ul>${iss.slice(0, 12).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${iss.length > 12 ? `<div class="small">외 ${iss.length - 12}건</div>` : ""}<div class="small">고칠 것이 없으면 [검토 완료 후 저장]을 한 번 더 누르세요.</div></div>` : "";
   async function importPdf(file) {
     const st = setting(), ds = U.eduDays(st);
     U.toast("PDF를 읽는 중입니다…");
@@ -951,10 +998,15 @@
       </tbody></table></div>
       <label class="inline mt"><input type="checkbox" id="pdReplace" checked> PDF에 있는 날짜의 기존 수업은 지우고 바꾸기</label>
       ${newDays.some((d) => !ds.includes(d)) ? `<label class="inline mt"><input type="checkbox" id="pdDays" checked> 교육일에 없는 날짜 ${newDays.filter((d) => !ds.includes(d)).length}일을 교육일에 더하기</label>` : ""}
-      <div class="row mt"><button class="btn" id="pdGo" ${L.length ? "" : "disabled"}>시간표에 넣기</button></div>`, { wide: true });
+      <div id="pdIss"></div>
+      <div class="row mt"><button class="btn" id="pdGo" ${L.length ? "" : "disabled"}>저장 전 검토</button></div>`, { wide: true });
+    let pdSig = "";
     $("pdGo").onclick = async () => {
       const pick = L.map((l, i) => ({ ...l, period: +$(`pp_${i}`).value, span: +$(`ps_${i}`).value, title: $(`pt_${i}`).value.trim(), instructor: $(`pn_${i}`).value.trim(), room: $(`pr_${i}`).value.trim(), kind: $(`pk_${i}`).value, on: document.querySelector(`[data-pi="${i}"]`).checked }))
         .filter((l) => l.on && l.title).map(({ on, ...l }) => ({ ...l, span: Math.min(l.span, P.length - l.period + 1) }));
+      const iss = lessonIssues(pick.map((l) => (($("pdDays") && $("pdDays").checked) ? { ...l, _ok: 1 } : l)), $("pdReplace").checked ? new Set(newDays) : null).filter((x) => !($("pdDays") && $("pdDays").checked && /교육일에 없는/.test(x)));
+      const sig = JSON.stringify(pick) + iss.length;
+      if (sig !== pdSig) { pdSig = sig; $("pdIss").innerHTML = issueBox(iss) || '<p class="small" style="color:var(--ok)">✓ 검토 결과 문제가 없습니다.</p>'; $("pdGo").textContent = "검토 완료 후 저장"; return; }
       if ($("pdReplace").checked) { const dd = new Set(newDays); await Store.delMany("lessons", S.lessons.filter((l) => dd.has(l.date)).map((l) => l.id)); }
       for (const l of pick) await Store.set("lessons", l);
       const rooms = { ...(setting().dayRooms || {}) };
@@ -1015,11 +1067,18 @@
         <p class="small muted">예) 2027-01-04 ⇥ 1 ⇥ 2 ⇥ 입소식 및 교육 안내 ⇥ 운영지원과 ⇥ 1동 355호 ⇥ 기타</p>
         <textarea id="ttTxt" rows="10" class="field" placeholder="여기에 붙여넣기"></textarea>
         <label class="inline mt"><input type="checkbox" id="ttReplace"> 붙여 넣는 날짜의 기존 수업은 지우고 바꾸기</label>
-        <div class="row mt"><button class="btn" id="ttDoPaste">넣기</button><span class="small muted" id="ttPrev"></span></div>`, { wide: true });
-      $("ttTxt").oninput = () => { $("ttPrev").textContent = `${U.parseLessons($("ttTxt").value).length}개 수업 인식`; };
+        <div id="ttIss"></div>
+        <div class="row mt"><button class="btn" id="ttDoPaste">저장 전 검토</button><span class="small muted" id="ttPrev"></span></div>`, { wide: true });
+      let ttSig = "";
+      const resetBtn = () => { ttSig = ""; $("ttDoPaste").textContent = "저장 전 검토"; $("ttIss").innerHTML = ""; };
+      $("ttTxt").oninput = () => { $("ttPrev").textContent = `${U.parseLessons($("ttTxt").value).length}개 수업 인식`; resetBtn(); };
+      $("ttReplace").onchange = resetBtn;
       $("ttDoPaste").onclick = async () => {
         const ls = U.parseLessons($("ttTxt").value);
         if (!ls.length) return U.toast("인식된 수업이 없습니다. 첫 열이 날짜(YYYY-MM-DD)인지 확인하세요.", "err");
+        const iss = lessonIssues(ls, $("ttReplace").checked ? new Set(ls.map((l) => l.date)) : null);
+        const sig = $("ttTxt").value + $("ttReplace").checked;
+        if (sig !== ttSig) { ttSig = sig; $("ttIss").innerHTML = issueBox(iss) || '<p class="small" style="color:var(--ok)">✓ 검토 결과 문제가 없습니다.</p>'; $("ttDoPaste").textContent = "검토 완료 후 저장"; return; }
         if ($("ttReplace").checked) { const dd = new Set(ls.map((l) => l.date)); await Store.delMany("lessons", S.lessons.filter((l) => dd.has(l.date)).map((l) => l.id)); }
         for (const l of ls) await Store.set("lessons", l);
         m.close(); U.toast(`${ls.length}개 수업을 넣었습니다.`, "ok");
@@ -1131,7 +1190,14 @@
     const list = S.surveys.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
     list.forEach((sv) => loadSvResp(sv));
     const t = U.today();
+    const its = svItems(), ds0 = days();
+    const sum = (arr) => { let T = 0, D = 0; arr.forEach((x) => { const tg = SS().filter((s) => U.inRange(s, x.date)); T += tg.length; D += tg.filter((s) => x.done(s)).length; }); return { T, D, n: arr.length, r: T ? Math.round((D / T) * 1000) / 10 : 0 }; };
+    const A = sum(its.filter((x) => x.app)), G = sum(its.filter((x) => !x.app));
+    const card = (ttl, sub, o) => `<div class="card sv-sum"><h3>${ttl}</h3><p class="small muted">${sub}</p>
+      <div class="stats"><div class="stat"><b>${o.n}</b><span>대상 일수</span></div><div class="stat"><b>${o.T}</b><span>응답 대상(연인원)</span></div><div class="stat"><b>${o.D}</b><span>응답</span></div><div class="stat"><b class="accent-t">${o.r}%</b><span>응답률</span></div></div></div>`;
     return `<h2>설문조사</h2>
+      <p class="small muted">${esc(C)}기 · ${ds0.length ? `${U.fmtDay(ds0[0])} ~ ${U.fmtDay(ds0[ds0.length - 1])}` : "교육일 미등록"} · 오늘까지 · 테스트 교육생·교육 대상 기간 밖 제외</p>
+      <div class="grid2">${card("내장형 일일 만족도 설문", "앱 안에서 수업별로 작성하는 설문 (시간표에 수업이 있는 날)", A)}${card("외부·별도 등록 설문", "구글 설문 등 따로 등록한 설문", G)}</div>
       ${vEval()}
       <div class="card"><div class="row between"><h3>오늘의 설문 QR</h3><button class="btn line sm" id="svQrToday">🔳 '오늘의 설문' QR 출력</button></div>
         <p class="small muted">이 QR 한 장을 매일 수업 끝에 나눠 주면, 교육생이 앱에서 찍을 때 <b>그날의 교육 만족도 설문</b>이 열립니다. (그날 구글 설문을 따로 등록했으면 구글 설문으로 넘어갑니다.)</p></div>
@@ -1540,10 +1606,12 @@
     const ds = U.eduDays(st);
     const sUrl = U.studentUrl(C), aUrl = U.adminUrl(C);
     return `<h2>설정 — ${esc(C)}기</h2>
+      <div class="card row between" style="border-left:4px solid ${Store.mode === "demo" ? "var(--warn)" : "var(--navy)"}"><span>현재 기수 <b>${esc(C)}기</b>${Store.mode === "demo" ? " · 체험(테스트) — 실제 운영 자료와 분리" : " · 운영 자료"}</span><span class="small muted">교육일 ${ds.length}일 · 교육생 ${S.students.length}명</span></div>
       <form class="card" id="stForm"><h3>교육 정보</h3>
         <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
         <label>QR 출석 시간대 (하루 세 번 · 날짜별 QR은 이 시간 안에서만, 만능 QR은 아무 때나 찍고 가까운 시간대로 기록)</label>
         ${U.slots(st).map((sl) => `<div class="row small mb slot-row"><span style="width:40px"><b>${sl.name}</b></span><input type="time" id="sl_${sl.key}_from" value="${sl.from}"> ~ <input type="time" id="sl_${sl.key}_to" value="${sl.to}"></div>`).join("")}
+        <p class="small" style="color:var(--warn)">⚠ 시간대를 바꿔도 이미 찍힌 출석 기록은 지우지 않습니다. 바꾼 시간대는 그 뒤에 찍는 QR부터 적용됩니다.</p>
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
         <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
         <div class="row mt small"><span>기간으로 채우기:</span><input type="date" id="stFrom"> ~ <input type="date" id="stTo">
@@ -1567,14 +1635,34 @@
         `<div class="card"><h3>운영 모드</h3><p class="small">Firebase 프로젝트 <b>${esc((U.cfg.firebase || {}).projectId)}</b> · 로그인 ${esc(Store.adminEmail())}</p></div>`}`;
   }
   function bSetting() {
-    $("stForm").onsubmit = async (e) => {
+    $("stForm").onsubmit = (e) => {
       e.preventDefault();
-      const daysTxt = U.eduDays({ eduDays: $("stDays").value }).join("\n");
-      await Store.update("settings", "main", { title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim(), updatedAt: Date.now() });
-      document.activeElement && document.activeElement.blur();
-      U.toast("설정을 저장했습니다.", "ok");
-      render(true);
-      $("stDays").value = daysTxt;
+      const st = setting(), daysTxt = U.eduDays({ eduDays: $("stDays").value }).join("\n");
+      const v = { title: $("stTitle").value.trim(), slots: Object.fromEntries(U.DEFAULT_SLOTS.map((d) => [d.key, { from: $(`sl_${d.key}_from`).value || d.from, to: $(`sl_${d.key}_to`).value || d.to }])), eduDays: daysTxt, welcome: $("stWelcome").value.trim() };
+      for (const k of Object.keys(v.slots)) if (v.slots[k].from >= v.slots[k].to) return U.toast("QR 시간대의 끝 시각이 시작보다 빨라요. 확인해 주세요.", "err");
+      const oldD = U.eduDays(st), newD = daysTxt ? daysTxt.split("\n") : [];
+      const add = newD.filter((d) => !oldD.includes(d)), del = oldD.filter((d) => !newD.includes(d));
+      const ch = [];
+      if (v.title !== (st.title || `${U.cfg.appTitle} ${C}기`)) ch.push(`교육 제목: ${esc(v.title)}`);
+      U.slots(st).forEach((sl) => { const n2 = v.slots[sl.key]; if (n2.from !== sl.from || n2.to !== sl.to) ch.push(`${sl.name} 시간대: ${sl.from}~${sl.to} → <b>${n2.from}~${n2.to}</b>`); });
+      if (add.length) ch.push(`교육일 추가 ${add.length}일 (${add.slice(0, 4).map(U.fmtMD).join(", ")}${add.length > 4 ? " …" : ""})`);
+      if (del.length) ch.push(`교육일 삭제 ${del.length}일 (${del.slice(0, 4).map(U.fmtMD).join(", ")}${del.length > 4 ? " …" : ""})`);
+      if (v.welcome !== (st.welcome || "")) ch.push("교육생 홈 안내 문구");
+      if (!ch.length) return U.toast("바뀐 내용이 없습니다.");
+      const delRec = del.length ? S.checks.filter((c) => del.includes(c.date)).length + S.attendance.filter((a) => del.includes(a.date)).length : 0;
+      const m = U.modal("설정 저장 확인", `<p><b>${esc(C)}기</b> 설정을 다음과 같이 바꿉니다.</p><ul>${ch.map((x) => `<li>${x}</li>`).join("")}</ul>
+        <div class="issue-box"><b>기존 기록에 미치는 영향</b><ul>
+          <li>이미 찍힌 출석 기록은 지우지 않습니다.</li>
+          ${ch.some((x) => x.includes("시간대")) ? "<li>바뀐 시간대는 이후에 찍는 QR부터 적용됩니다.</li>" : ""}
+          ${del.length ? `<li>삭제하는 교육일의 기록 ${delRec}건은 남지만 출석·통계에서 빠집니다.</li>` : ""}
+          ${add.length ? "<li>추가하는 교육일은 출석부·설문 대상에 들어갑니다.</li>" : ""}</ul></div>
+        <div class="row mt"><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn" id="stGo">저장</button></div>`);
+      $("stGo").onclick = async () => {
+        try { await Store.update("settings", "main", { ...v, updatedAt: Date.now() }); } catch (er) { return U.toast("저장하지 못했습니다. " + U.errMsg(er, ""), "err"); }
+        m.close(); document.activeElement && document.activeElement.blur();
+        U.toast("설정을 저장했습니다.", "ok");
+        render(true);
+      };
     };
     $("stQr").onclick = () => printAttQR(false);
     $("stQrToday").onclick = () => printAttQR(true);
