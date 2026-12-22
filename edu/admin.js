@@ -134,7 +134,7 @@
     ["dash", "📊", "현황"],
     ["signup", "🙋", "가입 승인"],
     ["people", "📇", "교육생 명단"],
-    ["roster", "👤", "명단 등록·분임"],
+    ["roster", "🧩", "분임 배정"],
     ["att", "✅", "출석부"],
     ["qr", "🔳", "출석 QR"],
     ["req", "📮", "이석·결석"],
@@ -222,6 +222,7 @@
     ];
     return `<h2>현황</h2>
       <p class="small muted">${U.fmtDay(d)} ${dLabel} · 아래 수치는 이 날 기준입니다. 테스트 교육생과 교육 대상 기간 밖인 사람은 빠집니다.</p>
+      ${(() => { const cq = ds.includes(t) ? U.lessonFor(setting(), S.lessons, t) : null; return `<div class="card hl row between qr-dash"><span>🔳 <b>출석 QR</b> <span class="small muted">${!ds.includes(t) ? "오늘은 교육일이 아닙니다" : cq ? `지금: ${esc(U.periodLabel(cq.l))} ${esc(cq.l.title)} ${cq.late ? "(지각 시간)" : "(출석 시간)"}` : "지금은 출석 시간인 수업이 없습니다"}</span></span><button class="btn" data-go="qr">QR 띄우기 ›</button></div>`; })()}
       <div class="todo-grid">${todoCards.map(([nm, v, unit, go]) => `<div class="todo-card${v ? " on" : ""}"><span class="small">${nm}</span><b>${v}<small>${unit}</small></b><button class="btn ${v ? "" : "line"} sm" data-go="${go}">처리 ›</button></div>`).join("")}</div>
       <div class="card"><div class="row between"><h3>${U.fmtDay(d)} 출석 ${dLabel}</h3><button class="btn line sm" data-go="att">출석부 열기</button></div>
         <div class="stats">
@@ -236,7 +237,6 @@
         <p class="small muted">교육일 ${ds.length}일${S.students.length !== nAll ? ` · 테스트 교육생 ${S.students.length - nAll}명은 집계에서 뺌` : ""}${nAll !== n ? ` · 이날 대상이 아닌 ${nAll - n}명 제외` : ""}</p>
       </div>
       ${(S.resets || []).some((r) => r.status === "대기") ? `<div class="card hl row between"><span>🔑 번호 재설정 요청 <b>${S.resets.filter((r) => r.status === "대기").length}건</b></span><button class="btn sm" data-go="people">교육생 명단</button></div>` : ""}
-      ${S.signups.some((r) => r.status === "대기") ? `<div class="card hl row between"><span>🙋 가입 승인 대기 <b>${S.signups.filter((r) => r.status === "대기").length}명</b></span><button class="btn sm" data-go="signup">가입 승인</button></div>` : ""}
       <div class="grid2">
         <div class="card"><div class="row between"><h3>승인 대기 신청 ${waiting.length}건</h3><button class="btn line sm" data-go="req">신청 관리</button></div>
           ${waiting.length ? `<ul class="list">${waiting.slice(0, 6).map((r) => `<li>${U.badge(r.type)} <b>${esc(r.name)}</b> <span class="small muted">${esc(r.dept)} · ${esc(U.reqWhen(r))}</span></li>`).join("")}</ul>` : `<p class="muted small">대기 중인 신청이 없습니다.</p>`}
@@ -251,7 +251,7 @@
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id && SS().some((x) => x.id === y.studentId)).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${nAll}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일을, 수업시간표에서 수업과 교시 시간을 넣고, <a href="#qr">🔳 출석 QR</a> 메뉴에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요. (👤 명단 등록·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>👤 명단 등록·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일을, 수업시간표에서 수업과 교시 시간을 넣고, <a href="#qr">🔳 출석 QR</a> 메뉴에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요.</li><li>🧩 분임 배정에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -415,7 +415,7 @@
             <td class="small" style="white-space:nowrap"><span title="${p.joined ? U.fmtDT(p.joined) : ""}">${p.joined ? U.fmtShort(p.joined).split(" ")[0] : "-"}</span><div class="muted">${p.via}</div></td>
             <td class="small" style="white-space:nowrap">${p.kind === "s" && !p.pin ? `<span class="muted">${pinTxt(p)}</span>` : esc(pinTxt(p))}${p.kind === "s" && p.pin ? `<div><button class="btn ghost sm" data-pinreset="${p.id}">초기화</button></div>` : p.status === "대기" ? `<div><button class="btn ghost sm" data-go="signup">승인 화면 ›</button></div>` : ""}</td></tr>`).join("")}
         </tbody></table></div>` : `<p class="empty">조건에 맞는 사람이 없습니다.</p>`}
-        <p class="small muted mt">이름·소속과·직급·분임 수정, 명단 일괄 등록, 분임 배정은 <a href="#roster">👤 명단 등록·분임</a>에서 합니다.</p>
+        <p class="small muted mt">이름·소속과·직급 수정과 분임 배정은 <a href="#roster">🧩 분임 배정</a>에서 합니다.</p>
       </div>`;
   }
   function bPeople() {
@@ -455,7 +455,7 @@
     };
   }
 
-  /* ================= 명단 등록·분임 ================= */
+  /* ================= 분임 배정 ================= */
   function vRoster() {
     const list = studentsSorted();
     const gmax = groupMax();
@@ -463,23 +463,15 @@
     const groups = {};
     list.forEach((s) => (groups[s.group || 0] = groups[s.group || 0] || []).push(s));
     const opts = (cur) => `<option value="0">미배정</option>` + Array.from({ length: Math.max(gmax, gcount) + 1 }, (_, i) => i + 1).map((g) => `<option value="${g}" ${cur === g ? "selected" : ""}>${g}분임</option>`).join("");
-    return `<h2>명단 등록·분임</h2>
-      <div class="grid2">
-        <div class="card"><h3>명단 일괄 등록</h3>
-          <p class="small muted">엑셀에서 <b>이름 · 소속과 · 직급</b> 칸(넷째 칸 분임 번호는 선택)을 복사해 붙여넣으세요. 제목 줄은 자동으로 건너뜁니다. 여기서 등록한 사람은 가입 승인 없이 바로 쓸 수 있습니다.</p>
-          <textarea id="rosterText" rows="8" placeholder="홍길동&#9;기업거래정책과&#9;5급&#10;김공정&#9;소비자정책과&#9;7급"></textarea>
-          <div class="row mt"><label class="inline"><input type="checkbox" id="rosterReplace"> 기존 명단을 지우고 새로 등록</label>
-          <span class="grow"></span><button class="btn" id="btnRoster">등록</button></div>
-          <div id="rosterPreview" class="small muted mt"></div>
-        </div>
+    return `<h2>분임 배정</h2>
+      <p class="small muted">교육생은 <b>가입 신청 → 가입 승인</b>으로 들어옵니다. 여기서는 분임을 나누고, 이름·소속과·직급·교육 대상 기간을 고칩니다.</p>
+      <div>
         <div class="card"><h3>분임 자동 배정</h3>
           <p class="small muted">한 분임 5~6명, 같은 과가 한 분임에 몰리지 않게 섞어 배정합니다.</p>
-          <div class="row"><label class="inline">분임 수 <input type="number" id="grpCount" min="1" max="50" value="${U.groupCount(list.length) || 1}" style="width:80px"></label>
+          <div class="row"><label class="inline">분임 수 <input type="number" id="grpCount" min="1" max="50" value="${list.length ? U.groupCount(list.length) || 1 : ""}" style="width:80px"></label>
           <span class="small muted">${list.length}명 → 분임당 약 ${list.length ? (list.length / (U.groupCount(list.length) || 1)).toFixed(1) : 0}명</span></div>
           <button class="btn mt" id="btnAutoGroup" ${list.length ? "" : "disabled"}>자동 배정 미리보기</button>
           <p class="small muted">미리보기에서 분임별 인원·소속과 분포를 확인한 뒤 [검토 결과 확정]을 눌러야 저장됩니다. 한 사람씩은 아래 명단의 분임 칸에서 직접 바꿀 수 있습니다(수동 배정).</p>
-          <h3 class="mt">한 명 추가</h3>
-          <div class="row"><input id="addName" placeholder="이름" style="width:110px"><input id="addDept" placeholder="소속과" class="grow"><select id="addGrade"><option value="">직급</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select><button class="btn line" id="btnAdd">추가</button></div>
         </div>
       </div>
       ${gmax ? `<div class="card"><h3>분임 구성</h3><div class="tbl-wrap"><table><thead><tr><th>분임</th><th class="c">인원</th><th>구성원 (소속과)</th></tr></thead><tbody>
@@ -496,26 +488,7 @@
       </div>`;
   }
   function bRoster() {
-    const ta = $("rosterText");
-    const prev = () => { const r = U.parseRoster(ta.value); $("rosterPreview").textContent = r.length ? `인식된 인원 ${r.length}명: ${r.slice(0, 5).map((x) => `${x.name}(${x.dept || "소속 없음"})`).join(", ")}${r.length > 5 ? " …" : ""}` : ""; };
-    ta.oninput = prev; prev();
-    $("btnRoster").onclick = async () => {
-      const rows = U.parseRoster(ta.value);
-      if (!rows.length) return U.toast("붙여넣은 명단을 인식하지 못했습니다.", "err");
-      const replace = $("rosterReplace").checked;
-      if (replace && !confirm(`기존 명단 ${S.students.length}명을 지우고 ${rows.length}명을 새로 등록합니다. 계속할까요?`)) return;
-      if (replace) await Store.delMany("students", S.students.map((s) => s.id));
-      const exist = replace ? [] : S.students;
-      let added = 0, skip = 0;
-      for (const r of rows) {
-        if (exist.some((s) => U.norm(s.name) === U.norm(r.name) && U.norm(s.dept) === U.norm(r.dept))) { skip++; continue; }
-        await Store.set("students", { name: r.name.trim(), dept: r.dept.trim(), grade: r.grade || "", group: r.group || 0, createdAt: Date.now() });
-        added++;
-      }
-      $("rosterText").value = ""; $("rosterReplace").checked = false;
-      U.toast(`${added}명 등록${skip ? `, 중복 ${skip}명 건너뜀` : ""}`, "ok");
-      render(true);
-    };
+    const gc = $("grpCount"); if (gc && !gc.value && S.students.length) gc.value = U.groupCount(S.students.length) || 1; // 자료가 오기 전 빈 값이 남지 않게
     $("btnAutoGroup").onclick = () => {
       const g = parseInt($("grpCount").value, 10) || U.groupCount(S.students.length);
       let map = U.autoGroup(S.students, g);
@@ -538,13 +511,6 @@
         for (let i = 0; i < ops.length; i += 400) await Store.batch(ops.slice(i, i + 400));
         m.close(); U.toast(`${g}개 분임으로 배정했습니다.`, "ok");
       };
-    };
-    $("btnAdd").onclick = async () => {
-      const name = $("addName").value.trim(), dept = $("addDept").value.trim(), grade = $("addGrade").value;
-      if (!name || !dept) return U.toast("이름과 소속과를 입력하세요.", "err");
-      await Store.set("students", { name, dept, grade, group: 0, createdAt: Date.now() });
-      $("addName").value = ""; $("addDept").value = ""; $("addGrade").value = "";
-      U.toast(name + " 추가", "ok");
     };
     app.querySelectorAll("[data-grp]").forEach((sel) => (sel.onchange = async () => {
       const s = studentById(sel.dataset.grp);
@@ -741,13 +707,18 @@
     if (!lqDate || !ds.includes(lqDate)) lqDate = ds.includes(t) ? t : ds[0] || t;
     return `<div class="row between mb"><h2 style="margin:0">출석 QR</h2>
         <div class="row"><button class="btn" id="aqFull">⛶ 전체 화면으로 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button><button class="btn line" id="aqDl">⬇ 만능 QR 이미지</button></div></div>
-      <div class="card"><h3>QR 세 가지 — 어떻게 다른가요?</h3>
-        <div class="tbl-wrap"><table><thead><tr><th>종류</th><th>찍을 수 있는 때</th><th>쓰는 법</th></tr></thead><tbody>
-          <tr><td><b>만능 QR</b> (1장)</td><td>교육일 아무 날 · 진행 중인 수업의 출석 시간</td><td>교실에 붙여 두거나 화면에 띄움. 가장 간편하지만 사진을 돌려 쓸 수 있음</td></tr>
-          <tr><td><b>날짜별 QR</b> (하루 1장)</td><td>그날만 · 진행 중인 수업의 출석 시간</td><td>그날 아침에 붙이거나 띄움. 다른 날 사진으로는 출석 안 됨 <b>(권장)</b></td></tr>
-          <tr><td><b>수업별 QR</b> (수업마다 1장)</td><td>그 수업의 출석 시간(시작 10분 전~30분 후)에만</td><td>강사·운영자가 수업 시작 때 띄움. 가장 엄격함</td></tr>
-        </tbody></table></div>
-        <p class="small muted">어느 QR이든 수업 시작 10분 전~10분 후는 출석, 30분 후까지는 지각으로 기록되고, 같은 수업은 한 번만 기록됩니다.</p></div>
+      ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
+      <div class="card" id="aqBox" style="text-align:center">
+        <h3 style="margin:0">${esc(courseTitle())}</h3>
+        <div style="font-size:2rem;font-weight:800;margin:6px 0">출석 QR</div>
+        <div id="aqImg" style="max-width:420px;margin:0 auto">${allQrSvg || '<p class="muted">QR을 만드는 중…</p>'}</div>
+        <p style="font-size:1.1rem">교육생 앱 홈의 [📷 출석 QR 찍기] 또는 휴대폰 카메라로 찍으세요</p>
+        <p class="small">${cur ? `<span class="chip me">지금: ${esc(U.periodLabel(cur.l))} ${esc(cur.l.title)} ${cur.late ? "(지각 시간)" : "(출석 시간)"}</span>` : '<span class="chip">지금은 출석 시간인 수업이 없습니다</span>'}</p>
+        <p class="small muted">만능 QR · 교육일이면 그 시각에 진행 중인 수업(시작 10분 전~30분 후)에 출석합니다.</p>
+      </div>
+      <div class="card"><h3>오늘 수업별 출석 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
+        ${LT.length ? `<div class="stats">${LT.map((x) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === "L_" + x.l.id && SS().some((s) => s.id === c.studentId)).length}<small style="font-size:.9rem">/${n}</small></b><span>${esc(U.periodLabel(x.l))} ${esc(x.l.title)}<br>${x.from}~${x.to}</span></div>`).join("")}</div>` : '<p class="small muted">오늘은 시간표 수업이 없습니다.</p>'}</div>
+      <h3 class="mt">QR 출력·내려받기</h3>
       <div class="card"><h3>📚 수업별 QR</h3>
         <div class="row"><select id="lqDate">${ds.map((d) => `<option value="${d}" ${d === lqDate ? "selected" : ""}>${U.fmtDay(d)} (${U.attLessons(st, S.lessons, d).length}개 수업)</option>`).join("")}</select>
           <button class="btn sm" id="lqPrint">🖨 이 날 수업별 QR 인쇄</button><button class="btn line sm" id="lqDl">⬇ 이 날 이미지(ZIP)</button><button class="btn line sm" id="lqDlAll">⬇ 전체 교육일 수업별 QR(ZIP)</button></div>
@@ -755,17 +726,13 @@
       <div class="card"><h3>📅 날짜별 QR</h3><div class="row"><button class="btn sm" id="dqPrintToday">🖨 오늘 QR 인쇄</button><button class="btn line sm" id="dqPrintAll">🖨 전체 교육일 인쇄 (${ds.length}장)</button></div></div>
       <div class="card row between"><span><b>📥 QR 내려받기</b> <span class="small muted">PNG 그림 파일(A4 비율). 휴대폰에서도 받을 수 있고, 인쇄하거나 단체방에 올릴 수 있습니다.</span></span>
         <div class="row"><button class="btn line sm" id="aqDl2">만능 QR (PNG 1장)</button><button class="btn line sm" id="aqDlDays">날짜별 QR (ZIP ${U.eduDays(st).length}장)</button><button class="btn line sm" id="aqDlToday">오늘 QR (PNG)</button></div></div>
-      ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
-      <div class="card" id="aqBox" style="text-align:center">
-        <h3 style="margin:0">${esc(courseTitle())}</h3>
-        <div style="font-size:2rem;font-weight:800;margin:6px 0">출석 QR</div>
-        <div id="aqImg" style="max-width:420px;margin:0 auto">${allQrSvg || '<p class="muted">QR을 만드는 중…</p>'}</div>
-        <p style="font-size:1.1rem">앱의 [📷 QR 찍고 출석] 또는 휴대폰 카메라로 찍으세요</p>
-        <p class="small">${cur ? `<span class="chip me">지금: ${esc(U.periodLabel(cur.l))} ${esc(cur.l.title)} ${cur.late ? "(지각 시간)" : "(출석 시간)"}</span>` : '<span class="chip">지금은 출석 시간인 수업이 없습니다</span>'}</p>
-        <p class="small muted">만능 QR · 교육일이면 그 시각에 진행 중인 수업(시작 10분 전~30분 후)에 출석합니다.</p>
-      </div>
-      <div class="card"><h3>오늘 수업별 출석 <span class="small muted">${U.fmtDay(t)}${days().includes(t) ? "" : " · 교육일 아님"}</span></h3>
-        ${LT.length ? `<div class="stats">${LT.map((x) => `<div class="stat"><b>${S.checks.filter((c) => c.date === t && c.slot === "L_" + x.l.id && SS().some((s) => s.id === c.studentId)).length}<small style="font-size:.9rem">/${n}</small></b><span>${esc(U.periodLabel(x.l))} ${esc(x.l.title)}<br>${x.from}~${x.to}</span></div>`).join("")}</div>` : '<p class="small muted">오늘은 시간표 수업이 없습니다.</p>'}</div>
+      <details class="card"><summary><b>QR 세 가지 — 어떻게 다른가요?</b> <span class="small muted">(만능·날짜별·수업별)</span></summary>
+        <div class="tbl-wrap"><table><thead><tr><th>종류</th><th>찍을 수 있는 때</th><th>쓰는 법</th></tr></thead><tbody>
+          <tr><td><b>만능 QR</b> (1장)</td><td>교육일 아무 날 · 진행 중인 수업의 출석 시간</td><td>교실에 붙여 두거나 화면에 띄움. 가장 간편하지만 사진을 돌려 쓸 수 있음</td></tr>
+          <tr><td><b>날짜별 QR</b> (하루 1장)</td><td>그날만 · 진행 중인 수업의 출석 시간</td><td>그날 아침에 붙이거나 띄움. 다른 날 사진으로는 출석 안 됨 <b>(권장)</b></td></tr>
+          <tr><td><b>수업별 QR</b> (수업마다 1장)</td><td>그 수업의 출석 시간(시작 10분 전~30분 후)에만</td><td>강사·운영자가 수업 시작 때 띄움. 가장 엄격함</td></tr>
+        </tbody></table></div>
+        <p class="small muted">어느 QR이든 수업 시작 10분 전~10분 후는 출석, 30분 후까지는 지각으로 기록되고, 같은 수업은 한 번만 기록됩니다.</p></details>
       <div class="card small"><b>안내</b><ul>
         <li>만능 QR은 계속 같은 그림입니다. 교실에 붙여 두거나, 이 화면을 프로젝터로 띄워 쓰면 됩니다.</li>
         <li>출석 시간은 수업시간표의 교시 시간으로 정해집니다. 시간표가 바뀌면 출석 시간도 따라 바뀝니다.</li>
@@ -1786,8 +1753,8 @@
         <div class="mt"><button class="btn">저장</button></div>
       </form>
       <div class="card"><h3>출석 QR</h3>
-        <p class="small muted">세 가지 QR을 쓸 수 있습니다. <b>만능 QR</b>은 한 장으로 교육 기간 내내, <b>날짜별 QR</b>은 그날만, <b>수업별 QR</b>은 그 수업의 출석 시간에만 쓸 수 있습니다. 수업별 QR은 <a href="#qr">🔳 출석 QR</a> 메뉴에서 뽑습니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
-        <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn line" id="stQrDl">⬇ 날짜별 QR 이미지 (ZIP)</button><a class="btn line" href="#qr">🔳 만능 QR</a><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
+        <p class="small muted">세 가지 QR을 쓸 수 있습니다. <b>만능 QR</b>은 한 장으로 교육 기간 내내, <b>날짜별 QR</b>은 그날만, <b>수업별 QR</b>은 그 수업의 출석 시간에만 쓸 수 있습니다. QR 출력·내려받기·화면 띄우기는 모두 <a href="#qr">🔳 출석 QR</a> 메뉴에서 합니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
+        <div class="row"><a class="btn" href="#qr">🔳 출석 QR 메뉴에서 출력·띄우기 ›</a><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
       </div>
       <div class="card"><h3>주소 안내</h3>
         <p class="small">교육생용: <a href="${esc(sUrl)}" target="_blank">${esc(sUrl)}</a> <button class="btn ghost sm" data-copy="${esc(sUrl)}">복사</button></p>
@@ -1827,9 +1794,6 @@
         render(true);
       };
     };
-    $("stQr").onclick = () => printAttQR(false);
-    $("stQrToday").onclick = () => printAttQR(true);
-    $("stQrDl").onclick = async () => { const p = await attPages(false); if (p) dlQrImages(p, `${C}기_날짜별_출석QR_${p.length}장`); };
     $("stQrNew").onclick = async () => {
       if (!confirm("출석 QR을 새로 만듭니다. 이미 출력한 QR은 더 이상 쓸 수 없습니다. 계속할까요?")) return;
       await Store.update("settings", "main", { attToken: Math.random().toString(36).slice(2, 10) });

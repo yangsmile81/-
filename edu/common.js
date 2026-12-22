@@ -210,7 +210,7 @@
   U.evLessons = (lessons, d) => lessons.filter((l) => l.date === d && l.kind !== "기타" && l.title).sort((a, b) => a.period - b.period);
   U.mean = (a) => { const v = a.filter((x) => typeof x === "number" && x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   U.f2 = (x) => (x == null ? "-" : (Math.round(x * 100) / 100).toFixed(2));
-  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=1" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">📘 사용설명서 내려받기 (PDF)</a></div>`; // 화면 하단 설명서 버튼
+  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=1" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">📘 사용설명서 내려받기 (PDF)</a><span class="install-slot"></span></div>`; // 화면 하단 설명서 버튼 + 앱 설치 버튼 자리(install.js가 채움)
   U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
   U.dayToken = (token, date) => {
@@ -952,6 +952,7 @@
     Object.keys(vals).forEach((id) => {
       const el = document.getElementById(id);
       if (!el || el.dataset.fresh) return;
+      if (el.tagName === "SELECT" && ![...el.options].some((o) => o.value === vals[id])) return; // 없는 값(자료 오기 전 빈 값 등)은 되살리지 않음
       if (el.type === "checkbox") el.checked = vals[id]; else el.value = vals[id];
     });
     if (act) {

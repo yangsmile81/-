@@ -1,4 +1,4 @@
-/* 앱 설치 도우미: 서비스 워커 등록 + 화면 오른쪽 아래 '앱 설치' 버튼.
+/* 앱 설치 도우미: 서비스 워커 등록 + 화면 속 '앱 설치' 버튼(설명서 버튼 옆).
    크롬이 설치 창을 띄울 수 있으면(beforeinstallprompt) 바로 띄우고, 아니면 휴대폰별 설치 방법을 안내한다.
    이미 설치한 앱으로 열었을 때(standalone)와 '다시 보지 않기'를 누른 뒤에는 버튼을 숨긴다. */
 (function () {
@@ -13,22 +13,32 @@
   var inApp = /KAKAOTALK|NAVER|Line\/|FBAN|FBAV|Instagram|DaumApps/i.test(ua);
 
   function hidden() { try { return localStorage.getItem(HIDE) === "1"; } catch (e) { return false; } }
-  function removeBtn() { var b = document.getElementById("installBtn"); if (b) b.remove(); }
-  function show() {
-    if (standalone || hidden() || document.getElementById("installBtn") || !document.body) return;
-    var b = document.createElement("button");
-    b.id = "installBtn"; b.className = "install-fab"; b.type = "button";
-    b.textContent = "📲 앱 설치";
-    b.onclick = function () {
-      if (deferred) {
-        var d = deferred; deferred = null;
-        d.prompt();
-        d.userChoice.then(function (c) { if (c && c.outcome === "accepted") removeBtn(); }).catch(function () {});
-      } else guide();
-    };
-    document.body.appendChild(b);
+  /* 버튼은 화면을 가리지 않도록 떠 있지 않고, 화면 속 자리(.install-slot: 설명서 버튼 옆·교육생 홈 아래)에 들어간다.
+     앱이 화면을 다시 그려도 자리가 생기면 다시 채운다. */
+  var canShow = false, obs = null;
+  function removeBtn() { canShow = false; document.querySelectorAll(".install-btn").forEach(function (b) { b.remove(); }); }
+  function fill() {
+    if (!canShow) return;
+    document.querySelectorAll(".install-slot").forEach(function (slot) {
+      if (slot.querySelector(".install-btn")) return;
+      var b = document.createElement("button");
+      b.className = "btn line sm install-btn"; b.type = "button";
+      b.textContent = "📲 앱 설치";
+      b.onclick = function () {
+        if (deferred) {
+          var d = deferred; deferred = null;
+          d.prompt();
+          d.userChoice.then(function (c) { if (c && c.outcome === "accepted") removeBtn(); }).catch(function () {});
+        } else guide();
+      };
+      slot.appendChild(b);
+    });
   }
-  function guide() {
+  function show() {
+    if (standalone || hidden() || !document.body) return;
+    canShow = true; fill();
+    if (!obs && window.MutationObserver) { obs = new MutationObserver(function () { if (canShow) fill(); }); obs.observe(document.body, { childList: true, subtree: true }); }
+  }  function guide() {
     var how;
     if (inApp) how = "<p>카카오톡·네이버 등 <b>앱 안의 브라우저</b>에서는 설치할 수 없습니다.</p><ol><li>오른쪽 위(또는 아래) <b>⋮ / 공유</b> 메뉴에서 <b>다른 브라우저로 열기</b>(크롬)를 누릅니다.</li><li>크롬에서 다시 <b>📲 앱 설치</b>를 누릅니다.</li></ol>";
     else if (ios) how = "<ol><li>사파리 아래쪽 <b>공유 버튼(□↑)</b>을 누릅니다.</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.</li></ol><p class='small muted'>아이폰은 사파리에서만 설치할 수 있습니다.</p>";

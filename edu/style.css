@@ -389,3 +389,16 @@ input.pin { letter-spacing: .3em; font-size: 1.15rem; }
 .lchip.지금 { background: #ED7D31; color: #fff; }
 .att-cell { min-width: 64px; min-height: 44px; padding: 4px; border: 1px dashed transparent; background: none; border-radius: 8px; cursor: pointer; font: inherit; }
 .att-cell:hover, .att-cell:focus-visible { border-color: #1F3864; background: #f4f6fa; }
+/* 홈 맨 위 출석 QR (가장 많이 쓰는 기능) */
+.qr-hero { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 14px; padding: 18px 18px; min-height: 88px; border: 0; border-radius: 18px; background: var(--accent); color: #fff; text-align: left; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
+.qr-hero:active { transform: scale(.98); }
+.qr-hero .qh-ic { font-size: 2.3rem; line-height: 1; }
+.qr-hero .qh-tx { display: flex; flex-direction: column; gap: 4px; }
+.qr-hero .qh-tx > b { font-size: 1.45rem; font-weight: 800; }
+.qr-hero .qh-sub { font-size: .92rem; opacity: .95; line-height: 1.35; }
+.qr-hero.off { background: #64748b; box-shadow: none; }
+.checkin .lsn-list { text-align: left; }
+/* 앱 설치 버튼: 화면을 가리지 않게 설명서 버튼 옆·홈 아래에 */
+.manual-foot .install-slot:not(:empty) { margin-left: 8px; display: inline-block; }
+.home-install:not(:empty) { text-align: center; margin: 4px 0 12px; }
+.home-install .install-btn { width: 100%; padding: 12px; }

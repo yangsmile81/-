@@ -436,10 +436,7 @@
     } else if (approvedReq(t, "결석")) {
       check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
     } else {
-      const cur = U.lessonFor(st, S.lessons, t);
-      check = `${slotCards(t)}
-        <button class="btn big accent" id="btnScan">📷 QR 출석하기${cur ? ` · ${esc(cur.l.title)}` : ""}</button>
-        <p class="small muted mt">교실의 출석 QR을 찍으면 기록됩니다. 휴대폰 기본 카메라로 찍어도 됩니다.</p>`;
+      check = slotCards(t);
     }
     const lv = approvedReq(t, "이석");
     const sv = todaySurvey();
@@ -457,6 +454,7 @@
     const room = nx && (nx.l.room || (st.dayRooms || {})[nxDay]);
     const todoRow = (href, ic, label, n, unit, attr = "") => `<a class="todo-row" href="${href}" ${attr}><span>${ic} ${label}</span><span>${n ? `<b class="accent-t">${n}${unit}</b>` : `<span class="muted">없음</span>`} ›</span></a>`;
     return `
+      ${qrHero(t, evNow, ended, next)}
       <div class="hello"><div class="h">${esc(U.honor(me.name, me.grade))}</div>
         <div class="muted small">${esc(C)}기 · ${U.fmtDay(t)} ${evNow ? "교육 중" : ended ? "· 교육 종료" : before ? "· 교육 시작 전" : ""}</div></div>
       ${st.welcome && !ended ? `<div class="card hl notice-body">${U.nl2br(st.welcome)}</div>` : ""}
@@ -464,6 +462,7 @@
         <div class="row between"><h3>오늘 출석</h3><span class="muted small">${U.fmtDay(t)}</span></div>
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
+        ${ended ? "" : `<div class="row mt" style="justify-content:center"><a class="btn line sm" href="#att" id="homeReq">📮 이석·결석 신청</a><a class="btn ghost sm" href="#att">출석 내역 ›</a></div>`}
       </div>
       ${nx ? `<div class="card"><div class="row between"><h3>다음 수업</h3><a href="#tt" class="small">${nxDay === t ? "오늘 시간표" : "시간표"} ›</a></div>
         <div class="next-l"><div class="tm">${nxDay === t ? "" : U.fmtMD(nxDay) + " "}${esc(nx.tm[0])}~${esc(nx.tm[1])}</div><div><b>${esc(nx.l.title)}</b><div class="small muted">${[room, nx.l.instructor].filter(Boolean).map(esc).join(" · ")}</div></div></div></div>` : ""}
@@ -476,7 +475,25 @@
         ${svTodo + todo.length ? `<p class="small mt"><b>미완료 업무</b> · 설문 ${svTodo}건, 과제 ${todo.length}건이 남아 있습니다.</p>` : ""}</div>` : ""}
       ${evT.includes(t) ? `<div class="card hl row between"><span>📝 <b>오늘의 교육 만족도 설문</b><br><span class="small muted">교육이 끝나면 수업별로 작성해 주세요.</span></span><button class="btn sm accent" data-evopen="${t}">작성하기</button></div>` : ""}
       ${sv && !surveyDone(sv) ? `<div class="card hl row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}</span><button class="btn sm" data-svy="${sv.id}">참여하기</button></div>` : ""}
+      <div class="install-slot home-install"></div>
       ${canNotify ? `<div class="card row between"><span>🔔 새 공지를 휴대폰 알림으로 받기<br><span class="small muted">알림을 켜지 않아도 공지 화면에서 확인할 수 있습니다.</span></span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}`;
+  }
+  /* 홈 맨 위 출석 QR: 가장 많이 쓰는 기능이라 항상 크게, 지금 찍으면 어느 수업에 기록되는지 함께 */
+  function qrHero(t, evNow, ended, next) {
+    const st = setting();
+    let line;
+    if (ended) line = "교육이 종료되었습니다";
+    else if (!evNow) line = next ? `오늘은 교육일이 아닙니다 · 다음 교육일 ${U.fmtDay(next)}` : "오늘은 교육일이 아닙니다";
+    else if (approvedReq(t, "결석")) line = "오늘은 결석(공결)이 승인되었습니다";
+    else {
+      const rows = myDay(t).rows, now = U.hm(), cur = U.lessonFor(st, S.lessons, t);
+      const r = cur && rows.find((x) => x.l.id === cur.l.id);
+      if (r && r.c) line = `✓ ${esc(cur.l.title)} 출석 완료 (${esc(r.c.time)})`;
+      else if (cur) line = `지금 찍으면 <b>${esc(cur.l.title)}</b> ${cur.late ? "<b>지각</b>" : "출석"} (${cur.win[0]}~${cur.late ? cur.win[2] : cur.win[1]})`;
+      else { const nx = rows.find((x) => x.win[0] > now && !x.c); line = nx ? `다음 출석: <b>${esc(nx.l.title)}</b> ${nx.win[0]}부터` : "오늘 출석 시간이 모두 끝났습니다"; }
+    }
+    return `<button class="qr-hero ${evNow && !ended ? "" : "off"}" id="btnScan" aria-label="출석 QR 찍기">
+        <span class="qh-ic">📷</span><span class="qh-tx"><b>출석 QR 찍기</b><span class="qh-sub">${line}</span></span></button>`;
   }
   /* 더보기: 공지 · 과제·분임 · 설명서 */
   function viewMore() {
@@ -533,7 +550,7 @@
       <div class="card">
         <div class="row between"><h3>오늘 출석</h3><span class="small muted">${U.fmtDay(t)}</span></div>
         ${evNow ? (approvedReq(t, "결석") ? `<p>${U.badge("공결")} 결석 신청이 승인되었습니다.</p>` : slotCards(t)) : `<p class="muted small">오늘은 ${isEduDay(t) ? "내 교육 대상 기간이 아닙니다" : "교육일이 아닙니다"}.</p>`}
-        <div class="row mt">${evNow ? `<button class="btn accent grow" id="btnScan">📷 QR 출석하기</button>` : ""}<a class="btn line grow" href="#reqForm" id="goReq">이석·결석 신청</a></div>
+        <div class="row mt"><button class="btn accent grow" id="btnScan">📷 출석 QR 찍기</button><a class="btn line grow" href="#reqForm" id="goReq">이석·결석 신청</a></div>
       </div>
       <div class="card">
         <h3>내 출석 현황</h3>${U.periodTxt(me) ? `<p class="small muted">내 교육 대상 기간: ${esc(U.periodTxt(me))}</p>` : ""}
@@ -939,6 +956,7 @@
 
     app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));
     if ($("attAllBtn")) $("attAllBtn").onclick = () => { attAll = !attAll; render(true); };
+    if ($("homeReq")) $("homeReq").onclick = (e) => { e.preventDefault(); go("att"); setTimeout(() => { const f = $("reqForm"); f && f.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); };
     if ($("goReq")) $("goReq").onclick = (e) => { e.preventDefault(); const f = $("reqForm"); f && f.scrollIntoView({ behavior: "smooth", block: "start" }); };
     app.querySelectorAll("[data-svy]").forEach((b) => (b.onclick = () => openSurvey(S.surveys.find((s) => s.id === b.dataset.svy))));
     app.querySelectorAll("[data-evopen]").forEach((b) => (b.onclick = () => { evStart(b.dataset.evopen); if (tab !== "survey") { tab = "survey"; history.replaceState(null, "", "#survey"); } render(true); scrollTo(0, 0); }));
