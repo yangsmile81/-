@@ -1,7 +1,11 @@
 rules_version = '2';
-// 공정위 신규자교육 앱 Firestore 보안 규칙
+// 공정위 신규자교육 앱 Firestore 보안 규칙 (개인 확인 번호 적용판)
 // 1) 아래 관리자 이메일 목록을 실제 관리자 계정으로 바꾸세요.
 // 2) Firebase 콘솔 → Firestore Database → 규칙 탭에 전체를 붙여넣고 [게시]를 누르세요.
+//
+// 교육생은 익명 로그인한 기기(uid)가 members/{uid} 에 등록되어 있어야 자료를 읽고 쓸 수 있습니다.
+// members 문서는 그 교육생의 확인 번호 해시(pins/{studentId}.h)가 맞을 때만 만들어집니다.
+// 교육생은 본인 기록만 읽고 쓰며, 분임 게시판은 내 분임 것만 봅니다.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -12,55 +16,114 @@ service cloud.firestore {
       ];
     }
 
-    match /cohorts/{cohort} {
-      // 기본: 로그인(교육생은 익명 로그인)한 사람은 읽기, 관리자만 쓰기
+    match /cohorts/{c} {
+      function path(col, id) { return /databases/$(database)/documents/cohorts/$(c)/$(col)/$(id); }
+      function memberDoc() { return path('members', request.auth.uid); }
+      function myId() { return get(memberDoc()).data.studentId; }
+      // 이 기기가 등록되어 있고, 그 교육생이 아직 명단에 있음
+      function isMember() { return signedIn() && exists(memberDoc()) && exists(path('students', myId())); }
+      function myGroup() { return get(path('students', myId())).data.group; }
+      function own() { return isMember() && resource.data.studentId == myId(); }
+      function ownNew() { return isMember() && request.resource.data.studentId == myId(); }
+      function sameOwner() { return request.resource.data.studentId == resource.data.studentId; }
+
+      // 관리자: 이 기수의 모든 문서
       match /{col}/{id} {
-        allow read: if signedIn();
-        allow write: if isAdmin();
+        allow read, write: if isAdmin();
       }
-      // 가입 신청: 대기 상태로만 만들 수 있음(승인·반려는 관리자)
+      match /files/{fid}/chunks/{i} {
+        allow read, write: if isAdmin();
+      }
+
+      // ---- 본인 확인 ----
+      // 이름·소속과 색인: 문서 하나씩만 조회(목록 조회 불가)
+      match /keys/{k} {
+        allow get: if signedIn();
+      }
+      // 확인 번호를 정했는지 여부만 공개
+      match /pinset/{sid} {
+        allow get: if signedIn();
+        allow create: if signedIn() && !exists(path('pins', sid)) && existsAfter(path('pins', sid));
+      }
+      // 확인 번호 해시: 관리자만 읽음. 아직 번호가 없는 교육생만 처음 한 번 정할 수 있음
+      match /pins/{sid} {
+        allow create: if signedIn() && !exists(path('pins', sid)) && exists(path('students', sid))
+                      && request.resource.data.h is string
+                      && getAfter(path('members', request.auth.uid)).data.studentId == sid;
+      }
+      // 기기 등록: 확인 번호 해시가 맞아야 함
+      match /members/{uid} {
+        allow get: if signedIn() && uid == request.auth.uid;
+        allow create, update: if signedIn() && uid == request.auth.uid
+                      && exists(path('students', request.resource.data.studentId))
+                      && request.resource.data.h == getAfter(path('pins', request.resource.data.studentId)).data.h;
+        allow delete: if signedIn() && uid == request.auth.uid;
+      }
+      // 가입 신청: 대기 상태로만, 신청한 기기만 자기 신청을 조회
       match /signups/{id} {
         allow create: if signedIn() && request.resource.data.status == '대기'
+                      && request.resource.data.uid == request.auth.uid
                       && request.resource.data.name is string && request.resource.data.dept is string;
+        allow get: if signedIn() && resource.data.uid == request.auth.uid;
       }
-      // QR 출석 체크(오전·오후·종료): 본인 체크는 새로 만들기만 가능(수정·삭제 불가)
+
+      // ---- 교육생 공통 자료(읽기만) ----
+      match /settings/{id} { allow read: if isMember(); }
+      match /students/{id} { allow read: if isMember(); }
+      match /lessons/{id} { allow read: if isMember(); }
+      match /notices/{id} { allow read: if isMember(); }
+      match /assignments/{id} { allow read: if isMember(); }
+      match /surveys/{id} { allow read: if isMember(); }
+
+      // ---- 본인 기록 ----
+      match /attendance/{id} { allow read: if own(); }
+      // QR 출석: 본인 것을 새로 만들기만(수정·삭제 불가)
       match /checks/{id} {
-        allow create: if signedIn() && request.resource.data.by == 'self'
-                      && request.resource.data.slot in ['am', 'pm', 'end'];
+        allow read: if own();
+        allow create: if ownNew() && request.resource.data.by == 'self'
+                      && request.resource.data.slot in ['am', 'pm', 'end']
+                      && id == request.resource.data.date + '_' + myId() + '_' + request.resource.data.slot;
       }
-      // 설문 참여 기록
-      match /surveyLogs/{id} {
-        allow create, update: if signedIn();
-      }
-      // 이석·결석 신청: 대기 상태로만 만들고, 대기 중일 때 취소만 가능
+      // 이석·결석 신청: 대기 상태로만 만들고, 대기 중일 때 취소만
       match /requests/{id} {
-        allow create: if signedIn() && request.resource.data.status == '대기';
-        allow update: if signedIn() && resource.data.status == '대기'
+        allow read: if own();
+        allow create: if ownNew() && request.resource.data.status == '대기';
+        allow update: if own() && sameOwner() && resource.data.status == '대기'
                       && request.resource.data.status == '취소';
       }
-      // 공지 확인 기록
       match /reads/{id} {
-        allow create, update: if signedIn();
+        allow read: if own();
+        allow create: if ownNew();
+        allow update: if own() && sameOwner();
       }
-      // 과제 제출(다시 제출 포함)
       match /submissions/{id} {
-        allow create, update: if signedIn();
+        allow read: if own();
+        allow create: if ownNew();
+        allow update: if own() && sameOwner();
       }
-      // 분임 게시판 글·댓글
+      match /surveyLogs/{id} {
+        allow read: if own();
+        allow create: if ownNew();
+        allow update: if own() && sameOwner();
+      }
+      // 분임 게시판: 내 분임 것만
       match /posts/{id} {
-        allow create, update, delete: if signedIn();
+        allow read: if isMember() && resource.data.group == myGroup();
+        allow create: if ownNew() && request.resource.data.group == myGroup();
+        allow delete: if own();
       }
       match /comments/{id} {
-        allow create, delete: if signedIn();
+        allow read: if isMember() && resource.data.group == myGroup();
+        allow create: if ownNew() && request.resource.data.group == myGroup();
+        allow delete: if own() || (isMember() && get(path('posts', resource.data.postId)).data.studentId == myId());
       }
-      // 제출 파일(조각으로 나누어 저장) — 문서 하나 1MB 이하
+      // 제출 파일(조각으로 나누어 저장) — 문서 하나 1MB 이하, 본인 파일만
       match /files/{fid} {
-        allow create, delete: if signedIn();
+        allow read, delete: if own();
+        allow create: if ownNew();
         match /chunks/{i} {
-          allow read: if signedIn();
-          allow create: if signedIn() && request.resource.data.d.size() < 1000000;
-          allow delete: if signedIn();
-          allow write: if isAdmin();
+          allow read, delete: if isMember() && get(path('files', fid)).data.studentId == myId();
+          allow create: if isMember() && request.resource.data.d.size() < 1000000;
         }
       }
     }

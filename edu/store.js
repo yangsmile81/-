@@ -71,9 +71,10 @@
     async set(col, v) { await write("docs", (s) => s.put({ k: key(col, v.id), v })); changed(col); },
     async del(col, id) { await write("docs", (s) => s.delete(key(col, id))); changed(col); },
     async delMany(col, ids) { await write("docs", (s) => ids.forEach((id) => s.delete(key(col, id)))); changed(col); },
-    subscribe(col, cb) {
+    subscribe(col, cb, opt = {}) {
       let alive = true;
-      const run = () => demo.list(col).then((l) => alive && cb(l));
+      const pick = (l) => (opt.where ? l.filter((x) => x[opt.where[0]] === opt.where[1]) : l);
+      const run = () => demo.list(col).then((l) => alive && cb(pick(l)));
       (local[col] = local[col] || new Set()).add(run);
       run();
       const timer = setInterval(run, 15000); // 혹시 놓친 변경 보정
@@ -85,11 +86,24 @@
       return r ? r.blob : null;
     },
     async delFile(id) { await write("files", (s) => s.delete(`${cohort}/${id}`)); },
+    subscribeDoc(col, id, cb) {
+      let alive = true;
+      const run = () => demo.get(col, id).then((v) => alive && cb(v));
+      (local[col] = local[col] || new Set()).add(run);
+      run();
+      const timer = setInterval(run, 15000);
+      return () => { alive = false; local[col].delete(run); clearInterval(timer); };
+    },
+    async batch(ops) {
+      await write("docs", (s) => ops.forEach((o) => (o.del ? s.delete(key(o.col, o.id)) : s.put({ k: key(o.col, o.v.id), v: o.v }))));
+      [...new Set(ops.map((o) => o.col))].forEach(changed);
+    },
+    uid() { let u = localStorage.getItem("ftc-edu-demo-uid"); if (!u) { u = "dev_" + uid(); localStorage.setItem("ftc-edu-demo-uid", u); } return u; },
     async wipeCohort() {
       const pre = `${cohort}/`;
       await write("docs", (s) => s.delete(IDBKeyRange.bound(pre, pre + "\uffff")));
       await write("files", (s) => s.delete(IDBKeyRange.bound(pre, pre + "\uffff")));
-      ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons"].forEach(changed);
+      ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons", "keys", "pins", "pinset", "members"].forEach(changed);
     },
   };
 
@@ -116,6 +130,8 @@
       db = firebase.firestore();
       const user = await new Promise((res) => { const off = auth.onAuthStateChanged((u) => { off(); res(u); }); });
       if (role === "student" && !user) await auth.signInAnonymously();
+      /* 같은 브라우저에서 관리자 화면을 로그아웃하는 등으로 로그인이 풀리면 교육생 화면은 다시 익명 로그인(실시간 연동이 끊기지 않게) */
+      if (role === "student") auth.onAuthStateChanged((u) => { if (!u) auth.signInAnonymously().catch(() => {}); });
     },
     async list(col) { const s = await ref(col).get(); return s.docs.map((d) => d.data()); },
     async get(col, id) { const d = await ref(col).doc(id).get(); return d.exists ? d.data() : null; },
@@ -126,12 +142,37 @@
         const b = db.batch(); ids.slice(i, i + 400).forEach((id) => b.delete(ref(col).doc(id))); await b.commit();
       }
     },
-    subscribe(col, cb) {
-      return ref(col).onSnapshot((s) => cb(s.docs.map((d) => d.data())), (e) => {
-        console.error(col, e);
-        if (window.U) U.toast("데이터를 읽지 못했습니다 (" + col + "): " + e.message, "err");
-      });
+    subscribe(col, cb, opt = {}) {
+      /* 실시간 연동이 오류로 끊기면 잠시 뒤 다시 연결한다. opt.where = [필드, 값]: 본인 자료만 받기(보안 규칙과 맞춤) */
+      let off = null, alive = true, tries = 0;
+      const q = () => (opt.where ? ref(col).where(opt.where[0], "==", opt.where[1]) : ref(col));
+      const go = () => {
+        if (!alive) return;
+        off = q().onSnapshot((s) => { tries = 0; cb(s.docs.map((d) => d.data())); }, (e) => {
+          console.error(col, e);
+          if (tries === 0 && window.U) U.toast("자료를 불러오지 못했습니다. " + U.errMsg(e, "다시 연결하는 중입니다."), "err");
+          tries++;
+          setTimeout(go, Math.min(30000, 3000 * tries));
+        });
+      };
+      go();
+      return () => { alive = false; if (off) off(); };
     },
+    subscribeDoc(col, id, cb) {
+      let off = null, alive = true, tries = 0;
+      const go = () => {
+        if (!alive) return;
+        off = ref(col).doc(id).onSnapshot((d) => { tries = 0; cb(d.exists ? d.data() : null); }, () => { tries++; setTimeout(go, Math.min(30000, 3000 * tries)); });
+      };
+      go();
+      return () => { alive = false; if (off) off(); };
+    },
+    async batch(ops) {
+      const b = db.batch();
+      ops.forEach((o) => (o.del ? b.delete(ref(o.col).doc(o.id)) : b.set(ref(o.col).doc(o.v.id), o.v)));
+      await b.commit();
+    },
+    uid() { return auth && auth.currentUser ? auth.currentUser.uid : ""; },
     async putFile(id, blob, meta) {
       const u8 = new Uint8Array(await blob.arrayBuffer());
       const n = Math.max(1, Math.ceil(u8.length / CHUNK));
@@ -168,7 +209,10 @@
     async update(col, id, patch) { const cur = (await B.get(col, id)) || { id }; const v = { ...cur, ...patch, id }; await B.set(col, v); return v; },
     del: (col, id) => B.del(col, id),
     delMany: (col, ids) => (ids.length ? B.delMany(col, ids) : Promise.resolve()),
-    subscribe: (col, cb) => B.subscribe(col, cb),
+    subscribe: (col, cb, opt) => B.subscribe(col, cb, opt),
+    subscribeDoc: (col, id, cb) => B.subscribeDoc(col, id, cb),
+    batch: (ops) => B.batch(ops.map((o) => (o.del || o.v.id ? o : { ...o, v: { ...o.v, id: uid() } }))),
+    uid: () => B.uid(),
     async putFile(blob, meta = {}) { const id = uid(); await B.putFile(id, blob, meta); return id; },
     getFile: (id) => B.getFile(id),
     delFile: (id) => B.delFile(id).catch((e) => console.warn("파일 삭제 실패", e)),

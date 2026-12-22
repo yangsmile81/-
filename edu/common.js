@@ -71,6 +71,33 @@
     } catch (e) { return file; }
   };
 
+  /* 교육생별 교육 대상 기간(중도 참여·중도 종료). from/to가 없으면 교육 전체 기간이 대상 */
+  U.inRange = (s, d) => !!s && (!s.from || d >= s.from) && (!s.to || d <= s.to);
+  U.periodTxt = (s) => (s && (s.from || s.to) ? `${s.from ? U.fmtMD(s.from) : "처음"} ~ ${s.to ? U.fmtMD(s.to) : "끝"}` : "");
+  /* Firebase 오류를 한글 안내로 */
+  U.errMsg = (e, fallback = "처리하지 못했습니다.") => {
+    const code = String((e && (e.code || e.message)) || "");
+    const M = [
+      [/invalid-credential|wrong-password|user-not-found|invalid-login/, "이메일 또는 비밀번호가 맞지 않습니다. 로그인 정보를 확인해 주세요. 문제가 계속되면 교육 담당자에게 문의해 주세요."],
+      [/invalid-email/, "이메일 형식이 올바르지 않습니다."],
+      [/too-many-requests/, "로그인 시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요."],
+      [/user-disabled/, "사용이 중지된 계정입니다. 교육 담당자에게 문의해 주세요."],
+      [/network-request-failed|unavailable|offline|Failed to fetch|NetworkError/i, "인터넷 연결이 불안정합니다. 연결을 확인한 뒤 다시 시도해 주세요."],
+      [/permission-denied|insufficient permissions/i, "권한이 없어 처리하지 못했습니다. 다시 로그인하거나 교육 담당자에게 문의해 주세요."],
+      [/deadline-exceeded|timeout/i, "응답이 늦어 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요."],
+      [/quota|resource-exhausted/i, "오늘 사용할 수 있는 양을 넘었습니다. 교육 담당자에게 문의해 주세요."],
+    ];
+    const hit = M.find(([re]) => re.test(code));
+    return hit ? hit[1] : `${fallback} 잠시 뒤 다시 시도해 주세요.`;
+  };
+  /* ---------- 개인 확인 번호(교육생 본인 확인) ----------
+     keys/{keyId}: 이름·소속과로 교육생을 찾는 색인(studentId, salt) · pins/{studentId}: 번호의 해시(관리자만 읽음)
+     members/{기기uid}: 이 기기가 어느 교육생인지(번호가 맞을 때만 만들 수 있음 — 보안 규칙이 검사) */
+  U.sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  U.keyId = (c, name, dept) => U.sha256(`key|${c}|${U.norm(name)}|${U.norm(dept)}`).then((h) => h.slice(0, 40));
+  U.pinHash = (salt, pin) => U.sha256(`pin|${salt}|${pin}`);
+  U.newSalt = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  U.validPin = (p) => /^\d{4,6}$/.test(p || "");
   /* 하루 세 번 QR 출석 시간대 */
   U.DEFAULT_SLOTS = [
     { key: "am", name: "오전", from: "08:50", to: "09:10" },

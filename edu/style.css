@@ -1,6 +1,6 @@
 :root {
-  --navy: #12366b;
-  --navy2: #1d4f97;
+  --navy: #1F3864;
+  --navy2: #2E5597;
   --sky: #e9f1fc;
   --bg: #f4f6fa;
   --card: #fff;
@@ -15,7 +15,7 @@
   font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55; }
 a { color: var(--navy2); }
 h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.3; }
 h2 { font-size: 1.2rem; }
@@ -86,7 +86,7 @@ table.matrix td, table.matrix th { padding: 5px 6px; text-align: center; font-si
 table.matrix td:first-child, table.matrix th:first-child { text-align: left; position: sticky; left: 0; background: #fff; }
 
 /* 상단 */
-.topbar { background: linear-gradient(135deg, #12366b, #1d4f97); color: #fff; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(18, 54, 107, .25); }
+.topbar { background: #1F3864; color: #fff; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(18, 54, 107, .25); }
 .topbar .title { font-weight: 800; font-size: 1.02rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar .who { font-weight: 500; font-size: .78rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; }
 .topbar .title small { font-weight: 500; opacity: .8; margin-left: 6px; }
@@ -294,3 +294,53 @@ label.check .muted { display: block; font-size: 12px; font-weight: 400; }
 .ev-lesson.skip { opacity: .65; }
 .ev-miss { outline: 2px solid var(--bad, #c62828); outline-offset: 2px; }
 .ev-todo { background: #fff8f0; }
+
+/* ---------- P1 개선(시안 반영): 색·터치 크기·공통 부품 ---------- */
+:root { --accent: #ED7D31; }
+.btn { min-height: 44px; }
+.btn.sm { min-height: 40px; }
+.btn.big { min-height: 52px; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.accent-t { color: var(--accent); }
+input.field, select.field { min-height: 46px; }
+.req { color: var(--bad); }
+.err-msg { color: var(--bad); min-height: 1em; margin: 8px 0 0; }
+.seg button { min-height: 40px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 10px 0; }
+.kv dt { color: var(--sub); }
+.kv dd { margin: 0; font-weight: 600; }
+.reject-box { background: #fde6e5; border: 1px solid #f3c2c0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+input.pin { letter-spacing: .3em; font-size: 1.15rem; }
+.hello { margin: 2px 2px 14px; }
+.hello .h { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+.todo-row { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 6px 2px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.todo-row:last-child { border-bottom: 0; }
+.next-l { display: flex; gap: 14px; align-items: center; }
+.next-l .tm { font-weight: 800; color: var(--accent); white-space: nowrap; }
+.more-item { display: flex; gap: 12px; align-items: center; min-height: 60px; padding: 8px 2px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.more-item:last-child { border-bottom: 0; }
+.more-item .ic { font-size: 1.5rem; width: 40px; text-align: center; }
+.back-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 6px; text-decoration: none; font-weight: 700; }
+.tabbar button { min-height: 56px; font-size: .78rem; }
+.tabbar button.on { color: var(--navy); }
+.tabbar button.on .ic { background: #e6ebf4; }
+.a-nav .nav-head { display: flex; flex-direction: column; gap: 8px; padding: 4px 6px 10px; }
+.a-nav .nav-toggle { display: none; }
+.a-nav .nav-g { font-size: .75rem; font-weight: 800; color: var(--sub); padding: 12px 12px 4px; letter-spacing: .02em; }
+.a-nav button { min-height: 42px; }
+.a-nav button.on { background: var(--navy); color: #fff; }
+.a-nav button.on .cnt { background: var(--accent); }
+@media (min-width: 861px) { .a-nav { position: sticky; top: 52px; align-self: flex-start; max-height: calc(100vh - 52px); overflow-y: auto; } }
+@media (max-width: 860px) {
+  .a-nav { display: block !important; overflow: visible !important; padding: 8px 10px !important; }
+  .a-nav .nav-head { flex-direction: row; align-items: center; padding: 0; }
+  .a-nav .nav-toggle { display: flex; flex: 1; justify-content: space-between; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-weight: 700; padding: 0 12px; }
+  .a-nav .nav-body { display: none; }
+  .a-nav.open .nav-body { display: block; margin-top: 8px; }
+  .a-nav .nav-body button { width: 100% !important; }
+}.todo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.todo-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.todo-card b { font-size: 1.6rem; color: var(--sub); line-height: 1.2; }
+.todo-card b small { font-size: .8rem; margin-left: 2px; font-weight: 600; }
+.todo-card.on { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.todo-card.on b { color: var(--accent); }@media (max-width: 560px) { .todo-grid { grid-template-columns: repeat(2, 1fr); } }

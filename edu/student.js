@@ -17,16 +17,17 @@
   (() => { const q = new URLSearchParams(location.search).get("qr"); if (q) { sessionStorage.setItem(QKEY, q); history.replaceState(null, "", location.pathname + "?c=" + encodeURIComponent(C) + location.hash); } })();
   const days = () => U.eduDays(setting());
   const isEduDay = (d) => { const ds = days(); return ds.length ? ds.includes(d) : true; };
+  const myDays = () => days().filter((d) => U.inRange(me, d)); // 내 교육 대상 기간 안의 교육일
 
   try {
     await Store.init(C, { role: "student" });
   } catch (e) {
-    app.innerHTML = `<div class="login-box"><div class="card"><h3>연결 오류</h3><p>${esc(e.message)}</p></div></div>`;
+    app.innerHTML = `<div class="login-box"><div class="card"><h3>연결 오류</h3><p>${esc(U.errMsg(e, "서버에 연결하지 못했습니다."))}</p><button class="btn mt" onclick="location.reload()">다시 시도</button></div></div>`;
     return;
   }
 
-  S.settings = await Store.list("settings");
-  S.students = await Store.list("students");
+  /* 로그인 전에는 기수 자료를 읽을 수 없으므로(보안 규칙) 제목은 읽히면 쓰고, 아니면 기본 제목 */
+  try { S.settings = await Store.list("settings"); } catch (e) { S.settings = []; }
   document.title = courseTitle();
   const UPKEY = "ftc-edu-signup-" + C;
   let signupOff = null;
@@ -34,7 +35,16 @@
   let rem = {};
   try { rem = JSON.parse(localStorage.getItem(REM) || "{}"); } catch (e) { rem = {}; }
   try { me = JSON.parse(localStorage.getItem(SKEY) || sessionStorage.getItem(SKEY) || "null"); } catch (e) { me = null; }
-  if (me && !S.students.find((s) => s.id === me.id)) me = null;
+
+  /* 이 기기가 그 교육생으로 등록되어 있는지(members/{기기uid}) */
+  async function isBound(sid) {
+    try { const m = await Store.get("members", Store.uid()); return !!(m && m.studentId === sid); } catch (e) { return false; }
+  }
+  async function loadMe(sid) {
+    S.settings = await Store.list("settings");
+    S.students = await Store.list("students");
+    return S.students.find((s) => s.id === sid) || null;
+  }
 
   /* ---------- 로그인 · 가입 신청 ---------- */
   function enter(st, keep = rem.keep !== false) {
@@ -45,89 +55,142 @@
     rem = keep ? { keep: true, name: st.name, dept: st.dept } : { keep: false };
     localStorage.setItem(REM, JSON.stringify(rem));
     localStorage.removeItem(UPKEY);
+    document.title = courseTitle();
     start();
   }
   function shell(inner) {
     app.innerHTML = `${modeBanner()}<div class="login-box">
-        <div class="logo-line"><div class="k">${esc(courseTitle())}</div></div>${inner}
+        <div class="logo-line"><div class="k">${esc(courseTitle())}</div><div class="muted small">교육생 앱</div></div>${inner}
         <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="${U.adminUrl(C)}">관리자</a></p>${U.manualFoot("student")}</div>`;
   }
-  function deptList() {
-    const depts = [...new Set(S.students.map((s) => s.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
-    return `<datalist id="deptList">${depts.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>`;
-  }
-  const findSignup = (list, name, dept) => list.filter((x) => U.norm(x.name) === U.norm(name) && U.norm(x.dept) === U.norm(dept)).sort((a, b) => b.createdAt - a.createdAt)[0];
+  const pinField = (id, label, hint) => `<label for="${id}">${label} <span class="req">*</span></label>
+        <input id="${id}" class="field pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" minlength="4" autocomplete="off" required placeholder="숫자 4~6자리">${hint ? `<p class="small muted">${hint}</p>` : ""}`;
 
-  function renderLogin(msg, mode) {
-    const signup = mode === "signup";
+  /* mode: login | signup | setpin(처음 로그인: 번호 정하기) */
+  function renderLogin(msg, mode = "login", ctx = {}) {
+    const signup = mode === "signup", setpin = mode === "setpin";
     shell(`
-      <div class="row mb" style="justify-content:center">
-        <button class="btn sm ${signup ? "line" : ""}" id="tabLogin">로그인</button>
-        <button class="btn sm ${signup ? "" : "line"}" id="tabSignup">가입 신청</button>
-      </div>
-      <form class="card" id="loginForm" autocomplete="on">
-        <label for="lgName">이름</label>
-        <input id="lgName" name="name" class="field" required autocomplete="name" placeholder="홍길동" value="${esc(rem.name || "")}">
-        <label for="lgDept">소속과</label>
-        <input id="lgDept" name="dept" class="field" required list="deptList" placeholder="예: 기업거래정책과" value="${esc(rem.dept || "")}">${deptList()}
-        ${signup ? "" : `<label class="check mt"><input type="checkbox" id="lgKeep" ${rem.keep !== false ? "checked" : ""}><span>로그인 정보 저장<span class="muted">이름·소속과를 기억하고, 다음부터 바로 들어갑니다</span></span></label>`}
-        ${signup ? `<label for="lgGrade">직급</label>
+      ${setpin ? "" : `<div class="seg mb" role="tablist" style="justify-content:center">
+        <button type="button" class="${signup ? "" : "on"}" id="tabLogin">로그인</button>
+        <button type="button" class="${signup ? "on" : ""}" id="tabSignup">가입 신청</button>
+      </div>`}
+      <form class="card" id="loginForm" autocomplete="on" novalidate>
+        <h3>${signup ? "교육생 가입 · 신규자교육 신청" : setpin ? "확인 번호 정하기" : "교육생 로그인"}</h3>
+        <p class="small muted">${esc(C)}기 · ${setpin ? `${esc(ctx.name)} · ${esc(ctx.dept)}님, 처음 로그인하셨습니다. 앞으로 다른 기기에서 들어올 때 쓸 확인 번호를 정해 주세요.` : "필수 항목(*)을 입력하세요."}</p>
+        ${setpin ? "" : `<label for="lgName">이름 <span class="req">*</span></label>
+        <input id="lgName" name="name" class="field" required autocomplete="name" placeholder="홍길동" value="${esc(ctx.name || rem.name || "")}">
+        <label for="lgDept">소속과 <span class="req">*</span></label>
+        <input id="lgDept" name="dept" class="field" required placeholder="예: 기업거래정책과" value="${esc(ctx.dept || rem.dept || "")}">
+        <p class="small muted">명단과 똑같이 적어 주세요. 띄어쓰기는 구분하지 않습니다.</p>`}
+        ${signup ? `<label for="lgGrade">직급 <span class="req">*</span></label>
         <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>` : ""}
-        ${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ""}
-        <button class="btn big mt" type="submit">${signup ? "가입 신청하기" : "들어가기"}</button>
-        <p class="small muted mt">${signup ? "가입을 신청하면 교육 담당자가 확인·승인한 뒤 이용할 수 있습니다." : "처음이면 [가입 신청]을 먼저 해 주세요. 승인된 뒤에는 이름·소속과로 들어갑니다."}</p>
+        ${signup || setpin ? pinField("lgPin", "확인 번호 정하기", "다른 사람이 내 이름으로 들어오지 못하게 하는 번호입니다. 생일·전화번호처럼 남이 알기 쉬운 번호는 피해 주세요.") + pinField("lgPin2", "확인 번호 한 번 더") : pinField("lgPin", "확인 번호", "가입할 때 정한 숫자입니다. 잊었으면 교육 담당자에게 초기화를 요청하세요.")}
+        ${signup ? "" : `<label class="check mt"><input type="checkbox" id="lgKeep" ${rem.keep !== false ? "checked" : ""}><span>로그인 유지<span class="muted">내 휴대폰에서만 켜 두세요. 공용 PC·남의 기기에서는 끄면 창을 닫을 때 로그아웃됩니다.</span></span></label>`}
+        <p class="small err-msg" id="lgMsg" role="alert">${msg ? esc(msg) : ""}</p>
+        <button class="btn big mt" type="submit">${signup ? "가입 신청" : setpin ? "번호 정하고 들어가기" : "들어가기"}</button>
+        ${signup ? `<p class="small muted mt">가입을 신청하면 교육 담당자가 확인·승인한 뒤 이용할 수 있습니다.</p>` : ""}
+        ${!signup && !setpin && localStorage.getItem(UPKEY) ? `<p class="small mt"><a href="#" id="lnkPending">이미 신청하셨나요? 승인 상태 확인 ›</a></p>` : ""}
+        ${setpin ? `<button type="button" class="btn ghost sm mt" id="lnkBack">← 처음 화면으로</button>` : ""}
       </form>`);
-    document.getElementById("tabLogin").onclick = () => renderLogin("", "login");
-    document.getElementById("tabSignup").onclick = () => renderLogin("", "signup");
-    document.getElementById("loginForm").onsubmit = async (e) => {
+    const $ = (id) => document.getElementById(id);
+    const fail = (m) => { $("lgMsg").textContent = m; const sb = $("loginForm").querySelector("button[type=submit]"); sb.disabled = false; sb.textContent = signup ? "가입 신청" : setpin ? "번호 정하고 들어가기" : "들어가기"; };
+    if ($("tabLogin")) { $("tabLogin").onclick = () => renderLogin("", "login"); $("tabSignup").onclick = () => renderLogin("", "signup"); }
+    if ($("lnkBack")) $("lnkBack").onclick = () => renderLogin("", "login");
+    if ($("lnkPending")) $("lnkPending").onclick = async (e) => { e.preventDefault(); const sg = await Store.get("signups", localStorage.getItem(UPKEY)).catch(() => null); sg ? renderPending(sg) : (localStorage.removeItem(UPKEY), renderLogin("가입 신청 기록을 찾지 못했습니다. 다시 신청해 주세요.", "signup")); };
+    $("loginForm").onsubmit = async (e) => {
       e.preventDefault();
-      const name = document.getElementById("lgName").value.trim(), dept = document.getElementById("lgDept").value.trim();
-      S.students = await Store.list("students");
-      const hit = S.students.find((s) => U.norm(s.name) === U.norm(name) && U.norm(s.dept) === U.norm(dept));
-      if (!signup) {
-        if (hit) return enter(hit, document.getElementById("lgKeep").checked);
-        const sg = findSignup(await Store.list("signups"), name, dept);
-        if (sg && sg.status === "대기") { localStorage.setItem(UPKEY, sg.id); return renderPending(sg); }
-        if (sg && sg.status === "반려") return renderLogin(`가입 신청이 반려되었습니다${sg.adminMemo ? ` (사유: ${sg.adminMemo})` : ""}. 담당자에게 문의하거나 다시 신청해 주세요.`, "login");
-        return renderLogin("승인된 교육생 명단에 없습니다. 처음이면 [가입 신청]을 해 주세요.", "login");
-      }
-      const grade = document.getElementById("lgGrade").value;
-      if (!name || !dept || !grade) return;
-      if (hit) return renderLogin("이미 승인된 교육생입니다. [로그인]으로 들어가세요.", "login");
-      const prev = findSignup(await Store.list("signups"), name, dept);
-      if (prev && prev.status === "대기") { localStorage.setItem(UPKEY, prev.id); return renderPending(prev); }
+      const name = setpin ? ctx.name : $("lgName").value.trim(), dept = setpin ? ctx.dept : $("lgDept").value.trim();
+      const pin = $("lgPin").value.trim(), pin2 = $("lgPin2") ? $("lgPin2").value.trim() : pin;
+      if (!name || !dept) return fail("이름과 소속과를 모두 입력해 주세요.");
+      if (signup && !$("lgGrade").value) return fail("직급을 선택해 주세요.");
+      if (!U.validPin(pin)) return fail("확인 번호는 숫자 4~6자리로 입력해 주세요.");
+      if (pin !== pin2) return fail("두 번 입력한 확인 번호가 다릅니다.");
+      const keep = $("lgKeep") ? $("lgKeep").checked : ctx.keep !== false;
+      const sb = e.target.querySelector("button[type=submit]"); sb.disabled = true; sb.textContent = "확인 중…";
       try {
-        const sg = await Store.set("signups", { name, dept, grade, status: "대기", createdAt: Date.now() });
-        localStorage.setItem(UPKEY, sg.id);
-        renderPending(sg);
-      } catch (er) { renderLogin("신청 실패: " + er.message, "signup"); }
+        const k = await U.keyId(C, name, dept);
+        const key = await Store.get("keys", k).catch(() => null);
+        if (signup) {
+          if (key) return fail("이미 승인된 교육생입니다. [로그인]에서 들어가세요.");
+          const salt = U.newSalt();
+          const sg = await Store.set("signups", { name, dept, grade: $("lgGrade").value, status: "대기", createdAt: Date.now(), uid: Store.uid(), salt, pinH: await U.pinHash(salt, pin), keyId: k });
+          localStorage.setItem(UPKEY, sg.id);
+          rem = { keep: true, name, dept }; localStorage.setItem(REM, JSON.stringify(rem));
+          return renderPending(sg);
+        }
+        if (!key) {
+          const up = localStorage.getItem(UPKEY);
+          if (up) { const sg = await Store.get("signups", up).catch(() => null); if (sg && U.norm(sg.name) === U.norm(name)) return renderPending(sg); }
+          return fail("승인된 교육생 명단에 없습니다. 이름·소속과를 명단과 같게 적었는지 확인하고, 처음이면 [가입 신청]을 해 주세요.");
+        }
+        const sid = key.studentId, h = await U.pinHash(key.salt, pin);
+        const hasPin = !!(await Store.get("pinset", sid).catch(() => null));
+        if (!hasPin && !setpin) return renderLogin("", "setpin", { name, dept, keep });
+        const uid = Store.uid();
+        if (Store.mode === "demo" && hasPin) { const p = await Store.get("pins", sid); if (!p || p.h !== h) return fail("확인 번호가 맞지 않습니다. 잊었으면 교육 담당자에게 초기화를 요청하세요."); }
+        const memberDoc = { id: uid, studentId: sid, h, at: Date.now() };
+        try {
+          if (hasPin) await Store.set("members", memberDoc);
+          else await Store.batch([{ col: "pins", v: { id: sid, h, at: Date.now() } }, { col: "pinset", v: { id: sid, at: Date.now() } }, { col: "members", v: memberDoc }]);
+        } catch (er) {
+          if (/permission/i.test(String(er.code || er.message))) return fail(hasPin ? "확인 번호가 맞지 않습니다. 잊었으면 교육 담당자에게 초기화를 요청하세요." : "다른 기기에서 이미 확인 번호를 정했습니다. [로그인]에서 그 번호로 들어가세요.");
+          throw er;
+        }
+        const st = await loadMe(sid);
+        if (!st) return fail("명단에서 내 정보를 찾지 못했습니다. 교육 담당자에게 문의해 주세요.");
+        enter(st, keep);
+      } catch (er) { fail("확인하지 못했습니다. " + U.errMsg(er, "")); }
     };
   }
 
   function renderPending(sg) {
+    let done = false;
     const show = (x) => {
-      if (!x) { localStorage.removeItem(UPKEY); return renderLogin("", "signup"); }
+      if (done) return;
+      if (!x) { localStorage.removeItem(UPKEY); return renderLogin("가입 신청 기록이 없어졌습니다. 다시 신청해 주세요.", "signup"); }
       if (x.status === "승인" && x.studentId) {
-        const st = S.students.find((s) => s.id === x.studentId);
-        if (st) return enter(st);
-        Store.list("students").then((l) => { S.students = l; const s2 = l.find((s) => s.id === x.studentId); if (s2) enter(s2); });
+        done = true; stopWatch();
+        shell(`<div class="card checkin"><div>${U.badge("승인")}</div><div class="big-st">승인 완료</div><p class="muted">교육생 홈으로 이동합니다…</p></div>`);
+        (async () => {
+          if (await isBound(x.studentId)) { const st = await loadMe(x.studentId).catch(() => null); if (st) return enter(st, true); }
+          renderLogin("승인되었습니다. 가입할 때 정한 확인 번호로 들어가세요.", "login", { name: x.name, dept: x.dept });
+        })();
         return;
       }
       if (x.status === "반려") {
-        shell(`<div class="card"><h3>가입 신청이 반려되었습니다</h3>
-          <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>${x.adminMemo ? `<p class="small">사유: ${esc(x.adminMemo)}</p>` : ""}
+        shell(`<div class="card"><div class="row between"><h3>가입 신청 결과</h3>${U.badge("반려")}</div>
+          <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>${x.adminMemo ? `<div class="reject-box"><b>반려 사유</b><br>${esc(x.adminMemo)}</div>` : ""}
           <button class="btn mt" id="reApply">다시 신청하기</button></div>`);
-        document.getElementById("reApply").onclick = () => { localStorage.removeItem(UPKEY); if (signupOff) { signupOff(); signupOff = null; } renderLogin("", "signup"); };
+        document.getElementById("reApply").onclick = () => { localStorage.removeItem(UPKEY); stopWatch(); renderLogin("", "signup", { name: x.name, dept: x.dept }); };
         return;
       }
-      shell(`<div class="card checkin"><div class="big-st">⏳ 승인 대기 중</div>
-        <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>
-        <p class="small muted">${U.fmtDT(x.createdAt)} 신청 · 교육 담당자가 승인하면 이 화면에서 바로 시작됩니다.</p>
+      shell(`<div class="card"><div class="row between"><h3>가입 신청 완료</h3>${U.badge("대기")}</div>
+        <dl class="kv"><dt>이름</dt><dd>${esc(x.name)}</dd><dt>소속과</dt><dd>${esc(x.dept)}</dd><dt>직급</dt><dd>${esc(x.grade)}</dd><dt>신청 시각</dt><dd>${U.fmtDT(x.createdAt)}</dd></dl>
+        <p class="small muted">담당자가 승인하면 이 화면에서 자동으로 교육생 홈으로 이동합니다.</p>
+        <button class="btn big mt" id="checkSignup">승인 상태 확인하기</button>
+        <p class="small muted" id="checkMsg">${lastCheck ? "마지막 확인 " + U.hm(new Date(lastCheck)) : ""}</p>
         <button class="btn line sm mt" id="cancelSignup">다른 이름으로 신청하기</button></div>`);
-      document.getElementById("cancelSignup").onclick = () => { localStorage.removeItem(UPKEY); if (signupOff) { signupOff(); signupOff = null; } renderLogin("", "signup"); };
+      document.getElementById("cancelSignup").onclick = () => { localStorage.removeItem(UPKEY); stopWatch(); renderLogin("", "signup"); };
+      document.getElementById("checkSignup").onclick = () => recheck(true);
     };
+    /* 실시간 연동이 끊겨도 승인이 반영되게: 15초마다, 앱으로 돌아올 때, 버튼을 누를 때 다시 조회 */
+    let lastCheck = 0, timer = null;
+    const recheck = async (manual) => {
+      const b = document.getElementById("checkSignup");
+      if (manual && b) { b.disabled = true; b.textContent = "확인 중…"; }
+      try { const x = await Store.get("signups", sg.id); lastCheck = Date.now(); show(x); if (manual && x && x.status === "대기") U.toast("아직 승인 대기 중입니다."); }
+      catch (er) { if (manual) U.toast("승인 상태를 확인하지 못했습니다. " + U.errMsg(er, ""), "err"); const b2 = document.getElementById("checkSignup"); if (b2) { b2.disabled = false; b2.textContent = "승인 상태 확인하기"; } }
+    };
+    const onVis = () => { if (!document.hidden) recheck(false); };
+    const stopWatch = () => { if (signupOff) { signupOff(); signupOff = null; } };
     show(sg);
-    if (!signupOff) signupOff = Store.subscribe("signups", (list) => show(list.find((x) => x.id === sg.id)));
+    if (done) return;
+    if (signupOff) signupOff();
+    const sub = Store.subscribeDoc("signups", sg.id, (x) => { if (x) show(x); });
+    signupOff = () => { sub(); clearInterval(timer); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+    timer = setInterval(() => recheck(false), 15000);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("online", onVis);
   }
 
   function modeBanner() {
@@ -136,8 +199,21 @@
 
   /* ---------- 시작·실시간 연동 ---------- */
   const loaded = new Set();
+  /* 보안 규칙에 맞춰 본인 기록은 본인 것만, 분임 게시판은 내 분임 것만 받는다 */
+  const OWN = ["attendance", "checks", "requests", "reads", "submissions", "surveyLogs"], GRP = ["posts", "comments"];
+  let grpOff = [], curGroup = null;
+  function subscribeGroup(g) {
+    grpOff.forEach((f) => f()); grpOff = []; curGroup = g || 0;
+    GRP.forEach((col) => {
+      if (!g) { S[col] = []; loaded.add(col); return; }
+      grpOff.push(Store.subscribe(col, (list) => { S[col] = list; loaded.add(col); schedule(); }, { where: ["group", g] }));
+    });
+  }
   function start() {
-    COLS.forEach((col) =>
+    const me0 = S.students.find((s) => s.id === me.id);
+    if (me0) me = { ...me, ...me0 };
+    subscribeGroup(me.group);
+    COLS.filter((c) => !GRP.includes(c)).forEach((col) =>
       Store.subscribe(col, (list) => {
         S[col] = list;
         loaded.add(col);
@@ -146,10 +222,10 @@
         if (col === "students") {
           const cur = list.find((s) => s.id === me.id);
           if (!cur && list.length) return logout();
-          if (cur) me = { ...me, ...cur };
+          if (cur) { me = { ...me, ...cur }; if ((cur.group || 0) !== curGroup) subscribeGroup(cur.group); }
         }
         schedule();
-      })
+      }, OWN.includes(col) ? { where: ["studentId", me.id] } : undefined)
     );
     app.addEventListener("focusout", () => pending && setTimeout(schedule, 150));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
@@ -199,7 +275,8 @@
     (k ? navigator.setAppBadge(k) : navigator.clearAppBadge()).catch(() => {});
   }
 
-  function logout() {
+  async function logout() {
+    try { await Store.del("members", Store.uid()); } catch (e) {} // 이 기기 연결 해제: 다음엔 확인 번호 필요
     localStorage.removeItem(SKEY);
     sessionStorage.removeItem(SKEY);
     location.hash = "";
@@ -239,39 +316,44 @@
     pending = false;
     const un = unreadCount(), todo = todoAssign().length;
     document.title = (un ? `(${un}) ` : "") + courseTitle();
+    /* 하단 탭 5개: 공지·과제·분임은 [더보기] 안에 (숫자는 더보기에 합쳐 표시) */
     const tabs = [
       ["home", "🏠", "홈", 0],
       ["att", "✅", "출석", 0],
       ["tt", "📅", "시간표", 0],
-      ["notice", "📢", "공지", un],
       ["survey", "📋", "설문", evTodo().length + (todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0)],
-      ["task", "📝", "과제", todo],
-      ["group", "👥", "분임", 0],
+      ["more", "☰", "더보기", un + todo],
     ];
-    const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup }[tab] || viewHome;
+    const onTab = ["notice", "task", "group"].includes(tab) ? "more" : tab;
+    const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup, more: viewMore }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
-        <main class="s-main">${body()}${U.manualFoot("student")}</main>
-        <nav class="tabbar">${tabs.map(([k, ic, nm, cnt]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}"><span class="ic">${ic}</span>${nm}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</nav>`;
+        <main class="s-main">${["notice", "task", "group"].includes(tab) ? `<a href="#more" class="back-link">‹ 더보기</a>` : ""}${body()}${tab === "more" ? U.manualFoot("student") : ""}</main>
+        <nav class="tabbar">${tabs.map(([k, ic, nm, cnt]) => `<button data-tab="${k}" class="${onTab === k ? "on" : ""}" aria-label="${nm}${cnt ? ` (${cnt}건)` : ""}"><span class="ic">${ic}</span>${nm}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</nav>`;
     });
     bind();
   }
 
   function viewHome() {
-    const t = U.today(), st = setting();
+    const t = U.today(), st = setting(), ds = days(), my = myDays();
+    const last = my[my.length - 1] || ds[ds.length - 1], first = my[0] || ds[0];
+    const ended = !!last && t > last, before = !!first && t < first;
+    const next = ds.find((d) => d > t && U.inRange(me, d));
+    const evNow = isEduDay(t) && U.inRange(me, t);
     let check;
-    if (!isEduDay(t)) {
-      const next = days().find((d) => d > t);
-      check = `<div class="big-st muted">오늘은 교육일이 아닙니다</div>${next ? `<div class="muted">다음 교육일: ${U.fmtDay(next)}</div>` : ""}`;
+    if (!evNow) {
+      check = ended ? `<div class="big-st muted">교육이 종료되었습니다</div><div class="muted small">마지막 교육일 ${U.fmtDay(last)}</div>`
+        : !isEduDay(t) ? `<div class="big-st muted">오늘은 교육일이 아닙니다</div>${next ? `<div class="muted">다음 교육일: <b>${U.fmtDay(next)}</b></div>` : ""}`
+        : `<div class="big-st muted">오늘은 내 교육 대상 기간이 아닙니다</div><div class="muted small">대상 기간: ${esc(U.periodTxt(me))}</div>${next ? `<div class="muted small">다음 교육일: ${U.fmtDay(next)}</div>` : ""}`;
     } else if (approvedReq(t, "결석")) {
       check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
     } else {
-      const ds = dayStatus(t), cur = U.currentSlot(st);
-      check = `${ds ? `<div>${U.badge(ds)}</div>` : ""}${slotCards(t)}
-        <button class="btn big" id="btnScan">📷 QR 찍고 ${cur ? cur.name + " 출석" : "출석·설문"}</button>
+      const ds2 = dayStatus(t), cur = U.currentSlot(st);
+      check = `${ds2 ? `<div>${U.badge(ds2)}</div>` : ""}${slotCards(t)}
+        <button class="btn big accent" id="btnScan">📷 QR 출석하기${cur ? ` · ${cur.name}` : ""}</button>
         <p class="small muted mt">교실의 출석 QR을 찍으면 기록됩니다. 휴대폰 기본 카메라로 찍어도 됩니다.</p>`;
     }
     const lv = approvedReq(t, "이석");
@@ -279,28 +361,48 @@
     if (sv) loadResp(sv);
     const un = sortedNotices().filter((n) => !isRead(n.id));
     const todo = todoAssign();
+    const evT = evTodo();
+    const svTodo = evT.length + (sv && !surveyDone(sv) ? 1 : 0);
     const canNotify = "Notification" in window && Notification.permission === "default";
+    /* 다음 수업: 오늘 남은 수업 → 없으면 다음 교육일 첫 수업 */
+    const now = U.hm();
+    const upcoming = (d, after) => U.lessonsOn(S.lessons, d).map((l) => ({ l, tm: U.lessonTime(l, st).split("~") })).filter((x) => !after || x.tm[1] > after);
+    let nx = evNow ? upcoming(t, now)[0] : null, nxDay = t;
+    if (!nx && next) { nx = upcoming(next)[0]; nxDay = next; }
+    const room = nx && (nx.l.room || (st.dayRooms || {})[nxDay]);
+    const todoRow = (href, ic, label, n, unit, attr = "") => `<a class="todo-row" href="${href}" ${attr}><span>${ic} ${label}</span><span>${n ? `<b class="accent-t">${n}${unit}</b>` : `<span class="muted">없음</span>`} ›</span></a>`;
     return `
-      ${st.welcome ? `<div class="card hl notice-body">${U.nl2br(st.welcome)}</div>` : ""}
+      <div class="hello"><div class="h">${esc(me.name)} 주무관님</div>
+        <div class="muted small">${esc(C)}기 · ${U.fmtDay(t)} ${evNow ? "교육 중" : ended ? "· 교육 종료" : before ? "· 교육 시작 전" : ""}</div></div>
+      ${st.welcome && !ended ? `<div class="card hl notice-body">${U.nl2br(st.welcome)}</div>` : ""}
       <div class="card checkin">
-        <div class="muted">${U.fmtDay(t)}</div>
+        <div class="row between"><h3>오늘 출석</h3><span class="muted small">${U.fmtDay(t)}</span></div>
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
       </div>
-      ${todayLessons(t)}
-      ${(() => { const td = evTodo(), today = td.includes(t); if (!td.length) return ""; return `<div class="card hl row between"><span>📝 <b>${today ? "오늘의 교육 만족도 설문" : "작성하지 않은 설문"}</b>${today ? "" : ` ${td.length}일`}<br><span class="small muted">${today ? "교육이 끝나면 수업별로 작성해 주세요." : "설문 탭에서 날짜를 골라 작성할 수 있습니다."}</span></span><button class="btn sm" data-evopen="${today ? t : td[td.length - 1]}">작성하기</button></div>`; })()}
-      ${sv ? `<div class="card ${surveyDone(sv) ? "" : "hl"} row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}<br><span class="small muted">수업이 끝나면 참여해 주세요.</span></span>
-        ${surveyDone(sv) ? U.badge("참여") : `<button class="btn sm" data-svy="${sv.id}">참여하기</button>`}</div>` : ""}
-      ${canNotify ? `<div class="card row between"><span>🔔 새 공지가 올라오면 휴대폰 알림으로 알려 드립니다.<br><span class="small muted">앱을 열어 두었거나 다시 열 때 알립니다.</span></span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
-      <div class="card">
-        <div class="row between"><h3>공지사항</h3><a href="#notice" class="small">전체 보기</a></div>
-        ${un.length ? `<ul class="list">${un.slice(0, 4).map((n) => `<li class="click" data-notice="${n.id}"><span class="dot"></span>${n.important ? '<span class="pin">[중요]</span>' : ""}${esc(n.title)} <span class="small muted">${U.fmtShort(n.createdAt)}</span></li>`).join("")}</ul>` : `<p class="muted small">새 공지가 없습니다.</p>`}
+      ${nx ? `<div class="card"><div class="row between"><h3>다음 수업</h3><a href="#tt" class="small">${nxDay === t ? "오늘 시간표" : "시간표"} ›</a></div>
+        <div class="next-l"><div class="tm">${nxDay === t ? "" : U.fmtMD(nxDay) + " "}${esc(nx.tm[0])}~${esc(nx.tm[1])}</div><div><b>${esc(nx.l.title)}</b><div class="small muted">${[room, nx.l.instructor].filter(Boolean).map(esc).join(" · ")}</div></div></div></div>` : ""}
+      <div class="card"><h3>해야 할 일</h3>
+        ${todoRow("#notice", "📢", "확인하지 않은 공지", un.length, "건")}
+        ${todoRow("#survey", "📋", "작성하지 않은 설문", svTodo, "건")}
+        ${todoRow("#task", "📝", "제출하지 않은 과제", todo.length, "건")}
       </div>
-      <div class="card">
-        <div class="row between"><h3>제출할 과제</h3><a href="#task" class="small">과제 보기</a></div>
-        ${todo.length ? `<ul class="list">${todo.map((a) => `<li>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></li>`).join("")}</ul>` : `<p class="muted small">남은 과제가 없습니다.</p>`}
+      ${ended ? `<div class="card"><h3>내 교육 실적</h3><a class="todo-row" href="#att"><span>✅ 출석 기록</span><span>보기 ›</span></a><a class="todo-row" href="#survey"><span>📋 설문 참여</span><span>보기 ›</span></a><a class="todo-row" href="#task"><span>📝 과제 제출</span><span>보기 ›</span></a>
+        ${svTodo + todo.length ? `<p class="small mt"><b>미완료 업무</b> · 설문 ${svTodo}건, 과제 ${todo.length}건이 남아 있습니다.</p>` : ""}</div>` : ""}
+      ${evT.includes(t) ? `<div class="card hl row between"><span>📝 <b>오늘의 교육 만족도 설문</b><br><span class="small muted">교육이 끝나면 수업별로 작성해 주세요.</span></span><button class="btn sm accent" data-evopen="${t}">작성하기</button></div>` : ""}
+      ${sv && !surveyDone(sv) ? `<div class="card hl row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}</span><button class="btn sm" data-svy="${sv.id}">참여하기</button></div>` : ""}
+      ${canNotify ? `<div class="card row between"><span>🔔 새 공지를 휴대폰 알림으로 받기<br><span class="small muted">알림을 켜지 않아도 공지 화면에서 확인할 수 있습니다.</span></span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}`;
+  }
+  /* 더보기: 공지 · 과제·분임 · 설명서 */
+  function viewMore() {
+    const un = unreadCount(), todo = todoAssign().length;
+    const item = (href, ic, label, sub, n) => `<a class="more-item" href="${href}"><span class="ic">${ic}</span><span class="grow"><b>${label}</b><br><span class="small muted">${sub}</span></span>${n ? `<span class="badge bad">${n}</span>` : ""}<span class="muted">›</span></a>`;
+    return `<div class="card"><h3>더보기</h3>
+      ${item("#notice", "📢", "공지사항", un ? `미확인 ${un}건` : "모두 확인했습니다", un)}
+      ${item("#task", "📝", "과제", todo ? `미제출 ${todo}건` : "남은 과제가 없습니다", todo)}
+      ${item("#group", "👥", "분임 게시판", me.group ? `${me.group}분임` : "분임이 배정되면 여기서 확인할 수 있습니다", 0)}
       </div>
-      <div class="card"><h3>내 분임</h3>${me.group ? `<p><b>${me.group}분임</b> <a href="#group" class="small">게시판 가기</a></p>` : `<p class="muted small">아직 배정되지 않았습니다.</p>`}</div>`;
+      <div class="card small muted">${esc(me.name)} · ${esc(me.dept)} · ${esc(C)}기<br>공용 기기라면 다 쓴 뒤 위쪽 [나가기]를 눌러 주세요.</div>`;
   }
 
   /* ---------- 수업시간표 ---------- */
@@ -334,7 +436,7 @@
   }
 
   function viewAtt() {
-    const ds = days();
+    const ds = myDays();
     const t = U.today();
     const cnt = {};
     ds.forEach((d) => { const s = dayStatus(d); if (s) cnt[s] = (cnt[s] || 0) + 1; });
@@ -342,7 +444,7 @@
     const reqs = myReqs();
     return `
       <div class="card">
-        <h3>내 출석 현황</h3>
+        <h3>내 출석 현황</h3>${U.periodTxt(me) ? `<p class="small muted">내 교육 대상 기간: ${esc(U.periodTxt(me))}</p>` : ""}
         <div class="stats">${["출석", "지각", "조퇴", "결석", "공결"].map((k) => `<div class="stat"><b>${cnt[k] || 0}</b><span>${k}</span></div>`).join("")}<div class="stat"><b>${leaves.length}</b><span>이석</span></div></div>
         ${ds.length ? `<div class="days mt"><div class="dr dh"><span>교육일</span><span>판정</span>${U.slots(setting()).map((s) => `<span class="c">${s.name}</span>`).join("")}</div>
           ${ds.map((d) => { const a = myAtt(d); const s = dayStatus(d); const lv = leaves.filter((r) => r.date === d); const ch = myChecks(d);
@@ -381,7 +483,7 @@
         <label>결석 기간</label>
         <div class="row small mb">${quick.map(([k, n]) => `<button type="button" class="btn sm ${rq.date === t && (rq.dateTo || t) === U.addDays(t, n) ? "" : "line"}" data-rqq="${n}">${k}</button>`).join("")}</div>
         <div class="row slot-row"><input type="date" id="rqDate" data-fresh="1" value="${rq.date}" aria-label="시작일"> ~ <input type="date" id="rqDateTo" data-fresh="1" value="${rq.dateTo || rq.date}" aria-label="종료일"></div>
-        <p class="small muted">${(() => { const n = absentDays().length; return n ? `교육일 ${n}일이 결석 신청됩니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
+        <p class="small ${rq.dateTo && rq.dateTo < rq.date ? "" : "muted"}" ${rq.dateTo && rq.dateTo < rq.date ? 'style="color:var(--bad)"' : ""}>${(() => { if (rq.dateTo && rq.dateTo < rq.date) return "종료일이 시작일보다 빠릅니다."; const ds = absentDays(); return ds.length ? `교육일 ${ds.length}일(${ds.map(U.fmtMD).join(", ")})이 결석 신청됩니다. 주말·휴일은 빠집니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
         : `
         <label for="rqDate">날짜</label>
         <input type="date" id="rqDate" data-fresh="1" value="${rq.date}" required>
@@ -430,11 +532,10 @@
         <p class="small muted">매일 수업이 끝나면 나눠 드리는 종이의 QR을 찍거나 아래 [참여하기]를 누르세요. 응답은 구글 설문(구글시트)에 저장됩니다.</p></div>
       ${list.length ? list.map((sv) => {
         const ok = surveyDone(sv), r = resp[sv.id], n = S.students.length;
-        const parts = S.surveyLogs.filter((l) => (l.surveyId === sv.id || String(l.id).startsWith(sv.id + "_")) && l.doneAt).length;
-        const cnt = r && r.data ? r.data.rows.length : parts;
+        const cnt = r && r.data ? r.data.rows.length : null; // 다른 사람 참여 기록은 보안상 받지 않음
         return `<div class="card ${!ok && sv.date === U.today() ? "hl" : ""}">
           <div class="row between"><h3>${esc(sv.title.includes(U.fmtDay(sv.date)) ? sv.title : U.fmtDay(sv.date) + " · " + sv.title)}</h3>${U.badge(ok ? "참여" : "미참여")}</div>
-          <div class="small muted">참여 ${cnt}명${n ? ` / ${n}명 (${Math.round((cnt / n) * 100)}%)` : ""}</div>
+          ${cnt != null ? `<div class="small muted">참여 ${cnt}명${n ? ` / ${n}명 (${Math.round((cnt / n) * 100)}%)` : ""}</div>` : ""}
           ${ok ? "" : `<button class="btn mt" data-svy="${sv.id}">참여하기</button>`}
           ${r && r.data ? `<details class="mt"><summary class="small">결과 통계 보기</summary>${U.statsHtml(U.surveyStats(r.data), false)}</details>` : ""}
         </div>`;
@@ -443,7 +544,7 @@
 
   /* ---------- 교육 만족도 설문(앱) ---------- */
   const EVK = `ftc-edu-ev-${C}`, $ = (id) => document.getElementById(id);
-  const evDays = () => U.eduDays(setting()).filter((d) => d <= U.today() && U.evLessons(S.lessons, d).length);
+  const evDays = () => myDays().filter((d) => d <= U.today() && U.evLessons(S.lessons, d).length);
   const myEval = (d) => S.surveyLogs.find((l) => l.id === U.evId(d, me.id));
   const evTodo = () => evDays().filter((d) => !myEval(d));
   function evStart(d) {
@@ -518,7 +619,7 @@
       }
       const old = myEval(ev.date), now = Date.now();
       const doc = { ...ev, id: U.evId(ev.date, me.id), kind: "eval", studentId: me.id, name: me.name, dept: me.dept, group: me.group || "", doneAt: (old && old.doneAt) || now, updatedAt: now };
-      try { await Store.set("surveyLogs", doc); } catch (er) { return U.toast("제출 실패: " + er.message, "err"); }
+      try { await Store.set("surveyLogs", doc); } catch (er) { return U.toast("제출하지 못했습니다. 작성한 내용은 이 휴대폰에 남아 있습니다. " + U.errMsg(er, ""), "err"); }
       try { localStorage.setItem(EVK + "-prof", JSON.stringify({ gender: ev.gender, age: ev.age, grade: ev.grade, tenure: ev.tenure })); localStorage.removeItem(EVK + "-" + ev.date); } catch (er) {}
       evOpen = null; ev = null;
       U.toast(old ? "설문을 고쳐 제출했습니다." : "설문을 제출했습니다. 감사합니다!", "ok");
@@ -589,7 +690,7 @@
       await Store.set("checks", { id: `${t}_${me.id}_${slot.key}`, date: t, studentId: me.id, slot: slot.key, time, at: Date.now(), by: "self", ...(late ? { late: true } : {}) });
       U.toast(`✅ ${slot.name} 출석 완료 (${time})${late ? ` · ${slot.name} 시간대(${slot.from}~${slot.to})가 지나 늦게 찍은 것으로 기록` : ""}`, "ok");
       if (navigator.vibrate) navigator.vibrate(100);
-    } catch (e) { U.toast("출석 실패: " + e.message, "err"); }
+    } catch (e) { U.toast("출석을 기록하지 못했습니다. " + U.errMsg(e, "") + " 다시 찍어 주세요.", "err"); }
   }
   async function scan() {
     const text = await U.scanQR("QR 찍기 (출석·설문)");
@@ -671,7 +772,7 @@
 
   function bind() {
     const $ = (id) => document.getElementById(id);
-    $("btnOut").onclick = () => { if (confirm("로그아웃할까요?")) logout(); };
+    $("btnOut").onclick = () => { if (confirm("이 기기에서 나갈까요?\n다시 들어올 때 이름·소속과와 확인 번호가 필요합니다.")) logout(); };
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
     app.querySelectorAll("[data-ttw]").forEach((b) => (b.onclick = () => { ttWeek = +b.dataset.ttw; render(true); }));
     app.querySelectorAll("[data-ttm]").forEach((b) => (b.onclick = () => { ttMode = b.dataset.ttm; render(true); }));
@@ -704,13 +805,21 @@
         const max = (U.cfg.maxFileMB || 10) * 1024 * 1024;
         if (!rq.date || !reason) return U.toast("날짜와 사유를 입력하세요.", "err");
         let extra;
+        const live = myReqs().filter((r) => r.status === "대기" || r.status === "승인"); // 취소·반려된 신청은 겹쳐도 됨
         if (type === "결석") {
+          if (rq.dateTo && rq.dateTo < rq.date) return U.toast("결석 종료일이 시작일보다 빠릅니다. 날짜를 확인하세요.", "err");
           const ds = absentDays();
           if (!ds.length) return U.toast("결석 기간에 교육일이 없습니다. 날짜를 확인하세요.", "err");
+          const dupA = ds.filter((d) => live.some((r) => r.type === "결석" && U.reqOn(r, d)));
+          if (dupA.length) return U.toast(`${dupA.map(U.fmtMD).join(", ")}은(는) 이미 결석 신청(대기·승인)이 있습니다. 바꾸려면 기존 신청을 취소한 뒤 다시 신청하세요.`, "err");
           extra = { date: ds[0], dates: ds, from: "", to: "", lessons: [] };
         } else {
           const from = $("rqFrom").value, to = $("rqTo").value;
+          if (days().length && !days().includes(rq.date)) return U.toast(`${U.fmtDay(rq.date)}은(는) 교육일이 아닙니다. 날짜를 확인하세요.`, "err");
           if (!from || !to || from >= to) return U.toast("이석할 수업을 고르거나 시작·종료 시각을 바르게 입력하세요.", "err");
+          if (live.some((r) => r.type === "결석" && U.reqOn(r, rq.date))) return U.toast("이 날은 이미 결석 신청(대기·승인)이 있어 이석을 신청할 수 없습니다.", "err");
+          const ov = live.find((r) => r.type === "이석" && r.date === rq.date && r.from < to && r.to > from);
+          if (ov) return U.toast(`이 시간과 겹치는 이석 신청(${ov.from}~${ov.to}, ${ov.status})이 있습니다. 기존 신청을 취소하거나 시간을 바꾸세요.`, "err");
           const lessons = U.lessonsOn(S.lessons, rq.date).filter((l) => rq.lessons.includes(l.id)).map((l) => ({ id: l.id, period: l.period, span: l.span || 1, title: l.title || "" }));
           extra = { date: rq.date, from, to, lessons };
         }
@@ -730,7 +839,7 @@
           document.activeElement && document.activeElement.blur();
           U.toast("신청했습니다. 담당자 승인을 기다려 주세요.", "ok");
           render(true);
-        } catch (er) { U.toast("신청 실패: " + er.message, "err"); btn.disabled = false; btn.textContent = "신청하기"; }
+        } catch (er) { U.toast("신청을 보내지 못했습니다. " + U.errMsg(er, ""), "err"); btn.disabled = false; btn.textContent = "신청하기"; }
       };
     }
     app.querySelectorAll("[data-rqfile]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const r = S.requests.find((x) => x.id === a.dataset.rqfile); if (r) downloadFile(r.fileId, r.fileName); }));
@@ -808,7 +917,7 @@
       U.toast("제출했습니다.", "ok");
       render(true);
     } catch (e) {
-      U.toast("제출 실패: " + e.message, "err");
+      U.toast("제출하지 못했습니다. " + U.errMsg(e, ""), "err");
       btn.disabled = false; btn.textContent = "제출하기";
     }
   }
@@ -818,10 +927,14 @@
       const b = await Store.getFile(id);
       if (!b) return U.toast("파일을 찾을 수 없습니다.", "err");
       U.download(name || "file", b);
-    } catch (e) { U.toast("내려받기 실패: " + e.message, "err"); }
+    } catch (e) { U.toast("내려받지 못했습니다. " + U.errMsg(e, ""), "err"); }
   }
 
-  if (me) start();
+  /* 시작: 저장된 로그인 + 이 기기가 본인으로 등록되어 있으면 바로, 아니면 확인 번호로 로그인 */
+  let st0 = null;
+  if (me && (await isBound(me.id))) st0 = await loadMe(me.id).catch(() => null);
+  if (st0) start();
+  else if (me) { const was = me; me = null; renderLogin("이 기기에서 다시 확인이 필요합니다. 확인 번호를 입력해 주세요.", "login", { name: was.name, dept: was.dept }); }
   else {
     const upId = localStorage.getItem(UPKEY);
     const sg = upId ? await Store.get("signups", upId).catch(() => null) : null;
