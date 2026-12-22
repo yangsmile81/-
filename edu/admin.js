@@ -237,7 +237,7 @@
         ${list.length ? `<div class="items">${list.map((r) => `<div class="item ${r.status === "대기" ? "wait" : ""}">
             <div class="item-main">
               <div>${r.status === "대기" ? `<input type="checkbox" data-sgc="${r.id}" aria-label="${esc(r.name)} 선택" style="width:20px;height:20px;vertical-align:middle;margin-right:6px">` : ""}<b>${esc(r.name)}</b> <span class="small">${esc(r.dept)}</span> <span class="small muted">${esc(r.grade || "")}</span>${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</div>
-              <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.email ? ` · ${esc(r.email)}` : ""}${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
+              <div class="small">📧 ${r.email ? `<b>${esc(r.email)}</b>` : '<span class="muted">이메일 없음</span>'}</div><div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
             </div>
             <div class="item-act">${U.badge(r.status)}${r.status === "대기" ? `<button class="btn green sm" data-sok="${r.id}">승인</button><button class="btn red sm" data-sno="${r.id}">반려</button>` : r.status === "반려" ? `<button class="btn ghost sm" data-sok="${r.id}">승인으로 변경</button>` : ""}</div>
           </div>`).join("")}</div>` : `<p class="empty">${sgFilter === "전체" ? "" : sgFilter + " "}가입 신청이 없습니다.</p>`}
@@ -315,7 +315,7 @@
       const m = U.modal("가입 일괄 승인 확인", `
         <p><b>${esc(C)}기</b> 가입 신청 <b>${w.length}명</b>을 승인합니다.</p>
         <p class="small muted">승인하면 교육생 명단에 들어가고, 가입할 때 정한 확인 번호로 바로 앱을 쓸 수 있습니다. 명단에 같은 이름·소속과가 이미 있으면 새로 만들지 않고 그 사람으로 연결합니다.</p>
-        <div class="tbl-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>이름</th><th>소속과</th><th>직급</th><th>이메일</th><th>신청일</th></tr></thead><tbody>${w.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td class="small">${esc(r.email || "")}</td><td class="small">${U.fmtShort(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="tbl-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>이름</th><th>소속과</th><th>직급</th><th>이메일</th><th>신청일</th></tr></thead><tbody>${w.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td class="small">${r.email ? esc(r.email) : '<span class="muted">없음</span>'}</td><td class="small">${U.fmtShort(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>
         <div class="row mt"><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn green" id="sgGo">${w.length}명 승인</button></div>`);
       $("sgGo").onclick = async () => {
         $("sgGo").disabled = true; $("sgGo").textContent = "승인 중…";
@@ -366,11 +366,10 @@
           <label class="inline">테스트 교육생 ${sel("pplTest", pplTest, [["포함", "포함"], ["제외", "제외"], ["만", "테스트만"]])}</label>
           <label class="inline">분임 ${sel("pplGrp", pplGrp, [["전체", "전체"], ...gs.map((g) => [String(g), g ? `${g}분임` : "미배정"])])}</label>
           <span class="grow"></span><button class="btn line sm" id="pplXlsx" ${list.length ? "" : "disabled"}>📗 엑셀 내려받기 (${list.length}명)</button></div>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>이름</th><th>소속과</th><th>직급</th><th>이메일</th><th>분임</th><th>가입 상태</th><th>가입일</th><th>확인 번호</th></tr></thead><tbody>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>이름 · 이메일</th><th>소속과</th><th>직급</th><th>분임</th><th>가입 상태</th><th>가입일</th><th>확인 번호</th></tr></thead><tbody>
           ${list.map((p, i) => `<tr><td class="c">${i + 1}</td>
-            <td><b>${esc(p.name)}</b>${p.test ? ' <span class="badge">테스트</span>' : ""}${p.period ? `<div class="small muted">대상 ${esc(p.period)}</div>` : ""}</td>
+            <td><b>${esc(p.name)}</b>${p.test ? ' <span class="badge">테스트</span>' : ""}<div class="small" style="white-space:nowrap">📧 ${p.email ? esc(p.email) : '<span class="muted">이메일 없음</span>'}${p.kind === "s" ? ` <button class="btn ghost sm" data-pmail="${p.id}" title="이메일 수정" aria-label="${esc(p.name)} 이메일 수정">✎</button>` : ""}</div>${p.period ? `<div class="small muted">대상 ${esc(p.period)}</div>` : ""}</td>
             <td>${esc(p.dept)}</td><td>${esc(p.grade)}</td>
-            <td class="small">${p.email ? esc(p.email) : '<span class="muted">-</span>'}${p.kind === "s" ? ` <button class="btn ghost sm" data-pmail="${p.id}" title="이메일 수정" aria-label="${esc(p.name)} 이메일 수정">✎</button>` : ""}</td>
             <td>${p.kind === "s" ? (p.group ? `${p.group}분임` : '<span class="muted">미배정</span>') : '<span class="muted">-</span>'}</td>
             <td>${U.badge(p.status)}${p.memo ? `<div class="small muted">사유: ${esc(p.memo)}</div>` : ""}</td>
             <td class="small" style="white-space:nowrap"><span title="${p.joined ? U.fmtDT(p.joined) : ""}">${p.joined ? U.fmtShort(p.joined).split(" ")[0] : "-"}</span><div class="muted">${p.via}</div></td>
