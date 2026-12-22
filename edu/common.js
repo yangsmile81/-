@@ -121,6 +121,23 @@
   /* QR 내용: 앱 주소 ?c=기수&qr=ATT.토큰 / SVY.today / SVY.설문id */
   U.appBase = () => location.href.replace(/([?#].*)?$/, "").replace(/[^/]*$/, "").replace(/admin\/$/, ""); // 교육생 앱 주소(관리자 앱은 admin/ 폴더)
   U.studentUrl = (c) => `${U.appBase()}index.html?c=${encodeURIComponent(c)}`;
+  /* ---------- 교육 만족도 설문(앱 안에서 작성) ----------
+     응답은 surveyLogs 컬렉션에 EV_날짜_교육생id 문서로 저장(kind: "eval") — 교육생이 쓸 수 있는 기존 규칙을 그대로 씀 */
+  U.EV = {
+    items: ["내용전달성", "강사의 전문성", "업무활용도", "교안구성도", "질의응답·소통", "실습효과", "강의시간"],
+    scale: ["매우 부정적", "부정적", "보통", "긍정적", "매우 긍정적"],
+    sat: ["전혀 그렇지 않다", "대체로 그렇지 않다", "보통이다", "대체로 그렇다", "매우 그렇다"],
+    gender: ["남", "여"],
+    age: ["29세 이하", "30~39세", "40~49세", "50세 이상"],
+    tenure: ["6개월 미만", "6개월~1년 미만", "1~3년 미만", "3~5년 미만", "5~10년 미만", "10년 이상"],
+    time: ["적절", "단축 필요", "연장 필요"],
+  };
+  U.evId = (d, sid) => `EV_${d}_${sid}`;
+  U.isEval = (l) => l && l.kind === "eval";
+  /* 그날 평가할 수업: 입소식·평가·수료식 같은 '기타'는 뺀다 */
+  U.evLessons = (lessons, d) => lessons.filter((l) => l.date === d && l.kind !== "기타" && l.title).sort((a, b) => a.period - b.period);
+  U.mean = (a) => { const v = a.filter((x) => typeof x === "number" && x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  U.f2 = (x) => (x == null ? "-" : (Math.round(x * 100) / 100).toFixed(2));
   U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=1" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">📘 사용설명서 내려받기 (PDF)</a></div>`; // 화면 하단 설명서 버튼
   U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */

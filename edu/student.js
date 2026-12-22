@@ -8,7 +8,7 @@
   const app = document.getElementById("app");
   const esc = U.esc;
   let rq = { type: "이석", date: "", dateTo: "", lessons: [], from: "", to: "", reason: "" };
-  let resp = {}, redoOpen = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0;
+  let resp = {}, redoOpen = {}, me = null, tab = "home", noticeOpen = null, pending = false, knownNotices = null, rafId = 0, evOpen = null, ev = null;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
   const courseTitle = () => setting().title || `${U.cfg.appTitle} ${C}기`;
@@ -244,7 +244,7 @@
       ["att", "✅", "출석", 0],
       ["tt", "📅", "시간표", 0],
       ["notice", "📢", "공지", un],
-      ["survey", "📋", "설문", todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0],
+      ["survey", "📋", "설문", evTodo().length + (todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0)],
       ["task", "📝", "과제", todo],
       ["group", "👥", "분임", 0],
     ];
@@ -288,6 +288,7 @@
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
       </div>
       ${todayLessons(t)}
+      ${(() => { const td = evTodo(), today = td.includes(t); if (!td.length) return ""; return `<div class="card hl row between"><span>📝 <b>${today ? "오늘의 교육 만족도 설문" : "작성하지 않은 설문"}</b>${today ? "" : ` ${td.length}일`}<br><span class="small muted">${today ? "교육이 끝나면 수업별로 작성해 주세요." : "설문 탭에서 날짜를 골라 작성할 수 있습니다."}</span></span><button class="btn sm" data-evopen="${today ? t : td[td.length - 1]}">작성하기</button></div>`; })()}
       ${sv ? `<div class="card ${surveyDone(sv) ? "" : "hl"} row between"><span>📋 <b>오늘의 설문</b> ${esc(sv.title)}<br><span class="small muted">수업이 끝나면 참여해 주세요.</span></span>
         ${surveyDone(sv) ? U.badge("참여") : `<button class="btn sm" data-svy="${sv.id}">참여하기</button>`}</div>` : ""}
       ${canNotify ? `<div class="card row between"><span>🔔 새 공지가 올라오면 휴대폰 알림으로 알려 드립니다.<br><span class="small muted">앱을 열어 두었거나 다시 열 때 알립니다.</span></span><button class="btn line sm" id="btnNotify">알림 켜기</button></div>` : ""}
@@ -418,11 +419,12 @@
     U.fetchResponses(sv.csvUrl).then((data) => { resp[sv.id] = { data, at: Date.now() }; schedule(); })
       .catch((e) => { resp[sv.id] = { err: e.message, at: Date.now() }; schedule(); });
   }
-  function viewSurvey() {
+  function viewGSurvey() {
     const list = S.surveys.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    if (!list.length) return "";
     list.forEach(loadResp);
     const done = list.filter(surveyDone).length;
-    return `<h2>설문조사</h2>
+    return `<h3 class="mt">구글 설문</h3>
       <div class="card"><div class="row between"><span>내 참여 <b>${done}</b> / ${list.length}회${list.length ? ` (${Math.round((done / list.length) * 100)}%)` : ""}</span>
         <button class="btn sm" id="btnScan">📷 설문 QR 찍기</button></div>
         <p class="small muted">매일 수업이 끝나면 나눠 드리는 종이의 QR을 찍거나 아래 [참여하기]를 누르세요. 응답은 구글 설문(구글시트)에 저장됩니다.</p></div>
@@ -436,7 +438,105 @@
           ${ok ? "" : `<button class="btn mt" data-svy="${sv.id}">참여하기</button>`}
           ${r && r.data ? `<details class="mt"><summary class="small">결과 통계 보기</summary>${U.statsHtml(U.surveyStats(r.data), false)}</details>` : ""}
         </div>`;
-      }).join("") : `<div class="card"><p class="empty">등록된 설문이 없습니다.</p></div>`}`;
+      }).join("") : ""}`;
+  }
+
+  /* ---------- 교육 만족도 설문(앱) ---------- */
+  const EVK = `ftc-edu-ev-${C}`, $ = (id) => document.getElementById(id);
+  const evDays = () => U.eduDays(setting()).filter((d) => d <= U.today() && U.evLessons(S.lessons, d).length);
+  const myEval = (d) => S.surveyLogs.find((l) => l.id === U.evId(d, me.id));
+  const evTodo = () => evDays().filter((d) => !myEval(d));
+  function evStart(d) {
+    const old = myEval(d);
+    let prof = {}, draft = null;
+    try { prof = JSON.parse(localStorage.getItem(EVK + "-prof") || "{}"); draft = JSON.parse(localStorage.getItem(EVK + "-" + d) || "null"); } catch (e) {}
+    const last = S.surveyLogs.filter((l) => U.isEval(l) && l.studentId === me.id).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || {};
+    ev = old ? JSON.parse(JSON.stringify(old)) : draft || { date: d, gender: prof.gender || last.gender || "", age: prof.age || last.age || "", grade: prof.grade || last.grade || me.grade || "", tenure: prof.tenure || last.tenure || "", q1: 0, lessons: {}, suggestion: "" };
+    ev.lessons = ev.lessons || {};
+    U.evLessons(S.lessons, d).forEach((l) => {
+      ev.lessons[l.id] = { title: l.title, instructor: l.instructor || "", period: l.period, span: l.span || 1, skip: false, time: "", s: [0, 0, 0, 0, 0, 0, 0], ...(ev.lessons[l.id] || {}) };
+    });
+    evOpen = d;
+  }
+  function evSaveDraft() { if (ev && !myEval(ev.date)) try { localStorage.setItem(EVK + "-" + ev.date, JSON.stringify(ev)); } catch (e) {} }
+  function evRadio(name, opts, cur, cls = "", vals) {
+    return `<div class="ev-opts ${cls}">${opts.map((o, i) => { const v = vals ? vals[i] : o; return `<label class="ev-opt"><input type="radio" name="${name}" value="${esc(v)}" ${String(cur) === String(v) ? "checked" : ""}><span>${esc(o)}</span></label>`; }).join("")}</div>`;
+  }
+  function evFormHtml() {
+    const d = evOpen, st = setting(), old = myEval(d);
+    const ids = Object.keys(ev.lessons).sort((a, b) => ev.lessons[a].period - ev.lessons[b].period);
+    return `<form id="evForm" class="ev-form" novalidate>
+      <div class="row between"><h2>교육 만족도 설문</h2><button type="button" class="btn line sm" id="evBack">← 목록</button></div>
+      <div class="card hl"><b>신규자교육 ${esc(C)}기 ${(() => { const w = U.weekOf(U.eduDays(st), d); return w ? `(${w.no}주차)` : ""; })()}</b> · ${U.fmtDay(d)}
+        <p class="small muted">교육과정 운영에 대한 의견을 객관적으로 응답해 주세요. 응답은 교육 개선에만 쓰입니다.${old ? "<br><b>이미 제출한 설문입니다. 고친 뒤 다시 제출하면 바뀝니다.</b>" : ""}</p></div>
+      <div class="card" data-evsec="info"><h3>일반적 사항</h3>
+        <div class="ev-q">성별</div>${evRadio("gender", U.EV.gender, ev.gender)}
+        <div class="ev-q">연령</div>${evRadio("age", U.EV.age, ev.age)}
+        <div class="ev-q">직급</div><select name="grade" class="field">${["", ...U.GRADES].map((g) => `<option value="${esc(g)}" ${g === ev.grade ? "selected" : ""}>${g ? esc(g) : "선택"}</option>`).join("")}</select>
+        <div class="ev-q">근무기간</div>${evRadio("tenure", U.EV.tenure, ev.tenure)}
+        <p class="small muted">일반적 사항은 한 번 고르면 다음 설문에 미리 채워집니다.</p></div>
+      <div class="card" data-evsec="q1"><h3>1. 오늘 교육 내용에 대하여 전반적으로 만족하십니까?</h3>${evRadio("q1", U.EV.sat, ev.q1, "ev-col", [1, 2, 3, 4, 5])}</div>
+      <h3 class="mt">2·3. 수업별 평가</h3>
+      <p class="small muted">수업마다 강의 시간이 적절했는지와 7개 항목을 골라 주세요. <b>1 매우 부정적 · 2 부정적 · 3 보통 · 4 긍정적 · 5 매우 긍정적</b></p>
+      ${ids.map((id) => { const L = ev.lessons[id]; return `<div class="card ev-lesson ${L.skip ? "skip" : ""}" data-evsec="L_${id}">
+        <div><b>${L.period}${L.span > 1 ? "~" + (L.period + L.span - 1) : ""}교시 ${esc(L.title)}</b>${L.instructor ? `<div class="small muted">${esc(L.instructor)}</div>` : ""}</div>
+        <label class="check mt"><input type="checkbox" data-evskip="${id}" ${L.skip ? "checked" : ""}> 이 수업은 듣지 않았어요 (이석·결석 등)</label>
+        ${L.skip ? "" : `<div class="ev-q">강의 시간</div>${evRadio("t_" + id, U.EV.time, L.time)}
+          ${U.EV.items.map((it, i) => `<div class="ev-item"><span>${esc(it)}</span>${evRadio(`s_${id}_${i}`, ["1", "2", "3", "4", "5"], L.s[i] || "", "ev-scale", [1, 2, 3, 4, 5])}</div>`).join("")}`}
+      </div>`; }).join("")}
+      <div class="card"><h3>4. 개선을 위한 건의사항</h3><textarea id="evSug" name="suggestion" class="field" rows="4" placeholder="자유롭게 적어 주세요 (선택)">${esc(ev.suggestion || "")}</textarea></div>
+      <button class="btn big" type="submit">${old ? "고쳐서 다시 제출" : "설문 제출"}</button>
+    </form>`;
+  }
+  function bindEval() {
+    const f = $("evForm"); if (!f) return;
+    const rerender = () => { const y = scrollY; f.outerHTML = evFormHtml(); bindEval(); scrollTo(0, y); };
+    $("evBack").onclick = () => { evOpen = null; ev = null; render(true); scrollTo(0, 0); };
+    f.onchange = (e) => {
+      const el = e.target, n = el.name || "";
+      if (el.dataset.evskip) { ev.lessons[el.dataset.evskip].skip = el.checked; evSaveDraft(); return rerender(); }
+      if (["gender", "age", "tenure", "grade"].includes(n)) ev[n] = el.value;
+      else if (n === "q1") ev.q1 = +el.value;
+      else if (n.startsWith("t_")) ev.lessons[n.slice(2)].time = el.value;
+      else if (n.startsWith("s_")) { const m = n.match(/^s_(.+)_(\d)$/); ev.lessons[m[1]].s[+m[2]] = +el.value; }
+      el.closest("[data-evsec]") && el.closest("[data-evsec]").classList.remove("ev-miss");
+      evSaveDraft();
+    };
+    $("evSug").oninput = (e) => { ev.suggestion = e.target.value; evSaveDraft(); };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      ev.suggestion = $("evSug").value.trim();
+      const miss = [];
+      if (!ev.gender || !ev.age || !ev.grade || !ev.tenure) miss.push("info");
+      if (!ev.q1) miss.push("q1");
+      Object.keys(ev.lessons).forEach((id) => { const L = ev.lessons[id]; if (!L.skip && (!L.time || L.s.some((x) => !x))) miss.push("L_" + id); });
+      f.querySelectorAll(".ev-miss").forEach((x) => x.classList.remove("ev-miss"));
+      if (miss.length) {
+        miss.forEach((k) => { const x = f.querySelector(`[data-evsec="${k}"]`); x && x.classList.add("ev-miss"); });
+        const first = f.querySelector(".ev-miss"); first && first.scrollIntoView({ behavior: "smooth", block: "start" });
+        return U.toast(`아직 고르지 않은 항목이 있습니다 (${miss.length}곳). 빨간 테두리를 확인하세요.`, "err");
+      }
+      const old = myEval(ev.date), now = Date.now();
+      const doc = { ...ev, id: U.evId(ev.date, me.id), kind: "eval", studentId: me.id, name: me.name, dept: me.dept, group: me.group || "", doneAt: (old && old.doneAt) || now, updatedAt: now };
+      try { await Store.set("surveyLogs", doc); } catch (er) { return U.toast("제출 실패: " + er.message, "err"); }
+      try { localStorage.setItem(EVK + "-prof", JSON.stringify({ gender: ev.gender, age: ev.age, grade: ev.grade, tenure: ev.tenure })); localStorage.removeItem(EVK + "-" + ev.date); } catch (er) {}
+      evOpen = null; ev = null;
+      U.toast(old ? "설문을 고쳐 제출했습니다." : "설문을 제출했습니다. 감사합니다!", "ok");
+      render(true); scrollTo(0, 0);
+    };
+  }
+  function viewSurvey() {
+    if (evOpen && ev) return evFormHtml();
+    const days = evDays().slice().reverse(), done = days.filter((d) => myEval(d)).length, t = U.today();
+    return `<h2>설문조사</h2>
+      <div class="card"><h3>📝 교육 만족도 설문</h3>
+        <p class="small muted">매일 교육이 끝나면 그날 수업별로 작성해 주세요. 작성하지 못한 날은 나중에라도 작성할 수 있고, 제출한 설문도 고칠 수 있습니다.</p>
+        ${days.length ? `<p>내 작성 <b>${done}</b> / ${days.length}일${done < days.length ? ` · <span style="color:var(--bad)">미작성 ${days.length - done}일</span>` : " · 모두 작성했습니다 👍"}</p>
+        <ul class="list">${days.map((d) => { const m = myEval(d), k = U.evLessons(S.lessons, d).length; return `<li class="row between ${!m ? "ev-todo" : ""}"><span>${U.fmtDay(d)}${d === t ? " <b>(오늘)</b>" : ""}<br><span class="small muted">수업 ${k}개${m ? " · " + U.fmtDT(m.updatedAt || m.doneAt) + " 제출" : ""}</span></span>
+          ${m ? `<span class="row">${U.badge("참여")}<button class="btn line sm" data-evopen="${d}">보기·수정</button></span>` : `<button class="btn sm" data-evopen="${d}">작성하기</button>`}</li>`; }).join("")}</ul>`
+        : `<p class="empty">아직 설문할 교육일이 없습니다. 교육일에 시간표가 등록되면 여기에 나타납니다.</p>`}
+      </div>
+      ${viewGSurvey()}`;
   }
 
   /* 설문 열기: 구글 설문으로 이동하고 참여 기록 */
@@ -464,6 +564,11 @@
     if (!code) return;
     if (code.startsWith("SVY.")) {
       const id = code.slice(4);
+      if (id === "today" && !todaySurvey()) {
+        const d = U.today();
+        if (!U.evLessons(S.lessons, d).length) return U.toast("오늘은 작성할 설문이 없습니다.", "err");
+        evStart(d); tab = "survey"; history.replaceState(null, "", "#survey"); render(true); scrollTo(0, 0); return;
+      }
       return openSurvey(id === "today" ? todaySurvey() : S.surveys.find((s) => s.id === id));
     }
     if (!code.startsWith("ATT.")) return U.toast("이 교육의 QR이 아닙니다.", "err");
@@ -574,6 +679,8 @@
 
     app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));
     app.querySelectorAll("[data-svy]").forEach((b) => (b.onclick = () => openSurvey(S.surveys.find((s) => s.id === b.dataset.svy))));
+    app.querySelectorAll("[data-evopen]").forEach((b) => (b.onclick = () => { evStart(b.dataset.evopen); if (tab !== "survey") { tab = "survey"; history.replaceState(null, "", "#survey"); } render(true); scrollTo(0, 0); }));
+    bindEval();
     if ($("btnNotify")) $("btnNotify").onclick = () => Notification.requestPermission().then((p) => { U.toast(p === "granted" ? "알림을 켰습니다." : "알림이 허용되지 않았습니다."); render(true); });
     if ($("btnBack")) $("btnBack").onclick = () => { noticeOpen = null; render(true); };
 

@@ -937,6 +937,86 @@
       .catch((e) => { svResp[sv.id] = { err: e.message, at: Date.now() }; schedule(); });
   }
   const svDone = (sv, s) => { const l = S.surveyLogs.find((x) => x.id === `${sv.id}_${s.id}`); const r = svResp[sv.id] && svResp[sv.id].data; return !!(l && l.doneAt) || (r ? U.responded(r, s.name, s.dept) : false); };
+  /* ---------- 교육 만족도 설문(앱) 분석 ---------- */
+  let evSel = "all";
+  function evData(sel) {
+    const st = setting(), t = U.today();
+    const days = U.eduDays(st).filter((d) => d <= t && U.evLessons(S.lessons, d).length);
+    const ds = sel === "all" ? days : days.filter((d) => d === sel);
+    const evs = S.surveyLogs.filter((l) => U.isEval(l) && ds.includes(l.date));
+    const studs = studentsSorted();
+    const byDay = ds.map((d) => { const r = evs.filter((e) => e.date === d); const ids = new Set(r.map((e) => e.studentId)); return { d, n: studs.length, k: r.length, q1: U.mean(r.map((e) => e.q1)), miss: studs.filter((s) => !ids.has(s.id)) }; });
+    const lessons = [];
+    ds.forEach((d) => {
+      const keys = new Map();
+      U.evLessons(S.lessons, d).forEach((l) => keys.set(l.id, { title: l.title, instructor: l.instructor || "", period: l.period }));
+      evs.filter((e) => e.date === d).forEach((e) => Object.keys(e.lessons || {}).forEach((id) => { if (!keys.has(id)) keys.set(id, { title: e.lessons[id].title, instructor: e.lessons[id].instructor, period: e.lessons[id].period }); }));
+      keys.forEach((info, id) => {
+        const rs = evs.filter((e) => e.date === d && e.lessons && e.lessons[id] && !e.lessons[id].skip).map((e) => e.lessons[id]);
+        const items = U.EV.items.map((_, i) => U.mean(rs.map((r) => r.s && r.s[i])));
+        const tc = {}; U.EV.time.forEach((x) => (tc[x] = rs.filter((r) => r.time === x).length));
+        lessons.push({ d, id, ...info, k: rs.length, skip: evs.filter((e) => e.date === d && e.lessons && e.lessons[id] && e.lessons[id].skip).length, items, avg: U.mean(items), tc });
+      });
+    });
+    const inst = {};
+    lessons.forEach((L) => { const key = L.instructor || "(강사 없음)"; (inst[key] = inst[key] || { name: key, rows: [] }).rows.push(L); });
+    const instList = Object.values(inst).map((x) => ({ name: x.name, n: x.rows.length, k: x.rows.reduce((s, r) => s + r.k, 0), avg: U.mean(x.rows.map((r) => r.avg)), items: U.EV.items.map((_, i) => U.mean(x.rows.map((r) => r.items[i]))) })).sort((a, b) => (b.avg || 0) - (a.avg || 0));
+    const latest = {}; evs.forEach((e) => { if (!latest[e.studentId] || (e.updatedAt || 0) > (latest[e.studentId].updatedAt || 0)) latest[e.studentId] = e; });
+    const prof = Object.values(latest);
+    const dist = (key, opts) => opts.map((o) => [o, prof.filter((p) => p[key] === o).length]);
+    const q1d = U.EV.sat.map((o, i) => [o, evs.filter((e) => e.q1 === i + 1).length]);
+    return { days, ds, evs, byDay, lessons, instList, prof, dist, q1d, studs, total: ds.length * studs.length };
+  }
+  function evDistHtml(title, pairs) {
+    const tot = pairs.reduce((s, p) => s + p[1], 0);
+    return `<div class="card"><h3>${esc(title)}</h3>${U.hbars(pairs.map(([l, v]) => ({ label: l, value: U.pct(v, tot), max: 100, text: `${v}명` })))}</div>`;
+  }
+  function vEval() {
+    const D = evData(evSel);
+    const resp = D.evs.length, rate = U.pct(resp, D.total);
+    const q1 = U.mean(D.evs.map((e) => e.q1)), lav = U.mean(D.lessons.map((l) => l.avg));
+    const sugs = D.evs.filter((e) => e.suggestion).sort((a, b) => a.date.localeCompare(b.date));
+    const miss = D.byDay.filter((x) => x.miss.length);
+    return `<div class="card"><div class="row between"><h3>📝 교육 만족도 설문 (앱)</h3>
+        <select id="evSel" class="field" style="width:auto"><option value="all">전체 기간 (${D.days.length}일)</option>${D.days.slice().reverse().map((d) => `<option value="${d}" ${d === evSel ? "selected" : ""}>${U.fmtDay(d)}</option>`).join("")}</select></div>
+      <p class="small muted">교육생이 앱 <b>설문</b> 탭에서 날짜별로 작성합니다(일반적 사항 · 전반 만족도 · 수업별 강의시간과 7개 항목 · 건의사항). 작성하지 않은 날은 나중에도 작성할 수 있습니다.</p>
+      <div class="stats">
+        <div class="stat"><b>${resp}<small style="font-size:.9rem">/${D.total}</small></b><span>응답 (${U.pctTxt(rate)})</span></div>
+        <div class="stat"><b>${U.f2(q1)}</b><span>전반 만족도 (5점)</span></div>
+        <div class="stat"><b>${U.f2(lav)}</b><span>수업 평가 평균 (5점)</span></div>
+      </div>
+      <div class="row mt"><button class="btn" id="evXlsx">📗 설문 결과 엑셀 받기</button><span class="small muted">통계·원자료·건의사항·미응답자를 시트별로 담습니다.</span></div>
+    </div>
+    ${D.days.length ? `
+    <div class="card"><h3>날짜별 응답률</h3><div class="tbl-wrap"><table><thead><tr><th>날짜</th><th class="c">응답</th><th class="c">응답률</th><th class="c">전반 만족도</th><th>미응답자</th></tr></thead><tbody>
+      ${D.byDay.slice().reverse().map((x) => `<tr><td>${U.fmtDay(x.d)}</td><td class="c">${x.k}/${x.n}</td><td class="c">${U.pctTxt(U.pct(x.k, x.n))}</td><td class="c">${U.f2(x.q1)}</td><td class="small">${x.miss.length ? esc(x.miss.map((s) => s.name).join(", ")) : "<span class=\"muted\">없음</span>"}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="card"><h3>수업·강사별 평가 (5점 평균)</h3><div class="tbl-wrap"><table class="small"><thead><tr><th>날짜</th><th>교시</th><th>과목</th><th>강사</th><th class="c">응답</th>${U.EV.items.map((x) => `<th class="c">${esc(x)}</th>`).join("")}<th class="c">평균</th><th class="c">시간 적절/단축/연장</th></tr></thead><tbody>
+      ${D.lessons.map((L) => `<tr><td>${U.fmtDay(L.d)}</td><td>${L.period}</td><td>${esc(L.title)}</td><td>${esc(L.instructor)}</td><td class="c">${L.k}${L.skip ? `<span class="muted">(+${L.skip}미수강)</span>` : ""}</td>${L.items.map((v) => `<td class="c">${U.f2(v)}</td>`).join("")}<td class="c"><b>${U.f2(L.avg)}</b></td><td class="c">${U.EV.time.map((x) => L.tc[x]).join(" / ")}</td></tr>`).join("") || `<tr><td colspan="14" class="empty">자료가 없습니다.</td></tr>`}
+    </tbody></table></div></div>
+    <div class="card"><h3>강사별 종합 평균</h3>${D.instList.length ? U.hbars(D.instList.map((x) => ({ label: `${x.name} (${x.n}회)`, value: x.avg ? (x.avg / 5) * 100 : 0, max: 100, text: U.f2(x.avg) }))) : `<p class="muted small">자료가 없습니다.</p>`}</div>
+    <div class="card"><h3>항목별 평균 (전체 수업)</h3>${U.hbars(U.EV.items.map((it, i) => { const v = U.mean(D.lessons.map((l) => l.items[i])); return { label: it, value: v ? (v / 5) * 100 : 0, max: 100, text: U.f2(v) }; }))}</div>
+    ${evDistHtml("1. 전반 만족도 응답 분포", D.q1d)}
+    <div class="grid2">${evDistHtml("성별", D.dist("gender", U.EV.gender))}${evDistHtml("연령", D.dist("age", U.EV.age))}${evDistHtml("직급", D.dist("grade", U.GRADES).filter((p) => p[1]))}${evDistHtml("근무기간", D.dist("tenure", U.EV.tenure))}</div>
+    <div class="card"><h3>4. 건의사항 (${sugs.length}건)</h3>${sugs.length ? `<ul class="list">${sugs.map((e) => `<li><span class="small muted">${U.fmtDay(e.date)} · ${esc(e.name)}</span><br>${U.nl2br(e.suggestion)}</li>`).join("")}</ul>` : `<p class="muted small">건의사항이 없습니다.</p>`}</div>` : ""}`;
+  }
+  function bEval() {
+    if ($("evSel")) $("evSel").onchange = (e) => { evSel = e.target.value; render(true); };
+    if ($("evXlsx")) $("evXlsx").onclick = () => {
+      const D = evData(evSel), r2 = (x) => (x == null ? "" : Math.round(x * 100) / 100);
+      const sheets = [
+        { name: "날짜별 요약", rows: [["날짜", "인원", "응답", "응답률(%)", "전반만족도(5점)", "미응답자"], ...D.byDay.map((x) => [x.d, x.n, x.k, r2(U.pct(x.k, x.n)), r2(x.q1), x.miss.map((s) => s.name).join(", ")])] },
+        { name: "수업·강사별", rows: [["날짜", "교시", "과목", "강사", "응답", "미수강", ...U.EV.items, "평균", ...U.EV.time.map((x) => "강의시간 " + x)], ...D.lessons.map((L) => [L.d, L.period, L.title, L.instructor, L.k, L.skip, ...L.items.map(r2), r2(L.avg), ...U.EV.time.map((x) => L.tc[x])])] },
+        { name: "강사별 종합", rows: [["강사", "수업 수", "응답 합계", ...U.EV.items, "평균"], ...D.instList.map((x) => [x.name, x.n, x.k, ...x.items.map(r2), r2(x.avg)])] },
+        { name: "전반만족도 분포", rows: [["응답", "인원"], ...D.q1d] },
+        { name: "응답자 정보", rows: [["날짜", "이름", "소속과", "분임", "성별", "연령", "직급", "근무기간", "전반만족도(1~5)", "전반만족도", "건의사항", "제출시각"], ...D.evs.slice().sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)).map((e) => [e.date, e.name, e.dept, e.group || "", e.gender, e.age, e.grade, e.tenure, e.q1, U.EV.sat[e.q1 - 1] || "", e.suggestion || "", U.fmtDT(e.updatedAt || e.doneAt)])] },
+        { name: "원자료(수업별)", rows: [["날짜", "이름", "소속과", "교시", "과목", "강사", "미수강", "강의시간", ...U.EV.items], ...D.evs.slice().sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)).flatMap((e) => Object.values(e.lessons || {}).sort((a, b) => a.period - b.period).map((L) => [e.date, e.name, e.dept, L.period, L.title, L.instructor, L.skip ? "예" : "", L.skip ? "" : L.time, ...U.EV.items.map((_, i) => (L.skip ? "" : L.s[i] || ""))]))] },
+        { name: "건의사항", rows: [["날짜", "이름", "소속과", "건의사항"], ...D.evs.filter((e) => e.suggestion).sort((a, b) => a.date.localeCompare(b.date)).map((e) => [e.date, e.name, e.dept, e.suggestion])] },
+        { name: "미응답자", rows: [["날짜", "이름", "소속과", "분임"], ...D.byDay.flatMap((x) => x.miss.map((s) => [x.d, s.name, s.dept, s.group || ""]))] },
+      ];
+      U.downloadXLSX(`${C}기_교육만족도설문_${evSel === "all" ? "전체" : evSel}.xlsx`, sheets);
+    };
+  }
   function vSurvey() {
     const st = setting(), dft = st.surveyDefaults || {};
     const n = S.students.length;
@@ -944,8 +1024,10 @@
     list.forEach((sv) => loadSvResp(sv));
     const t = U.today();
     return `<h2>설문조사</h2>
+      ${vEval()}
       <div class="card"><div class="row between"><h3>오늘의 설문 QR</h3><button class="btn line sm" id="svQrToday">🔳 '오늘의 설문' QR 출력</button></div>
-        <p class="small muted">이 QR 한 장을 매일 수업 끝에 나눠 주면, 교육생이 앱에서 찍을 때 <b>그날 등록된 설문</b>으로 넘어갑니다. 설문은 구글 설문지로 만들고 응답은 연결된 구글시트에 쌓입니다.</p></div>
+        <p class="small muted">이 QR 한 장을 매일 수업 끝에 나눠 주면, 교육생이 앱에서 찍을 때 <b>그날의 교육 만족도 설문</b>이 열립니다. (그날 구글 설문을 따로 등록했으면 구글 설문으로 넘어갑니다.)</p></div>
+      <details class="mt" ${list.length ? "open" : ""}><summary><b>구글 설문지 연결 (선택)</b> <span class="small muted">— 앱 설문 대신 또는 추가로 구글 설문을 쓸 때</span></summary>
       <form class="card" id="svForm"><h3>설문 등록</h3>
         <div class="row"><label class="inline">날짜 <input type="date" id="svDate" value="${t}"></label><input id="svTitle" class="grow" placeholder="제목 (비우면 '날짜 수업 설문')"></div>
         <label for="svUrl">구글 설문지 주소 (응답자용 링크, …/viewform)</label><input id="svUrl" class="field" required placeholder="https://docs.google.com/forms/d/e/…/viewform" value="${esc(dft.formUrl || "")}">
@@ -966,10 +1048,11 @@
               <td class="c"><button class="btn line sm" data-svv="${sv.id}">${done}/${n}명</button></td>
               <td class="c small">${!sv.csvUrl ? '<span class="muted">미연결</span>' : r && r.data ? `응답 ${r.data.rows.length}건` : r && r.err ? '<span style="color:var(--bad)">읽기 실패</span>' : "읽는 중…"}</td>
               <td class="right" style="white-space:nowrap"><button class="btn ghost sm" data-svq="${sv.id}">QR</button><a class="btn ghost sm" href="${esc(sv.formUrl)}" target="_blank" rel="noopener">설문</a>${sv.sheetUrl ? `<a class="btn ghost sm" href="${esc(sv.sheetUrl)}" target="_blank" rel="noopener">시트</a>` : ""}<button class="btn ghost sm" data-svd="${sv.id}">삭제</button></td></tr>`; }).join("")}
-        </tbody></table></div>` : `<p class="empty">등록된 설문이 없습니다.</p>`}
-      </div>`;
+        </tbody></table></div>` : `<p class="empty">등록된 구글 설문이 없습니다.</p>`}
+      </div></details>`;
   }
   function bSurvey() {
+    bEval();
     $("svQrToday").onclick = () => printQR("오늘의 설문 QR", [{ head: "오늘의 수업 설문", url: U.qrUrl(C, "SVY.today"), sub: "앱의 [📷 QR 찍기]로 찍으면 오늘 설문으로 이동합니다" }]);
     $("svForm").onsubmit = async (e) => {
       e.preventDefault();

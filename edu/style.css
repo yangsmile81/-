@@ -277,3 +277,20 @@ label.check .muted { display: block; font-size: 12px; font-weight: 400; }
 .install-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 @media (min-width: 700px) { .install-guide { align-items: center; } }
 .manual-foot { text-align: center; margin: 18px 0 8px; padding-bottom: 72px; }
+/* 교육 만족도 설문 */
+.ev-q { font-weight: 700; margin: 12px 0 6px; font-size: .95rem; }
+.ev-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-opts.ev-col { flex-direction: column; }
+.ev-opt { position: relative; }
+.ev-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.ev-opt span { display: inline-block; padding: 8px 12px; border: 1px solid #cdd6e4; border-radius: 10px; background: #fff; cursor: pointer; font-size: .92rem; min-width: 44px; text-align: center; }
+.ev-opts.ev-col .ev-opt span { display: block; text-align: left; }
+.ev-opt input:checked + span { background: var(--navy, #12366b); color: #fff; border-color: var(--navy, #12366b); font-weight: 700; }
+.ev-opt input:focus-visible + span { outline: 2px solid #6b8fd6; }
+.ev-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #eef1f6; }
+.ev-item > span { font-size: .9rem; flex: 1; min-width: 84px; }
+.ev-scale { flex-wrap: nowrap; gap: 4px; }
+.ev-scale .ev-opt span { min-width: 0; width: 38px; padding: 8px 0; }
+.ev-lesson.skip { opacity: .65; }
+.ev-miss { outline: 2px solid var(--bad, #c62828); outline-offset: 2px; }
+.ev-todo { background: #fff8f0; }
