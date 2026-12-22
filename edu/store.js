@@ -230,6 +230,13 @@
       if (password === (CFG.demoAdminPassword || "admin")) { (keep ? localStorage : sessionStorage).setItem(ADMIN_KEY(), "1"); return true; }
       throw new Error("비밀번호가 맞지 않습니다.");
     },
+    /* 관리자 비밀번호 재설정: Firebase가 그 이메일로 재설정 링크를 보냄(등록 안 된 주소면 보내지 않음) */
+    async adminResetPassword(email) {
+      if (!USE_FB) throw new Error("체험 모드 비밀번호는 config.js 의 demoAdminPassword 값입니다(처음 값: admin). 바꾸려면 그 값을 고치세요.");
+      auth.languageCode = "ko";
+      await auth.sendPasswordResetEmail(email);
+      return true;
+    },
     isAdmin() {
       if (USE_FB) return !!(auth && auth.currentUser && !auth.currentUser.isAnonymous);
       return sessionStorage.getItem(ADMIN_KEY()) === "1" || localStorage.getItem(ADMIN_KEY()) === "1";

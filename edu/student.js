@@ -67,9 +67,88 @@
   const pinField = (id, label, hint) => `<label for="${id}">${label} <span class="req">*</span></label>
         <input id="${id}" class="field pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" minlength="4" autocomplete="off" required placeholder="숫자 4~6자리">${hint ? `<p class="small muted">${hint}</p>` : ""}`;
 
-  /* mode: login | signup | setpin(처음 로그인: 번호 정하기) */
+  /* 번호 재설정: 교육생이 이름·소속과로 요청 → 관리자가 교육생 명단에서 승인(기존 번호 초기화) → 요청한 기기에서 바로 새 번호를 정함.
+     요청 문서는 signups 모음에 kind:"reset"으로 저장(기존 보안 규칙: 대기 상태 생성·본인 기기 조회만 허용) */
+  const RSKEY = "ftc-edu-pinreset-" + C;
+  function renderReset(msg, ctx = {}) {
+    shell(`<div class="seg mb" role="tablist" style="justify-content:center">
+        <button type="button" id="tabLogin">로그인</button>
+        <button type="button" id="tabSignup">가입 신청</button>
+      </div>
+      <form class="card" id="rsForm" novalidate>
+        <h3>🔑 확인 번호 재설정</h3>
+        <p class="small">확인 번호는 암호화되어 있어 담당자도 알 수 없습니다. 재설정을 요청하면 <b>교육 담당자가 확인·승인</b>한 뒤, 이 기기에서 바로 새 번호를 정할 수 있습니다.</p>
+        <label for="rsName">이름 <span class="req">*</span></label>
+        <input id="rsName" class="field" required autocomplete="name" placeholder="홍길동" value="${esc(ctx.name || rem.name || "")}">
+        <label for="rsDept">소속과 <span class="req">*</span></label>
+        <input id="rsDept" class="field" required placeholder="예: 기업거래정책과" value="${esc(ctx.dept || rem.dept || "")}">
+        <p class="small err-msg" id="rsMsg" role="alert">${msg ? esc(msg) : ""}</p>
+        <button class="btn big mt" type="submit">재설정 요청하기</button>
+        <p class="small muted mt">다른 사람이 내 번호를 바꾸지 못하도록 담당자가 승인해야 진행됩니다. 급하면 담당자에게 요청했다고 알려 주세요.</p>
+        <button type="button" class="btn ghost sm mt" id="lnkBack">← 로그인으로</button>
+      </form>`);
+    const $ = (id) => document.getElementById(id);
+    $("tabLogin").onclick = $("lnkBack").onclick = () => renderLogin("", "login");
+    $("tabSignup").onclick = () => renderLogin("", "signup");
+    const fail = (m) => { $("rsMsg").textContent = m; const b = $("rsForm").querySelector("button[type=submit]"); b.disabled = false; b.textContent = "재설정 요청하기"; };
+    $("rsForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("rsName").value.trim(), dept = $("rsDept").value.trim();
+      if (!name || !dept) return fail("이름과 소속과를 모두 입력해 주세요.");
+      const b = e.target.querySelector("button[type=submit]"); b.disabled = true; b.textContent = "요청 중…";
+      try {
+        const k = await U.keyId(C, name, dept);
+        if (!(await Store.get("keys", k).catch(() => null))) return fail("승인된 교육생 명단에 없습니다. 이름·소속과를 명단과 같게 적었는지 확인해 주세요.");
+        const rq = await Store.set("signups", { kind: "reset", name, dept, status: "대기", createdAt: Date.now(), uid: Store.uid(), keyId: k });
+        localStorage.setItem(RSKEY, rq.id);
+        renderResetWait(rq);
+      } catch (er) { fail("요청하지 못했습니다. " + U.errMsg(er, "")); }
+    };
+  }
+  function renderResetWait(rq) {
+    let done = false, timer = null;
+    const stop = () => { if (signupOff) { signupOff(); signupOff = null; } };
+    const show = (x) => {
+      if (done) return;
+      if (!x) { localStorage.removeItem(RSKEY); stop(); return renderReset("요청 기록이 없어졌습니다. 다시 요청해 주세요."); }
+      if (x.status === "승인") {
+        done = true; stop(); localStorage.removeItem(RSKEY);
+        return renderLogin("담당자가 확인 번호를 초기화했습니다. 새 번호를 정해 주세요.", "setpin", { name: x.name, dept: x.dept, keep: true });
+      }
+      if (x.status === "반려") {
+        done = true; stop(); localStorage.removeItem(RSKEY);
+        shell(`<div class="card"><div class="row between"><h3>번호 재설정 요청 결과</h3>${U.badge("반려")}</div>
+          <p>${esc(x.name)} · ${esc(x.dept)}</p>${x.adminMemo ? `<div class="reject-box"><b>사유</b><br>${esc(x.adminMemo)}</div>` : ""}
+          <p class="small muted">궁금한 점은 교육 담당자에게 문의해 주세요.</p>
+          <button class="btn mt" id="rsBack">로그인으로</button></div>`);
+        document.getElementById("rsBack").onclick = () => renderLogin("", "login");
+        return;
+      }
+      shell(`<div class="card"><div class="row between"><h3>번호 재설정 요청 완료</h3>${U.badge("대기")}</div>
+        <dl class="kv"><dt>이름</dt><dd>${esc(x.name)}</dd><dt>소속과</dt><dd>${esc(x.dept)}</dd><dt>요청 시각</dt><dd>${U.fmtDT(x.createdAt)}</dd></dl>
+        <p class="small muted">담당자가 승인하면 이 화면에서 바로 <b>새 번호 정하기</b>로 넘어갑니다. 앱을 닫았다면 다시 열어 로그인 화면의 <b>재설정 요청 상태 확인</b>을 누르세요.</p>
+        <button class="btn big mt" id="rsCheck">승인 여부 확인하기</button>
+        <button class="btn line sm mt" id="rsCancel">요청 취소하고 로그인으로</button></div>`);
+      document.getElementById("rsCheck").onclick = () => recheck(true);
+      document.getElementById("rsCancel").onclick = () => { done = true; stop(); localStorage.removeItem(RSKEY); renderLogin("", "login"); };
+    };
+    const recheck = async (manual) => {
+      try { const x = await Store.get("signups", rq.id); show(x); if (manual && x && x.status === "대기") U.toast("아직 승인 대기 중입니다."); }
+      catch (er) { if (manual) U.toast("확인하지 못했습니다. " + U.errMsg(er, ""), "err"); }
+    };
+    const onVis = () => { if (!document.hidden) recheck(false); };
+    stop();
+    show(rq);
+    if (done) return;
+    const sub = Store.subscribeDoc("signups", rq.id, (x) => { if (x) show(x); });
+    timer = setInterval(() => recheck(false), 15000);
+    document.addEventListener("visibilitychange", onVis); window.addEventListener("online", onVis);
+    signupOff = () => { sub(); clearInterval(timer); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+  }
+  /* mode: login | signup | setpin(처음 로그인·초기화 뒤: 번호 정하기) */
   function renderLogin(msg, mode = "login", ctx = {}) {
     const signup = mode === "signup", setpin = mode === "setpin";
+    const btnTxt = signup ? "가입 신청" : setpin ? "번호 정하고 들어가기" : "들어가기";
     shell(`
       ${setpin ? "" : `<div class="seg mb" role="tablist" style="justify-content:center">
         <button type="button" class="${signup ? "" : "on"}" id="tabLogin">로그인</button>
@@ -77,29 +156,30 @@
       </div>`}
       <form class="card" id="loginForm" autocomplete="on" novalidate>
         <h3>${signup ? "교육생 가입 · 신규자교육 신청" : setpin ? "확인 번호 정하기" : "교육생 로그인"}</h3>
-        <p class="small muted">${esc(C)}기 · ${setpin ? `${esc(ctx.name)} · ${esc(ctx.dept)}님, 처음 로그인하셨습니다. 앞으로 다른 기기에서 들어올 때 쓸 확인 번호를 정해 주세요.` : "필수 항목(*)을 입력하세요."}</p>
+        <p class="small muted">${esc(C)}기 · ${setpin ? `${esc(ctx.name)} · ${esc(ctx.dept)}님, 확인 번호가 아직 없습니다(처음 로그인 또는 초기화). 앞으로 들어올 때 쓸 확인 번호를 정해 주세요.` : "필수 항목(*)을 입력하세요."}</p>
         ${setpin ? "" : `<label for="lgName">이름 <span class="req">*</span></label>
         <input id="lgName" name="name" class="field" required autocomplete="name" placeholder="홍길동" value="${esc(ctx.name || rem.name || "")}">
         <label for="lgDept">소속과 <span class="req">*</span></label>
         <input id="lgDept" name="dept" class="field" required placeholder="예: 기업거래정책과" value="${esc(ctx.dept || rem.dept || "")}">
         <p class="small muted">명단과 똑같이 적어 주세요. 띄어쓰기는 구분하지 않습니다.</p>`}
         ${signup ? `<label for="lgGrade">직급 <span class="req">*</span></label>
-        <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>
-        <label for="lgEmail">이메일 <span class="req">*</span></label>
-        <input id="lgEmail" name="email" type="email" class="field" required autocomplete="email" inputmode="email" placeholder="예: hong@korea.kr" value="${esc(ctx.email || "")}">
-        <p class="small muted">교육 담당자만 봅니다. 교육 안내 연락에 씁니다.</p>` : ""}
-        ${signup || setpin ? pinField("lgPin", "확인 번호 정하기", "다른 사람이 내 이름으로 들어오지 못하게 하는 번호입니다. 생일·전화번호처럼 남이 알기 쉬운 번호는 피해 주세요.") + pinField("lgPin2", "확인 번호 한 번 더") : pinField("lgPin", "확인 번호", "가입할 때 정한 숫자입니다. 잊었으면 교육 담당자에게 초기화를 요청하세요.")}
+        <select id="lgGrade" class="field" required><option value="">선택하세요</option>${U.GRADES.map((g) => `<option>${g}</option>`).join("")}</select>` : ""}
+        ${signup || setpin ? pinField("lgPin", "확인 번호 정하기", "다른 사람이 내 이름으로 들어오지 못하게 하는 번호입니다. 생일·전화번호처럼 남이 알기 쉬운 번호는 피해 주세요.") + pinField("lgPin2", "확인 번호 한 번 더") : pinField("lgPin", "확인 번호", "가입할 때 정한 숫자입니다. 잊었으면 아래 [번호 재설정]을 누르세요.")}
         ${signup ? "" : `<label class="check mt"><input type="checkbox" id="lgKeep" ${rem.keep !== false ? "checked" : ""}><span>로그인 유지<span class="muted">내 휴대폰에서만 켜 두세요. 공용 PC·남의 기기에서는 끄면 창을 닫을 때 로그아웃됩니다.</span></span></label>`}
         <p class="small err-msg" id="lgMsg" role="alert">${msg ? esc(msg) : ""}</p>
-        <button class="btn big mt" type="submit">${signup ? "가입 신청" : setpin ? "번호 정하고 들어가기" : "들어가기"}</button>
+        <button class="btn big mt" type="submit">${btnTxt}</button>
         ${signup ? `<p class="small muted mt">가입을 신청하면 교육 담당자가 확인·승인한 뒤 이용할 수 있습니다.</p>` : ""}
-        ${!signup && !setpin && localStorage.getItem(UPKEY) ? `<p class="small mt"><a href="#" id="lnkPending">이미 신청하셨나요? 승인 상태 확인 ›</a></p>` : ""}
+        ${mode === "login" ? `<button type="button" class="btn line mt" id="btnReset" style="width:100%">🔑 번호 재설정</button>` : ""}
+        ${mode === "login" && localStorage.getItem(RSKEY) ? `<p class="small mt"><a href="#" id="lnkRsWait">번호 재설정 요청 상태 확인 ›</a></p>` : ""}
+        ${mode === "login" && localStorage.getItem(UPKEY) ? `<p class="small mt"><a href="#" id="lnkPending">이미 신청하셨나요? 승인 상태 확인 ›</a></p>` : ""}
         ${setpin ? `<button type="button" class="btn ghost sm mt" id="lnkBack">← 처음 화면으로</button>` : ""}
       </form>`);
     const $ = (id) => document.getElementById(id);
-    const fail = (m) => { $("lgMsg").textContent = m; const sb = $("loginForm").querySelector("button[type=submit]"); sb.disabled = false; sb.textContent = signup ? "가입 신청" : setpin ? "번호 정하고 들어가기" : "들어가기"; };
+    const fail = (m) => { $("lgMsg").textContent = m; const sb = $("loginForm").querySelector("button[type=submit]"); sb.disabled = false; sb.textContent = btnTxt; };
     if ($("tabLogin")) { $("tabLogin").onclick = () => renderLogin("", "login"); $("tabSignup").onclick = () => renderLogin("", "signup"); }
     if ($("lnkBack")) $("lnkBack").onclick = () => renderLogin("", "login");
+    if ($("btnReset")) $("btnReset").onclick = () => renderReset("", { name: $("lgName").value.trim(), dept: $("lgDept").value.trim() });
+    if ($("lnkRsWait")) $("lnkRsWait").onclick = async (e) => { e.preventDefault(); const rq = await Store.get("signups", localStorage.getItem(RSKEY)).catch(() => null); rq ? renderResetWait(rq) : (localStorage.removeItem(RSKEY), renderReset("요청 기록을 찾지 못했습니다. 다시 요청해 주세요.")); };
     if ($("lnkPending")) $("lnkPending").onclick = async (e) => { e.preventDefault(); const sg = await Store.get("signups", localStorage.getItem(UPKEY)).catch(() => null); sg ? renderPending(sg) : (localStorage.removeItem(UPKEY), renderLogin("가입 신청 기록을 찾지 못했습니다. 다시 신청해 주세요.", "signup")); };
     $("loginForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -107,8 +187,6 @@
       const pin = $("lgPin").value.trim(), pin2 = $("lgPin2") ? $("lgPin2").value.trim() : pin;
       if (!name || !dept) return fail("이름과 소속과를 모두 입력해 주세요.");
       if (signup && !$("lgGrade").value) return fail("직급을 선택해 주세요.");
-      const email = signup ? $("lgEmail").value.trim() : "";
-      if (signup && !U.validEmail(email)) return fail("이메일 주소를 확인해 주세요. (예: hong@korea.kr)");
       if (!U.validPin(pin)) return fail("확인 번호는 숫자 4~6자리로 입력해 주세요.");
       if (pin !== pin2) return fail("두 번 입력한 확인 번호가 다릅니다.");
       const keep = $("lgKeep") ? $("lgKeep").checked : ctx.keep !== false;
@@ -119,7 +197,7 @@
         if (signup) {
           if (key) return fail("이미 승인된 교육생입니다. [로그인]에서 들어가세요.");
           const salt = U.newSalt();
-          const sg = await Store.set("signups", { name, dept, grade: $("lgGrade").value, email, status: "대기", createdAt: Date.now(), uid: Store.uid(), salt, pinH: await U.pinHash(salt, pin), keyId: k });
+          const sg = await Store.set("signups", { name, dept, grade: $("lgGrade").value, status: "대기", createdAt: Date.now(), uid: Store.uid(), salt, pinH: await U.pinHash(salt, pin), keyId: k });
           localStorage.setItem(UPKEY, sg.id);
           rem = { keep: true, name, dept }; localStorage.setItem(REM, JSON.stringify(rem));
           return renderPending(sg);
@@ -133,13 +211,14 @@
         const hasPin = !!(await Store.get("pinset", sid).catch(() => null));
         if (!hasPin && !setpin) return renderLogin("", "setpin", { name, dept, keep });
         const uid = Store.uid();
-        if (Store.mode === "demo" && hasPin) { const p = await Store.get("pins", sid); if (!p || p.h !== h) return fail("확인 번호가 맞지 않습니다. 잊었으면 교육 담당자에게 초기화를 요청하세요."); }
+        const wrongPin = "확인 번호가 맞지 않습니다. 잊었으면 아래 [번호 재설정]을 누르세요.";
+        if (Store.mode === "demo" && hasPin) { const p = await Store.get("pins", sid); if (!p || p.h !== h) return fail(wrongPin); }
         const memberDoc = { id: uid, studentId: sid, h, at: Date.now() };
         try {
           if (hasPin) await Store.set("members", memberDoc);
           else await Store.batch([{ col: "pins", v: { id: sid, h, at: Date.now() } }, { col: "pinset", v: { id: sid, at: Date.now() } }, { col: "members", v: memberDoc }]);
         } catch (er) {
-          if (/permission/i.test(String(er.code || er.message))) return fail(hasPin ? "확인 번호가 맞지 않습니다. 잊었으면 교육 담당자에게 초기화를 요청하세요." : "다른 기기에서 이미 확인 번호를 정했습니다. [로그인]에서 그 번호로 들어가세요.");
+          if (/permission/i.test(String(er.code || er.message))) return fail(hasPin ? wrongPin : "다른 기기에서 이미 확인 번호를 정했습니다. [로그인]에서 그 번호로 들어가세요.");
           throw er;
         }
         const st = await loadMe(sid);
@@ -167,11 +246,11 @@
         shell(`<div class="card"><div class="row between"><h3>가입 신청 결과</h3>${U.badge("반려")}</div>
           <p>${esc(x.name)} · ${esc(x.dept)} · ${esc(x.grade)}</p>${x.adminMemo ? `<div class="reject-box"><b>반려 사유</b><br>${esc(x.adminMemo)}</div>` : ""}
           <button class="btn mt" id="reApply">다시 신청하기</button></div>`);
-        document.getElementById("reApply").onclick = () => { localStorage.removeItem(UPKEY); stopWatch(); renderLogin("", "signup", { name: x.name, dept: x.dept, email: x.email }); };
+        document.getElementById("reApply").onclick = () => { localStorage.removeItem(UPKEY); stopWatch(); renderLogin("", "signup", { name: x.name, dept: x.dept }); };
         return;
       }
       shell(`<div class="card"><div class="row between"><h3>가입 신청 완료</h3>${U.badge("대기")}</div>
-        <dl class="kv"><dt>이름</dt><dd>${esc(x.name)}</dd><dt>소속과</dt><dd>${esc(x.dept)}</dd><dt>직급</dt><dd>${esc(x.grade)}</dd>${x.email ? `<dt>이메일</dt><dd>${esc(x.email)}</dd>` : ""}<dt>신청 시각</dt><dd>${U.fmtDT(x.createdAt)}</dd></dl>
+        <dl class="kv"><dt>이름</dt><dd>${esc(x.name)}</dd><dt>소속과</dt><dd>${esc(x.dept)}</dd><dt>직급</dt><dd>${esc(x.grade)}</dd><dt>신청 시각</dt><dd>${U.fmtDT(x.createdAt)}</dd></dl>
         <p class="small muted">담당자가 승인하면 이 화면에서 자동으로 교육생 홈으로 이동합니다.</p>
         <button class="btn big mt" id="checkSignup">승인 상태 확인하기</button>
         <p class="small muted" id="checkMsg">${lastCheck ? "마지막 확인 " + U.hm(new Date(lastCheck)) : ""}</p>
