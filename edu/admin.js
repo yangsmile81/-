@@ -122,7 +122,7 @@
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">관리자</div></div>
+        <div class="topbar">${tab !== "dash" ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기(현황)" title="현황으로">‹</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">관리자${tab !== "dash" ? ` · ${esc((TABS.find((x) => x[0] === tab) || ["", "", ""])[2])}` : ""}</div></div>
           <a class="btn sm" href="${U.studentUrl(C)}" target="_blank" title="교육생 화면 새 창">교육생 ↗</a>
           <button class="btn sm" id="btnOut">로그아웃</button></div>
         ${banner()}
@@ -137,6 +137,8 @@
     });
     bindCommon();
     /* 휴대폰에서 가로로 넘기는 메뉴: 지금 메뉴가 가운데 보이게 */
+    const bk = document.getElementById("btnTopBack");
+    if (bk) bk.onclick = () => { navOpen = false; location.hash = "dash"; };
     const tg = document.getElementById("navToggle");
     if (tg) tg.onclick = () => { navOpen = !navOpen; render(true); };
     app.querySelectorAll(".a-nav [data-tab]").forEach((b) => b.addEventListener("click", () => { navOpen = false; }));

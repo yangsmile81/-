@@ -330,7 +330,7 @@
     const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup, more: viewMore }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar"><div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
+        <div class="topbar">${canBack() ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">‹</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
         <main class="s-main">${["notice", "task", "group"].includes(tab) ? `<a href="#more" class="back-link">‹ 더보기</a>` : ""}${body()}${tab === "more" ? U.manualFoot("student") : ""}</main>
@@ -576,6 +576,7 @@
     });
     ev.step = ev.step || 0;
     evOpen = d;
+    setTimeout(() => { if (evOpen && !(history.state && history.state.sub)) history.pushState({ sub: "ev" }, "", "#survey"); }, 0);
   }
   /* 단계형 설문(시안): 수업마다 한 화면 → 마지막에 전반 평가·일반사항·건의 */
   const evIds = () => Object.keys(ev.lessons).sort((a, b) => ev.lessons[a].period - ev.lessons[b].period);
@@ -626,7 +627,7 @@
   function bindEval() {
     const f = $("evForm"); if (!f) return;
     const rerender = () => { const y = scrollY; f.outerHTML = evFormHtml(); bindEval(); scrollTo(0, y); };
-    $("evBack").onclick = () => { evOpen = null; ev = null; render(true); scrollTo(0, 0); };
+    $("evBack").onclick = closeSub;
     f.onchange = (e) => {
       const el = e.target, n = el.name || "";
       if (el.dataset.evskip) { ev.lessons[el.dataset.evskip].skip = el.checked; evSaveDraft(); return rerender(); }
@@ -822,6 +823,20 @@
   }
 
   /* ---------- 동작 ---------- */
+  /* 뒤로 가기(왼쪽 위 ‹ · 휴대폰 뒤로 버튼): 설문 단계 → 이전 단계, 상세 → 목록, 더보기 하위 → 더보기, 그 밖의 탭 → 홈. 홈에서는 숨김 */
+  const canBack = () => !!(evOpen || noticeOpen || tab !== "home");
+  function closeSub() {
+    if (history.state && history.state.sub) return history.back(); // popstate에서 닫힘
+    noticeOpen = null; evOpen = null; ev = null; render(true); scrollTo(0, 0);
+  }
+  function goBack() {
+    if (evOpen && ev && ev.step > 0) { ev.step--; evSaveDraft(); render(true); scrollTo(0, 0); return; }
+    if (evOpen || noticeOpen) return closeSub();
+    go(["notice", "task", "group"].includes(tab) ? "more" : "home");
+  }
+  window.addEventListener("popstate", () => {
+    if (!(history.state && history.state.sub) && (noticeOpen || evOpen) && location.hash === "#" + tab) { noticeOpen = null; evOpen = null; ev = null; render(true); scrollTo(0, 0); }
+  });
   function go(t) { if (location.hash === "#" + t) { tab = t; noticeOpen = null; render(true); } else location.hash = t; }
 
   function bind() {
@@ -839,7 +854,8 @@
     app.querySelectorAll("[data-evopen]").forEach((b) => (b.onclick = () => { evStart(b.dataset.evopen); if (tab !== "survey") { tab = "survey"; history.replaceState(null, "", "#survey"); } render(true); scrollTo(0, 0); }));
     bindEval();
     if ($("btnNotify")) $("btnNotify").onclick = () => Notification.requestPermission().then((p) => { U.toast(p === "granted" ? "알림을 켰습니다." : "알림이 허용되지 않았습니다."); render(true); });
-    if ($("btnBack")) $("btnBack").onclick = () => { noticeOpen = null; render(true); };
+    if ($("btnBack")) $("btnBack").onclick = closeSub;
+    if ($("btnTopBack")) $("btnTopBack").onclick = goBack;
 
     // 신청
     const rf = $("reqForm");
@@ -944,6 +960,7 @@
   async function openNotice(id) {
     noticeOpen = id;
     if (tab !== "notice") { tab = "notice"; history.replaceState(null, "", "#notice"); }
+    if (!(history.state && history.state.sub)) history.pushState({ sub: "notice" }, "", "#notice");
     render(true);
     window.scrollTo(0, 0);
     if (!isRead(id)) {
