@@ -103,7 +103,7 @@
       const pre = `${cohort}/`;
       await write("docs", (s) => s.delete(IDBKeyRange.bound(pre, pre + "\uffff")));
       await write("files", (s) => s.delete(IDBKeyRange.bound(pre, pre + "\uffff")));
-      ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons", "keys", "pins", "pinset", "members"].forEach(changed);
+      ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons", "keys", "pins", "pinset", "members", "contacts"].forEach(changed);
     },
   };
 

@@ -1,12 +1,13 @@
 /* 관리자 화면 */
 (async function () {
   const C = U.cohort();
-  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons", "keys", "pins", "pinset", "members"];
+  const COLS = ["settings", "students", "attendance", "requests", "notices", "reads", "assignments", "submissions", "posts", "comments", "signups", "checks", "surveys", "surveyLogs", "lessons", "keys", "pins", "pinset", "members", "contacts"];
   const S = {};
   COLS.forEach((c) => (S[c] = []));
   const app = document.getElementById("app");
   const esc = U.esc;
   const $ = (id) => document.getElementById(id);
+  let pplQ = "", pplSt = "전체", pplPin = "전체", pplTest = "포함", pplGrp = "전체";
   let noticeFresh = false, tab = "dash", attDate = null, reqFilter = "대기", editNotice = null, boardGroup = 0, pending = false, rafId = 0, started = false;
 
   const setting = () => S.settings.find((x) => x.id === "main") || {};
@@ -98,7 +99,8 @@
   const TABS = [
     ["dash", "📊", "현황"],
     ["signup", "🙋", "가입 승인"],
-    ["roster", "👤", "명단·분임"],
+    ["people", "📇", "교육생 명단"],
+    ["roster", "👤", "명단 등록·분임"],
     ["att", "✅", "출석부"],
     ["qr", "🔳", "출석 QR"],
     ["req", "📮", "이석·결석"],
@@ -113,7 +115,7 @@
   ];
 
   /* 메뉴 묶음(시안): 현황 / 교육 준비 / 교육 운영 / 평가 및 실적 */
-  const GROUPS = [["", ["dash"]], ["교육 준비", ["setting", "signup", "roster", "tt"]], ["교육 운영", ["att", "qr", "req", "notice", "task", "board"]], ["평가 및 실적", ["survey", "stats", "report"]]];
+  const GROUPS = [["", ["dash"]], ["교육 준비", ["setting", "signup", "people", "roster", "tt"]], ["교육 운영", ["att", "qr", "req", "notice", "task", "board"]], ["평가 및 실적", ["survey", "stats", "report"]]];
   let navOpen = false;
   function render(force) {
     if (!force && busy()) { pending = true; return; }
@@ -121,7 +123,7 @@
     const waiting = S.requests.filter((r) => r.status === "대기").length;
     const sgWait = S.signups.filter((r) => r.status === "대기").length;
     document.title = (waiting + sgWait ? `(${waiting + sgWait}) ` : "") + "관리자 · " + courseTitle();
-    const views = { dash: vDash, signup: vSignup, roster: vRoster, att: vAtt, qr: vQr, req: vReq, notice: vNotice, task: vTask, tt: vTT, survey: vSurvey, board: vBoard, stats: vStats, report: vReport, setting: vSetting };
+    const views = { dash: vDash, signup: vSignup, people: vPeople, roster: vRoster, att: vAtt, qr: vQr, req: vReq, notice: vNotice, task: vTask, tt: vTT, survey: vSurvey, board: vBoard, stats: vStats, report: vReport, setting: vSetting };
     const body = (views[tab] || vDash)();
     U.keepInputs(app, () => {
       app.innerHTML = `
@@ -145,7 +147,7 @@
     const tg = document.getElementById("navToggle");
     if (tg) tg.onclick = () => { navOpen = !navOpen; render(true); };
     app.querySelectorAll(".a-nav [data-tab]").forEach((b) => b.addEventListener("click", () => { navOpen = false; }));
-    ({ dash: bDash, signup: bSignup, roster: bRoster, att: bAtt, qr: bQr, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting }[tab] || bDash)();
+    ({ dash: bDash, signup: bSignup, people: bPeople, roster: bRoster, att: bAtt, qr: bQr, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting }[tab] || bDash)();
   }
   function bindCommon() {
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { location.hash = b.dataset.tab; }));
@@ -213,7 +215,7 @@
       <div class="card"><div class="row between"><h3>과제 제출</h3><button class="btn line sm" data-go="task">과제 관리</button></div>
         ${tasks.length ? `<ul class="list">${tasks.map((a) => { const s = S.submissions.filter((y) => y.assignmentId === a.id && SS().some((x) => x.id === y.studentId)).length; return `<li class="row between"><span>${esc(a.title)} <span class="small muted">${a.due ? "마감 " + esc(a.due.replace("T", " ")) : ""}</span></span><span class="small"><b>${s}</b>/${nAll}</span></li>`; }).join("")}</ul>` : `<p class="muted small">과제가 없습니다.</p>`}
       </div>
-      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일을, 수업시간표에서 수업과 교시 시간을 넣고, <a href="#qr">🔳 출석 QR</a> 메뉴에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 가입 승인에서 승인하세요. (명단·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>명단·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>설정에서 교육 제목·교육일을, 수업시간표에서 수업과 교시 시간을 넣고, <a href="#qr">🔳 출석 QR</a> 메뉴에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급·이메일)을 합니다. 가입 승인에서 승인하세요. (👤 명단 등록·분임에서 엑셀 명단을 붙여넣어 미리 등록할 수도 있습니다.)</li><li>👤 명단 등록·분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 
@@ -228,14 +230,14 @@
     const dup = (r) => S.students.some((s) => U.norm(s.name) === U.norm(r.name) && U.norm(s.dept) === U.norm(r.dept));
     return `<h2>가입 승인</h2>
       <div class="card">
-        <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·직급</b>으로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
+        <p class="small muted">교육생이 교육생 화면에서 <b>이름·소속과·직급·이메일</b>로 가입을 신청하면 여기에 올라옵니다. 승인하면 교육생 명단에 들어가고 바로 앱을 쓸 수 있습니다.</p>
         <div class="row mb">${["대기", "승인", "반려", "전체"].map((k) => `<button class="btn sm ${sgFilter === k ? "" : "line"}" data-sf="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}
           <input id="sgQ" type="search" placeholder="이름·소속과 검색" value="${esc(sgQ || "")}" style="width:170px">
           <span class="grow"></span>${c("대기") ? `<button class="btn line sm" id="sgPick">선택 승인</button><button class="btn green sm" id="sgAll">대기 ${c("대기")}명 일괄 승인</button>` : ""}</div>
         ${list.length ? `<div class="items">${list.map((r) => `<div class="item ${r.status === "대기" ? "wait" : ""}">
             <div class="item-main">
               <div>${r.status === "대기" ? `<input type="checkbox" data-sgc="${r.id}" aria-label="${esc(r.name)} 선택" style="width:20px;height:20px;vertical-align:middle;margin-right:6px">` : ""}<b>${esc(r.name)}</b> <span class="small">${esc(r.dept)}</span> <span class="small muted">${esc(r.grade || "")}</span>${r.status === "대기" && dup(r) ? ' <span class="badge warn">명단에 이미 있음</span>' : ""}</div>
-              <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
+              <div class="small muted">${U.fmtShort(r.createdAt)} 신청${r.email ? ` · ${esc(r.email)}` : ""}${r.adminMemo ? ` · 사유: ${esc(r.adminMemo)}` : ""}</div>
             </div>
             <div class="item-act">${U.badge(r.status)}${r.status === "대기" ? `<button class="btn green sm" data-sok="${r.id}">승인</button><button class="btn red sm" data-sno="${r.id}">반려</button>` : r.status === "반려" ? `<button class="btn ghost sm" data-sok="${r.id}">승인으로 변경</button>` : ""}</div>
           </div>`).join("")}</div>` : `<p class="empty">${sgFilter === "전체" ? "" : sgFilter + " "}가입 신청이 없습니다.</p>`}
@@ -253,6 +255,8 @@
       ops.push({ col: "pins", v: { id: st.id, h: r.pinH, at: Date.now() } }, { col: "pinset", v: { id: st.id, at: Date.now() } });
       if (r.uid) ops.push({ col: "members", v: { id: r.uid, studentId: st.id, h: r.pinH, at: Date.now(), by: "approve" } });
     }
+    const ct0 = S.contacts.find((x) => x.id === st.id);
+    if (r.email && !(ct0 && ct0.email)) ops.push({ col: "contacts", v: { id: st.id, email: r.email, at: Date.now(), from: "signup" } });
     ops.push({ col: "signups", v: { ...r, status: "승인", studentId: st.id, decidedAt: Date.now() } });
     await Store.batch(ops);
     S.students = S.students.filter((s) => s.id !== st.id).concat(st);
@@ -283,6 +287,13 @@
     const ops = [{ col: "pins", del: true, id: s.id }, { col: "pinset", del: true, id: s.id }, ...S.members.filter((m) => m.studentId === s.id).map((m) => ({ col: "members", del: true, id: m.id }))];
     await Store.batch(ops);
   }
+  function bindPinReset() {
+    app.querySelectorAll("[data-pinreset]").forEach((b) => (b.onclick = async () => {
+      const s = studentById(b.dataset.pinreset);
+      if (!confirm(`${s.name}(${s.dept})의 확인 번호를 초기화할까요?\n\n연결된 기기 ${S.members.filter((m) => m.studentId === s.id).length}대도 모두 끊깁니다. 교육생이 다음에 로그인할 때 새 번호를 정합니다.\n(초기화 직후에는 이름·소속과를 아는 사람이 먼저 번호를 정할 수 있으니, 교육생에게 바로 다시 로그인하도록 안내하세요.)`)) return;
+      try { await resetPin(s); U.toast(`${s.name} 확인 번호를 초기화했습니다.`, "ok"); } catch (e) { U.toast("초기화하지 못했습니다. " + U.errMsg(e, ""), "err"); }
+    }));
+  }
   function bSignup() {
     app.querySelectorAll("[data-sf]").forEach((b) => (b.onclick = () => { sgFilter = b.dataset.sf; render(true); }));
     app.querySelectorAll("[data-sok]").forEach((b) => (b.onclick = async () => {
@@ -304,7 +315,7 @@
       const m = U.modal("가입 일괄 승인 확인", `
         <p><b>${esc(C)}기</b> 가입 신청 <b>${w.length}명</b>을 승인합니다.</p>
         <p class="small muted">승인하면 교육생 명단에 들어가고, 가입할 때 정한 확인 번호로 바로 앱을 쓸 수 있습니다. 명단에 같은 이름·소속과가 이미 있으면 새로 만들지 않고 그 사람으로 연결합니다.</p>
-        <div class="tbl-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>이름</th><th>소속과</th><th>직급</th><th>신청일</th></tr></thead><tbody>${w.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td class="small">${U.fmtShort(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="tbl-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>이름</th><th>소속과</th><th>직급</th><th>이메일</th><th>신청일</th></tr></thead><tbody>${w.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade || "")}</td><td class="small">${esc(r.email || "")}</td><td class="small">${U.fmtShort(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>
         <div class="row mt"><span class="grow"></span><button class="btn line" data-close>취소</button><button class="btn green" id="sgGo">${w.length}명 승인</button></div>`);
       $("sgGo").onclick = async () => {
         $("sgGo").disabled = true; $("sgGo").textContent = "승인 중…";
@@ -317,7 +328,82 @@
     if ($("sgPick")) $("sgPick").onclick = () => bulk([...app.querySelectorAll("[data-sgc]:checked")].map((c) => S.signups.find((r) => r.id === c.dataset.sgc)).filter(Boolean));
   }
 
-  /* ================= 명단·분임 ================= */
+  /* ================= 교육생 명단(전체 보기) =================
+     승인된 교육생 + 승인 전·반려된 가입 신청. 확인 번호 자체는 관리자도 볼 수 없고 설정 여부만 보인다. */
+  function peopleRows() {
+    const ct = new Map(S.contacts.map((c) => [c.id, c]));
+    const sgOf = (s) => S.signups.find((r) => r.studentId === s.id && r.status === "승인") || (s.signupId && S.signups.find((r) => r.id === s.signupId));
+    const rows = studentsSorted().map((s) => {
+      const sg = sgOf(s), c = ct.get(s.id);
+      return { kind: "s", id: s.id, name: s.name, dept: s.dept, grade: s.grade || "", email: (c && c.email) || (sg && sg.email) || "", group: s.group || 0, status: "승인",
+        joined: (sg && sg.createdAt) || s.createdAt || 0, via: sg ? "가입 신청" : "명단 등록", pin: pinOf(s.id), dev: S.members.filter((m) => m.studentId === s.id).length, test: !!s.test, period: U.periodTxt(s) };
+    });
+    S.signups.filter((r) => r.status === "대기" || r.status === "반려").sort((a, b) => (a.status === b.status ? 0 : a.status === "대기" ? -1 : 1) || a.createdAt - b.createdAt)
+      .forEach((r) => rows.push({ kind: "r", id: r.id, name: r.name, dept: r.dept, grade: r.grade || "", email: r.email || "", group: 0, status: r.status, joined: r.createdAt || 0, via: "가입 신청", pin: null, dev: 0, test: false, memo: r.adminMemo || "" }));
+    return rows;
+  }
+  const pinTxt = (p) => (p.kind === "r" ? (p.status === "대기" ? "가입 때 정함" : "-") : p.pin ? `설정됨 (기기 ${p.dev})` : "미설정");
+  function peopleFiltered() {
+    const q = U.norm(pplQ);
+    return peopleRows().filter((p) => (pplSt === "전체" || p.status === pplSt)
+      && (pplPin === "전체" || (p.kind === "s" && (pplPin === "설정됨" ? p.pin : !p.pin)))
+      && (pplTest === "포함" || (pplTest === "제외" ? !p.test : p.test))
+      && (pplGrp === "전체" || String(p.group) === pplGrp)
+      && (!q || U.norm(p.name + p.dept + p.email + p.grade).includes(q)));
+  }
+  function vPeople() {
+    const all = peopleRows(), list = peopleFiltered();
+    const c = (k) => all.filter((p) => p.status === k).length;
+    const gs = [...new Set(all.filter((p) => p.kind === "s").map((p) => p.group))].sort((a, b) => a - b);
+    const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    return `<h2>교육생 명단</h2>
+      <div class="card">
+        <p class="small muted">승인된 교육생과 가입 신청(대기·반려)을 한 표로 봅니다. 확인 번호는 관리자도 볼 수 없고 <b>설정 여부</b>만 보입니다. 잊은 교육생은 [초기화]하면 다음 로그인 때 새로 정합니다. 이메일은 교육생이 가입할 때 적은 주소이며, 관리자만 봅니다.</p>
+        <div class="row mb">${["전체", "승인", "대기", "반려"].map((k) => `<button class="btn sm ${pplSt === k ? "" : "line"}" data-pst="${k}">${k} ${k === "전체" ? all.length : c(k)}</button>`).join("")}
+          <input id="pplQ" type="search" placeholder="이름·소속과·이메일 검색" value="${esc(pplQ)}" style="width:190px"></div>
+        <div class="row mb small">
+          <label class="inline">확인 번호 ${sel("pplPin", pplPin, [["전체", "전체"], ["설정됨", "설정됨"], ["미설정", "미설정"]])}</label>
+          <label class="inline">테스트 교육생 ${sel("pplTest", pplTest, [["포함", "포함"], ["제외", "제외"], ["만", "테스트만"]])}</label>
+          <label class="inline">분임 ${sel("pplGrp", pplGrp, [["전체", "전체"], ...gs.map((g) => [String(g), g ? `${g}분임` : "미배정"])])}</label>
+          <span class="grow"></span><button class="btn line sm" id="pplXlsx" ${list.length ? "" : "disabled"}>📗 엑셀 내려받기 (${list.length}명)</button></div>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>이름</th><th>소속과</th><th>직급</th><th>이메일</th><th>분임</th><th>가입 상태</th><th>가입일</th><th>확인 번호</th></tr></thead><tbody>
+          ${list.map((p, i) => `<tr><td class="c">${i + 1}</td>
+            <td><b>${esc(p.name)}</b>${p.test ? ' <span class="badge">테스트</span>' : ""}${p.period ? `<div class="small muted">대상 ${esc(p.period)}</div>` : ""}</td>
+            <td>${esc(p.dept)}</td><td>${esc(p.grade)}</td>
+            <td class="small">${p.email ? esc(p.email) : '<span class="muted">-</span>'}${p.kind === "s" ? ` <button class="btn ghost sm" data-pmail="${p.id}" title="이메일 수정" aria-label="${esc(p.name)} 이메일 수정">✎</button>` : ""}</td>
+            <td>${p.kind === "s" ? (p.group ? `${p.group}분임` : '<span class="muted">미배정</span>') : '<span class="muted">-</span>'}</td>
+            <td>${U.badge(p.status)}${p.memo ? `<div class="small muted">사유: ${esc(p.memo)}</div>` : ""}</td>
+            <td class="small" style="white-space:nowrap"><span title="${p.joined ? U.fmtDT(p.joined) : ""}">${p.joined ? U.fmtShort(p.joined).split(" ")[0] : "-"}</span><div class="muted">${p.via}</div></td>
+            <td class="small" style="white-space:nowrap">${p.kind === "s" && !p.pin ? `<span class="muted">${pinTxt(p)}</span>` : esc(pinTxt(p))}${p.kind === "s" && p.pin ? `<div><button class="btn ghost sm" data-pinreset="${p.id}">초기화</button></div>` : p.status === "대기" ? `<div><button class="btn ghost sm" data-go="signup">승인 화면 ›</button></div>` : ""}</td></tr>`).join("")}
+        </tbody></table></div>` : `<p class="empty">조건에 맞는 사람이 없습니다.</p>`}
+        <p class="small muted mt">이름·소속과·직급·분임 수정, 명단 일괄 등록, 분임 배정은 <a href="#roster">👤 명단 등록·분임</a>에서 합니다.</p>
+      </div>`;
+  }
+  function bPeople() {
+    app.querySelectorAll("[data-pst]").forEach((b) => (b.onclick = () => { pplSt = b.dataset.pst; render(true); }));
+    [["pplPin", (v) => (pplPin = v)], ["pplTest", (v) => (pplTest = v)], ["pplGrp", (v) => (pplGrp = v)]].forEach(([id, set]) => { if ($(id)) $(id).onchange = (e) => { set(e.target.value); render(true); }; });
+    if ($("pplQ")) $("pplQ").oninput = (e) => { pplQ = e.target.value; clearTimeout(bPeople.qt); bPeople.qt = setTimeout(() => { render(true); const i = $("pplQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
+    bindPinReset();
+    app.querySelectorAll("[data-pmail]").forEach((b) => (b.onclick = async () => {
+      const s = studentById(b.dataset.pmail), cur = (peopleRows().find((p) => p.id === s.id) || {}).email || "";
+      const v = prompt(`${s.name}(${s.dept}) 이메일 (비우면 지웁니다)`, cur);
+      if (v == null) return;
+      const e = v.trim();
+      if (e && !U.validEmail(e)) return U.toast("이메일 형식이 아닙니다.", "err");
+      try { await Store.set("contacts", { id: s.id, email: e, at: Date.now(), from: "admin" }); U.toast(e ? `${s.name} 이메일을 저장했습니다.` : `${s.name} 이메일을 지웠습니다.`, "ok"); }
+      catch (er) { U.toast("저장하지 못했습니다. " + U.errMsg(er, ""), "err"); }
+    }));
+    if ($("pplXlsx")) $("pplXlsx").onclick = async () => {
+      const list = peopleFiltered();
+      const rows = [["연번", "이름", "소속과", "직급", "이메일", "분임", "가입 상태", "가입 경로", "가입일", "확인 번호", "연결 기기", "테스트 교육생", "교육 대상 기간", "반려 사유"],
+        ...list.map((p, i) => [i + 1, p.name, p.dept, p.grade, p.email, p.kind === "s" ? (p.group ? `${p.group}분임` : "미배정") : "", p.status, p.via, p.joined ? U.fmtDT(p.joined) : "",
+          p.kind === "s" ? (p.pin ? "설정됨" : "미설정") : p.status === "대기" ? "가입 때 정함" : "", p.kind === "s" ? p.dev : "", p.test ? "Y" : "", p.period || "", p.memo || ""])];
+      try { await U.downloadXLSX(`${C}기_교육생명단_${U.today()}.xlsx`, [{ name: "교육생 명단", rows }]); U.toast("엑셀로 저장했습니다.", "ok"); }
+      catch (e) { U.toast("엑셀 저장 실패: " + e.message, "err"); }
+    };
+  }
+
+  /* ================= 명단 등록·분임 ================= */
   function vRoster() {
     const list = studentsSorted();
     const gmax = groupMax();
@@ -325,7 +411,7 @@
     const groups = {};
     list.forEach((s) => (groups[s.group || 0] = groups[s.group || 0] || []).push(s));
     const opts = (cur) => `<option value="0">미배정</option>` + Array.from({ length: Math.max(gmax, gcount) + 1 }, (_, i) => i + 1).map((g) => `<option value="${g}" ${cur === g ? "selected" : ""}>${g}분임</option>`).join("");
-    return `<h2>명단·분임</h2>
+    return `<h2>명단 등록·분임</h2>
       <div class="grid2">
         <div class="card"><h3>명단 일괄 등록</h3>
           <p class="small muted">엑셀에서 <b>이름 · 소속과 · 직급</b> 칸(넷째 칸 분임 번호는 선택)을 복사해 붙여넣으세요. 제목 줄은 자동으로 건너뜁니다. 여기서 등록한 사람은 가입 승인 없이 바로 쓸 수 있습니다.</p>
@@ -348,12 +434,11 @@
         ${Object.keys(groups).filter((g) => g !== "0").sort((a, b) => a - b).map((g) => `<tr><td><b>${g}분임</b></td><td class="c">${groups[g].length}</td><td class="small">${groups[g].map((s) => `${esc(s.name)}(${esc(s.dept)})`).join(", ")}</td></tr>`).join("")}
         ${groups[0] ? `<tr><td class="muted">미배정</td><td class="c">${groups[0].length}</td><td class="small">${groups[0].map((s) => esc(s.name)).join(", ")}</td></tr>` : ""}
       </tbody></table></div></div>` : ""}
-      <div class="card"><div class="row between"><h3>교육생 명단 (${list.length}명)</h3>
+      <div class="card"><div class="row between"><h3>교육생 명단 (${list.length}명) <span class="small muted">· 이메일·가입 상태·확인 번호는 <a href="#people">📇 교육생 명단</a>에서</span></h3>
         ${list.length ? `<button class="btn red sm" id="btnClearRoster">명단 전체 삭제</button>` : ""}</div>
-        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>분임</th><th>이름</th><th>소속과</th><th>직급</th><th title="교육생 본인 확인 번호">확인 번호</th><th></th></tr></thead><tbody>
+        ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>분임</th><th>이름</th><th>소속과</th><th>직급</th><th></th></tr></thead><tbody>
           ${list.map((s, i) => `<tr><td class="c">${i + 1}</td><td><select data-grp="${s.id}">${opts(s.group || 0)}</select></td>
             <td>${esc(s.name)}${s.test ? ' <span class="badge">테스트</span>' : ""}${U.periodTxt(s) ? `<div class="small muted">대상 ${esc(U.periodTxt(s))}</div>` : ""}</td><td>${esc(s.dept)}</td><td>${esc(s.grade || "")}</td>
-            <td class="small">${pinOf(s.id) ? `설정됨 · 기기 ${S.members.filter((m) => m.studentId === s.id).length}대 <button class="btn ghost sm" data-pinreset="${s.id}">초기화</button>` : '<span class="muted">미설정(첫 로그인 때 정함)</span>'}</td>
             <td class="right"><button class="btn ghost sm" data-edit="${s.id}">수정</button><button class="btn ghost sm" data-del="${s.id}">삭제</button></td></tr>`).join("")}
         </tbody></table></div>` : `<p class="empty">등록된 교육생이 없습니다.</p>`}
       </div>`;
@@ -444,19 +529,17 @@
       const s = studentById(b.dataset.del);
       if (!confirm(`${s.name}(${s.dept})을(를) 명단에서 삭제할까요? 출석·제출 기록은 남고, 이 사람은 더 이상 앱에 들어올 수 없습니다.`)) return;
       await resetPin(s);
+      if (S.contacts.some((x) => x.id === s.id)) await Store.del("contacts", s.id);
       await Store.del("students", s.id);
     }));
-    app.querySelectorAll("[data-pinreset]").forEach((b) => (b.onclick = async () => {
-      const s = studentById(b.dataset.pinreset);
-      if (!confirm(`${s.name}(${s.dept})의 확인 번호를 초기화할까요?\n\n연결된 기기 ${S.members.filter((m) => m.studentId === s.id).length}대도 모두 끊깁니다. 교육생이 다음에 로그인할 때 새 번호를 정합니다.\n(초기화 직후에는 이름·소속과를 아는 사람이 먼저 번호를 정할 수 있으니, 교육생에게 바로 다시 로그인하도록 안내하세요.)`)) return;
-      try { await resetPin(s); U.toast(`${s.name} 확인 번호를 초기화했습니다.`, "ok"); } catch (e) { U.toast("초기화하지 못했습니다. " + U.errMsg(e, ""), "err"); }
-    }));
+    bindPinReset();
     if ($("btnClearRoster")) $("btnClearRoster").onclick = async () => {
       if (!confirm(`명단 ${S.students.length}명을 모두 삭제할까요?\n\n교육생 ${S.students.length}명 모두 앱에 들어올 수 없게 되고(확인 번호·기기 연결도 지움), 되돌릴 수 없습니다. 출석·제출 기록은 남습니다.`)) return;
       if (prompt(`정말 지우려면 "${C}기 명단 삭제"라고 입력하세요.`) !== `${C}기 명단 삭제`) return U.toast("입력이 달라 취소했습니다.");
       await Store.delMany("members", S.members.map((m) => m.id));
       await Store.delMany("pins", S.pins.map((m) => m.id));
       await Store.delMany("pinset", S.pinset.map((m) => m.id));
+      await Store.delMany("contacts", S.contacts.map((m) => m.id));
       await Store.delMany("students", S.students.map((s) => s.id));
     };
   }
@@ -932,8 +1015,12 @@
 
   /* ================= 수업시간표 ================= */
   let ttWeek = null;
+  let pdFormKey = null;
   function vTT() {
     const st = setting(), ds = U.eduDays(st), t = U.today();
+    /* 교시 시간 칸: 저장된 값이 바뀌면 새 값으로 채움 (처음 불러올 때 기본값이 남지 않게) */
+    const pdKey = JSON.stringify(st.periods || null), pdFr = pdKey !== pdFormKey ? ' data-fresh="1"' : "";
+    pdFormKey = pdKey;
     const W = U.weeks(ds);
     if (!W.length) return `<h2>수업시간표</h2><div class="card"><p>먼저 교육일을 정해 주세요.</p>
       <div class="row"><label class="inline">시작일 <input type="date" id="ttStart"></label>
@@ -956,7 +1043,7 @@
         ${ttWeek > 1 ? `<div class="row mt"><button class="btn ghost sm" id="ttCopyPrev">${ttWeek - 1}주차 시간표를 이 주로 복사</button></div>` : ""}
       </div>
       <div class="card"><h3>교시 시간</h3>
-        <div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px">${U.periods(st).map((p) => `<span class="row" style="gap:6px"><b style="width:44px">${p.no}교시</b><input type="time" id="pd_${p.no}_f" value="${p.from}" style="width:135px">~<input type="time" id="pd_${p.no}_t" value="${p.to}" style="width:135px"></span>`).join("")}</div>
+        <div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px">${U.periods(st).map((p) => `<span class="row" style="gap:6px"><b style="width:44px">${p.no}교시</b><input type="time" id="pd_${p.no}_f"${pdFr} value="${p.from}" style="width:135px">~<input type="time" id="pd_${p.no}_t"${pdFr} value="${p.to}" style="width:135px"></span>`).join("")}</div>
         <div class="row mt"><button class="btn line sm" id="ttPdSave">교시 시간 저장</button><span class="small muted">교시 시간은 과목별 출석 시간(시작 10분 전~30분 후) 계산에 쓰입니다.</span></div>
       </div>`;
   }
@@ -1556,7 +1643,7 @@
     ["summary", "출석 실적", "교육생별 총 수업 시간·참여 시간·참여율, 수업별 출석·지각·미출석·이석·공결 수, 과제·공지·설문"],
     ["daily", "일자별 출석", "교육생 × 교육일 표 (그날 참여 시간과 수업별 상태·찍은 시각)"],
     ["requests", "신청 내역", "이석·결석 신청 전체와 처리 결과"],
-    ["roster", "명단", "이름·소속과·직급·분임"],
+    ["roster", "명단", "이름·소속과·직급·분임·이메일"],
     ["tasks", "과제 제출", "과제별 제출 여부·시각·제출글·파일명"],
     ["reads", "공지 확인", "공지별 교육생 확인 여부와 시각"],
     ["survey", "설문 참여", "날짜별 교육 만족도 설문(앱)·구글 설문의 교육생 참여 여부와 시각"],
@@ -1596,7 +1683,7 @@
       }));
       return rows;
     }
-    if (kind === "roster") return [["연번", "분임", "이름", "소속과", "직급", "교육 대상 기간"], ...list.map((s, i) => [i + 1, s.group || "", s.name, s.dept, s.grade || "", U.periodTxt(s) || "전체"])];
+    if (kind === "roster") { const em = new Map(peopleRows().map((p) => [p.id, p.email])); return [["연번", "분임", "이름", "소속과", "직급", "이메일", "교육 대상 기간"], ...list.map((s, i) => [i + 1, s.group || "", s.name, s.dept, s.grade || "", em.get(s.id) || "", U.periodTxt(s) || "전체"])]; }
     if (kind === "tasks") return taskCsvRows(S.assignments.slice().sort((a, b) => a.createdAt - b.createdAt));
     if (kind === "reads") {
       const rows = [["공지제목", "올린시각", "분임", "이름", "소속과", "확인여부", "확인시각"]];
@@ -1624,25 +1711,30 @@
   }
 
   /* ================= 설정 ================= */
+  /* 설정 칸: 저장된 값이 바뀌면(처음 불러올 때 포함) 칸을 새 값으로 채우고, 그대로면 입력 중인 내용을 둔다 */
+  let stFormKey = null;
   function vSetting() {
     const st = setting();
     const ds = U.eduDays(st);
+    const key = JSON.stringify([st.title || "", st.eduDays || "", st.welcome || ""]);
+    const fr = key !== stFormKey ? ' data-fresh="1"' : "";
+    stFormKey = key;
     const sUrl = U.studentUrl(C), aUrl = U.adminUrl(C);
     return `<h2>설정 — ${esc(C)}기</h2>
       <div class="card row between" style="border-left:4px solid ${Store.mode === "demo" ? "var(--warn)" : "var(--navy)"}"><span>현재 기수 <b>${esc(C)}기</b>${Store.mode === "demo" ? " · 체험(테스트) — 실제 운영 자료와 분리" : " · 운영 자료"}</span><span class="small muted">교육일 ${ds.length}일 · 교육생 ${S.students.length}명</span></div>
       <form class="card" id="stForm"><h3>교육 정보</h3>
-        <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field" value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
+        <label for="stTitle">교육 제목 (교육생 화면 맨 위)</label><input id="stTitle" class="field"${fr} value="${esc(st.title || `${U.cfg.appTitle} ${C}기`)}">
         <label>출석 방식</label>
         <p class="small">과목(수업)별 출석 · 수업 시작 10분 전~10분 후 <b>출석</b>, 30분 후까지 <b>지각</b>(찍은 뒤부터 참여 시간), 그 뒤 <b>미출석</b> · 2교시 이상 수업은 시작 때 한 번 · 하루 참여 시간 최대 6시간 · 입소식·수료식·시험 등 모든 수업 포함. 출석 시간은 <a href="#tt">수업시간표</a>의 교시 시간을 따릅니다.</p>
         <label for="stDays">교육일 (${ds.length}일) — 한 줄에 하나씩 YYYY-MM-DD</label>
-        <textarea id="stDays" rows="6">${esc(ds.join("\n"))}</textarea>
+        <textarea id="stDays" rows="6"${fr}>${esc(ds.join("\n"))}</textarea>
         <div class="row mt small"><span>기간으로 채우기:</span><input type="date" id="stFrom"> ~ <input type="date" id="stTo">
           <label class="inline"><input type="checkbox" id="stSkip" checked> 주말 제외</label><button type="button" class="btn line sm" id="stFill">채우기</button></div>
-        <label for="stWelcome">교육생 홈 안내 문구 (선택)</label><textarea id="stWelcome" rows="3" placeholder="예: 교육장 3층 대회의실, 09:00까지 출석체크 해 주세요.">${esc(st.welcome || "")}</textarea>
+        <label for="stWelcome">교육생 홈 안내 문구 (선택)</label><textarea id="stWelcome" rows="3"${fr} placeholder="예: 교육장 3층 대회의실, 09:00까지 출석체크 해 주세요.">${esc(st.welcome || "")}</textarea>
         <div class="mt"><button class="btn">저장</button></div>
       </form>
       <div class="card"><h3>출석 QR</h3>
-        <p class="small muted">두 가지 QR을 쓸 수 있습니다. <b>만능 QR</b>은 한 장으로 교육 기간 내내 쓰고, <b>날짜별 QR</b>은 그날만 쓸 수 있어 사진 돌려쓰기를 막습니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
+        <p class="small muted">세 가지 QR을 쓸 수 있습니다. <b>만능 QR</b>은 한 장으로 교육 기간 내내, <b>날짜별 QR</b>은 그날만, <b>수업별 QR</b>은 그 수업의 출석 시간에만 쓸 수 있습니다. 수업별 QR은 <a href="#qr">🔳 출석 QR</a> 메뉴에서 뽑습니다. QR이 밖으로 퍼졌으면 새로 만들어 다시 출력하세요(이전 QR은 모두 쓸 수 없게 됩니다).</p>
         <div class="row"><button class="btn line" id="stQr">🔳 날짜별 출석 QR 출력 (${U.eduDays(st).length}장)</button><button class="btn line" id="stQrToday">오늘 QR만</button><button class="btn line" id="stQrDl">⬇ 날짜별 QR 이미지 (ZIP)</button><a class="btn line" href="#qr">🔳 만능 QR</a><button class="btn ghost sm" id="stQrNew">QR 새로 만들기</button></div>
       </div>
       <div class="card"><h3>주소 안내</h3>
