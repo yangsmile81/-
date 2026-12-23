@@ -386,12 +386,13 @@
   const myLog = (sid) => S.surveyLogs.find((l) => l.id === `${sid}_${me.id}`);
   const surveyDone = (sv) => { const l = myLog(sv.id); return !!(l && l.doneAt) || (resp[sv.id] && U.responded(resp[sv.id].data, me.name, me.dept)); };
   const todaySurvey = () => S.surveys.filter((s) => s.date === U.today()).sort((a, b) => b.createdAt - a.createdAt)[0];
-  function slotCards(d) {
+  function slotCards(d, big) {
     const x = myDay(d);
     if (!x.rows.length) return `<p class="muted small">이 날 시간표에 수업이 없습니다.</p>`;
-    return `<div class="lsn-list">${x.rows.map((r) => `<div class="lsn ${r.st === "지금" ? "now" : r.st === "출석" ? "ok" : r.st === "미출석" ? "miss" : ""}">
+    const dr = (setting().dayRooms || {})[d];
+    return `<div class="lsn-list${big ? " big" : ""}">${x.rows.map((r) => `<div class="lsn ${r.st === "지금" ? "now" : r.st === "출석" ? "ok" : r.st === "결석" ? "miss" : ""}">
         <div class="lt"><b>${esc(U.periodLabel(r.l))}</b><br><span class="small">${r.from}~${r.to}</span></div>
-        <div class="grow"><b>${esc(r.l.title)}</b><div class="small muted">출석 ${r.win[0]}~${r.win[1]} · 지각 ~${r.win[2]}</div></div>
+        <div class="grow"><b>${esc(r.l.title)}</b>${big && (r.l.room || dr || r.l.instructor) ? `<div class="small">${[r.l.room || dr, r.l.instructor].filter(Boolean).map(esc).join(" · ")}</div>` : ""}<div class="small muted">출석 ${r.win[0]}~${r.win[1]} · 지각 ~${r.win[2]}</div></div>
         <div class="right">${r.st === "지금" ? '<span class="badge warn">지금 출석</span>' : U.badge(r.st)}${r.c ? `<div class="small">${esc(r.c.time)}</div>` : ""}</div></div>`).join("")}</div>
       <p class="small mt">참여 <b>${U.durTxt(x.part)}</b> / 총 수업 ${U.durTxt(x.total)}${x.excused ? ` <span class="muted">(이석·공결 ${U.durTxt(x.excused)})</span>` : ""}</p>`;
   }
@@ -437,7 +438,7 @@
     } else if (approvedReq(t, "결석")) {
       check = `<div class="big-st">${U.badge("공결")}</div><div class="muted">결석 신청이 승인되었습니다</div>`;
     } else {
-      check = slotCards(t);
+      check = slotCards(t, true);
     }
     const lv = approvedReq(t, "이석");
     const sv = todaySurvey();
@@ -455,19 +456,20 @@
     const room = nx && (nx.l.room || (st.dayRooms || {})[nxDay]);
     const todoRow = (href, ic, label, n, unit) => `<a class="todo-row" href="${href}"><span class="row">${IC(ic)} ${label}</span><span class="row"><b class="accent-t">${n}${unit}</b>${IC("chevron-right")}</span></a>`;
     const pend = myReqs().filter((r) => r.status === "대기").length;
-    const todos = [["#survey", "clipboard-list", "작성하지 않은 설문", svTodo, "건"], ["#notice", "megaphone", "확인하지 않은 공지", un.length, "건"], ["#task", "file-text", "제출하지 않은 과제", todo.length, "건"]].filter((x) => x[3]);
+    const lastReq = myReqs().slice().sort((a, b) => b.createdAt - a.createdAt)[0];
+    const todos = [["#notice", "megaphone", "확인하지 않은 공지", un.length, "건"], ["#task", "file-text", "제출하지 않은 과제", todo.length, "건"]].filter((x) => x[3]);
     return `
       ${qrHero(t, evNow, ended, next)}
-      ${ended ? "" : `<div class="quick2"><a class="quick-btn" href="#req">${IC("clock")}<span><b>이석·결석 신청</b><span class="small muted">${pend ? `처리 대기 ${pend}건` : "수업 일부·하루 이상"}</span></span></a><a class="quick-btn" href="#survey">${IC("clipboard-list")}<span><b>설문 작성</b><span class="small muted">${svTodo ? `남은 설문 ${svTodo}건` : "모두 작성했습니다"}</span></span>${svTodo ? `<span class="cnt">${svTodo}</span>` : ""}</a></div>`}
-      ${st.welcome && !ended ? `<div class="card notice-body small">${U.nl2br(st.welcome)}</div>` : ""}
-      <div class="card checkin">
-        <div class="row between"><h3>오늘 수업</h3><span class="muted small">${U.fmtDay(t)}</span></div>
+      <div class="card checkin home-tt">
+        <div class="row between"><h3>오늘 시간표</h3><span class="muted small">${U.fmtDay(t)}</span></div>
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
-        ${ended ? "" : `<div class="link-row"><a href="#att">출석 내역</a><a href="#tt">시간표</a></div>`}
+        ${!evNow && nx ? `<div class="next-l mt"><div class="tm">${nxDay === t ? "" : U.fmtMD(nxDay) + " "}${esc(nx.tm[0])}</div><div><b>${esc(nx.l.title)}</b><div class="small muted">다음 수업${[room, nx.l.instructor].filter(Boolean).length ? " · " : ""}${[room, nx.l.instructor].filter(Boolean).map(esc).join(" · ")}</div></div></div>` : ""}
+        ${ended ? "" : `<div class="link-row"><a href="#tt">주간 시간표</a><a href="#att">출석 내역</a></div>`}
       </div>
-      ${!evNow && nx ? `<div class="card"><div class="row between"><h3>다음 수업</h3><a href="#tt" class="small">시간표</a></div>
-        <div class="next-l"><div class="tm">${nxDay === t ? "" : U.fmtMD(nxDay) + " "}${esc(nx.tm[0])}</div><div><b>${esc(nx.l.title)}</b><div class="small muted">${[room, nx.l.instructor].filter(Boolean).map(esc).join(" · ")}</div></div></div></div>` : ""}
+      ${ended ? "" : `<a class="quick-btn wide" href="#req">${IC("clock")}<span><b>이석·결석 신청</b><span class="small muted">${pend ? `처리 대기 ${pend}건` : lastReq ? `최근 신청: ${esc(lastReq.type)} ${esc(lastReq.status)}` : "수업 일부(이석) · 하루 이상(결석)"}</span></span>${pend ? `<span class="cnt">${pend}</span>` : ""}${IC("chevron-right")}</a>
+        <a class="quick-btn wide" href="#survey">${IC("clipboard-list")}<span><b>설문 작성</b><span class="small muted">${svTodo ? `작성할 설문 ${svTodo}건` : "모두 작성했습니다"}</span></span>${svTodo ? `<span class="cnt">${svTodo}</span>` : ""}${IC("chevron-right")}</a>`}
+      ${st.welcome && !ended ? `<div class="card notice-body small">${U.nl2br(st.welcome)}</div>` : ""}
       ${todos.length ? `<div class="card"><h3>할 일</h3>${todos.map((x) => todoRow(...x)).join("")}</div>` : ""}
       ${ended ? `<div class="card"><h3>내 교육 실적</h3><a class="todo-row" href="#att"><span>출석 기록</span>${IC("chevron-right")}</a><a class="todo-row" href="#survey"><span>설문 참여</span>${IC("chevron-right")}</a><a class="todo-row" href="#task"><span>과제 제출</span>${IC("chevron-right")}</a></div>` : ""}
       <div class="install-slot home-install"></div>
@@ -559,7 +561,7 @@
             return `<div class="att-day${d === t ? " today" : ""}${d > t ? " future" : ""}"><div class="row between"><b>${U.fmtDay(d)}${d === t ? " · 오늘" : ""}</b><span class="small">${d > t ? '<span class="muted">예정</span>' : `참여 <b>${U.durTxt(x.part)}</b> / ${U.durTxt(x.total)}`}</span></div>
               <div class="lsn-chips">${x.rows.map((r) => `<span class="lchip ${r.st}" title="${esc(r.l.title)} ${r.from}~${r.to}">${esc(U.periodLabel(r.l))} ${r.st === "예정" ? "" : r.st}${r.c ? " " + esc(r.c.time) : ""}</span>`).join("") || '<span class="small muted">수업 없음</span>'}</div>
               ${a && a.memo ? `<div class="small muted">${esc(a.memo)}</div>` : ""}</div>`; }).join("")
-          + `<p class="small muted mt">수업마다 시작 10분 전~10분 후에 QR을 찍으면 출석, 30분 후까지는 지각(찍은 뒤부터 참여 시간), 그 뒤는 미출석입니다. 2교시 이상 이어지는 수업은 시작할 때 한 번만 찍습니다. 하루 참여 시간은 최대 6시간까지 셉니다.</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
+          + `<p class="small muted mt">수업마다 시작 10분 전~10분 후에 QR을 찍으면 출석, 30분 후까지는 지각(찍은 뒤부터 참여 시간), 그 뒤는 결석입니다. 2교시 이상 이어지는 수업은 시작할 때 한 번만 찍습니다. 하루 참여 시간은 최대 6시간까지 셉니다.</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
       </div>
 `;
   }

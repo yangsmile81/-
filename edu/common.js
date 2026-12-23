@@ -100,11 +100,11 @@
   U.validPin = (p) => /^\d{4,6}$/.test(p || "");
   /* ---------- 과목(수업)별 출석 (5기부터) ----------
      · 출석 단위 = 시간표의 수업 하나(이어지는 교시는 하나). 입소식·수료식·시험 등 모든 수업 포함
-     · 수업 시작 10분 전 ~ 10분 후에 찍으면 출석, 30분 후까지는 지각, 그 뒤는 미출석
+     · 수업 시작 10분 전 ~ 10분 후에 찍으면 출석, 30분 후까지는 지각, 그 뒤는 결석
      · 2교시 이상 수업도 시작할 때 한 번만 찍는다
      · 하루 판정 없이 참여 시간만 계산: 출석 = 수업 시간 전체, 지각 = 찍은 시각 ~ 수업 끝. 하루 최대 6시간 */
   U.ATT = { before: 10, ok: 10, late: 30, cap: 360 };
-  U.LST = [["출석", "#1b8a4c"], ["지각", "#e08a00"], ["이석", "#2a6fd6"], ["공결", "#6a3fc8"], ["미출석", "#c8312e"]];
+  U.LST = [["출석", "#1b8a4c"], ["지각", "#e08a00"], ["이석", "#2a6fd6"], ["공결", "#6a3fc8"], ["결석", "#c8312e"]];
   U.toMin = (hm) => { const [h, m] = String(hm || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
   U.fromMin = (n) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
   U.durTxt = (n) => { n = Math.max(0, Math.round(n || 0)); const h = Math.floor(n / 60), m = n % 60; return h && m ? `${h}시간 ${m}분` : h ? `${h}시간` : `${m}분`; };
@@ -132,7 +132,7 @@
       if (c) { const late = c.late || c.time > x.win[1]; st = late ? "지각" : "출석"; part = late ? Math.max(0, U.toMin(x.to) - Math.max(U.toMin(x.from), U.toMin(c.time))) : x.min; }
       else if (ctx.absent) st = "공결";
       else if ((ctx.leaves || []).some((r) => lvHit(r, x))) st = "이석";
-      else if (d < today || (d === today && now > x.win[2])) st = "미출석";
+      else if (d < today || (d === today && now > x.win[2])) st = "결석";
       else if (d === today && now >= x.win[0]) st = "지금";
       else st = "예정";
       return { ...x, c, st, part: Math.min(part, x.min) };
@@ -742,7 +742,7 @@
   U.STATUS = ["출석", "지각", "조퇴", "결석", "공결"];
   U.PRESENT = ["출석", "지각", "조퇴"];
   U.badge = (st) => {
-    const cls = { 미출석: "bad", 이석: "info", 지금: "warn", 예정: "mute", 출석: "ok", 지각: "warn", 조퇴: "warn", 결석: "bad", 공결: "info", 대기: "wait", 승인: "ok", 반려: "bad", 취소: "mute", 미체크: "mute", 제출: "ok", 미제출: "mute", 지각제출: "warn" }[st] || "mute";
+    const cls = { 이석: "info", 지금: "warn", 예정: "mute", 출석: "ok", 지각: "warn", 조퇴: "warn", 결석: "bad", 공결: "info", 대기: "wait", 승인: "ok", 반려: "bad", 취소: "mute", 미체크: "mute", 제출: "ok", 미제출: "mute", 지각제출: "warn" }[st] || "mute";
     return `<span class="badge ${cls}">${U.esc(st)}</span>`;
   };
 
