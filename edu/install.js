@@ -23,7 +23,7 @@
       if (slot.querySelector(".install-btn")) return;
       var b = document.createElement("button");
       b.className = "btn line sm install-btn"; b.type = "button";
-      b.textContent = "📲 앱 설치";
+      b.innerHTML = (window.ICON ? window.ICON("smartphone") : "") + " 앱 설치";
       b.onclick = function () {
         if (deferred) {
           var d = deferred; deferred = null;
@@ -40,13 +40,13 @@
     if (!obs && window.MutationObserver) { obs = new MutationObserver(function () { if (canShow) fill(); }); obs.observe(document.body, { childList: true, subtree: true }); }
   }  function guide() {
     var how;
-    if (inApp) how = "<p>카카오톡·네이버 등 <b>앱 안의 브라우저</b>에서는 설치할 수 없습니다.</p><ol><li>오른쪽 위(또는 아래) <b>⋮ / 공유</b> 메뉴에서 <b>다른 브라우저로 열기</b>(크롬)를 누릅니다.</li><li>크롬에서 다시 <b>📲 앱 설치</b>를 누릅니다.</li></ol>";
+    if (inApp) how = "<p>카카오톡·네이버 등 <b>앱 안의 브라우저</b>에서는 설치할 수 없습니다.</p><ol><li>오른쪽 위(또는 아래) <b>⋮ / 공유</b> 메뉴에서 <b>다른 브라우저로 열기</b>(크롬)를 누릅니다.</li><li>크롬에서 다시 <b>앱 설치</b>를 누릅니다.</li></ol>";
     else if (ios) how = "<ol><li>사파리 아래쪽 <b>공유 버튼(□↑)</b>을 누릅니다.</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.</li></ol><p class='small muted'>아이폰은 사파리에서만 설치할 수 있습니다.</p>";
     else if (samsung) how = "<ol><li>아래쪽 <b>≡ 메뉴</b>를 누릅니다.</li><li><b>현재 페이지 추가 › 홈 화면</b>을 누릅니다.</li></ol>";
     else how = "<ol><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 누릅니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르고 <b>설치</b>를 누릅니다.</li></ol><p class='small muted'>메뉴에 <b>앱 열기</b>만 보이면 이미 설치된 것입니다. 홈 화면의 아이콘으로 여세요.</p>";
     var w = document.createElement("div");
     w.className = "install-guide";
-    w.innerHTML = "<div class='install-box' role='dialog' aria-modal='true'><h3>📲 홈 화면에 앱 설치</h3>" + how +
+    w.innerHTML = "<div class='install-box' role='dialog' aria-modal='true'><h3>홈 화면에 앱 설치</h3>" + how +
       "<p class='small muted'>설치하면 홈 화면 아이콘으로 바로 열리고, 주소창 없이 앱처럼 쓸 수 있습니다.</p>" +
       "<div class='install-act'><button type='button' class='btn line sm' data-x='hide'>다시 보지 않기</button><button type='button' class='btn sm' data-x='close'>확인</button></div></div>";
     w.onclick = function (e) {
