@@ -131,13 +131,13 @@
   }
 
 
-  /* 메뉴 5개: 홈 / 출석 / 교육생 / 알림 / 더보기 — 휴대폰은 아래 탭, 큰 화면은 왼쪽 메뉴 */
+  /* 메뉴 5개: 많이 쓰는 순서 — 홈 / 출석 / 이석·결석 / 설문·공지 / 더보기(교육생·시간표·통계·설정). 휴대폰은 아래 탭, 큰 화면은 왼쪽 메뉴 */
   const SECS = [
     ["home", "house", "홈", ["dash"]],
-    ["att", "circle-check", "출석", ["att", "qr", "req"]],
-    ["ppl", "users", "교육생", ["people", "signup", "roster"]],
-    ["noti", "bell", "알림", ["notice", "task", "survey", "board"]],
-    ["more", "menu", "더보기", ["more", "tt", "stats", "report", "setting"]],
+    ["att", "circle-check", "출석", ["att", "qr"]],
+    ["req", "clock", "이석·결석", ["req"]],
+    ["svy", "clipboard-list", "설문·공지", ["survey", "notice", "task", "board"]],
+    ["more", "menu", "더보기", ["more", "signup", "people", "roster", "tt", "stats", "report", "setting"]],
   ];
   const SUBNAME = { dash: "홈", att: "출석부", qr: "출석 QR", req: "이석·결석", people: "명단", signup: "가입 승인", roster: "분임", notice: "공지", task: "과제", survey: "설문", board: "분임 게시판", more: "더보기", tt: "수업시간표", stats: "통계", report: "실적 다운로드", setting: "설정" };
   const secOf = (k) => SECS.find((s) => s[3].includes(k)) || SECS[0];
@@ -180,11 +180,17 @@
     const qf = document.getElementById("btnQrFull"); if (qf) qf.onclick = showAllQrFull;
     ({ dash: bDash, signup: bSignup, people: bPeople, roster: bRoster, att: bAtt, qr: bQr, req: bReq, notice: bNotice, task: bTask, tt: bTT, survey: bSurvey, board: bBoard, stats: bStats, report: bReport, setting: bSetting, more: bMore }[tab] || bDash)();
   }
-  /* 더보기: 가끔 쓰는 메뉴 · 교육생 화면 · 로그아웃 */
+  /* 더보기: 교육생(가입 승인·명단·분임) · 가끔 쓰는 메뉴 · 교육생 화면 · 로그아웃 */
   function vMore() {
-    const item = (go, ic, label, sub, attr = "") => `<a class="more-item" ${go ? `href="#${go}"` : attr}>${IC(ic)}<span class="grow"><b>${label}</b><br><span class="small muted">${sub}</span></span>${IC("chevron-right")}</a>`;
+    const item = (go, ic, label, sub, attr = "", n = 0) => `<a class="more-item" ${go ? `href="#${go}"` : attr}>${IC(ic)}<span class="grow"><b>${label}</b><br><span class="small muted">${sub}</span></span>${n ? `<span class="badge bad">${n}</span>` : ""}${IC("chevron-right")}</a>`;
+    const sgW = S.signups.filter((r) => r.status === "대기").length, rsW = (S.resets || []).filter((r) => r.status === "대기").length;
     return `<h2>더보기</h2>
-      <div class="card">
+      <div class="card"><h3>교육생</h3>
+        ${item("signup", "user-plus", "가입 승인", sgW ? `대기 ${sgW}명` : "대기 중인 신청이 없습니다", "", sgW)}
+        ${item("people", "users", "명단", rsW ? `번호 재설정 요청 ${rsW}건` : "가입 상태·확인 번호·엑셀", "", rsW)}
+        ${item("roster", "puzzle", "분임", "분임 자동 배정·명단 고치기")}
+      </div>
+      <div class="card"><h3>교육 관리</h3>
         ${item("tt", "calendar-days", "수업시간표", "교육일·수업·교시 시간")}
         ${item("stats", "chart-column", "통계", "출석·설문·과제 한눈에")}
         ${item("report", "file-down", "실적 다운로드", "엑셀(CSV)로 내려받기")}
@@ -228,14 +234,15 @@
     const svMiss = svd.reduce((a, x) => a + tgt.filter((s) => !x.done(s)).length, 0);
     /* 처리할 일: 할 것이 있는 것만 한 줄씩 */
     const rsW = (S.resets || []).filter((r) => r.status === "대기").length;
+    /* 많이 쓰는 순서: 출석 → 이석·결석 → 설문, 그다음 가입·번호·공지·과제 */
     const todo = [
+      ["circle-alert", "수업 미출석", d <= t ? missing.length : 0, "명", "att"],
+      ["clock", "이석·결석 신청 대기", waiting.length, "건", "req"],
+      ["clipboard-list", "설문 미응답", svMiss, "명", "survey"],
       ["user-plus", "가입 승인 대기", S.signups.filter((r) => r.status === "대기").length, "명", "signup"],
       ["key-round", "번호 재설정 요청", rsW, "건", "people"],
-      ["clock", "이석·결석 신청 대기", waiting.length, "건", "req"],
-      ["circle-alert", "수업 미출석", d <= t ? missing.length : 0, "명", "att"],
-      ["clipboard-list", "설문 미응답", svMiss, "명", "survey"],
-      ["file-text", "과제 미제출", unsub, "건", "task"],
       ["megaphone", "공지 미확인", unread, "건", "notice"],
+      ["file-text", "과제 미제출", unsub, "건", "task"],
     ].filter((x) => x[2]);
     const cq = ds.includes(t) ? U.lessonFor(setting(), S.lessons, t) : null;
     return `<h2>${U.fmtDay(t)}</h2>
@@ -256,7 +263,7 @@
           ${L0.map((x) => `<tr><td>${esc(U.periodLabel(x.l))}</td><td>${esc(x.l.title)}</td><td class="small">${x.from}~${x.to}</td><td class="num">${lc(x.l.id, "출석")}/${n}</td><td class="num">${lc(x.l.id, "지각")}</td><td class="num">${lc(x.l.id, "이석") + lc(x.l.id, "공결")}</td><td class="num">${lc(x.l.id, "미출석") ? `<b style="color:var(--bad)">${lc(x.l.id, "미출석")}</b>` : 0}</td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted mt">이 날 시간표에 수업이 없습니다.</p>`}
         <p class="small muted">교육일 ${ds.length}일${S.students.length !== nAll ? ` · 테스트 교육생 ${S.students.length - nAll}명은 집계에서 뺌` : ""}${nAll !== n ? ` · 이날 대상이 아닌 ${nAll - n}명 제외` : ""}</p>
       </div>
-      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>더보기 &gt; 설정에서 교육 제목·교육일을, 더보기 &gt; 수업시간표에서 수업과 교시 시간을 넣고, 출석 &gt; 출석 QR에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 교육생 &gt; 가입 승인에서 승인하세요.</li><li>교육생 &gt; 분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
+      ${S.students.length ? "" : `<div class="card hl"><b>시작하기</b><ol class="small"><li>더보기 &gt; 설정에서 교육 제목·교육일을, 더보기 &gt; 수업시간표에서 수업과 교시 시간을 넣고, 출석 &gt; 출석 QR에서 날짜별·수업별 QR을 출력하거나 화면에 띄웁니다.</li><li>교육생에게 교육생 화면 주소를 안내하면 교육생이 가입 신청(이름·소속과·직급)을 합니다. 더보기 &gt; 가입 승인에서 승인하세요.</li><li>더보기 &gt; 분임에서 분임을 자동 배정합니다.</li></ol></div>`}`;
   }
   function bDash() {}
 

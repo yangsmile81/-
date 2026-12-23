@@ -550,3 +550,12 @@ details > summary { cursor: pointer; color: var(--sub); font-size: .9rem; }
 .a-main details.small > p { margin: 6px 0 0; }
 .todo-row:hover, .more-item:hover, .btn:hover, .tabbar a:hover { text-decoration: none; }
 .a-side { height: calc(100vh - 56px); }
+
+/* 홈 바로가기 2칸: 출석 다음으로 많이 쓰는 이석·결석, 설문 (2026-12) */
+.quick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.quick-btn { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-decoration: none; min-height: 64px; }
+.quick-btn:hover { text-decoration: none; border-color: var(--accent); }
+.quick-btn > svg { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.quick-btn > span { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; min-width: 0; }
+.quick-btn b { font-size: 15px; }
+.quick-btn .cnt { position: absolute; top: 8px; right: 8px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; }

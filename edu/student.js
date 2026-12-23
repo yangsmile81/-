@@ -402,22 +402,22 @@
     pending = false;
     const un = unreadCount(), todo = todoAssign().length;
     document.title = (un ? `(${un}) ` : "") + courseTitle();
-    /* 하단 탭 5개: 공지·과제·분임은 [더보기] 안에 (숫자는 더보기에 합쳐 표시) */
+    /* 하단 탭 5개: 많이 쓰는 순서(출석 → 이석·결석 → 설문). 시간표·공지·과제·분임은 [더보기] 안에 (숫자는 더보기에 합쳐 표시) */
     const tabs = [
       ["home", "house", "홈", 0],
       ["att", "circle-check", "출석", 0],
-      ["tt", "calendar-days", "시간표", 0],
+      ["req", "clock", "이석·결석", myReqs().filter((r) => r.status === "대기").length],
       ["survey", "clipboard-list", "설문", evTodo().length + (todaySurvey() && !surveyDone(todaySurvey()) ? 1 : 0)],
       ["more", "menu", "더보기", un + todo],
     ];
-    const onTab = ["notice", "task", "group"].includes(tab) ? "more" : tab;
-    const body = { home: viewHome, att: viewAtt, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup, more: viewMore }[tab] || viewHome;
+    const onTab = ["tt", "notice", "task", "group"].includes(tab) ? "more" : tab;
+    const body = { home: viewHome, att: viewAtt, req: viewReq, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup, more: viewMore }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar">${canBack() ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">${IC("chevron-left")}</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
-        <main class="s-main">${["notice", "task", "group"].includes(tab) ? `<a href="#more" class="back-link">${IC("chevron-left")} 더보기</a>` : ""}${body()}${tab === "more" ? U.manualFoot("student") : ""}</main>
+        <main class="s-main">${["tt", "notice", "task", "group"].includes(tab) ? `<a href="#more" class="back-link">${IC("chevron-left")} 더보기</a>` : ""}${body()}${tab === "more" ? U.manualFoot("student") : ""}</main>
         <nav class="tabbar">${tabs.map(([k, ic, nm, cnt]) => `<button data-tab="${k}" class="${onTab === k ? "on" : ""}" aria-label="${nm}${cnt ? ` (${cnt}건)` : ""}">${IC(ic)}${nm}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</nav>`;
     });
     bind();
@@ -454,15 +454,17 @@
     if (!nx && next) { nx = upcoming(next)[0]; nxDay = next; }
     const room = nx && (nx.l.room || (st.dayRooms || {})[nxDay]);
     const todoRow = (href, ic, label, n, unit) => `<a class="todo-row" href="${href}"><span class="row">${IC(ic)} ${label}</span><span class="row"><b class="accent-t">${n}${unit}</b>${IC("chevron-right")}</span></a>`;
-    const todos = [["#notice", "megaphone", "확인하지 않은 공지", un.length, "건"], ["#survey", "clipboard-list", "작성하지 않은 설문", svTodo, "건"], ["#task", "file-text", "제출하지 않은 과제", todo.length, "건"]].filter((x) => x[3]);
+    const pend = myReqs().filter((r) => r.status === "대기").length;
+    const todos = [["#survey", "clipboard-list", "작성하지 않은 설문", svTodo, "건"], ["#notice", "megaphone", "확인하지 않은 공지", un.length, "건"], ["#task", "file-text", "제출하지 않은 과제", todo.length, "건"]].filter((x) => x[3]);
     return `
       ${qrHero(t, evNow, ended, next)}
+      ${ended ? "" : `<div class="quick2"><a class="quick-btn" href="#req">${IC("clock")}<span><b>이석·결석 신청</b><span class="small muted">${pend ? `처리 대기 ${pend}건` : "수업 일부·하루 이상"}</span></span></a><a class="quick-btn" href="#survey">${IC("clipboard-list")}<span><b>설문 작성</b><span class="small muted">${svTodo ? `남은 설문 ${svTodo}건` : "모두 작성했습니다"}</span></span>${svTodo ? `<span class="cnt">${svTodo}</span>` : ""}</a></div>`}
       ${st.welcome && !ended ? `<div class="card notice-body small">${U.nl2br(st.welcome)}</div>` : ""}
       <div class="card checkin">
         <div class="row between"><h3>오늘 수업</h3><span class="muted small">${U.fmtDay(t)}</span></div>
         ${check}
         ${lv ? `<p class="small mt">이석 승인: ${esc(lv.from)}~${esc(lv.to)}</p>` : ""}
-        ${ended ? "" : `<div class="link-row"><a href="#att" id="homeReq">이석·결석 신청</a><a href="#att">출석 내역</a></div>`}
+        ${ended ? "" : `<div class="link-row"><a href="#att">출석 내역</a><a href="#tt">시간표</a></div>`}
       </div>
       ${!evNow && nx ? `<div class="card"><div class="row between"><h3>다음 수업</h3><a href="#tt" class="small">시간표</a></div>
         <div class="next-l"><div class="tm">${nxDay === t ? "" : U.fmtMD(nxDay) + " "}${esc(nx.tm[0])}</div><div><b>${esc(nx.l.title)}</b><div class="small muted">${[room, nx.l.instructor].filter(Boolean).map(esc).join(" · ")}</div></div></div></div>` : ""}
@@ -488,11 +490,12 @@
     return `<button class="qr-hero ${evNow && !ended ? "" : "off"}" id="btnScan" aria-label="출석 QR 찍기">
         <span class="qh-ic">${IC("scan-line")}</span><span class="qh-tx"><b>출석 QR 찍기</b><span class="qh-sub">${line}</span></span></button>`;
   }
-  /* 더보기: 공지 · 과제·분임 · 설명서 */
+  /* 더보기: 시간표 · 공지 · 과제·분임 · 설명서 */
   function viewMore() {
     const un = unreadCount(), todo = todoAssign().length;
     const item = (href, ic, label, sub, n) => `<a class="more-item" href="${href}">${IC(ic)}<span class="grow"><b>${label}</b><br><span class="small muted">${sub}</span></span>${n ? `<span class="badge bad">${n}</span>` : ""}${IC("chevron-right")}</a>`;
     return `<div class="card"><h3>더보기</h3>
+      ${item("#tt", "calendar-days", "수업시간표", "날짜별·주간 시간표와 강의장", 0)}
       ${item("#notice", "megaphone", "공지사항", un ? `미확인 ${un}건` : "모두 확인했습니다", un)}
       ${item("#task", "file-text", "과제", todo ? `미제출 ${todo}건` : "남은 과제가 없습니다", todo)}
       ${item("#group", "message-square", "분임 게시판", me.group ? `${me.group}분임` : "분임이 배정되면 여기서 확인할 수 있습니다", 0)}
@@ -536,14 +539,13 @@
     const cnt = {}; let tot = 0, part = 0, exc = 0;
     ds.filter((d) => d <= t).forEach((d) => { const x = myDay(d); x.rows.forEach((r) => (cnt[r.st] = (cnt[r.st] || 0) + 1)); tot += x.pastTotal; part += x.part; exc += x.excused; });
     const leaves = myReqs().filter((r) => r.type === "이석" && r.status === "승인");
-    const reqs = myReqs().slice().sort((a, b) => b.createdAt - a.createdAt);
     const evNow = isEduDay(t) && U.inRange(me, t);
     const shown = attAll ? ds : ds.filter((d) => d <= t).slice(-5).concat(ds.filter((d) => d > t).slice(0, 1));
     return `
       <div class="card">
         <div class="row between"><h3>오늘 출석</h3><span class="small muted">${U.fmtDay(t)}</span></div>
         ${evNow ? (approvedReq(t, "결석") ? `<p>${U.badge("공결")} 결석 신청이 승인되었습니다.</p>` : slotCards(t)) : `<p class="muted small">오늘은 ${isEduDay(t) ? "내 교육 대상 기간이 아닙니다" : "교육일이 아닙니다"}.</p>`}
-        <div class="row mt"><button class="btn accent grow" id="btnScan">출석 QR 찍기</button><a class="btn line grow" href="#reqForm" id="goReq">이석·결석 신청</a></div>
+        <div class="row mt"><button class="btn accent grow" id="btnScan">출석 QR 찍기</button><a class="btn line grow" href="#req">이석·결석 신청</a></div>
       </div>
       <div class="card">
         <h3>내 출석 현황</h3>${U.periodTxt(me) ? `<p class="small muted">내 교육 대상 기간: ${esc(U.periodTxt(me))}</p>` : ""}
@@ -559,6 +561,13 @@
               ${a && a.memo ? `<div class="small muted">${esc(a.memo)}</div>` : ""}</div>`; }).join("")
           + `<p class="small muted mt">수업마다 시작 10분 전~10분 후에 QR을 찍으면 출석, 30분 후까지는 지각(찍은 뒤부터 참여 시간), 그 뒤는 미출석입니다. 2교시 이상 이어지는 수업은 시작할 때 한 번만 찍습니다. 하루 참여 시간은 최대 6시간까지 셉니다.</p>` : `<p class="muted small mt">교육 일정이 아직 등록되지 않았습니다.</p>`}
       </div>
+`;
+  }
+
+  /* 이석·결석: 출석 다음으로 많이 쓰는 기능이라 하단 탭으로 분리 (신청 양식 + 내 신청 내역) */
+  function viewReq() {
+    const reqs = myReqs().slice().sort((a, b) => b.createdAt - a.createdAt);
+    return `
       ${reqFormHtml()}
       <div class="card">
         <h3>내 신청 내역</h3>
@@ -932,7 +941,7 @@
   function goBack() {
     if (evOpen && ev && ev.step > 0) { ev.step--; evSaveDraft(); render(true); scrollTo(0, 0); return; }
     if (evOpen || noticeOpen) return closeSub();
-    go(["notice", "task", "group"].includes(tab) ? "more" : "home");
+    go(["tt", "notice", "task", "group"].includes(tab) ? "more" : "home");
   }
   window.addEventListener("popstate", () => {
     if (!(history.state && history.state.sub) && (noticeOpen || evOpen) && location.hash === "#" + tab) { noticeOpen = null; evOpen = null; ev = null; render(true); scrollTo(0, 0); }
@@ -949,8 +958,6 @@
 
     app.querySelectorAll("#btnScan").forEach((b) => (b.onclick = scan));
     if ($("attAllBtn")) $("attAllBtn").onclick = () => { attAll = !attAll; render(true); };
-    if ($("homeReq")) $("homeReq").onclick = (e) => { e.preventDefault(); go("att"); setTimeout(() => { const f = $("reqForm"); f && f.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); };
-    if ($("goReq")) $("goReq").onclick = (e) => { e.preventDefault(); const f = $("reqForm"); f && f.scrollIntoView({ behavior: "smooth", block: "start" }); };
     app.querySelectorAll("[data-svy]").forEach((b) => (b.onclick = () => openSurvey(S.surveys.find((s) => s.id === b.dataset.svy))));
     app.querySelectorAll("[data-evopen]").forEach((b) => (b.onclick = () => { evStart(b.dataset.evopen); if (tab !== "survey") { tab = "survey"; history.replaceState(null, "", "#survey"); } render(true); scrollTo(0, 0); }));
     bindEval();
