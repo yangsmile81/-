@@ -411,3 +411,15 @@ input.pin { letter-spacing: .3em; font-size: 1.15rem; }
 .qr-full .qf-s { font-size: clamp(15px, 2.4vh, 26px); }
 .qr-full .qf-now { font-size: clamp(14px, 2.2vh, 24px); font-weight: 700; background: #fff4e5; color: #9a3412; padding: .4em 1em; border-radius: 999px; }
 .qr-full .qf-x { position: absolute; top: 14px; right: 14px; padding: 10px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; font-size: 16px; font-weight: 700; cursor: pointer; }
+/* QR 띄우기: 위쪽 QR 고르기 */
+.qr-full .qf-bar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: flex-start; }
+.qr-full .qf-pick { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.qr-full .qf-pick button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; font: inherit; font-size: 14px; font-weight: 700; color: #334155; cursor: pointer; }
+.qr-full .qf-pick button.on { background: #12366b; border-color: #12366b; color: #fff; }
+.qr-full .qf-pick button.now:not(.on)::after { content: " · 지금"; color: #c2410c; }
+.qr-full .qf-bar .qf-x { position: static; flex: none; }
+.qr-full .qf-note { font-size: clamp(13px, 2vh, 20px); color: #475569; }
+.qr-full { padding-top: 64px; }
+.qr-full .qf-img { width: min(54vh, 88vw); }
+.qr-full { padding-top: 10px; justify-content: safe center; overflow: auto; }
+.qr-full .qf-bar { position: static; width: 100%; margin-bottom: 1vh; }

@@ -163,7 +163,7 @@
     U.keepInputs(app, () => {
       app.innerHTML = `
         <div class="topbar">${tab !== "dash" ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기(현황)" title="현황으로">‹</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">관리자${tab !== "dash" ? ` · ${esc((TABS.find((x) => x[0] === tab) || ["", "", ""])[2])}` : ""}</div></div>
-          <button class="btn sm accent" id="btnQrFull" title="만능 출석 QR을 화면 가득 띄웁니다">⛶ 만능 QR</button>
+          <button class="btn sm accent" id="btnQrFull" title="출석 QR(오늘·만능·수업별)을 골라 화면 가득 띄웁니다">⛶ QR 띄우기</button>
           <a class="btn sm" href="${U.studentUrl(C)}" target="_blank" title="교육생 화면 새 창">교육생 ↗</a>
           <button class="btn sm" id="btnOut">로그아웃</button></div>
         ${banner()}
@@ -225,7 +225,7 @@
     ];
     return `<h2>현황</h2>
       <p class="small muted">${U.fmtDay(d)} ${dLabel} · 아래 수치는 이 날 기준입니다. 테스트 교육생과 교육 대상 기간 밖인 사람은 빠집니다.</p>
-      ${(() => { const cq = ds.includes(t) ? U.lessonFor(setting(), S.lessons, t) : null; return `<div class="card hl row between qr-dash"><span>🔳 <b>출석 QR</b> <span class="small muted">${!ds.includes(t) ? "오늘은 교육일이 아닙니다" : cq ? `지금: ${esc(U.periodLabel(cq.l))} ${esc(cq.l.title)} ${cq.late ? "(지각 시간)" : "(출석 시간)"}` : "지금은 출석 시간인 수업이 없습니다"}</span></span><span class="row"><button class="btn accent" data-qrfull="1">⛶ 만능 QR 바로 띄우기</button><button class="btn line" data-go="qr">출석 QR 메뉴 ›</button></span></div>`; })()}
+      ${(() => { const cq = ds.includes(t) ? U.lessonFor(setting(), S.lessons, t) : null; return `<div class="card hl row between qr-dash"><span>🔳 <b>출석 QR</b> <span class="small muted">${!ds.includes(t) ? "오늘은 교육일이 아닙니다" : cq ? `지금: ${esc(U.periodLabel(cq.l))} ${esc(cq.l.title)} ${cq.late ? "(지각 시간)" : "(출석 시간)"}` : "지금은 출석 시간인 수업이 없습니다"}</span></span><span class="row"><button class="btn accent" data-qrfull="1">⛶ QR 바로 띄우기</button><button class="btn line" data-go="qr">출석 QR 메뉴 ›</button></span></div>`; })()}
       <div class="todo-grid">${todoCards.map(([nm, v, unit, go]) => `<div class="todo-card${v ? " on" : ""}"><span class="small">${nm}</span><b>${v}<small>${unit}</small></b><button class="btn ${v ? "" : "line"} sm" data-go="${go}">처리 ›</button></div>`).join("")}</div>
       <div class="card"><div class="row between"><h3>${U.fmtDay(d)} 출석 ${dLabel}</h3><button class="btn line sm" data-go="att">출석부 열기</button></div>
         <div class="stats">
@@ -676,7 +676,7 @@
     const st = setting();
     const days = onlyToday ? [U.today()] : U.eduDays(st);
     if (!days.length) { U.toast("설정에서 교육일을 먼저 입력하세요.", "err"); return null; }
-    const sub = `앱의 [📷 QR 출석하기]나 휴대폰 카메라로 찍으세요 · 그 시각에 진행 중인 수업에 출석(수업 시작 10분 전~10분 후 출석, 30분 후까지 지각)`;
+    const sub = `교육생 앱 홈의 [📷 출석 QR 찍기]나 휴대폰 카메라로 찍으세요 · 그 시각에 진행 중인 수업에 출석(수업 시작 10분 전~10분 후 출석, 30분 후까지 지각)`;
     return days.map((d, i) => ({
       head: `${U.fmtDay(d)} 출석 QR`, url: U.qrUrl(C, U.attCode(token, d)), file: `${onlyToday ? "" : String(i + 1).padStart(2, "0") + "_"}${d}_출석QR`,
       sub: `${onlyToday ? "" : `${i + 1}일차 · `}이 날짜에만 출석됩니다 · ${sub}`,
@@ -699,51 +699,75 @@
   async function allQrPage() {
     const token = await ensureToken();
     return { head: "출석 QR", file: "만능출석QR", url: U.qrUrl(C, U.attCode(token, "ALL")),
-      sub: `앱의 [📷 QR 출석하기] 또는 휴대폰 카메라로 찍으세요\n교육일이면 매일 사용 · 그 시각에 진행 중인 수업에 출석\n수업 시작 10분 전~10분 후 출석 · 30분 후까지 지각` };
+      sub: `교육생 앱 홈의 [📷 출석 QR 찍기] 또는 휴대폰 카메라로 찍으세요\n교육일이면 매일 사용 · 그 시각에 진행 중인 수업에 출석\n수업 시작 10분 전~10분 후 출석 · 30분 후까지 지각` };
   }
 
   /* ================= 출석 QR (만능 · 날짜별 · 수업별) ================= */
   let allQrSvg = "", allQrKey = "", lqDate = "";
-  /* 만능 QR 바로 띄우기: 어느 화면에서든 한 번 눌러 화면 가득(프로젝터·TV). 지금 출석 시간인 수업을 함께 보여 주고 30초마다 갱신. Esc·✕로 닫음 */
-  let qrFullBusy = false;
+  /* QR 바로 띄우기: 어느 화면에서든 한 번 눌러 화면 가득(프로젝터·TV).
+     위쪽에서 띄울 QR을 고름: 오늘 출석 QR(날짜별, 그날만) · 만능 QR · 오늘 수업별 QR. 지금 출석 시간인 수업을 30초마다 갱신. Esc·✕로 닫음 */
+  let qrFullBusy = false, qrFullPick = "";
   async function showAllQrFull() {
     if (qrFullBusy || document.querySelector(".qr-full")) return;
     qrFullBusy = true;
-    try { await openAllQrFull(); } finally { qrFullBusy = false; }
+    try { await openQrFull(); } finally { qrFullBusy = false; }
   }
-  async function openAllQrFull() {
-    if (setting().allQrOff && !confirm("만능 QR이 지금 꺼져 있어, 교육생이 찍어도 출석되지 않습니다(날짜별 QR만 인정).\n그래도 띄울까요? (출석 QR 메뉴에서 다시 켤 수 있습니다)")) return;
-    let svg;
-    try {
-      const url = U.qrUrl(C, U.attCode(await ensureToken(), "ALL"));
-      if (allQrKey !== url) { allQrSvg = await U.qrSvg(url, 10); allQrKey = url; }
-      svg = allQrSvg;
-    } catch (e) { return U.toast("QR을 만들지 못했습니다. " + U.errMsg(e, ""), "err"); }
+  async function openQrFull() {
+    let token;
+    try { token = await ensureToken(); } catch (e) { return U.toast("QR을 만들지 못했습니다. " + U.errMsg(e, ""), "err"); }
+    const t = U.today(), st = setting(), isDay = days().includes(t);
+    const LT = isDay ? U.attLessons(st, S.lessons, t) : [];
+    const opts = [];
+    if (isDay) opts.push({ k: "today", label: "📅 오늘 출석 QR", head: `${U.fmtDay(t)} 출석 QR`, note: "오늘만 출석됩니다 · 그 시각에 진행 중인 수업에 기록", code: U.attCode(token, t) });
+    opts.push({ k: "all", label: "🔳 만능 QR", head: "출석 QR", note: "교육일이면 매일 사용 · 그 시각에 진행 중인 수업에 기록", code: U.attCode(token, "ALL"), off: !!st.allQrOff });
+    LT.forEach((x) => opts.push({ k: "L_" + x.l.id, label: `📚 ${U.periodLabel(x.l)}`, head: `${U.periodLabel(x.l)} ${x.l.title}`, note: `이 수업에만 출석됩니다 · 출석 ${x.win[0]}~${x.win[1]} · 지각 ~${x.win[2]}`, code: U.lessonCode(token, t, x.l.id) }));
+    const cur = isDay ? U.lessonFor(st, S.lessons, t) : null;
+    /* 처음 고를 QR: 지난번에 고른 오늘·만능 QR → (지난번이 수업별이면) 지금 출석 시간인 수업 → 오늘 출석 QR → 만능 QR */
+    const byK = (k) => opts.find((o) => o.k === k);
+    let pick = (!qrFullPick.startsWith("L_") && byK(qrFullPick)) || (qrFullPick.startsWith("L_") && cur && byK("L_" + cur.l.id)) || byK("today") || opts[0];
     const w = document.createElement("div");
-    w.className = "qr-full"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "만능 출석 QR");
-    const now = () => { const t = U.today(), cur = days().includes(t) ? U.lessonFor(setting(), S.lessons, t) : null;
-      return !days().includes(t) ? "오늘은 교육일이 아닙니다" : cur ? `지금: ${esc(U.periodLabel(cur.l))} ${esc(cur.l.title)} · ${cur.late ? "지각 시간" : "출석 시간"} (~${cur.late ? cur.win[2] : cur.win[1]})` : "지금은 출석 시간인 수업이 없습니다"; };
-    w.innerHTML = `<button class="qf-x" type="button" aria-label="닫기">✕ 닫기</button>
-      <div class="qf-t">${esc(courseTitle())}</div><div class="qf-h">출석 QR</div>
-      <div class="qf-img">${svg}</div>
+    w.className = "qr-full"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "출석 QR 띄우기");
+    const nowTxt = () => { const c = days().includes(U.today()) ? U.lessonFor(setting(), S.lessons, U.today()) : null;
+      return !days().includes(U.today()) ? "오늘은 교육일이 아닙니다" : c ? `지금: ${esc(U.periodLabel(c.l))} ${esc(c.l.title)} · ${c.late ? "지각 시간" : "출석 시간"} (~${c.late ? c.win[2] : c.win[1]})` : "지금은 출석 시간인 수업이 없습니다"; };
+    w.innerHTML = `<div class="qf-bar"><div class="qf-pick" role="tablist" aria-label="띄울 QR 고르기">${opts.map((o) => `<button type="button" role="tab" data-qk="${esc(o.k)}"${cur && o.k === "L_" + cur.l.id ? ' class="now"' : ""}>${esc(o.label)}</button>`).join("")}</div>
+        <button class="qf-x" type="button" aria-label="닫기">✕ 닫기</button></div>
+      <div class="qf-t">${esc(courseTitle())}</div><div class="qf-h" id="qfHead"></div>
+      <div class="qf-img" id="qfImg"></div>
       <div class="qf-s">교육생 앱 홈의 <b>[📷 출석 QR 찍기]</b> 또는 휴대폰 카메라로 찍으세요</div>
-      <div class="qf-now" id="qfNow">${now()}</div>`;
-    const sv = w.querySelector("svg"); if (sv) { sv.removeAttribute("width"); sv.removeAttribute("height"); }
+      <div class="qf-note" id="qfNote"></div>
+      <div class="qf-now" id="qfNow">${nowTxt()}</div>`;
     document.body.appendChild(w);
-    const tick = setInterval(() => { const n = document.getElementById("qfNow"); if (n) n.innerHTML = now(); }, 30000);
+    const cache = {};
+    const draw = async (o) => {
+      pick = o; qrFullPick = o.k;
+      w.querySelectorAll("[data-qk]").forEach((b) => { const on = b.dataset.qk === o.k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+      w.querySelector("#qfHead").textContent = o.head;
+      w.querySelector("#qfNote").innerHTML = (o.off ? '<b style="color:#b91c1c">⚠ 만능 QR이 꺼져 있어 지금은 찍어도 출석되지 않습니다(출석 QR 메뉴에서 켜기)</b><br>' : "") + esc(o.note);
+      const box = w.querySelector("#qfImg");
+      try {
+        const url = U.qrUrl(C, o.code);
+        if (!cache[url]) cache[url] = o.k === "all" && allQrKey === url && allQrSvg ? allQrSvg : await U.qrSvg(url, 10);
+        if (o.k === "all") { allQrSvg = cache[url]; allQrKey = url; }
+        if (pick !== o) return; // 그사이 다른 QR을 골랐으면 그리지 않음
+        box.innerHTML = cache[url];
+        const sv = box.querySelector("svg"); if (sv) { sv.removeAttribute("width"); sv.removeAttribute("height"); }
+      } catch (e) { box.innerHTML = `<p>QR을 만들지 못했습니다. ${esc(U.errMsg(e, ""))}</p>`; }
+    };
+    w.querySelectorAll("[data-qk]").forEach((b) => (b.onclick = () => draw(opts.find((o) => o.k === b.dataset.qk))));
+    await draw(pick);
+    const tick = setInterval(() => { const n = document.getElementById("qfNow"); if (n) n.innerHTML = nowTxt(); }, 30000);
     const close = () => { clearInterval(tick); document.removeEventListener("keydown", onKey); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); w.remove(); };
     const onKey = (e) => { if (e.key === "Escape") close(); };
     document.addEventListener("keydown", onKey);
     w.querySelector(".qf-x").onclick = close;
     document.addEventListener("fullscreenchange", function fc() { if (!document.fullscreenElement) { document.removeEventListener("fullscreenchange", fc); if (document.body.contains(w)) close(); } });
     try { await (w.requestFullscreen || w.webkitRequestFullscreen).call(w); } catch (e) { /* 전체 화면이 막혀도 화면 가득 덮는 창으로 보임 */ }
-  }
-  function vQr() {
+  }  function vQr() {
     const st = setting(), t = U.today(), n = SS().length, cur = U.lessonFor(st, S.lessons, t);
     const off = !!st.allQrOff, LT = U.attLessons(st, S.lessons, t), ds = U.eduDays(st);
     if (!lqDate || !ds.includes(lqDate)) lqDate = ds.includes(t) ? t : ds[0] || t;
     return `<div class="row between mb"><h2 style="margin:0">출석 QR</h2>
-        <div class="row"><button class="btn accent" id="aqFull">⛶ 만능 QR 화면 가득 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button><button class="btn line" id="aqDl">⬇ 만능 QR 이미지</button></div></div>
+        <div class="row"><button class="btn accent" id="aqFull">⛶ QR 화면 가득 띄우기</button><button class="btn line" id="aqPrint">🖨 인쇄</button><button class="btn line" id="aqDl">⬇ 만능 QR 이미지</button></div></div>
       ${off ? `<div class="card hl"><b>지금 꺼져 있습니다.</b> 교육생이 이 QR을 찍으면 "오늘 날짜의 QR을 찍어 주세요"라고 나옵니다. <button class="btn sm" id="aqOn">다시 켜기</button></div>` : ""}
       <div class="card" id="aqBox" style="text-align:center">
         <h3 style="margin:0">${esc(courseTitle())}</h3>
