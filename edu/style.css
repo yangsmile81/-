@@ -549,3 +549,4 @@ details > summary { cursor: pointer; color: var(--sub); font-size: .9rem; }
 .subtabs + h2 { display: none; }
 .a-main details.small > p { margin: 6px 0 0; }
 .todo-row:hover, .more-item:hover, .btn:hover, .tabbar a:hover { text-decoration: none; }
+.a-side { height: calc(100vh - 56px); }
