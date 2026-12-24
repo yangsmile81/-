@@ -21,14 +21,19 @@ our %HERO = (
                   '할부의 유혹', '열두 달이면 괜찮다는 안마의자와 끝없는 할부 사슬. 공듀와 윤결이 할매의 7일을 지킨다.'],
 );
 
+our %AUD = (
+  ecommerce => 'consumer starter business', multilevel => 'consumer starter', franchise => 'starter business',
+  advertising => 'consumer starter business', subcontract => 'business', darkpattern => 'consumer business', installment => 'consumer business',
+);
+
 our %WHY = (
-  ecommerce   => '반값 물건, 메신저 결제 유도… 온라인 쇼핑 사기는 누구에게나 일어나요.',
-  multilevel  => '“부업으로 월 천만 원”이라는 말에 사회 초년생이 빚을 지기도 해요.',
-  franchise   => '평생 모은 퇴직금이 부풀린 예상 매출 한마디에 사라질 수 있어요.',
-  advertising => '광고인 줄 모르고 믿은 후기 하나가 내 선택을 바꿔요.',
-  subcontract => '계약서 없이 시작한 일은 대금을 못 받아도 증명하기 어려워요.',
-  darkpattern => '무료 체험이 끝나면 조용히 결제되는 구독, 해지 버튼은 숨어 있어요.',
-  installment => '“한 달에 커피 몇 잔 값” 할부와 상조 계약이 노후 자금을 묶어요.',
+  ecommerce   => '온라인 쇼핑 사기를 알아보고, 청약철회로 안전하게 거래하는 법을 배워요.',
+  multilevel  => '합법 다단계와 불법 피라미드를 구별하고, 수당 구조를 숫자로 따져 보는 법을 배워요.',
+  franchise   => '정보공개서와 가맹계약서에서 꼭 볼 항목을 짚고, 창업 위험을 줄이는 법을 배워요.',
+  advertising => '뒷광고와 과장 광고를 가려내고, 올바르게 알리는 광고 기준을 배워요.',
+  subcontract => '서면 계약, 제때 받는 대금, 기술자료 보호까지 수급사업자의 권리를 배워요.',
+  darkpattern => '숨은 결제와 해지 방해를 알아채고, 구독을 안전하게 관리하는 법을 배워요.',
+  installment => '할부 철회와 상조 해약처럼 계약한 뒤에도 지킬 수 있는 권리를 배워요.',
 );
 
 sub home_html {
@@ -42,13 +47,13 @@ sub home_html {
     my @chips = grep { $_ } map { my ($k, $l) = @$_; ($c->{$k} // 0) ? "<span>$l $c->{$k}</span>" : '' }
       (['game', '🎮 게임'], ['toon', '📖 웹툰'], ['card', '🗂️ 카드뉴스'], ['video', '🎬 영상'], ['news', '📰 뉴스']);
     $cast .= <<"C";
-      <a class="hero-card" href="$id/" style="--c1:$s->{c1};--c2:$s->{c2}">
-        <div class="ph"><img src="world/art/symbol_$id.jpg?v=s1" alt="$s->{nm} 과정 상징 이미지" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
+      <a class="hero-card" href="$id/" data-aud="$AUD{$id}">
+        <div class="ph"><img src="world/art/symbol_$id.jpg?v=s1" alt="" loading="lazy"></div>
         <div class="info">
+          <h3>$s->{nm}</h3>
           <p class="why">$WHY{$id}</p>
-          <p class="aud">🎯 꼭 필요한 분 · $h->[3]</p>
-          <p class="role">주인공 <b>$h->[0]</b> · $h->[2]</p>
-          <span class="go">$s->{nm} 배우러 가기 →</span>
+          <p class="aud">권장 대상 · $h->[3]</p>
+          <span class="go">교육과정 보기 →</span>
         </div>
       </a>
 C
@@ -96,12 +101,12 @@ SH
 ${FONTS}\@font-face{font-family:'East Sea Dokdo';src:url('fonts/EastSeaDokdo-Regular.ttf') format('truetype');font-display:swap}
 \@font-face{font-family:'MaruBuri';src:url('real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 /* 한지 톤: 미색 바탕, 먹색 글씨, 쪽빛 강조 하나, 금빛은 작은 글씨에만 */
-:root{--paper:#f6f2ea;--card:#fffdf8;--line:rgba(43,36,26,.10);--ink:#1f1b16;--ink2:#575046;--ink3:#867d70;--jok:#1f4277;--jok2:#16335f;--gold:#8a5f1f;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--paper:#F7F5F0;--card:#FFFFFF;--line:#D8D2C7;--ink:#172333;--ink2:#526071;--ink3:#5E6A79;--jok:#1F3864;--jok2:#172B4D;--gold:#805C23;--goldline:#B78B43;--focus:#005FCC;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--paper)}
 body{margin:0;color:var(--ink);font-family:"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6;overflow-x:hidden;background:var(--paper)}
 a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--jok);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 $a{shortsCss}
 /* 상단 바 */
 .nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;height:64px;padding:0 clamp(16px,4vw,48px);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
@@ -134,7 +139,7 @@ $a{shortsCss}
 .meta span{display:inline-flex;align-items:center;gap:6px}
 .meta .age{border:1px solid var(--ink3);border-radius:4px;padding:0 6px;color:var(--ink2)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{font:inherit;font-family:'GmarketSans',sans-serif;font-size:16px;border:1px solid transparent;border-radius:10px;padding:14px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background-color .2s var(--ease),border-color .2s var(--ease),transform .1s}
+.btn{font:inherit;font-family:'GmarketSans',sans-serif;font-size:16px;border:1px solid transparent;border-radius:8px;min-height:48px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background-color .2s var(--ease),border-color .2s var(--ease),transform .1s}
 .btn:active{transform:scale(.98)}
 .btn.gold{background:var(--jok);color:#fff}
 .btn.gold:hover{background:var(--jok2)}
@@ -146,6 +151,7 @@ $a{shortsCss}
 .trailer video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#1f1b16;box-shadow:0 24px 48px -28px rgba(43,36,26,.5)}
 /* 공통 섹션 */
 main{position:relative}
+section[id],header[id]{scroll-margin-top:80px}
 .band-sec{padding:clamp(72px,9vw,128px) clamp(18px,5vw,72px);max-width:1440px;margin:0 auto}
 .sec-head{margin-bottom:40px}
 .kicker{font-size:13px;color:var(--gold)}
@@ -153,40 +159,39 @@ main{position:relative}
 .sec-head p{margin:0;color:var(--ink2);font-size:16px;line-height:1.7;max-width:640px}
 /* 왜 배워야 할까 */
 .whys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.whyc{border:1px solid var(--line);border-radius:16px;padding:28px 24px;background:var(--card)}
+.whyc{border:1px solid var(--line);border-radius:12px;padding:28px 24px;background:var(--card)}
 .whyc .num{font-family:'MaruBuri',serif;font-size:28px;color:var(--jok)}
 .whyc h3{font-family:'GmarketSans',sans-serif;font-weight:500;font-size:19px;color:var(--ink);margin:8px 0;line-height:1.45}
 .whyc p{margin:0;color:var(--ink2);line-height:1.75;font-size:15px}
 .chem{margin:24px 0 0;padding:20px 24px;border-left:3px solid var(--jok);background:var(--card);border-radius:0 12px 12px 0;color:var(--ink2);line-height:1.8;font-size:15px}
 .chem b{color:var(--jok)}
 /* 일곱 개의 장터 */
-.cast-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.hero-card{display:flex;flex-direction:column;text-decoration:none;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
-.hero-card:hover{border-color:rgba(31,66,119,.4);box-shadow:0 16px 32px -24px rgba(43,36,26,.5)}
-.hero-card .ph{aspect-ratio:3/3.2;overflow:hidden;position:relative;background:#e9e2d4}
+.aud-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.aud-filter button{font:inherit;font-size:16px;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+.aud-filter button:hover{border-color:var(--jok);color:var(--jok)}
+.aud-filter button[aria-pressed="true"]{background:var(--jok);border-color:var(--jok);color:#fff}
+.aud-filter .cnt{font-variant-numeric:tabular-nums;opacity:.75;margin-left:2px}
+.cast-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.hero-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.hero-card[hidden]{display:none}
+.hero-card:hover{border-color:var(--jok);box-shadow:0 12px 28px -20px rgba(23,35,51,.45)}
+.hero-card .ph{aspect-ratio:4/3;overflow:hidden;background:#ECE7DD}
 .hero-card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
-.cast-grid .hero-card:first-child{grid-column:span 2}
-.cast-grid .hero-card:first-child .ph{aspect-ratio:auto;height:min(46vw,380px)}
-.cast-grid .hero-card:first-child .ph img{object-position:50% 62%}
-.hero-card .pill{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);background:rgba(255,253,248,.94);border-radius:8px;padding:4px 10px}
-.hero-card .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);flex:none}
-.hero-card .pill svg{display:none}
-.hero-card .info{display:flex;flex-direction:column;flex:1;padding:20px 20px 20px}
-.hero-card .why{margin:0 0 12px;font-family:'MaruBuri',serif;font-size:16.5px;line-height:1.6;color:var(--ink)}
-.hero-card .aud{margin:0 0 4px;color:var(--gold);font-size:13px}
-.hero-card .role{font-size:13px;color:var(--ink3);margin:0 0 16px}
-.hero-card .role b{color:var(--ink2)}
-.hero-card .go{margin-top:auto;text-align:center;font-family:'GmarketSans',sans-serif;font-size:14.5px;color:var(--jok);border:1px solid rgba(31,66,119,.3);border-radius:10px;padding:10px;transition:background-color .2s var(--ease),color .2s var(--ease)}
-.hero-card:hover .go{background:var(--jok);color:#fff}
+.hero-card .info{display:flex;flex-direction:column;flex:1;padding:20px 24px 24px}
+.hero-card h3{margin:0 0 8px;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:22px;color:var(--ink);line-height:1.35}
+.hero-card .why{margin:0 0 12px;font-size:16px;line-height:1.7;color:var(--ink)}
+.hero-card .aud{margin:0 0 20px;color:var(--ink2);font-size:15px;line-height:1.6}
+.hero-card .go{margin-top:auto;font-family:'GmarketSans',sans-serif;font-size:16px;color:var(--jok)}
+.hero-card:hover .go{text-decoration:underline;text-underline-offset:4px}
 /* 배우는 방법 */
 .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:h}
-.how li{position:relative;counter-increment:h;border-radius:16px;padding:24px 20px 20px;background:var(--card);border:1px solid var(--line)}
+.how li{position:relative;counter-increment:h;border-radius:12px;padding:24px 20px 20px;background:var(--card);border:1px solid var(--line)}
 .how li::before{content:counter(h);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--jok);color:var(--jok);font-size:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
 .how b{display:block;font-family:'GmarketSans',sans-serif;font-weight:500;font-size:18px;color:var(--ink)}
 .how span{display:block;color:var(--gold);font-size:13.5px;margin:4px 0 8px}
 .how small{color:var(--ink2);font-size:13.5px;line-height:1.6}
 .ftc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.ftc3 a{display:block;text-decoration:none;color:inherit;border-radius:16px;padding:24px;background:var(--card);border:1px solid var(--line);transition:border-color .2s var(--ease)}
+.ftc3 a{display:block;text-decoration:none;color:inherit;border-radius:12px;padding:24px;background:var(--card);border:1px solid var(--line);transition:border-color .2s var(--ease)}
 .ftc3 a:hover{border-color:rgba(31,66,119,.4)}
 .ftc3 .no{font-size:13px;color:var(--gold)}
 .ftc3 h3{font-family:'GmarketSans',sans-serif;font-weight:500;font-size:20px;color:var(--ink);margin:8px 0}
@@ -227,10 +232,11 @@ main{position:relative}
 .foot b{display:block;color:var(--ink);font-size:16px}
 .foot span{font-size:13px}
 /* 나타나기: 짧게 한 번 */
-.rv{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.rv.on{opacity:1;transform:none}
+.rv{opacity:1}
 \@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
-\@media(max-width:1100px){.cast-grid{grid-template-columns:1fr 1fr}.how{grid-template-columns:repeat(3,1fr)}.leads{grid-template-columns:1fr 1fr}.lead-card:last-child{grid-column:span 2;min-height:380px}}
+\@media(max-width:1279px){.cast-grid{grid-template-columns:repeat(3,1fr)}}
+\@media(max-width:1023px){.cast-grid{grid-template-columns:1fr 1fr}}
+\@media(max-width:1100px){.how{grid-template-columns:repeat(3,1fr)}.leads{grid-template-columns:1fr 1fr}.lead-card:last-child{grid-column:span 2;min-height:380px}}
 \@media(max-width:900px){.ftc3{grid-template-columns:1fr}}
 \@media(max-width:760px){
   .nav .links{display:none}.nav .call{margin-left:auto}
@@ -240,19 +246,18 @@ main{position:relative}
   .logline br{display:none}
   .scroll{display:none}
   .whys{grid-template-columns:1fr}
-  .cast-grid{gap:12px}.hero-card .why{font-size:14.5px}.hero-card .role{display:none}.hero-card .info{padding:16px}
   .how{grid-template-columns:1fr 1fr}
   .leads{grid-template-columns:1fr}.lead-card{min-height:440px}.lead-card:last-child{grid-column:auto}
   .sinmungo{grid-template-columns:1fr;margin:0 20px}
   .sc{width:148px}
 }
-\@media(max-width:420px){.cast-grid{grid-template-columns:1fr}.cast-grid .hero-card:first-child{grid-column:auto}}
+\@media(max-width:639px){.cast-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <nav class="nav" id="nav">
-  <div class="links"><a href="#why">왜 배워야 할까</a><a href="#cast">일곱 개의 과정</a><a href="#how">교육 흐름</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
-  <a class="call" href="tel:1372">📞 1372 신문고</a>
+  <div class="links"><a href="#cast">교육과정</a><a href="#how">교육 흐름</a><a href="#why">왜 배워야 할까</a><a href="characters/">등장인물</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
+  <a class="call" href="tel:1372">1372 상담</a>
 </nav>
 
 <header class="hero" id="top">
@@ -272,19 +277,10 @@ main{position:relative}
 </header>
 $trSec
 <main>
-  <section class="band-sec" id="why">
-    <div class="sec-head rv"><span class="kicker">왜 배울까</span><h2>왜 공정거래를<br>배워야 할까요?</h2><p>우리는 매일 사고, 팔고, 계약하고, 광고합니다. 소비자든 창업을 준비하는 사람이든 사업자든, 거래하는 모두에게 공정거래의 규칙이 필요해요.</p></div>
-    <div class="whys">
-      <div class="whyc rv"><span class="num">01</span><h3>소비자에게는 지킬 권리가 있습니다</h3><p>청약철회, 계약서를 받을 권리, 정확한 광고 정보처럼 법이 보장한 권리를 알면 더 현명하게 거래할 수 있어요.</p></div>
-      <div class="whyc rv"><span class="num">02</span><h3>창업 전에 확인할 것이 있습니다</h3><p>가맹 정보공개서, 다단계 수당 구조, 할부·상조 계약 조건처럼 계약 전에 볼 것을 알면 준비가 달라져요.</p></div>
-      <div class="whyc rv"><span class="num">03</span><h3>사업자에게는 지킬 규칙이 있습니다</h3><p>서면 계약, 제때 주는 대금, 바른 표시·광고. 규칙을 알면 공정하게 거래하고 분쟁도 미리 막을 수 있어요.</p></div>
-    </div>
-    <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
-  </section>
-
-  <section class="band-sec" id="cast" style="padding-top:0">
+  <section class="band-sec" id="cast" style="padding-top:clamp(32px,5vw,88px)">
     <div class="sec-head rv"><span class="kicker">일곱 과정</span><h2>일곱 개의 교육과정</h2><p>나와 가장 가까운 분야부터 골라 보세요. 과정마다 1분 개요와 함께 개론부터 신고 실습까지 이어지는 교육과정이 준비되어 있어요.</p></div>
-    <div class="cast-grid rv">
+    <div class="aud-filter" role="group" aria-label="대상별 과정 보기">@{[ join q{}, map { my ($k,$l)=@$_; my $c = $k eq q{all} ? scalar(@EP) : scalar(grep { (q{ }.$AUD{$_}.q{ }) =~ / $k / } @EP); qq{<button type="button" data-f="$k" aria-pressed="} . ($k eq q{all} ? q{true} : q{false}) . qq{">$l <span class="cnt">$c</span></button>} } ([q{all},q{전체}],[q{consumer},q{소비자}],[q{starter},q{창업 준비자}],[q{business},q{사업자}]) ]}</div>
+    <div class="cast-grid" id="castGrid">
 $cast    </div>
   </section>
 
@@ -300,6 +296,16 @@ $cast    </div>
     </ol>
   </section>
 
+  <section class="band-sec" id="why" style="padding-top:0">
+    <div class="sec-head rv"><span class="kicker">왜 배울까</span><h2>왜 공정거래를<br>배워야 할까요?</h2><p>우리는 매일 사고, 팔고, 계약하고, 광고합니다. 소비자든 창업을 준비하는 사람이든 사업자든, 거래하는 모두에게 공정거래의 규칙이 필요해요.</p></div>
+    <div class="whys">
+      <div class="whyc rv"><span class="num">01</span><h3>소비자에게는 지킬 권리가 있습니다</h3><p>청약철회, 계약서를 받을 권리, 정확한 광고 정보처럼 법이 보장한 권리를 알면 더 현명하게 거래할 수 있어요.</p></div>
+      <div class="whyc rv"><span class="num">02</span><h3>창업 전에 확인할 것이 있습니다</h3><p>가맹 정보공개서, 다단계 수당 구조, 할부·상조 계약 조건처럼 계약 전에 볼 것을 알면 준비가 달라져요.</p></div>
+      <div class="whyc rv"><span class="num">03</span><h3>사업자에게는 지킬 규칙이 있습니다</h3><p>서면 계약, 제때 주는 대금, 바른 표시·광고. 규칙을 알면 공정하게 거래하고 분쟁도 미리 막을 수 있어요.</p></div>
+    </div>
+    <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
+  </section>
+
   <section class="band-sec" id="leads" style="padding-top:0">
     <div class="sec-head rv"><span class="kicker">안내자</span><h2>장터의 안내자</h2><p>사람을 보는 공주와 규칙을 보는 조사관. 둘이 모든 이야기에서 여러분 곁을 지켜요.</p></div>
     <div class="leads">
@@ -311,7 +317,7 @@ $cast    </div>
 $shorts
   <section class="sinmungo rv">
     <div><span class="kicker">일삼칠이 신문고</span><h2>장터에서 억울한 일을 당했다면</h2><p>혼자 고민하지 말고 바로 상담하세요. 증거(화면 캡처, 계약서, 대화)는 꼭 남겨 두세요.</p></div>
-    <div class="acts"><a class="btn gold" href="tel:1372">📞 1372 소비자상담센터</a><a class="btn ghost" href="https://www.ftc.go.kr" target="_blank" rel="noopener">⚖️ 공정위 누리집 ↗</a></div>
+    <div class="acts"><a class="btn gold" href="tel:1372">1372 소비자상담센터</a><a class="btn ghost" href="https://www.ftc.go.kr" target="_blank" rel="noopener">공정위 누리집 ↗</a></div>
   </section>
 </main>
 $a{foot}
@@ -320,6 +326,7 @@ $a{feedHtml}<script>
   var nav=document.getElementById('nav');function sc(){nav.classList.toggle('solid',scrollY>40)}addEventListener('scroll',sc,{passive:true});sc();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12});
   [].forEach.call(document.querySelectorAll('.rv,.ep-card'),function(el){if(el.classList.contains('ep-card'))el.classList.add('rv');io.observe(el)});
+  [].forEach.call(document.querySelectorAll('.aud-filter button'),function(b){b.addEventListener('click',function(){var f=b.dataset.f;[].forEach.call(document.querySelectorAll('.aud-filter button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});[].forEach.call(document.querySelectorAll('#castGrid .hero-card'),function(c){c.hidden=!(f==='all'||(' '+c.dataset.aud+' ').indexOf(' '+f+' ')>=0)})})});
   var t=document.getElementById('playTrailer'),f=document.querySelector('.sc');if(t&&f)t.addEventListener('click',function(){f.click()});
 })();
 </script>
