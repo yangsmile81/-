@@ -147,7 +147,7 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .btns .btn{font-size:19px;padding:15px 6px}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body data-mode="mobile">
 <button id="muteBtn" class="mute fx" aria-label="효과음 켜기/끄기">🔊</button>
 <button id="bgmBtn" class="mute fx bgm" aria-label="배경음악 켜기/끄기">🎵</button>
@@ -158,11 +158,11 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
   <div class="layer">
     <div class="char-frame"><div data-asset="char_guide_magnifier|char_guide_default" data-class="title-char" data-label="안내 캐릭터 (돋보기)"></div></div>
     <div class="t-text">
-      <span class="kicker">안심쇼핑 탐정단 · 두 번째 사건</span>
+      <span class="kicker">안심쇼핑 탐정단 · 두 번째 사건</span>
       <h1 class="logo">함정을 <em>찾아라!</em></h1>
-      <p class="lead">쇼핑몰, 결제 화면, 구독 해지, 후기…<br>화면 속 숨은 함정을 손가락으로 콕!</p>
+      <p class="lead">쇼핑몰, 결제 화면, 구독 해지, 후기…<br>화면 속 숨은 함정을 손가락으로 콕!</p>
       <div class="t-rules"><span>스테이지 6개</span><span>숨은 함정 25개</span><span>힌트 3번</span></div>
-      <button class="btn primary" id="startBtn">게임 시작</button>
+      <button class="btn primary" id="startBtn">게임 시작</button>
     </div>
   </div>
 </section>
@@ -193,7 +193,7 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
     <span class="grab"></span>
     <div class="sum-top" id="sumTop"><div id="sumChar"></div><div id="sumHead"></div><span class="fold" id="foldBtn">▼ 화면 보기</span></div>
     <ul class="sum-list" id="sumList"></ul>
-    <button class="btn primary next" id="nextBtn">다음 스테이지</button>
+    <button class="btn primary next" id="nextBtn">다음 스테이지</button>
   </div>
   <div class="intro" id="intro">
     <div class="intro-card">
@@ -201,8 +201,8 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
       <div id="introIcon"></div>
       <div class="intro-name" id="introName"></div>
       <p class="intro-mission" id="introMission"></p>
-      <p class="intro-rule">함정이 아닌 곳을 누르면 <b>3초 감점</b><br>막히면 아래 돋보기 힌트!</p>
-      <button class="btn primary" id="introGo">찾기 시작 <kbd>Enter</kbd></button>
+      <p class="intro-rule">함정이 아닌 곳을 누르면 <b>3초 감점</b><br>막히면 아래 돋보기 힌트!</p>
+      <button class="btn primary" id="introGo">찾기 시작 <kbd>Enter</kbd></button>
     </div>
   </div>
   <div class="toast" id="toast"></div>
@@ -220,15 +220,15 @@ h1.logo em{font-style:normal;color:#ff9a4d;-webkit-text-stroke:2px #fff;paint-or
       <p id="rankMsg"></p>
       <div class="r-sub">함정을 피하는 5가지 습관</div>
       <div class="rules" id="rules"></div>
-      <div class="r-sub">함정 도감 <small>빨간색 = 찾은 함정</small></div>
+      <div class="r-sub">함정 도감 <small>빨간색 = 찾은 함정</small></div>
       <div class="dex" id="dex"></div>
       <div class="calls">
         <a class="call" href="tel:1372"><b>1372</b>환불·해지 거부<br>소비자상담센터</a>
         <a class="call" href="tel:112"><b>112</b>돈 보냈다면<br>지급정지</a>
       </div>
-      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
+      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
       <div class="btns">
-        <button class="btn primary" id="retryBtn">다시 도전</button>
+        <button class="btn primary" id="retryBtn">다시 도전</button>
         <button class="btn ghost" id="homeBtn" style="border:2px solid var(--navy)">처음으로</button>
       </div>
     </div>

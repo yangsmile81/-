@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<title>사기 채팅을 막아라! — 모바일</title>
+<title>사기 채팅을 막아라! — 모바일</title>
 <link rel="stylesheet" href="common/core.css">
 <link rel="stylesheet" href="common/chat.css">
 <style>
@@ -136,7 +136,7 @@ body.ep-over .dock{visibility:hidden}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .btns .btn{font-size:19px;padding:15px 6px}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body data-mode="mobile">
 <button id="muteBtn" class="mute fx" aria-label="효과음 켜기/끄기">🔊</button>
 <button id="bgmBtn" class="mute fx bgm" aria-label="배경음악 켜기/끄기">🎵</button>
@@ -147,11 +147,11 @@ body.ep-over .dock{visibility:hidden}
   <div class="layer">
     <div class="char-frame"><div data-asset="char_guide_phone|char_guide_point|char_guide_default" data-class="title-char" data-label="안내 캐릭터"></div></div>
     <div class="t-text">
-      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
-      <h1 class="logo">사기 채팅을 <em>막아라!</em></h1>
-      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
-      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>방어막 3개</span></div>
-      <button class="btn primary" id="startBtn">게임 시작</button>
+      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
+      <h1 class="logo">사기 채팅을 <em>막아라!</em></h1>
+      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
+      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>방어막 3개</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
     </div>
   </div>
 </section>
@@ -170,7 +170,7 @@ body.ep-over .dock{visibility:hidden}
     <div class="chat-body" id="chat"></div>
   </div>
   <div class="dock">
-    <p class="wait-note">상대가 입력 중… 채팅을 누르면 빨리 넘어가요</p>
+    <p class="wait-note">상대가 입력 중… 채팅을 누르면 빨리 넘어가요</p>
     <div class="choices" id="choices" hidden></div>
     <div class="quit-row"><button class="quit-btn" id="quitBtn">← 처음으로</button></div>
   </div>
@@ -181,13 +181,13 @@ body.ep-over .dock{visibility:hidden}
     <div class="fb-flag" id="fbFlag"></div>
     <p class="fb-why" id="fbWhy"></p>
     <div class="fb-safe" id="fbSafe"></div>
-    <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
+    <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
   </div>
   <div id="summary">
     <span class="grab"></span>
     <div class="sum-top"><div id="sumChar"></div><div id="sumHead"></div></div>
     <ul class="sum-list" id="sumList"></ul>
-    <button class="btn primary next" id="nextBtn">다음 대화</button>
+    <button class="btn primary next" id="nextBtn">다음 대화</button>
   </div>
   <div class="intro" id="intro">
     <div class="intro-card">
@@ -196,8 +196,8 @@ body.ep-over .dock{visibility:hidden}
       <div class="intro-name" id="introName"></div>
       <span class="intro-app" id="introApp"></span>
       <p class="intro-mission" id="introMission"></p>
-      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b><br>고른 뒤엔 왜 위험한지 알려 줘요</p>
-      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
+      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b><br>고른 뒤엔 왜 위험한지 알려 줘요</p>
+      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
     </div>
   </div>
 </section>
@@ -209,21 +209,21 @@ body.ep-over .dock{visibility:hidden}
     <div class="result-card">
       <div id="badgeSlot"></div>
       <h2 id="rankName"></h2>
-      <div class="r-lbl">막아낸 사기</div>
+      <div class="r-lbl">막아낸 사기</div>
       <div class="big" id="finalScore"></div>
       <p id="rankMsg"></p>
-      <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
+      <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
       <div class="rules" id="rules"></div>
-      <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
+      <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
       <div class="dex" id="dex"></div>
       <div class="calls">
         <a class="call" href="tel:112"><b>112</b>돈 보냈다면<br>지급정지</a>
-        <a class="call" href="tel:118"><b>118</b>스미싱 문자<br>신고·상담</a>
+        <a class="call" href="tel:118"><b>118</b>스미싱 문자<br>신고·상담</a>
         <a class="call" href="tel:1372"><b>1372</b>소비자 피해<br>상담센터</a>
       </div>
-      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
+      <p class="call-note">번호를 누르면 바로 전화를 걸 수 있어요.</p>
       <div class="btns">
-        <button class="btn primary" id="retryBtn">다시 도전</button>
+        <button class="btn primary" id="retryBtn">다시 도전</button>
         <button class="btn ghost" id="homeBtn" style="border:2px solid var(--navy)">처음으로</button>
       </div>
     </div>

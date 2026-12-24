@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가맹점 손익계산기</title>
+<title>가맹점 손익계산기</title>
 <style>
 :root{--teal:#0E4D4A;--dark:#0B2E2C;--or:#F47C20;--orl:#FFF1E6;--mint:#E6F2EF;--card:#F4F7F6;--red:#C0392B;--green:#1E8449;--blue:#1F5FA8;--bluel:#E8F0FA;--ink:#1d2b2a;--mute:#5f6b6b;--line:#dbe4e2;--bg:#eef3f2}
 *{box-sizing:border-box}
@@ -92,12 +92,12 @@ table.t tr.click:hover td{background:#f7faf9}
 @media(max-width:960px){.main,.up{grid-template-columns:1fr}.side .panel{position:static;max-height:none}.two{grid-template-columns:1fr}}
 @media print{.side,.no-print{display:none!important}.main{grid-template-columns:1fr}body{background:#fff}}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
 <div class="wrap">
 <header>
-  <h1>🧮 가맹점 손익계산기 <span style="font-size:13px;font-weight:400;opacity:.8">정보공개서를 넣으면 계산합니다 · 시제품</span></h1>
-  <p>관심 있는 브랜드의 정보공개서 파일을 넣으면 평균매출, 창업비용, 가맹점 변동, 계약기간을 자동으로 읽어 옵니다. 내 목표 순이익을 벌려면 매출이 얼마나 나와야 하는지 그 브랜드의 실제 평균과 비교해 보세요. 파일은 이 PC 안에서만 읽고 어디에도 보내지 않습니다.</p>
+  <h1>🧮 가맹점 손익계산기 <span style="font-size:13px;font-weight:400;opacity:.8">정보공개서를 넣으면 계산합니다 · 시제품</span></h1>
+  <p>관심 있는 브랜드의 정보공개서 파일을 넣으면 평균매출, 창업비용, 가맹점 변동, 계약기간을 자동으로 읽어 옵니다. 내 목표 순이익을 벌려면 매출이 얼마나 나와야 하는지 그 브랜드의 실제 평균과 비교해 보세요. 파일은 이 PC 안에서만 읽고 어디에도 보내지 않습니다.</p>
 </header>
 
 <div class="panel no-print">
@@ -107,32 +107,32 @@ table.t tr.click:hover td{background:#f7faf9}
       <div class="drop" id="drop">
         <div class="big">📄</div>
         <b>정보공개서 파일을 여기에 끌어다 놓으세요</b>
-        <div class="note">PDF · 저장한 웹페이지(HTML) · 텍스트 파일 · 여러 개를 한 번에 넣어도 됩니다</div>
+        <div class="note">PDF · 저장한 웹페이지(HTML) · 텍스트 파일 · 여러 개를 한 번에 넣어도 됩니다</div>
         <button class="btn or" id="pick">파일 선택</button>
         <input type="file" id="file" multiple accept=".pdf,.html,.htm,.mhtml,.txt,.json" hidden>
       </div>
-      <details style="margin-top:8px"><summary>파일 대신 내용을 복사해서 붙여넣기</summary>
+      <details style="margin-top:8px"><summary>파일 대신 내용을 복사해서 붙여넣기</summary>
         <textarea id="paste" placeholder="공정위 정보공개서 열람 화면에서 Ctrl+A → Ctrl+C 한 내용을 여기에 붙여넣으세요"></textarea>
-        <button class="btn gh sm" id="pasteGo">붙여넣은 내용 읽기</button>
+        <button class="btn gh sm" id="pasteGo">붙여넣은 내용 읽기</button>
       </details>
       <div class="prog" id="prog"></div>
     </div>
     <div class="how">
       <h4>정보공개서 파일 얻는 방법</h4>
       <ol>
-        <li><a href="https://franchise.ftc.go.kr/mnu/00013/program/userRqst/list.do" target="_blank" rel="noopener">공정위 가맹사업거래 › 정보공개서 열람</a>에서 브랜드를 검색해 엽니다.</li>
+        <li><a href="https://franchise.ftc.go.kr/mnu/00013/program/userRqst/list.do" target="_blank" rel="noopener">공정위 가맹사업거래 › 정보공개서 열람</a>에서 브랜드를 검색해 엽니다.</li>
         <li><b>Ctrl+S</b>로 웹페이지를 저장하거나, <b>Ctrl+P → PDF로 저장</b>을 누릅니다.</li>
         <li>저장한 파일을 왼쪽에 넣습니다.</li>
       </ol>
       <div class="sep"></div>
-      가맹본부에게 받은 <b>정보공개서 원문(PDF)</b>을 넣으면 로열티·광고분담금·차액가맹금도 찾아봅니다. 한글(HWP) 파일은 한글에서 <b>PDF로 저장</b>한 뒤 넣어 주세요.<br>
-      <button class="btn gh sm" id="demo" style="margin-top:6px">파일 없이 가상 예시로 둘러보기</button>
+      가맹본부에게 받은 <b>정보공개서 원문(PDF)</b>을 넣으면 로열티·광고분담금·차액가맹금도 찾아봅니다. 한글(HWP) 파일은 한글에서 <b>PDF로 저장</b>한 뒤 넣어 주세요.<br>
+      <button class="btn gh sm" id="demo" style="margin-top:6px">파일 없이 가상 예시로 둘러보기</button>
     </div>
   </div>
 </div>
 
 <div class="panel no-print" id="listPanel" hidden>
-  <h2>② 브랜드 선택 <small id="cnt"></small> <button class="btn gh sm" id="clearAll" style="margin-left:auto">목록 비우기</button></h2>
+  <h2>② 브랜드 선택 <small id="cnt"></small> <button class="btn gh sm" id="clearAll" style="margin-left:auto">목록 비우기</button></h2>
   <div class="blist" id="blist"></div>
 </div>
 
@@ -141,7 +141,7 @@ table.t tr.click:hover td{background:#f7faf9}
   <div id="res"></div>
 </div>
 
-<p class="note" style="text-align:center;margin:18px 0 6px">교육용 계산기입니다. 결과는 가정에 따른 추정이며, 가맹본부가 가맹사업법에 따라 제공하는 예상매출액 산정서가 아닙니다. 실제 계약 전에는 정보공개서 원문과 가맹계약서를 확인하세요.</p>
+<p class="note" style="text-align:center;margin:18px 0 6px">교육용 계산기입니다. 결과는 가정에 따른 추정이며, 가맹본부가 가맹사업법에 따라 제공하는 예상매출액 산정서가 아닙니다. 실제 계약 전에는 정보공개서 원문과 가맹계약서를 확인하세요.</p>
 </div>
 
 <script>

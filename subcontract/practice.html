@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0b14">
-<title>수급사업자 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격</title>
+<title>수급사업자 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격</title>
 <meta name="description" content="수급사업자 피해를 입었을 때 쓰는 서면 이의제기(내용증명), 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
 <style>
 @font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
@@ -63,18 +63,18 @@ legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);mar
 @media(max-width:960px){.grid{grid-template-columns:1fr}.paper-wrap{position:static}}
 @media print{body{background:#fff}.bar,.top,.tabs,.tip,form,.tools,.where,.note{display:none!important}.grid{display:block;padding:0}.paper{box-shadow:none;min-height:0;padding:0}}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
-<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">수급사업자 · 작성 실습</span><a class="back" href="./#journey">← 교육과정으로</a></nav>
+<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">수급사업자 · 작성 실습</span><a class="back" href="./#journey">← 교육과정으로</a></nav>
 <header class="top">
   <small>교육과정 · 실습</small>
-  <h1>수급사업자 신고서·분쟁조정 신청서 작성 실습</h1>
-  <p>공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
-  <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
+  <h1>수급사업자 신고서·분쟁조정 신청서 작성 실습</h1>
+  <p>공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
+  <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
 </header>
 <div class="tabs" id="tabs">
   <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
-  <button type="button" data-t="rep">② 공정위 신고서</button>
+  <button type="button" data-t="rep">② 공정위 신고서</button>
   <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>
   
 </div>
@@ -83,53 +83,53 @@ legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);mar
 <form id="f" autocomplete="off">
   <fieldset data-for="obj rep med">
     <legend>나 (수급사업자)</legend>
-    <div class="two"><label class="f"><span>이름 또는 상호</span><input name="me" value="홍길동"></label><label class="f"><span>연락처</span><input name="mephone" value="010-0000-0000"></label></div>
+    <div class="two"><label class="f"><span>이름 또는 상호</span><input name="me" value="홍길동"></label><label class="f"><span>연락처</span><input name="mephone" value="010-0000-0000"></label></div>
     <label class="f"><span>주소</span><input name="meaddr" value="세종특별자치시 다솜3로 95"></label>
   </fieldset>
   <fieldset data-for="obj rep med">
     <legend>상대방 (원사업자)</legend>
-    <div class="two"><label class="f"><span>상호(회사 이름)</span><input name="you" value="○○상사"></label><label class="f"><span>대표자</span><input name="youceo" value=""></label></div>
-    <label class="f"><span>주소·연락처 (모르면 누리집 주소라도)</span><input name="youaddr" value=""></label>
+    <div class="two"><label class="f"><span>상호(회사 이름)</span><input name="you" value="○○상사"></label><label class="f"><span>대표자</span><input name="youceo" value=""></label></div>
+    <label class="f"><span>주소·연락처 (모르면 누리집 주소라도)</span><input name="youaddr" value=""></label>
   </fieldset>
   <fieldset data-for="obj rep med">
     <legend>거래와 경위</legend>
-    <div class="two"><label class="f"><span>거래 내용</span><input name="deal" value="자동차 부품 2,000개 제조 위탁"></label><label class="f"><span>금액(원)</span><input name="amt" value="48,000,000"></label></div>
-    <label class="f"><span>날짜별 경위 (한 줄에 하나씩, 날짜부터)</span><textarea name="story">2026. 8. 1. 전화로 부품 2,000개 제조를 위탁받고 계약서 없이 작업을 시작함.
-9. 15. 전량 납품했으나 9. 30. &quot;단가를 10% 깎자&quot;는 이메일을 받음.
-10. 31. 현재 대금을 받지 못함.</textarea></label>
+    <div class="two"><label class="f"><span>거래 내용</span><input name="deal" value="자동차 부품 2,000개 제조 위탁"></label><label class="f"><span>금액(원)</span><input name="amt" value="48,000,000"></label></div>
+    <label class="f"><span>날짜별 경위 (한 줄에 하나씩, 날짜부터)</span><textarea name="story">2026. 8. 1. 전화로 부품 2,000개 제조를 위탁받고 계약서 없이 작업을 시작함.
+9. 15. 전량 납품했으나 9. 30. &quot;단가를 10% 깎자&quot;는 이메일을 받음.
+10. 31. 현재 대금을 받지 못함.</textarea></label>
   </fieldset>
   <fieldset data-for="obj rep med">
-    <legend>문제가 되는 행위 (해당하는 것 모두)</legend>
-    <div class="cks"><label><input type="checkbox" name="viol" value="서면 미발급(작업 전 계약서 미교부)"> 서면 미발급(작업 전 계약서 미교부)</label><label><input type="checkbox" name="viol" value="부당한 하도급대금 결정·감액"> 부당한 하도급대금 결정·감액</label><label><input type="checkbox" name="viol" value="부당 반품·위탁 취소"> 부당 반품·위탁 취소</label><label><input type="checkbox" name="viol" value="대금·지연이자 미지급(60일 초과)"> 대금·지연이자 미지급(60일 초과)</label><label><input type="checkbox" name="viol" value="기술자료 요구·유용"> 기술자료 요구·유용</label><label><input type="checkbox" name="viol" value="보복조치"> 보복조치</label></div>
+    <legend>문제가 되는 행위 (해당하는 것 모두)</legend>
+    <div class="cks"><label><input type="checkbox" name="viol" value="서면 미발급(작업 전 계약서 미교부)"> 서면 미발급(작업 전 계약서 미교부)</label><label><input type="checkbox" name="viol" value="부당한 하도급대금 결정·감액"> 부당한 하도급대금 결정·감액</label><label><input type="checkbox" name="viol" value="부당 반품·위탁 취소"> 부당 반품·위탁 취소</label><label><input type="checkbox" name="viol" value="대금·지연이자 미지급(60일 초과)"> 대금·지연이자 미지급(60일 초과)</label><label><input type="checkbox" name="viol" value="기술자료 요구·유용"> 기술자료 요구·유용</label><label><input type="checkbox" name="viol" value="보복조치"> 보복조치</label></div>
   </fieldset>
   <fieldset data-for="obj med">
-    <legend>요구 사항</legend>
-    <label class="f"><textarea name="want" style="min-height:70px">감액 없이 하도급대금 48,000,000원과 지연이자를 지급해 주십시오.</textarea></label>
-    <label class="f" data-only="obj"><span>회신 기한 (받은 날부터 며칠)</span><input name="due" value="7" inputmode="numeric"></label>
+    <legend>요구 사항</legend>
+    <label class="f"><textarea name="want" style="min-height:70px">감액 없이 하도급대금 48,000,000원과 지연이자를 지급해 주십시오.</textarea></label>
+    <label class="f" data-only="obj"><span>회신 기한 (받은 날부터 며칠)</span><input name="due" value="7" inputmode="numeric"></label>
   </fieldset>
   <fieldset data-for="obj rep med">
-    <legend>증거 자료</legend>
-    <div class="cks"><label><input type="checkbox" name="ev" value="발주 문자·이메일, 견적서" checked> 발주 문자·이메일, 견적서</label><label><input type="checkbox" name="ev" value="납품 확인서·거래명세서" checked> 납품 확인서·거래명세서</label><label><input type="checkbox" name="ev" value="세금계산서" checked> 세금계산서</label><label><input type="checkbox" name="ev" value="단가 인하 요청 이메일·회의록" checked> 단가 인하 요청 이메일·회의록</label><label><input type="checkbox" name="ev" value="통화 녹음" checked> 통화 녹음</label></div>
+    <legend>증거 자료</legend>
+    <div class="cks"><label><input type="checkbox" name="ev" value="발주 문자·이메일, 견적서" checked> 발주 문자·이메일, 견적서</label><label><input type="checkbox" name="ev" value="납품 확인서·거래명세서" checked> 납품 확인서·거래명세서</label><label><input type="checkbox" name="ev" value="세금계산서" checked> 세금계산서</label><label><input type="checkbox" name="ev" value="단가 인하 요청 이메일·회의록" checked> 단가 인하 요청 이메일·회의록</label><label><input type="checkbox" name="ev" value="통화 녹음" checked> 통화 녹음</label></div>
     <label class="f" style="margin-top:8px"><span>그 밖의 자료</span><input name="evx" value=""></label>
   </fieldset>
   <fieldset data-for="req">
-    <legend>서면자료요구서 (지자체 담당자 실습)</legend>
-    <div class="two"><label class="f"><span>요구 기관</span><input name="org" value="○○시 경제정책과"></label><label class="f"><span>담당자·연락처</span><input name="officer" value="주무관 김○○ (044-000-0000)"></label></div>
+    <legend>서면자료요구서 (지자체 담당자 실습)</legend>
+    <div class="two"><label class="f"><span>요구 기관</span><input name="org" value="○○시 경제정책과"></label><label class="f"><span>담당자·연락처</span><input name="officer" value="주무관 김○○ (044-000-0000)"></label></div>
     <label class="f"><span>받는 사업자</span><input name="target" value="○○상사 대표자 귀하"></label>
-    <label class="f"><span>근거 법 조항</span><input name="basis" value="하도급법 및 같은 법 시행령의 관련 조항"></label>
-    <label class="f"><span>요구 사유 (위반 혐의)</span><textarea name="reason" style="min-height:70px">소비자 민원에 따르면 귀사가 청약철회 요청을 거부한 사실이 있어, 법 위반 여부를 확인하고자 합니다.</textarea></label>
-    <label class="f"><span>대상 기간</span><input name="period" value="2026. 1. 1. ~ 2026. 11. 30."></label>
-    <label class="f"><span>제출할 자료 (한 줄에 하나씩)</span><textarea name="items">1. 대상 기간 청약철회 접수·처리 현황
-2. 소비자에게 알린 거래조건(화면 캡처 포함)
-3. 해당 민원 건의 처리 경위서</textarea></label>
-    <div class="two"><label class="f"><span>제출 기한</span><input name="ddl" value="2026. 12. 24.(목)"></label><label class="f"><span>제출 방법</span><input name="how" value="전자우편 또는 방문 제출"></label></div>
+    <label class="f"><span>근거 법 조항</span><input name="basis" value="하도급법 및 같은 법 시행령의 관련 조항"></label>
+    <label class="f"><span>요구 사유 (위반 혐의)</span><textarea name="reason" style="min-height:70px">소비자 민원에 따르면 귀사가 청약철회 요청을 거부한 사실이 있어, 법 위반 여부를 확인하고자 합니다.</textarea></label>
+    <label class="f"><span>대상 기간</span><input name="period" value="2026. 1. 1. ~ 2026. 11. 30."></label>
+    <label class="f"><span>제출할 자료 (한 줄에 하나씩)</span><textarea name="items">1. 대상 기간 청약철회 접수·처리 현황
+2. 소비자에게 알린 거래조건(화면 캡처 포함)
+3. 해당 민원 건의 처리 경위서</textarea></label>
+    <div class="two"><label class="f"><span>제출 기한</span><input name="ddl" value="2026. 12. 24.(목)"></label><label class="f"><span>제출 방법</span><input name="how" value="전자우편 또는 방문 제출"></label></div>
   </fieldset>
 </form>
 <div class="paper-wrap">
   <div class="tools"><button type="button" id="copy">📋 글자 복사</button><button type="button" id="print" class="ghost">🖨 인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">↺ 예시로 되돌리기</button></div>
   <article class="paper" id="paper"></article>
   <div class="where" id="where"></div>
-  <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
+  <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
 </div>
 </div>
 <footer style="text-align:center;padding:24px;color:#9f95b8;font-size:13px;border-top:1px solid var(--line)">공정거래위원회 조사교육담당관실 · 저울의 품격</footer>

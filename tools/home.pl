@@ -88,9 +88,9 @@ SH
 <title>저울의 품격 — 알면 지키고, 모르면 당한다 | 공정거래 교육 오리지널</title>
 <meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
 <meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
-<meta property="og:image" content="world/art/og.jpg">
-<link rel="preload" as="image" href="world/art/keyvisual.jpg" media="(min-width:701px)">
-<link rel="preload" as="image" href="world/art/keyvisual_m.jpg" media="(max-width:700px)">
+<meta property="og:image" content="world/art/og.jpg?v=20261224">
+<link rel="preload" as="image" href="world/art/keyvisual.jpg?v=20261224" media="(min-width:701px)">
+<link rel="preload" as="image" href="world/art/keyvisual_m.jpg?v=20261224" media="(max-width:700px)">
 <style>
 ${FONTS}\@font-face{font-family:'MaruBuri';src:url('real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 /* 한지 톤: 미색 바탕, 먹색 글씨, 쪽빛 강조 하나, 금빛은 작은 글씨에만 */
@@ -114,6 +114,7 @@ $a{shortsCss}
 .hero{position:relative;display:flex;align-items:center;min-height:min(100vh,960px);padding:112px clamp(20px,6vw,96px) 80px;overflow:hidden;isolation:isolate}
 .hero picture{position:absolute;inset:0;z-index:-2;display:block;background:#e9e2d4}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(246,242,234,.96) 0,rgba(246,242,234,.86) 28%,rgba(246,242,234,.3) 46%,rgba(246,242,234,0) 58%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}
+\@media (max-width:1280px) and (min-width:761px){.hero::before{background:linear-gradient(90deg,rgba(246,242,234,.97) 0,rgba(246,242,234,.92) 44%,rgba(246,242,234,.55) 60%,rgba(246,242,234,0) 74%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}.hero .kv{object-position:85% 40%}}
 .hero .kv{width:100%;height:100%;object-fit:cover;object-position:72% 40%;display:block}
 .hero .copy{position:relative;max-width:540px}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
@@ -253,8 +254,8 @@ main{position:relative}
 
 <header class="hero" id="top">
   <picture>
-    <source media="(max-width:700px)" srcset="world/art/keyvisual_m.jpg">
-    <img class="kv" src="world/art/keyvisual.jpg" alt="저울의 품격 — 공듀와 윤결, 일곱 개의 장터 주인공들">
+    <source media="(max-width:700px)" srcset="world/art/keyvisual_m.jpg?v=20261224">
+    <img class="kv" src="world/art/keyvisual.jpg?v=20261224" alt="저울의 품격 — 공듀와 윤결, 일곱 개의 장터 주인공들">
   </picture>
   <div class="copy">
     <span class="badge">공정거래위원회 교육 오리지널 시리즈</span>

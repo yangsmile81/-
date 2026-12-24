@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가맹점 순이익 타이쿤</title>
+<title>가맹점 순이익 타이쿤</title>
 <style>
 :root{--teal:#0E4D4A;--dark:#0B2E2C;--or:#F47C20;--orl:#FFF1E6;--mint:#E6F2EF;--card:#F4F7F6;--red:#C0392B;--green:#1E8449;--ink:#1d2b2a;--mute:#5f6b6b;--line:#dbe4e2;--bg:#eef3f2}
 *{box-sizing:border-box}
@@ -158,50 +158,50 @@ a{color:var(--teal)}
 }
 @media print{.screen,.mact{display:none!important}.modal{position:static;background:none;padding:0}.box{box-shadow:none}}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
 
 <!-- ===== 시작 화면 ===== -->
 <section id="setup" class="screen on">
 <div class="wrap">
   <div class="hero">
-    <h1>🏪 가맹점 순이익 타이쿤</h1>
-    <p>"한 달에 500만 원은 벌고 싶은데…" 그 돈을 손에 쥐려면 매출이 얼마나 나와야 할까요?<br>
-    직접 가게를 운영하며 매출에서 로열티·재료비·임대료·배달수수료·부가세 등이 빠져나가는 과정을 확인해 보세요.</p>
+    <h1>🏪 가맹점 순이익 타이쿤</h1>
+    <p>"한 달에 500만 원은 벌고 싶은데…" 그 돈을 손에 쥐려면 매출이 얼마나 나와야 할까요?<br>
+    직접 가게를 운영하며 매출에서 로열티·재료비·임대료·배달수수료·부가세 등이 빠져나가는 과정을 확인해 보세요.</p>
   </div>
 
   <div class="panel">
-    <h2>① 창업하고 싶은 업종을 고르세요</h2>
+    <h2>① 창업하고 싶은 업종을 고르세요</h2>
     <div class="types" id="types"></div>
   </div>
 
   <div class="panel">
-    <h2>② 매달 내 손에 남기고 싶은 순이익은?</h2>
+    <h2>② 매달 내 손에 남기고 싶은 순이익은?</h2>
     <div class="target">
       <span style="font-size:15px">월</span>
       <input id="target" type="number" min="0" step="10" value="500" inputmode="numeric">
-      <span class="u">만 원</span>
+      <span class="u">만 원</span>
       <button class="chip" data-v="300">300만</button>
       <button class="chip" data-v="500">500만</button>
       <button class="chip" data-v="700">700만</button>
       <button class="chip" data-v="1000">1,000만</button>
     </div>
-    <p class="note" style="margin:10px 0 0">※ 여기서 순이익은 모든 비용과 부가세를 내고 남는 <b>세전</b> 금액입니다. 점주 본인의 인건비는 비용에 넣지 않았으므로, 이 돈이 곧 점주의 월급입니다. 종합소득세와 건강보험료는 따로 내야 합니다.</p>
+    <p class="note" style="margin:10px 0 0">※ 여기서 순이익은 모든 비용과 부가세를 내고 남는 <b>세전</b> 금액입니다. 점주 본인의 인건비는 비용에 넣지 않았으므로, 이 돈이 곧 점주의 월급입니다. 종합소득세와 건강보험료는 따로 내야 합니다.</p>
   </div>
 
   <div class="panel">
     <details id="adv">
-      <summary>③ (선택) 비용 가정 직접 바꾸기: 관심 브랜드의 정보공개서 수치를 넣으면 더 정확합니다</summary>
+      <summary>③ (선택) 비용 가정 직접 바꾸기: 관심 브랜드의 정보공개서 수치를 넣으면 더 정확합니다</summary>
       <div class="fgrid" id="fgrid"></div>
-      <p class="note">기본값은 교육용 예시이며, 업계 보도와 정보공개서에 나오는 일반적인 범위를 참고해 정했습니다. 실제 브랜드의 수치는 <a href="https://franchise.ftc.go.kr" target="_blank" rel="noopener">공정위 가맹사업거래 홈페이지</a>의 정보공개서(가맹점 평균매출, 가맹점사업자의 부담 내역)에서 확인하세요. <button class="chip" id="resetA">기본값으로 되돌리기</button></p>
+      <p class="note">기본값은 교육용 예시이며, 업계 보도와 정보공개서에 나오는 일반적인 범위를 참고해 정했습니다. 실제 브랜드의 수치는 <a href="https://franchise.ftc.go.kr" target="_blank" rel="noopener">공정위 가맹사업거래 홈페이지</a>의 정보공개서(가맹점 평균매출, 가맹점사업자의 부담 내역)에서 확인하세요. <button class="chip" id="resetA">기본값으로 되돌리기</button></p>
     </details>
   </div>
 
   <div class="actions">
-    <button class="btn ghost" id="preview">📊 개요 먼저 보기</button>
+    <button class="btn ghost" id="preview">📊 개요 먼저 보기</button>
     <button class="btn or" id="start">▶ 가게 오픈하기</button>
   </div>
-  <p class="note" style="text-align:center;margin-top:14px">교육용 시뮬레이션입니다. 수치는 예시이며 특정 브랜드의 실제 수익을 나타내지 않습니다.</p>
+  <p class="note" style="text-align:center;margin-top:14px">교육용 시뮬레이션입니다. 수치는 예시이며 특정 브랜드의 실제 수익을 나타내지 않습니다.</p>
 </div>
 </section>
 
@@ -212,31 +212,31 @@ a{color:var(--teal)}
     <div class="grp"><span class="lbl" id="tType">업종</span><span class="val" id="tDay">1일차</span></div>
     <div class="grp"><span class="lbl">날씨</span><span class="val" id="tWeather">☀️</span></div>
     <div class="grp clockbar"><span class="lbl">영업시간 <b id="tClock">10:00</b> / 22:00</span><div class="bar"><i id="tClockBar"></i></div></div>
-    <div class="grp"><span class="lbl">오늘 순이익 / 하루 목표</span><span class="val" id="tToday">0 / 0</span></div>
+    <div class="grp"><span class="lbl">오늘 순이익 / 하루 목표</span><span class="val" id="tToday">0 / 0</span></div>
     <div class="btns">
       <button class="btn sm" id="bPause">⏸ 일시정지</button>
       <button class="btn sm or" id="bSum">📊 개요 보기</button>
-      <button class="btn sm" id="bEnd">⏹ 게임 종료</button>
+      <button class="btn sm" id="bEnd">⏹ 게임 종료</button>
     </div>
   </div>
 
   <div class="store" id="store">
     <div class="toast" id="toast"></div>
-    <div class="staffbadge" id="staffBadge" hidden>🧑‍🍳 알바 근무 중</div>
-    <div class="zone-t">🚶 매장 손님 (주황 테두리 손님부터 처리됩니다)</div>
+    <div class="staffbadge" id="staffBadge" hidden>🧑‍🍳 알바 근무 중</div>
+    <div class="zone-t">🚶 매장 손님 (주황 테두리 손님부터 처리됩니다)</div>
     <div class="counter" id="counter"></div>
     <div class="desk"></div>
-    <div class="zone-t">🛵 배달앱 주문 (수수료와 배달비가 추가로 빠져나갑니다)</div>
+    <div class="zone-t">🛵 배달앱 주문 (수수료와 배달비가 추가로 빠져나갑니다)</div>
     <div class="dlane" id="dlane"></div>
     <div class="menu" id="menu"></div>
   </div>
 
   <div class="ledger">
-    <h3>📒 이번 달 실시간 장부</h3>
-    <div class="sub" id="lSub">손님 1명 = 실제 주문 1건</div>
+    <h3>📒 이번 달 실시간 장부</h3>
+    <div class="sub" id="lSub">손님 1명 = 실제 주문 1건</div>
     <div id="lrows"></div>
     <div class="goal">
-      <div style="display:flex;justify-content:space-between;font-size:12px"><span>이번 달 목표 순이익</span><b id="gText">0%</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>이번 달 목표 순이익</span><b id="gText">0%</b></div>
       <div class="bar"><i id="gBar"></i><u id="gMark"></u></div>
       <div class="note" id="gNote" style="margin-top:4px"></div>
     </div>

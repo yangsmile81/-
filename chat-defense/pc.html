@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>사기 채팅을 막아라! — PC·교실 화면용</title>
+<title>사기 채팅을 막아라! — PC·교실 화면용</title>
 <link rel="stylesheet" href="common/core.css">
 <link rel="stylesheet" href="common/chat.css">
 <style>
@@ -131,7 +131,7 @@ body:not([data-phase="playing"]) .wait-note{display:none}
 #fsBtn{right:196px}
 .mute.off{opacity:.5;text-decoration:line-through}
 </style>
-</head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body data-mode="pc">
 <div id="backdrop"></div>
 
@@ -146,12 +146,12 @@ body:not([data-phase="playing"]) .wait-note{display:none}
   <div class="layer">
     <div data-asset="char_guide_phone|char_guide_point|char_guide_default" data-class="title-char" data-label="안내 캐릭터"></div>
     <div class="t-text">
-      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
-      <h1 class="logo">사기 채팅을<br><em>막아라!</em></h1>
-      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
-      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>대화마다 방어막 3개</span></div>
-      <button class="btn primary" id="startBtn">게임 시작</button>
-      <div class="t-key">답장 고르기 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · 시작/다음 <kbd>Enter</kbd></div>
+      <span class="kicker">안심쇼핑 탐정단 · 세 번째 사건</span>
+      <h1 class="logo">사기 채팅을<br><em>막아라!</em></h1>
+      <p class="lead">중고거래, SNS 공구, 택배 문자, 고객센터…<br>사기꾼의 메시지에 안전하게 답해요!</p>
+      <div class="t-rules"><span>대화 5개</span><span>사기 신호 15개</span><span>대화마다 방어막 3개</span></div>
+      <button class="btn primary" id="startBtn">게임 시작</button>
+      <div class="t-key">답장 고르기 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · 시작/다음 <kbd>Enter</kbd></div>
     </div>
   </div>
 </section>
@@ -179,21 +179,21 @@ body:not([data-phase="playing"]) .wait-note{display:none}
     <div class="panel">
       <div class="guide"><div id="guideSlot"></div><div class="bubble" id="bubble"></div></div>
       <div class="p-body">
-        <p class="wait-note">상대가 메시지를 보내는 중…<small>휴대폰 화면을 누르거나 Enter를 누르면 빨리 넘어가요</small></p>
+        <p class="wait-note">상대가 메시지를 보내는 중…<small>휴대폰 화면을 누르거나 Enter를 누르면 빨리 넘어가요</small></p>
         <div class="choices" id="choices" hidden></div>
         <div class="fb" id="fb" hidden>
           <div class="fb-top"><div id="fbChar"></div><div><div class="fb-title" id="fbTitle"></div><div class="fb-coach" id="fbCoach"></div></div></div>
           <div class="fb-flag" id="fbFlag"></div>
           <p class="fb-why" id="fbWhy"></p>
           <div class="fb-safe" id="fbSafe"></div>
-          <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
+          <button class="btn primary fb-btn" id="fbBtn">다음 메시지 보기</button>
         </div>
       </div>
       <span id="choicesHead" hidden></span>
       <div class="summary" id="summary">
         <div class="sum-top"><div id="sumChar"></div><div id="sumHead"></div></div>
         <ul class="sum-list" id="sumList"></ul>
-        <button class="btn primary next" id="nextBtn">다음 대화</button>
+        <button class="btn primary next" id="nextBtn">다음 대화</button>
       </div>
     </div>
     <button class="quit" id="quitBtn">← 처음으로</button>
@@ -205,8 +205,8 @@ body:not([data-phase="playing"]) .wait-note{display:none}
       <div class="intro-name" id="introName"></div>
       <span class="intro-app" id="introApp"></span>
       <p class="intro-mission" id="introMission"></p>
-      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b> · 고른 뒤엔 왜 위험한지 알려 줘요</p>
-      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
+      <p class="intro-rule">위험한 답을 고르면 <b>방어막이 깨져요</b> · 고른 뒤엔 왜 위험한지 알려 줘요</p>
+      <button class="btn primary" id="introGo">대화 시작 <kbd>Enter</kbd></button>
     </div>
   </div>
 </section>
@@ -219,18 +219,18 @@ body:not([data-phase="playing"]) .wait-note{display:none}
       <div class="r-left">
         <div id="badgeSlot"></div>
         <h2 id="rankName"></h2>
-        <div class="lbl">막아낸 사기</div>
+        <div class="lbl">막아낸 사기</div>
         <div class="big" id="finalScore"></div>
       </div>
       <div class="r-right">
         <p id="rankMsg"></p>
-        <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
+        <div class="r-sub">사기 채팅을 막는 5가지 습관</div>
         <div class="rules" id="rules"></div>
-        <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
+        <div class="r-sub">사기 신호 도감 <small>초록 = 막아낸 신호 · 빨강 = 놓친 신호</small></div>
         <div class="dex" id="dex"></div>
-        <div class="hotline">돈을 보냈다면 <b>112</b> 지급정지 · 스미싱 문자 신고 <b>118</b> · 소비자 피해 상담 <b>1372</b></div>
+        <div class="hotline">돈을 보냈다면 <b>112</b> 지급정지 · 스미싱 문자 신고 <b>118</b> · 소비자 피해 상담 <b>1372</b></div>
         <div class="btns">
-          <button class="btn primary" id="retryBtn">다시 도전</button>
+          <button class="btn primary" id="retryBtn">다시 도전</button>
           <button class="btn ghost" id="homeBtn" style="border:3px solid var(--navy)">처음으로</button>
         </div>
       </div>
