@@ -62,7 +62,7 @@ sub hub_html {
           <p>$m->{d}</p>
           <ul class="pts">$pts</ul>
           <div class="tys"><small>콘텐츠</small>$tys</div>
-          <div class="acts">$acts<label class="chk"><input type="checkbox" data-step="$n"> 학습 완료</label></div>
+          <div class="acts">$acts</div>
         </div>
       </li>
 J
@@ -98,9 +98,6 @@ a{color:inherit}
 .brand{font-family:'Yangjin',sans-serif;font-size:19px;text-decoration:none;color:#fff;white-space:nowrap}
 .brand em{font-style:normal;color:var(--gold)}
 .bar .here{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);white-space:nowrap}
-.prog .track{width:90px;height:6px;border-radius:9px;background:#2a2436;overflow:hidden}
-.prog .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c2),var(--gold));transition:width .5s}
 .call{text-decoration:none;font-size:13px;border:1px solid rgba(233,196,124,.6);color:var(--gold);border-radius:99px;padding:6px 12px;white-space:nowrap}
 
 /* 1. 첫 화면 */
@@ -190,13 +187,6 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .go{font-family:'GmarketSans',sans-serif;font-size:15px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px;padding:10px 18px;cursor:pointer}
 .go.sub{background:transparent;border:1px solid rgba(255,255,255,.3)}
-.chk{margin-left:auto;font-size:13.5px;color:var(--sub);display:flex;align-items:center;gap:6px;cursor:pointer}
-.chk input{width:18px;height:18px;accent-color:#7ee2a8}
-.step.ok{border-color:rgba(126,226,168,.45)}
-.step.ok .chk{color:#7ee2a8;font-weight:700}
-.step.ok .stage{background:#7ee2a8}
-.finish{display:none;margin-top:16px;text-align:center;padding:22px;border-radius:18px;background:linear-gradient(120deg,var(--c1),var(--c2));font-family:'MaruBuri',serif;font-size:20px;color:#fff}
-.finish.on{display:block}
 
 /* 4. 더 알아보기 */
 .mores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -232,14 +222,14 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   .hero{grid-template-columns:1fr}.hero .art{order:-1;aspect-ratio:16/11;max-height:none}
   .flow{grid-template-columns:1fr 1fr}.flow li:nth-child(2)::after{display:none}
   .ov{grid-template-columns:1fr}.eps{grid-template-columns:repeat(4,1fr)}
-  .prog .lab{display:none}
+  
 }
 \@media(max-width:620px){
-  .bar .here{display:none}.prog .track{width:60px}
+  .bar .here{display:none}
   .musts{grid-template-columns:1fr}.mores{grid-template-columns:1fr}
   .journey::before{display:none}
   .step{grid-template-columns:1fr}.step .no{flex-direction:row;padding:16px 18px 0;justify-content:flex-start}.step .no b{width:42px;height:42px;font-size:16px}.step .txt{padding:10px 18px 18px}
-  .goal{grid-template-columns:1fr}.chk{margin-left:0;flex-basis:100%}
+  .goal{grid-template-columns:1fr}
   .step:hover{transform:none}
   .eps{grid-template-columns:repeat(3,1fr)}
 }
@@ -249,7 +239,6 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">$BRANDH</a>
   <span class="here">$ep · $s->{ic} $s->{nm}</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/$nmods</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -282,7 +271,6 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 $tf
   <ol class="journey">
 $journey  </ol>
-  <div class="finish" id="finish">🎉 $s->{nm} 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
 @{[ $more ? qq{<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실무자료 · 실제 사례 · 공식 영상</h2></div><div class="mores">$more</div></section>} : '' ]}
@@ -295,24 +283,17 @@ $a{foot}
 <div class="vbox" id="vbox"><button aria-label="닫기">✕</button><video controls playsinline></video></div>
 <script>
 (function(){
-  var KEY='jeoul-cu-$id', steps=[].slice.call(document.querySelectorAll('.step')), got={};
-  try{got=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  function paint(){var n=0;steps.forEach(function(s){var ok=!!got[s.dataset.n];s.classList.toggle('ok',ok);var c=s.querySelector('.chk input');if(c)c.checked=ok;if(ok)n++});
-    document.getElementById('pbar').style.width=(n/steps.length*100)+'%';document.getElementById('ptxt').textContent=n+'/'+steps.length;
-    document.getElementById('finish').classList.toggle('on',n===steps.length)}
-  function mark(n,v){if(v===false)delete got[n];else got[n]=1;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}paint()}
+  var steps=[].slice.call(document.querySelectorAll('.step'));
   var vb=document.getElementById('vbox'),vv=vb.querySelector('video');
   function closeV(){vv.pause();vb.classList.remove('on')}
   vb.querySelector('button').onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
-  [].forEach.call(document.querySelectorAll('.chk input'),function(c){c.addEventListener('change',function(){mark(c.dataset.step,c.checked)})});
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
   var tf=document.getElementById('tf');if(tf)[].forEach.call(tf.querySelectorAll('button'),function(b){b.onclick=function(){
     [].forEach.call(tf.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
     steps.forEach(function(s){var t=s.dataset.trk;s.classList.toggle('hide',!!b.dataset.t&&t!==b.dataset.t&&t!=='공통')})}});
-  paint();
 })();
 </script>
 </body>

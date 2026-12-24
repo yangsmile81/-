@@ -818,12 +818,9 @@ V.learn = () => `<h1 class="pt">대상별 교육 과정</h1><p class="lead">공�
 
 V.track = id => {
   const t = TRACKS.find(x => x.id === id); if (!t) return V.learn();
-  const done = store.get("done", {});
-  const n = t.mods.filter(m => done[m]).length;
   return `<div class="crumb"><a href="#/learn">배우기</a> › ${t.t}</div><h1 class="pt">${t.ic} ${t.t} <span class="muted" style="font-weight:600;font-size:.6em">${t.sub}</span></h1>
   <p class="lead">대상: ${t.who} · ${t.time} · 모듈 ${t.mods.length}개${t.add ? " · 조사 결과 추가 과정" : ""}</p>
-  <div class="prog"><i style="width:${n / t.mods.length * 100}%"></i></div><p class="small muted">이 기기에서 ${n}/${t.mods.length} 완료</p>
-  <div class="card" style="margin-top:10px">${t.mods.map(m => `<a class="li" href="#/mod/${m}"><span class="i" style="font-weight:800;font-size:.85rem;color:${t.col}">${m}</span><span class="tx"><b>${MODS[m].t}</b><span>${MODS[m].g}</span></span>${done[m] ? '<span class="chip grn">완료</span>' : ""}<span class="ar">›</span></a>`).join("")}</div>`;
+  <div class="card" style="margin-top:10px">${t.mods.map(m => `<a class="li" href="#/mod/${m}"><span class="i" style="font-weight:800;font-size:.85rem;color:${t.col}">${m}</span><span class="tx"><b>${MODS[m].t}</b><span>${MODS[m].g}</span></span><span class="ar">›</span></a>`).join("")}</div>`;
 };
 
 V.mod = id => {
@@ -847,7 +844,6 @@ function bindMod(id) {
     box.querySelectorAll("button").forEach(x => x.className = x.dataset.a === "1" ? "o" : "x");
     b.classList.add(ok ? "sel-ok" : "sel-no");
     $("#oxr").innerHTML = `<div class="res ${ok ? "ok" : "no"}">${ok ? "정답!" : "아쉬워요."} 정답은 <b>${m.q[1] ? "O" : "X"}</b> · ${m.q[2]}</div>`;
-    const d = store.get("done", {}); d[id] = 1; store.set("done", d);
   };
 }
 
@@ -1114,7 +1110,7 @@ V.help = () => `<h1 class="pt">상담·신고</h1><p class="lead">이 앱은 연
 V.all = () => `<h1 class="pt">전체 메뉴</h1>
   <div class="grid g2 m1"><div class="card"><b>목적별 찾기</b>${GOALS.map(g => li({ ic: g.ic, t: g.t, s: g.s, href: "#/goal/" + g.id })).join("")}</div>
   <div><div class="card"><b>더 알아보기</b>${[["⚖️", "법령 한눈에", "방문판매법 다단계 조항 요약", "#/law"], ["🌏", "해외는 어떻게?", "미국·캐나다·영국·일본·중국", "#/abroad"], ["📰", "피해·제재 사례", "12건", "#/cases"], ["🎮", "체험", "퀴즈·게임·시나리오", "#/play"], ["📝", "1분 익명 설문", "교육 개선 의견", "#/survey"]].map(x => li({ ic: x[0], t: x[1], s: x[2], href: x[3] })).join("")}</div>
-  <div class="card"><b>이 기기의 기록</b><p class="small muted" style="margin:6px 0 10px">진단 결과·학습 완료·체크 상태가 이 브라우저에만 저장돼 있습니다.</p><button class="btn sm ghost" id="clr">이 기기 기록 지우기</button></div>
+  <div class="card"><b>이 기기의 기록</b><p class="small muted" style="margin:6px 0 10px">진단 결과·체크 상태가 이 브라우저에만 저장돼 있습니다.</p><button class="btn sm ghost" id="clr">이 기기 기록 지우기</button></div>
   <div class="card"><b>운영 원칙</b><ul class="pts small" style="margin-top:8px"><li>회원가입·로그인·개인정보 수집 없음</li><li>특정 업체를 홍보·추천·비방하지 않음</li><li>수치마다 출처·기준연도 표시</li><li>법률 자문이 아닌 일반 교육 정보</li><li>상조·선불식 할부거래는 별도 서비스로 분리</li></ul></div>
   <div class="card"><b>다른 화면으로</b><div class="row" style="margin-top:8px">${MODE === "pc" ? `<a class="btn sm sub" href="mobile.html">모바일 버전</a>` : `<a class="btn sm sub" href="pc.html">PC 버전</a>`}</div></div></div></div>`;
 function bindAll() { const b = $("#clr"); if (b) b.onclick = () => { store.clear(); toast("이 기기 기록을 지웠어요"); }; }
