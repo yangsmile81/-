@@ -85,9 +85,9 @@ SH
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f2ea">
-<title>저울의 품격 — 알면 지키고, 모르면 당한다 | 공정거래 교육 오리지널</title>
+<title>저울의 품격 — 꼭 알아야 할 공정거래 | 공정거래 교육 오리지널</title>
 <meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
-<meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
+<meta property="og:title" content="저울의 품격 — 꼭 알아야 할 공정거래">
 <meta property="og:image" content="world/art/og.jpg?v=20261224">
 <link rel="preload" as="font" type="font/ttf" href="fonts/EastSeaDokdo-Regular.ttf" crossorigin>
 <link rel="preload" as="image" href="world/art/keyvisual.jpg?v=20261224" media="(min-width:701px)">
@@ -262,9 +262,9 @@ main{position:relative}
   </picture>
   <div class="copy">
     <span class="badge">공정거래위원회 교육 오리지널 시리즈</span>
-    <h1 class="title"><small>알면 지키고, 모르면 당한다</small><span class="word"><img class="scale" src="world/art/scale.png?v=3" alt="" width="480" height="269">저울의 품격</span><span class="sub">시즌 1 · 기울어진 장터</span></h1>
-    <p class="purpose">공정거래위원회가 만든 무료 온라인 교육입니다. 생활 속 일곱 가지 거래 피해를 웹툰·쇼츠·게임으로 먼저 겪어 보고, 개론부터 신고 실습까지 차근차근 배워요.</p>
-    <p class="logline">공정이 무너진 장터, 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 속임수에 걸려든 일곱 사람과 함께 <br>우리 모두의 거래를 지키는 법을 찾아 나섭니다.</p>
+    <h1 class="title"><small>꼭 알아야 할 공정거래</small><span class="word"><img class="scale" src="world/art/scale.png?v=3" alt="" width="480" height="269">저울의 품격</span><span class="sub">시즌 1 · 기울어진 장터</span></h1>
+    <p class="purpose">공정거래위원회가 만든 무료 온라인 교육입니다. 물건을 사는 소비자부터 가맹·다단계 창업을 준비하는 분, 원사업자와 거래하는 수급사업자까지. 생활과 일에서 꼭 알아야 할 공정거래를 웹툰·쇼츠·게임으로 쉽게 배워요.</p>
+    <p class="logline">기울어진 장터에 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 일곱 장터를 돌며 <br>사고팔고 계약하는 모두가 알아야 할 공정의 규칙을 하나씩 밝혀 갑니다.</p>
     <div class="meta"><span class="age">전체</span><span>7개의 장터</span><span>웹툰 · 쇼츠 · 카드뉴스 · 게임</span><span>무료</span></div>
     <div class="btns"><a class="btn gold" href="#cast">나에게 맞는 장터 찾기</a>$trailer</div>
   </div>
@@ -273,11 +273,11 @@ main{position:relative}
 $trSec
 <main>
   <section class="band-sec" id="why">
-    <div class="sec-head rv"><span class="kicker">왜 배울까</span><h2>왜 공정거래를<br>배워야 할까요?</h2><p>우리는 매일 사고, 팔고, 계약하고, 광고를 봅니다. 저울이 기울어지는 순간은 생각보다 가까이에 있어요.</p></div>
+    <div class="sec-head rv"><span class="kicker">왜 배울까</span><h2>왜 공정거래를<br>배워야 할까요?</h2><p>우리는 매일 사고, 팔고, 계약하고, 광고합니다. 소비자든 창업을 준비하는 사람이든 사업자든, 거래하는 모두에게 공정거래의 규칙이 필요해요.</p></div>
     <div class="whys">
-      <div class="whyc rv"><span class="num">01</span><h3>거래는 매일, 속임수도 매일 바뀝니다</h3><p>온라인 쇼핑, 구독, 할부, 창업 계약까지 거래의 모양이 빠르게 바뀌고, 속이는 수법도 함께 새로워져요.</p></div>
-      <div class="whyc rv"><span class="num">02</span><h3>피해는 대부분 ‘몰라서’ 생깁니다</h3><p>청약철회 기간, 계약서 받을 권리, 광고 표시 의무처럼 법이 보장한 권리도 모르면 쓸 수 없어요.</p></div>
-      <div class="whyc rv"><span class="num">03</span><h3>미리 알면 막을 수 있습니다</h3><p>피해를 되돌리는 것보다 처음부터 속지 않는 것이 훨씬 쉬워요. 핵심 몇 가지만 알아도 충분합니다.</p></div>
+      <div class="whyc rv"><span class="num">01</span><h3>소비자에게는 지킬 권리가 있습니다</h3><p>청약철회, 계약서를 받을 권리, 정확한 광고 정보처럼 법이 보장한 권리를 알면 더 현명하게 거래할 수 있어요.</p></div>
+      <div class="whyc rv"><span class="num">02</span><h3>창업 전에 확인할 것이 있습니다</h3><p>가맹 정보공개서, 다단계 수당 구조, 할부·상조 계약 조건처럼 계약 전에 볼 것을 알면 준비가 달라져요.</p></div>
+      <div class="whyc rv"><span class="num">03</span><h3>사업자에게는 지킬 규칙이 있습니다</h3><p>서면 계약, 제때 주는 대금, 바른 표시·광고. 규칙을 알면 공정하게 거래하고 분쟁도 미리 막을 수 있어요.</p></div>
     </div>
     <p class="chem rv"><b>공정거래란?</b> 파는 사람과 사는 사람, 큰 기업과 작은 기업이 같은 규칙 아래에서 정직하게 거래하는 것. 「저울의 품격」은 그 규칙을 이야기로 쉽게 풀어 드립니다.</p>
   </section>
@@ -292,7 +292,7 @@ $cast    </div>
     <div class="sec-head rv"><span class="kicker">배우는 순서</span><h2>모든 과정은<br>이 순서로 배워요</h2><p>공정위 교육과정의 흐름 그대로. 과목마다 그 내용을 가장 잘 전하는 콘텐츠가 붙어 있어요.</p></div>
     <ol class="how rv">
       <li><b>개론</b><span>1분 개요 · 쇼츠 · 카드뉴스</span><small>법이 지켜 주는 권리와 기본 규칙을 한눈에</small></li>
-      <li><b>분쟁 사례</b><span>웹툰 · 뉴스</span><small>주인공과 함께 속을 뻔하며 실제 사례 따라가기</small></li>
+      <li><b>분쟁 사례</b><span>웹툰 · 뉴스</span><small>주인공과 함께 실제 사례를 따라가며 쟁점 짚기</small></li>
       <li><b>법위반 유형</b><span>게임</span><small>실제 같은 상황에서 위반인지 직접 판단하기</small></li>
       <li><b>대응 프로토콜</b><span>체크리스트 · FAQ</span><small>서면 이의제기와 증거 수집·보존 방법</small></li>
       <li><b>신고·조정 실습</b><span>작성 실습</span><small>내용증명·신고서·분쟁조정 신청서 직접 써 보기</small></li>
