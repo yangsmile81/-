@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가맹본부 준법 체크리스트 — 가맹사업 실무자료 · 저울의 품격</title>
+<meta name="theme-color" content="#9a3412">
+<style>
+@font-face{font-family:'Yangjin';src:url('../../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+
+:root{--c1:#9a3412;--c2:#f97316;--ink:#1f2433;--sub:#5b6275;--line:#e4e6ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.65;word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 60px}
+.back{display:inline-block;color:var(--c1);font-weight:700;text-decoration:none;margin:4px 12px 14px 0;font-size:14px}
+.hd{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden}
+.hd .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.hd h1{font-family:'GmarketSans',sans-serif;font-size:27px;line-height:1.3;margin:12px 0 8px}
+.hd p{margin:0;opacity:.93}
+.hd .ic{position:absolute;right:18px;top:12px;font-size:64px;opacity:.35}
+.grp,.tips,.case,.paper,.calc,.res{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:16px}
+h2{font-size:18px;margin:0 0 10px;color:var(--c1)}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px dashed var(--line)}.ck li:first-child{border-top:0}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c1)}
+.ck input:checked+span{color:var(--sub);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
+.bar{flex:1;height:12px;background:#e7e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.case .ch{font-weight:800;font-size:17px}.case .ch b{background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:6px}
+.sit{margin:8px 0;color:var(--sub)}
+details summary{cursor:pointer;color:var(--c1);font-weight:700}
+.jd{font-weight:800;margin:8px 0 2px}.jd.ok{color:#15803d}.jd.no{color:#b91c1c}.jd.warn{color:#b45309}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.fc{position:relative;min-height:190px;border:0;border-radius:18px;padding:0;cursor:pointer;font:inherit;text-align:left;background:none}
+.fc span{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;transition:opacity .25s;font-size:17px;line-height:1.55}
+.fc .f{background:#fff;border:2px solid var(--c1);color:var(--ink);font-weight:700}
+.fc .f small{display:block;margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:400}
+.fc .b{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;opacity:0}
+.fc .b small{opacity:.9}
+.fc.on .f{opacity:0}.fc.on .b{opacity:1}
+.big .fc span,.big .ck label{font-size:21px}.big .fc{min-height:230px}
+.paper{padding:28px}
+.ptitle{text-align:center;font-size:22px;color:var(--ink);letter-spacing:.1em}
+.to{font-weight:700}
+.ff{width:100%;border-collapse:collapse}
+.ff th{width:150px;text-align:left;vertical-align:top;background:#f3f4f8;border:1px solid var(--line);padding:10px;font-size:14.5px}
+.ff td{border:1px solid var(--line);padding:6px}
+.in{min-height:44px;padding:6px;outline:none;border-radius:6px}.in:focus{background:#fffbe8}
+.in:empty::before{content:attr(data-ex);color:#b3b7c6}
+.date,.sign{text-align:right;margin:18px 4px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:#eceef5}
+.tools #pr{background:var(--c1);color:#fff}
+.tips ul{margin:0;padding-left:20px}
+.calc label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line);font-weight:600}
+.calc label:first-child{border-top:0}
+.calc input{width:140px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:right}
+.res p{margin:6px 0}.res .warn{color:#b91c1c;font-weight:800}.res .big2{font-size:22px;font-weight:800;color:var(--c1)}
+.src{font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.more{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.more a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--c1);font-weight:700}
+@media print{body{background:#fff}.back,.hd,.tools,.tips,.more,.prog{display:none}.paper{border:0;padding:0}.in:empty::before{content:''}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../kits.html">← 가맹사업 실무자료</a><a class="back" href="../">교육과정</a>
+  <header class="hd"><span class="ic">🏢</span><span class="tag">🏪 가맹사업 · 🧰 점검표 · 대상: 가맹본부</span><h1>가맹본부 준법 체크리스트</h1><p>정보공개서 등록·갱신부터 금지행위까지, 신생·소규모 본부가 놓치기 쉬운 의무를 점검해요.</p></header>
+<div class="prog"><div class="bar"><i id="bar"></i></div><b id="cnt">0/10</b></div>
+<section class="grp"><h2>정보공개서</h2><ul class="ck"><li><label><input type="checkbox" data-i="1"><span>정보공개서를 공정위(또는 시·도)에 등록했어요.</span></label></li><li><label><input type="checkbox" data-i="2"><span>매 사업연도 끝난 뒤 120일 안에 정기 변경 등록을 해요.</span></label></li><li><label><input type="checkbox" data-i="3"><span>희망자에게 계약 14일 전까지 정보공개서와 인근 가맹점 현황 문서를 줘요.</span></label></li></ul></section>
+<section class="grp"><h2>가맹금·계약</h2><ul class="ck"><li><label><input type="checkbox" data-i="4"><span>가맹금을 예치기관에 예치하게 해요(가맹점사업자피해보상보험 가입 시 예외).</span></label></li><li><label><input type="checkbox" data-i="5"><span>예상매출액 산정서를 서면으로 줘요(가맹점 100개 이상 또는 중소기업이 아닌 본부).</span></label></li><li><label><input type="checkbox" data-i="6"><span>영업지역, 필수품목과 가격 산정 방식을 계약서에 적어요.</span></label></li></ul></section>
+<section class="grp"><h2>금지행위</h2><ul class="ck"><li><label><input type="checkbox" data-i="7"><span>허위·과장 정보나 중요 사항 누락이 없어요.</span></label></li><li><label><input type="checkbox" data-i="8"><span>광고·판촉 행사 비용을 점주에게 넘길 때 미리 동의를 받아요.</span></label></li><li><label><input type="checkbox" data-i="9"><span>신고·조정 신청을 이유로 불이익을 주지 않아요.</span></label></li><li><label><input type="checkbox" data-i="10"><span>계약 해지 시 2개월 이상 유예기간을 두고 2회 이상 서면으로 알려요.</span></label></li></ul></section>
+
+  <div class="more"><a href="../practice.html">✍️ 신고서 작성 실습</a><a href="../cardnews.html">🗂️ 카드뉴스</a><a href="../faq.html">❓ 자주 묻는 질문</a></div>
+</div>
+<script>
+(function(){
+  var K='jeoul-kit-franchise-hq',st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  var cks=[].slice.call(document.querySelectorAll('.ck input'));
+  function paint(){var n=0;cks.forEach(function(c){c.checked=!!st[c.dataset.i];if(c.checked)n++});var b=document.getElementById('bar');if(b){b.style.width=(cks.length?n/cks.length*100:0)+'%';document.getElementById('cnt').textContent=n+'/'+cks.length}}
+  cks.forEach(function(c){c.addEventListener('change',function(){if(c.checked)st[c.dataset.i]=1;else delete st[c.dataset.i];try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}paint()})});paint();
+  [].forEach.call(document.querySelectorAll('.fc'),function(f){f.onclick=function(){f.classList.toggle('on')}});
+  var ins=[].slice.call(document.querySelectorAll('.in'));
+  var ex=document.getElementById('ex');if(ex)ex.onclick=function(){ins.forEach(function(i){i.textContent=i.dataset.ex})};
+  var cl=document.getElementById('clr');if(cl)cl.onclick=function(){ins.forEach(function(i){i.textContent=''})};
+  var pr=document.getElementById('pr');if(pr)pr.onclick=function(){window.print()};
+  var r=document.getElementById('res');
+  if(r){var g=function(i){return Math.max(0,+document.getElementById(i).value||0)},w=function(n){return n.toLocaleString('ko-KR')+'원'};
+    var calc=function(){var fee=g('fee'),buy=g('buy')*12,pay=g('pay')*12,pr=g('price'),out=fee+buy,h='';
+      h+='<p>1년에 내는 돈: <b>'+w(out)+'</b> (가입·연회비 '+w(fee)+' + 물건값 '+w(buy)+')</p>';
+      h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
+      h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
+      if(out>50000)h+='<p class="warn">⚠️ 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
+      if(pr>1600000)h+='<p class="warn">⚠️ 개별 상품 가격이 160만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      r.innerHTML=h};
+    [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
+})();
+</script>
+</body>
+</html>

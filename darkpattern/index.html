@@ -91,6 +91,15 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
 .step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
 .meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.trk{font-size:12.5px;color:var(--sub)}
+.tys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.step .tys small{font-size:12px;color:var(--sub);margin-right:2px}
+.step .tys span{font-size:12.5px;border:1px solid rgba(233,196,124,.35);background:rgba(233,196,124,.08);border-radius:99px;padding:2px 10px;color:#f3e7cf}
+.tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.tf small{color:var(--sub);font-size:13px;margin-right:4px}
+.tf button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 13px;cursor:pointer}
+.tf button.on{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:700}
+.step.hide{display:none}
 .stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
 .min{font-size:12.5px;color:var(--sub)}
 .step .txt{padding:18px 22px 18px 4px}
@@ -161,7 +170,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
   <span class="here">EP.06 · 🕳️ 다크패턴</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/6</b></span>
+  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/8</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -189,74 +198,103 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">교육과정</span><h2>다크패턴 교육과정 · 6과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>다크패턴 교육과정 · 8과목</h2><p>공통 과목(개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응)에 대상별 과목을 더했어요. 과목마다 그 내용에 맞는 콘텐츠(영상·웹툰·게임·점검표·서식·사례집)로 바로 이어져요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <div class="goal"><div><small>교육 대상</small><p>앱·온라인 구독 서비스를 쓰는 소비자 · 온라인 사업자</p></div><div><small>교육 목표</small><p>나도 모르게 돈을 내게 만드는 화면 설계를 알아보고, 해지·환불·신고까지 할 수 있게 해요.</p></div></div>
+<div class="tf" id="tf"><small>대상별로 보기</small><button data-t="" class="on">전체</button><button data-t="공통">공통</button><button data-t="온라인 사업자">온라인 사업자</button><button data-t="기획자·디자이너">기획자·디자이너</button></div>
   <ol class="journey">
-      <li class="step" data-n="1">
+      <li class="step" data-n="1" data-trk="공통">
         <div class="no"><b>01</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 1</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 1</span><span class="trk">👥 공통</span></div>
           <h3>다크패턴 규제 개론</h3>
           <p>2025년 2월부터 금지된 온라인 다크패턴을 알아봐요.</p>
           <ul class="pts"><li>무료에서 유료로 바뀌거나 정기결제 금액이 오를 때는 30일 전까지 알리고 동의를 받아야 해요.</li><li>처음부터 총가격을 보여 줘야 하고, 결제 단계에서 몰래 금액을 늘리면 안 돼요.</li><li>가입보다 해지를 어렵게 만들거나, 같은 선택을 계속 묻는 것도 금지돼요.</li></ul>
-          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/darkpattern.mp4" data-step="1" data-video="../shorts/darkpattern.mp4" data-poster="../shorts/darkpattern.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>📋 1분 개요</span><span>🎬 쇼츠</span><span>🗂️ 카드뉴스</span><span>🎬 강의 영상</span></div>
+          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/darkpattern.mp4" data-step="1" data-video="../shorts/darkpattern.mp4" data-poster="../shorts/darkpattern.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><a class="go sub" href="videos.html" data-step="1">공정위 영상</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step case" data-n="2">
+      <li class="step case" data-n="2" data-trk="공통">
         <div class="no"><b>02</b><span>사례</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 2</span><span class="min">⏱ 10분</span></div>
+          <div class="meta"><span class="stage">과목 2</span><span class="trk">👥 공통</span></div>
           <h3>주요 분쟁 사례</h3>
           <p>구독·예약 서비스에서 자주 생기는 피해를 봐요.</p>
           <ul class="pts"><li>무료 체험이 끝나자 알림 없이 유료로 결제된 경우</li><li>첫 화면 가격보다 결제 단계에서 수수료가 붙어 훨씬 비싸진 경우</li><li>해지 메뉴를 찾기 어렵게 숨겨 두고 여러 번 붙잡는 경우</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>📖 웹툰</span><span>📰 뉴스</span></div>
           <div class="acts"><a class="go" href="../webtoon-darkpattern/" data-step="2">웹툰</a><a class="go sub" href="news.html" data-step="2">뉴스 사례</a><label class="chk"><input type="checkbox" data-step="2"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="3">
+      <li class="step" data-n="3" data-trk="공통">
         <div class="no"><b>03</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 3</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 3</span><span class="trk">👥 공통</span></div>
           <h3>주요 법위반 유형</h3>
           <p>다크패턴 여섯 가지를 화면 예시로 구별해요.</p>
           <ul class="pts"><li>숨은 갱신(몰래 유료 전환·금액 인상), 순차공개 가격책정(총액 숨기기)</li><li>특정 옵션 사전 선택(미리 체크된 유료 옵션), 잘못된 계층구조(원하는 버튼은 작게)</li><li>취소·탈퇴 방해, 반복 간섭(팝업으로 계속 묻기)</li></ul>
-          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 판별하기</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>🎮 게임</span><span>🧰 연습 카드</span></div>
+          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 판별하기</a><a class="go sub" href="kit/six.html" data-step="3">6유형 판별 카드</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="4">
+      <li class="step" data-n="4" data-trk="공통">
         <div class="no"><b>04</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 4</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 4</span><span class="trk">👥 공통</span></div>
           <h3>대응 프로토콜</h3>
           <p>결제 알림을 받은 순간 할 일을 정리해요.</p>
           <ul class="pts"><li>말보다 기록: 요청·약속·거절은 문자·이메일처럼 날짜가 남는 방법으로 주고받아요.</li><li>모아 둘 증거: 결제·구독 내역, 가입·해지 화면 녹화, 받은(또는 받지 못한) 알림 문자·이메일, 고객센터 상담 기록</li><li>서면 이의제기: 무엇이 문제인지, 무엇을 언제까지 해 달라는지 적어 보내고, 중요한 건 내용증명 우편으로 보내요.</li><li>해지는 앱 안 해지 메뉴와 고객센터 양쪽에 남기고, 해지 완료 화면을 캡처해요.</li></ul>
-          <div class="acts"><a class="go" href="../cardnews/darkpattern-2/" data-step="4">대응 카드뉴스</a><a class="go sub" href="faq.html" data-step="4">FAQ</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>🗂️ 카드뉴스</span><span>❓ FAQ</span><span>🎮 게임·체험</span></div>
+          <div class="acts"><a class="go" href="../cardnews/darkpattern-2/" data-step="4">대응 카드뉴스</a><a class="go sub" href="faq.html" data-step="4">FAQ</a><a class="go sub" href="../protocol-darkpattern/" data-step="4">대응 미션 게임</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step lab" data-n="5">
+      <li class="step lab" data-n="5" data-trk="공통">
         <div class="no"><b>05</b><span>실습</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 5</span><span class="min">⏱ 15분</span></div>
+          <div class="meta"><span class="stage">과목 5</span><span class="trk">👥 공통</span></div>
           <h3>신고서·피해구제 신청서 작성</h3>
           <p>환불 요청서와 신고서를 직접 써 봐요.</p>
           <ul class="pts"><li>먼저 사업자에게 환불을 요청하고, 안 되면 1372 상담과 한국소비자원 피해구제를 신청해요.</li><li>다크패턴은 공정위에 신고할 수 있어요.</li><li>앱 마켓에서 결제했다면 앱 마켓의 환불 절차도 함께 이용해요.</li></ul>
-          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>✍️ 작성 실습</span><span>🧰 서식</span></div>
+          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><a class="go sub" href="kit/refund.html" data-step="5">해지·환불 요청서 양식</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="6">
+      <li class="step" data-n="6" data-trk="공통">
         <div class="no"><b>06</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 6</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 6</span><span class="trk">👥 공통</span></div>
           <h3>법적 대응 절차</h3>
           <p>환불을 거부당했을 때의 다음 단계예요.</p>
           <ul class="pts"><li>소비자 동의 없이 결제된 금액은 돌려 달라고 청구할 수 있어요.</li><li>금액이 작으면 소액사건심판이나 지급명령을 이용해요.</li><li>같은 피해자가 많으면 집단분쟁조정을 신청할 수 있어요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>📚 용어사전</span></div>
           <div class="acts"><a class="go" href="terms.html" data-step="6">용어사전</a><label class="chk"><input type="checkbox" data-step="6"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="7" data-trk="온라인 사업자">
+        <div class="no"><b>07</b><span>점검</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 7</span><span class="trk">👥 온라인 사업자</span></div>
+          <h3>다크패턴 자율 점검</h3>
+          <p>가격·구독·선택 화면·해지 흐름을 하나씩 열어 보며 점검해요.</p>
+          <ul class="pts"><li>처음부터 총가격을 보여 주고, 유료 전환·가격 인상은 30일 전에 알리고 동의를 받아요.</li><li>해지를 가입보다 어렵게 만들거나 거절한 선택을 반복해 묻지 않아요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 점검표</span></div>
+          <div class="acts"><a class="go" href="kit/selfcheck.html" data-step="7">다크패턴 자율 점검표</a><label class="chk"><input type="checkbox" data-step="7"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step case" data-n="8" data-trk="기획자·디자이너">
+        <div class="no"><b>08</b><span>사례</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 8</span><span class="trk">👥 기획자·디자이너</span></div>
+          <h3>공정한 화면 설계</h3>
+          <p>같은 기능도 공정하게 설계하는 방법을 좋은 예·나쁜 예로 비교해요.</p>
+          <ul class="pts"><li>선택지의 크기·색·위치를 공정하게, 해지는 가입과 비슷한 단계로.</li><li>혜택 안내는 한 번, 바로 해지할 수 있게.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 사례집</span><span>🎮 게임·체험</span></div>
+          <div class="acts"><a class="go" href="kit/ux.html" data-step="8">공정한 UX 가이드</a><a class="go sub" href="../quiz-darkpattern/" data-step="8">진짜일까 가짜일까</a><label class="chk"><input type="checkbox" data-step="8"> 학습 완료</label></div>
         </div>
       </li>
   </ol>
   <div class="finish" id="finish">🎉 다크패턴 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
-<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores"><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>4</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>6</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
+<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실무자료 · 실제 사례 · 공식 영상</h2></div><div class="mores"><a class="more" href="kits.html"><span class="ic">🧰</span><span><b>실무자료 <i>4</i></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></span><em>→</em></a><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>4</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>6</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
 
 <section class="sec">
   <div class="sh"><span class="tag">다른 이야기</span><h2>일곱 개의 장터</h2></div>
@@ -284,6 +322,9 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
+  var tf=document.getElementById('tf');if(tf)[].forEach.call(tf.querySelectorAll('button'),function(b){b.onclick=function(){
+    [].forEach.call(tf.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+    steps.forEach(function(s){var t=s.dataset.trk;s.classList.toggle('hide',!!b.dataset.t&&t!==b.dataset.t&&t!=='공통')})}});
   paint();
 })();
 </script>

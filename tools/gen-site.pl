@@ -18,6 +18,8 @@ my @CAT = (
    tag=>'📖 공듀 만화방', sl=>'이야기로 보는 <em>%N%</em>', ds=>'실제 사례를 바탕으로 한 세로 스크롤 웹툰으로 공듀와 함께 따라가 봐요.', go=>'웹툰 보러 가기 →', big=>1 },
  { k=>'card',  f=>'cardnews', ic=>'🗂️', n=>'카드뉴스', col=>'#1d9a8a', g=>'#5eead4,#0f766e', b=>'linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)', bic=>'❏',
    tag=>'🗂️ 공듀 노트',  sl=>'핵심만 <em>한 장</em>에 정리!', ds=>'꼭 알아야 할 내용만 뽑아 한 장씩 넘겨 보는 카드로 정리했어요.', go=>'카드뉴스 보기 →' },
+ { k=>'kit',   f=>'kits',     ic=>'🧰', n=>'실무자료', col=>'#475569', g=>'#cbd5e1,#334155', b=>'linear-gradient(120deg,#1e293b,#475569 60%,#94a3b8)', bic=>'✓',
+   tag=>'🧰 공듀 자료실', sl=>'바로 쓰는 <em>점검표·서식</em>', ds=>'%N% 교육과정 과목별 점검표·서식 키트·사례집·연습 카드예요. 대상별로 골라 쓰고 인쇄할 수 있어요.', go=>'자료 보러 가기 →' },
  { k=>'video', f=>'videos',   ic=>'🎬', n=>'동영상',  col=>'#d43b5c', g=>'#fb7185,#9f1239', b=>'linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)', bic=>'▶',
    tag=>'🎬 공듀 상영관', sl=>'<em>짧은 영상</em>으로 핵심 파악!', ds=>'공정거래위원회 공식 유튜브 「공정거래위원회 TV」의 교육·홍보 영상을 모았어요.', go=>'동영상 보기 →' },
  { k=>'news',  f=>'news',     ic=>'📰', n=>'뉴스',    col=>'#1F3864', g=>'#60a5fa,#1e3a8a', b=>'linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)', bic=>'!',
@@ -27,7 +29,8 @@ my @CAT = (
  { k=>'faq',   f=>'faq',      ic=>'❓', n=>'자주 묻는 질문', sn=>'FAQ', col=>'#be185d', g=>'#f9a8d4,#9d174d', b=>'linear-gradient(120deg,#9d174d,#db2777 60%,#f9a8d4)', bic=>'Q',
    tag=>'❓ 공듀 상담실', sl=>'궁금한 것, <em>공식 자료</em>로 답해요', ds=>'사람들이 실제로 많이 묻는 %N% 질문에 공정위·정부 누리집 자료로만 답했어요.', go=>'질문 보러 가기 →', own=>1 },
 );
-my %TERMS = %{ do './tools/terms.pl' or die "terms.pl: $@ $!" };
+our %KIT; require './tools/kits.pl';   # 실무자료 데이터(%KIT)와 kit_build
+my %TERMS =%{ do './tools/terms.pl' or die "terms.pl: $@ $!" };
 # 교육과정 공통 용어(대응 프로토콜·신고 실습·법적 대응) — 모든 분야 용어사전 끝에 붙임
 my @CTERMS = (
  ['내용증명', '어떤 내용의 편지를 언제 누구에게 보냈는지 우체국이 공식으로 증명해 주는 우편이에요. 서면 이의제기를 할 때 많이 써요.', '보내기 전에 같은 내용을 3부 준비해요. 한 부는 내가, 한 부는 우체국이 보관해요.'],
@@ -302,6 +305,7 @@ for my $s (@S) {
 for my $s (@S) {
   $s->{cnt} //= { map { $_->{k} => scalar(@{ $s->{c}{$_->{k}} // [] }) } @CAT };
   $s->{cnt}{$_} = owncnt($s->{id}, $_) for qw(dict faq);
+  $s->{cnt}{kit} = scalar @{ $KIT{$s->{id}} // [] };
 }
 
 # ---------- 용어사전 · 자주 묻는 질문 페이지 본문 ----------
@@ -380,6 +384,7 @@ my $FONTS = <<'F';
 @font-face{font-family:'Yangjin';src:url('%P%real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'GmarketSans';src:url('%P%real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 F
+my $KITS = kit_build(\@S, fill($FONTS, '../../'), $GI, \&game);   # <분야>/kit/*.html + 목록 카드
 my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
@@ -531,12 +536,12 @@ C
   listpage($s, $_, $chips) for @CAT;
 }
 # 전자상거래는 허브를 손으로 관리하지만 용어사전·FAQ 페이지는 여기서 만듦
-for my $s (grep { $_->{id} eq 'ecommerce' } @S) { listpage($s, $_, join '', map { "<span>$_</span>" } @{ $s->{chips} }) for grep { $_->{own} } @CAT }
+for my $s (grep { $_->{id} eq 'ecommerce' } @S) { listpage($s, $_, join '', map { "<span>$_</span>" } @{ $s->{chips} }) for grep { $_->{own} || $_->{k} eq 'kit' } @CAT }
 
 sub listpage {
     my ($s, $c, $chips) = @_; my $id = $s->{id};
     my $tpl = slurp($c->{k} eq 'video' ? 'ecommerce/videos.html' : $c->{k} eq 'news' ? 'ecommerce/news.html' : 'ecommerce/cardnews.html');
-    my $items = $s->{c}{$c->{k}} // [];
+    my $items = ($c->{k} eq 'kit' ? $KITS->{$id} : $s->{c}{$c->{k}}) // [];
     my $sl = $c->{sl}; $sl =~ s/%N%/$s->{nm}/g;
     my $ds = $c->{ds}; $ds =~ s/%N%/$s->{nm}/g;
     my $banner = <<"B";
@@ -554,6 +559,7 @@ sub listpage {
   </header>
 B
     my $soon = qq{    <div class="soon"><big>$c->{ic}</big>$s->{nm} $c->{n}@{[ @$items ? ' 더' : '' ]} 준비 중이에요<br><small>공듀가 곧 가져올게요!</small></div>\n};
+    $soon = '' if @$items;   # 콘텐츠가 있으면 "준비 중" 칸을 두지 않음
     my $grid = qq{  <div class="games">\n    <!-- $c->{n} 카드는 여기에 같은 모양으로 추가 -->\n} . join('', ($c->{k} eq 'video' ? shortblk($id) : ''), @$items) . $soon . qq{  </div>\n};
     if ($c->{own}) { my $b = ownbody($s, $c); $items = [1] if $b; $grid = $b ? $b . $OWNJS : qq{  <div class="games">\n$soon  </div>\n}; }
     my $t = $tpl;

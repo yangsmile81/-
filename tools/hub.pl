@@ -7,6 +7,15 @@ our $BRANDH = '저울<em>의</em> 품격';
 my %OV = %{ do './tools/overview.pl' or die "overview.pl: $@ $!" };
 my %CU = %{ do "./tools/curriculum.pl" or die "curriculum.pl: $@ $!" };
 
+my %KTY = (check=>'🧰 점검표', form=>'🧰 서식', cases=>'🧰 사례집', cards=>'🧰 연습 카드', calc=>'🧰 계산기');
+sub ctype { my ($id, $k) = @_;
+  if ($k =~ m{^(?:\.\./(\w+)/)?kit/(\w+)\.html}) { my $sid = $1 // $id; my ($x) = grep { $_->{s} eq $2 } @{ $main::KIT{$sid} // [] }; return $x ? $KTY{$x->{ty}} : '🧰 실무자료' }
+  my %m = (overview=>'📋 1분 개요', short=>'🎬 쇼츠', card=>'🗂️ 카드뉴스', card2=>'🗂️ 카드뉴스', toon=>'📖 웹툰', news=>'📰 뉴스', video=>'🎬 강의 영상',
+            game=>'🎮 게임', practice=>'✍️ 작성 실습', terms=>'📚 용어사전', faq=>'❓ FAQ', ftc=>'🏛️ 공무원 과정');
+  my ($kk) = split /#/, $k; return $m{$kk} if $m{$kk};
+  return '🔗 공식 누리집' if $k =~ /^https?:/;
+  return '🧮 계산기' if $k =~ /calculator/;
+  '🎮 게임·체험' }
 sub hub_html {
   my %a = @_; my $s = $a{s}; my @S = @{ $a{S} }; my $id = $s->{id};
   my $h = $main::HERO{$id}; my $o = $OV{$id} or die "overview $id";
@@ -39,23 +48,30 @@ sub hub_html {
       my $cls = $acts ? 'go sub' : 'go';
       $acts .= qq{<a class="$cls" href="$href" data-step="$n"$vattr>$lab</a>};
     }
+    my %ty; my @ty;
+    for my $x (@{ $m->{a} }) { my $k = $x->[1]; my $c = ctype($id, $k); push @ty, $c unless $ty{$c}++ }
+    my $tys = join '', map { qq{<span>$_</span>} } @ty;
+    my $trk = $m->{trk} // '공통';
     my $mk = $m->{m} =~ /실습/ ? ' lab' : $m->{m} =~ /사례/ ? ' case' : '';
     $journey .= <<"J";
-      <li class="step$mk" data-n="$n">
+      <li class="step$mk" data-n="$n" data-trk="$trk">
         <div class="no"><b>@{[ sprintf '%02d', $n ]}</b><span>$m->{m}</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 $n</span><span class="min">⏱ $m->{min}</span></div>
+          <div class="meta"><span class="stage">과목 $n</span><span class="trk">👥 $trk</span></div>
           <h3>$m->{t}</h3>
           <p>$m->{d}</p>
           <ul class="pts">$pts</ul>
+          <div class="tys"><small>콘텐츠</small>$tys</div>
           <div class="acts">$acts<label class="chk"><input type="checkbox" data-step="$n"> 학습 완료</label></div>
         </div>
       </li>
 J
   }
   my $nmods = scalar @mods;
+  my $tf = join '', map { qq{<button data-t="$_">$_</button>} } @{ $cu->{tracks} // [] };
+  $tf = $tf ? qq{<div class="tf" id="tf"><small>대상별로 보기</small><button data-t="" class="on">전체</button>$tf</div>} : '';
   my $more = '';
-  for (['video', '🎬', '공정위 영상', 'videos.html', '공정거래위원회 TV의 교육·홍보 영상'], ['news', '📰', '뉴스로 보는 실제 사례', 'news.html', '방송 뉴스로 보도된 제재 사례와 피해 주의보']) {
+  for (['kit', '🧰', '실무자료', 'kits.html', '과목별 점검표·서식 키트·사례집·연습 카드'], ['video', '🎬', '공정위 영상', 'videos.html', '공정거래위원회 TV의 교육·홍보 영상'], ['news', '📰', '뉴스로 보는 실제 사례', 'news.html', '방송 뉴스로 보도된 제재 사례와 피해 주의보']) {
     my ($k, $ic, $t, $u, $d) = @$_; my $n = $c->{$k} // 0; next unless $n;
     $more .= qq{<a class="more" href="$u"><span class="ic">$ic</span><span><b>$t <i>$n</i></b><small>$d</small></span><em>→</em></a>};
   }
@@ -154,6 +170,15 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
 .step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
 .meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.trk{font-size:12.5px;color:var(--sub)}
+.tys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.step .tys small{font-size:12px;color:var(--sub);margin-right:2px}
+.step .tys span{font-size:12.5px;border:1px solid rgba(233,196,124,.35);background:rgba(233,196,124,.08);border-radius:99px;padding:2px 10px;color:#f3e7cf}
+.tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.tf small{color:var(--sub);font-size:13px;margin-right:4px}
+.tf button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 13px;cursor:pointer}
+.tf button.on{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:700}
+.step.hide{display:none}
 .stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
 .min{font-size:12.5px;color:var(--sub)}
 .step .txt{padding:18px 22px 18px 4px}
@@ -252,14 +277,15 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">교육과정</span><h2>$s->{nm} 교육과정 · $nmods과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>$s->{nm} 교육과정 · $nmods과목</h2><p>공통 과목(개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응)에 대상별 과목을 더했어요. 과목마다 그 내용에 맞는 콘텐츠(영상·웹툰·게임·점검표·서식·사례집)로 바로 이어져요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <div class="goal"><div><small>교육 대상</small><p>$cu->{who}</p></div><div><small>교육 목표</small><p>$cu->{goal}</p></div></div>
+$tf
   <ol class="journey">
 $journey  </ol>
   <div class="finish" id="finish">🎉 $s->{nm} 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
-@{[ $more ? qq{<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores">$more</div></section>} : '' ]}
+@{[ $more ? qq{<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실무자료 · 실제 사례 · 공식 영상</h2></div><div class="mores">$more</div></section>} : '' ]}
 
 <section class="sec">
   <div class="sh"><span class="tag">다른 이야기</span><h2>일곱 개의 장터</h2></div>
@@ -283,6 +309,9 @@ $a{foot}
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
+  var tf=document.getElementById('tf');if(tf)[].forEach.call(tf.querySelectorAll('button'),function(b){b.onclick=function(){
+    [].forEach.call(tf.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+    steps.forEach(function(s){var t=s.dataset.trk;s.classList.toggle('hide',!!b.dataset.t&&t!==b.dataset.t&&t!=='공통')})}});
   paint();
 })();
 </script>

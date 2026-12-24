@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청약철회 요청서 양식 — 전자상거래 실무자료 · 저울의 품격</title>
+<meta name="theme-color" content="#1e3a8a">
+<style>
+@font-face{font-family:'Yangjin';src:url('../../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+
+:root{--c1:#1e3a8a;--c2:#3b82f6;--ink:#1f2433;--sub:#5b6275;--line:#e4e6ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.65;word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 60px}
+.back{display:inline-block;color:var(--c1);font-weight:700;text-decoration:none;margin:4px 12px 14px 0;font-size:14px}
+.hd{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden}
+.hd .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.hd h1{font-family:'GmarketSans',sans-serif;font-size:27px;line-height:1.3;margin:12px 0 8px}
+.hd p{margin:0;opacity:.93}
+.hd .ic{position:absolute;right:18px;top:12px;font-size:64px;opacity:.35}
+.grp,.tips,.case,.paper,.calc,.res{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:16px}
+h2{font-size:18px;margin:0 0 10px;color:var(--c1)}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px dashed var(--line)}.ck li:first-child{border-top:0}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c1)}
+.ck input:checked+span{color:var(--sub);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
+.bar{flex:1;height:12px;background:#e7e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.case .ch{font-weight:800;font-size:17px}.case .ch b{background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:6px}
+.sit{margin:8px 0;color:var(--sub)}
+details summary{cursor:pointer;color:var(--c1);font-weight:700}
+.jd{font-weight:800;margin:8px 0 2px}.jd.ok{color:#15803d}.jd.no{color:#b91c1c}.jd.warn{color:#b45309}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.fc{position:relative;min-height:190px;border:0;border-radius:18px;padding:0;cursor:pointer;font:inherit;text-align:left;background:none}
+.fc span{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;transition:opacity .25s;font-size:17px;line-height:1.55}
+.fc .f{background:#fff;border:2px solid var(--c1);color:var(--ink);font-weight:700}
+.fc .f small{display:block;margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:400}
+.fc .b{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;opacity:0}
+.fc .b small{opacity:.9}
+.fc.on .f{opacity:0}.fc.on .b{opacity:1}
+.big .fc span,.big .ck label{font-size:21px}.big .fc{min-height:230px}
+.paper{padding:28px}
+.ptitle{text-align:center;font-size:22px;color:var(--ink);letter-spacing:.1em}
+.to{font-weight:700}
+.ff{width:100%;border-collapse:collapse}
+.ff th{width:150px;text-align:left;vertical-align:top;background:#f3f4f8;border:1px solid var(--line);padding:10px;font-size:14.5px}
+.ff td{border:1px solid var(--line);padding:6px}
+.in{min-height:44px;padding:6px;outline:none;border-radius:6px}.in:focus{background:#fffbe8}
+.in:empty::before{content:attr(data-ex);color:#b3b7c6}
+.date,.sign{text-align:right;margin:18px 4px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:#eceef5}
+.tools #pr{background:var(--c1);color:#fff}
+.tips ul{margin:0;padding-left:20px}
+.calc label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line);font-weight:600}
+.calc label:first-child{border-top:0}
+.calc input{width:140px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:right}
+.res p{margin:6px 0}.res .warn{color:#b91c1c;font-weight:800}.res .big2{font-size:22px;font-weight:800;color:var(--c1)}
+.src{font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.more{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.more a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--c1);font-weight:700}
+@media print{body{background:#fff}.back,.hd,.tools,.tips,.more,.prog{display:none}.paper{border:0;padding:0}.in:empty::before{content:''}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../kits.html">← 전자상거래 실무자료</a><a class="back" href="../">교육과정</a>
+  <header class="hd"><span class="ic">✉️</span><span class="tag">🛒 전자상거래 · 🧰 서식 · 대상: 일반 성인</span><h1>청약철회 요청서 양식</h1><p>받은 날부터 7일 안에, 기록이 남는 방법으로 보내는 철회 요청서예요. 예시를 채워 보고 인쇄할 수 있어요.</p></header>
+<div class="paper"><h2 class="ptitle">청약철회 요청서 양식</h2><p class="to">수신: ○○쇼핑(통신판매업자) 귀하</p><table class="ff"><tr><th>보내는 사람</th><td><div class="in" contenteditable="true" data-ex="홍길동 / 010-0000-0000 / 서울시 ○○구 ○○로 1"></div></td></tr><tr><th>주문번호·주문일</th><td><div class="in" contenteditable="true" data-ex="2026-1201-0001 / 2026. 12. 1."></div></td></tr><tr><th>상품명·금액</th><td><div class="in" contenteditable="true" data-ex="무선 이어폰 1개 / 89,000원(신용카드 결제)"></div></td></tr><tr><th>받은 날</th><td><div class="in" contenteditable="true" data-ex="2026. 12. 3."></div></td></tr><tr><th>철회 사유</th><td><div class="in" contenteditable="true" data-ex="단순 변심(포장 개봉은 내용 확인을 위한 것입니다)"></div></td></tr><tr><th>요청 사항</th><td><div class="in" contenteditable="true" data-ex="전자상거래법 제17조에 따라 청약을 철회하니, 상품 회수 후 3영업일 이내에 결제를 취소(환급)해 주십시오."></div></td></tr></table><p class="date">20&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.</p><p class="sign">보내는 사람&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</p></div>
+<div class="tools"><button id="ex">✏️ 작성 예시 채우기</button><button id="clr">지우기</button><button id="pr">🖨️ 인쇄·PDF 저장</button></div>
+<section class="tips"><h2>보내기 전에 확인해요</h2><ul><li>받은 날부터 7일 안에 보내요. 광고와 다른 상품이면 받은 날부터 3개월, 안 날부터 30일 안이에요.</li><li>게시판·이메일·내용증명처럼 보낸 날짜가 남는 방법을 써요.</li><li>판매자가 반품을 받은 뒤 3영업일 안에 돌려주지 않으면 지연이자를 청구할 수 있어요.</li></ul></section>
+
+  <div class="more"><a href="../practice.html">✍️ 신고서 작성 실습</a><a href="../cardnews.html">🗂️ 카드뉴스</a><a href="../faq.html">❓ 자주 묻는 질문</a></div>
+</div>
+<script>
+(function(){
+  var K='jeoul-kit-ecommerce-withdraw',st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  var cks=[].slice.call(document.querySelectorAll('.ck input'));
+  function paint(){var n=0;cks.forEach(function(c){c.checked=!!st[c.dataset.i];if(c.checked)n++});var b=document.getElementById('bar');if(b){b.style.width=(cks.length?n/cks.length*100:0)+'%';document.getElementById('cnt').textContent=n+'/'+cks.length}}
+  cks.forEach(function(c){c.addEventListener('change',function(){if(c.checked)st[c.dataset.i]=1;else delete st[c.dataset.i];try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}paint()})});paint();
+  [].forEach.call(document.querySelectorAll('.fc'),function(f){f.onclick=function(){f.classList.toggle('on')}});
+  var ins=[].slice.call(document.querySelectorAll('.in'));
+  var ex=document.getElementById('ex');if(ex)ex.onclick=function(){ins.forEach(function(i){i.textContent=i.dataset.ex})};
+  var cl=document.getElementById('clr');if(cl)cl.onclick=function(){ins.forEach(function(i){i.textContent=''})};
+  var pr=document.getElementById('pr');if(pr)pr.onclick=function(){window.print()};
+  var r=document.getElementById('res');
+  if(r){var g=function(i){return Math.max(0,+document.getElementById(i).value||0)},w=function(n){return n.toLocaleString('ko-KR')+'원'};
+    var calc=function(){var fee=g('fee'),buy=g('buy')*12,pay=g('pay')*12,pr=g('price'),out=fee+buy,h='';
+      h+='<p>1년에 내는 돈: <b>'+w(out)+'</b> (가입·연회비 '+w(fee)+' + 물건값 '+w(buy)+')</p>';
+      h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
+      h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
+      if(out>50000)h+='<p class="warn">⚠️ 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
+      if(pr>1600000)h+='<p class="warn">⚠️ 개별 상품 가격이 160만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      r.innerHTML=h};
+    [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
+})();
+</script>
+</body>
+</html>

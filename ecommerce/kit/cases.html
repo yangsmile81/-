@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 구매 분쟁 사례집 — 전자상거래 실무자료 · 저울의 품격</title>
+<meta name="theme-color" content="#1e3a8a">
+<style>
+@font-face{font-family:'Yangjin';src:url('../../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+
+:root{--c1:#1e3a8a;--c2:#3b82f6;--ink:#1f2433;--sub:#5b6275;--line:#e4e6ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.65;word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 60px}
+.back{display:inline-block;color:var(--c1);font-weight:700;text-decoration:none;margin:4px 12px 14px 0;font-size:14px}
+.hd{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden}
+.hd .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.hd h1{font-family:'GmarketSans',sans-serif;font-size:27px;line-height:1.3;margin:12px 0 8px}
+.hd p{margin:0;opacity:.93}
+.hd .ic{position:absolute;right:18px;top:12px;font-size:64px;opacity:.35}
+.grp,.tips,.case,.paper,.calc,.res{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:16px}
+h2{font-size:18px;margin:0 0 10px;color:var(--c1)}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px dashed var(--line)}.ck li:first-child{border-top:0}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c1)}
+.ck input:checked+span{color:var(--sub);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
+.bar{flex:1;height:12px;background:#e7e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.case .ch{font-weight:800;font-size:17px}.case .ch b{background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:6px}
+.sit{margin:8px 0;color:var(--sub)}
+details summary{cursor:pointer;color:var(--c1);font-weight:700}
+.jd{font-weight:800;margin:8px 0 2px}.jd.ok{color:#15803d}.jd.no{color:#b91c1c}.jd.warn{color:#b45309}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.fc{position:relative;min-height:190px;border:0;border-radius:18px;padding:0;cursor:pointer;font:inherit;text-align:left;background:none}
+.fc span{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;transition:opacity .25s;font-size:17px;line-height:1.55}
+.fc .f{background:#fff;border:2px solid var(--c1);color:var(--ink);font-weight:700}
+.fc .f small{display:block;margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:400}
+.fc .b{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;opacity:0}
+.fc .b small{opacity:.9}
+.fc.on .f{opacity:0}.fc.on .b{opacity:1}
+.big .fc span,.big .ck label{font-size:21px}.big .fc{min-height:230px}
+.paper{padding:28px}
+.ptitle{text-align:center;font-size:22px;color:var(--ink);letter-spacing:.1em}
+.to{font-weight:700}
+.ff{width:100%;border-collapse:collapse}
+.ff th{width:150px;text-align:left;vertical-align:top;background:#f3f4f8;border:1px solid var(--line);padding:10px;font-size:14.5px}
+.ff td{border:1px solid var(--line);padding:6px}
+.in{min-height:44px;padding:6px;outline:none;border-radius:6px}.in:focus{background:#fffbe8}
+.in:empty::before{content:attr(data-ex);color:#b3b7c6}
+.date,.sign{text-align:right;margin:18px 4px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:#eceef5}
+.tools #pr{background:var(--c1);color:#fff}
+.tips ul{margin:0;padding-left:20px}
+.calc label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line);font-weight:600}
+.calc label:first-child{border-top:0}
+.calc input{width:140px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:right}
+.res p{margin:6px 0}.res .warn{color:#b91c1c;font-weight:800}.res .big2{font-size:22px;font-weight:800;color:var(--c1)}
+.src{font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.more{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.more a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--c1);font-weight:700}
+@media print{body{background:#fff}.back,.hd,.tools,.tips,.more,.prog{display:none}.paper{border:0;padding:0}.in:empty::before{content:''}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../kits.html">← 전자상거래 실무자료</a><a class="back" href="../">교육과정</a>
+  <header class="hd"><span class="ic">📚</span><span class="tag">🛒 전자상거래 · 🧰 사례집 · 대상: 일반 성인</span><h1>온라인 구매 분쟁 사례집</h1><p>해외직구 반품, 구독 해지, 숙박 환불, 중고거래까지 자주 묻는 사례를 판단해 봐요.</p></header>
+<article class="case"><div class="ch"><b>사례 1</b> 포장을 뜯었다고 반품 거절</div><p class="sit">“개봉 시 반품 불가” 스티커가 붙은 상자를 열어 내용을 확인했어요.</p><details><summary>판단 보기</summary><p class="jd ok">⭕ 괜찮아요</p><p>내용 확인을 위해 포장을 뜯은 것은 철회 제한 사유가 아니에요. 7일 안이면 철회할 수 있어요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 2</b> 단순 변심 반품비</div><p class="sit">마음이 바뀌어 반품했더니 왕복 배송비를 내라고 해요.</p><details><summary>판단 보기</summary><p class="jd warn">⚠️ 조건 확인</p><p>단순 변심이면 반품 비용은 소비자가 내요. 상품 하자·오배송이면 판매자가 내요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 3</b> 해외직구 사이트 환불 거부</div><p class="sit">해외 사이트에서 산 물건이 오지 않고 연락도 안 돼요.</p><details><summary>판단 보기</summary><p class="jd ok">⭕ 괜찮아요</p><p>신용카드로 결제했다면 카드사에 해외결제 이의제기(차지백)를 신청할 수 있어요. 국제거래 상담은 1372·소비자원 국제거래 상담을 이용해요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 4</b> 구독 자동결제</div><p class="sit">해지했는데 다음 달에도 결제됐어요.</p><details><summary>판단 보기</summary><p class="jd ok">⭕ 괜찮아요</p><p>해지 완료 화면·문자를 근거로 환불을 요청해요. 해지를 어렵게 하는 것은 다크패턴으로 금지돼요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 5</b> 중고거래 사기</div><p class="sit">개인끼리 중고 거래를 했는데 물건이 안 와요.</p><details><summary>판단 보기</summary><p class="jd no">❌ 위반이에요</p><p>개인 간 거래에는 전자상거래법의 청약철회가 적용되지 않아요. 바로 경찰에 신고하고 판매자 계좌·연락처를 사기 피해 조회 서비스에서 확인해요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 6</b> 숙박 예약 취소</div><p class="sit">숙박일 한참 전에 취소했는데 위약금이 너무 커요.</p><details><summary>판단 보기</summary><p class="jd warn">⚠️ 조건 확인</p><p>약관과 「소비자분쟁해결기준」의 숙박업 기준을 비교해 보고, 과도하면 1372 상담 후 피해구제를 신청해요.</p></details></article>
+
+  <div class="more"><a href="../practice.html">✍️ 신고서 작성 실습</a><a href="../cardnews.html">🗂️ 카드뉴스</a><a href="../faq.html">❓ 자주 묻는 질문</a></div>
+</div>
+<script>
+(function(){
+  var K='jeoul-kit-ecommerce-cases',st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  var cks=[].slice.call(document.querySelectorAll('.ck input'));
+  function paint(){var n=0;cks.forEach(function(c){c.checked=!!st[c.dataset.i];if(c.checked)n++});var b=document.getElementById('bar');if(b){b.style.width=(cks.length?n/cks.length*100:0)+'%';document.getElementById('cnt').textContent=n+'/'+cks.length}}
+  cks.forEach(function(c){c.addEventListener('change',function(){if(c.checked)st[c.dataset.i]=1;else delete st[c.dataset.i];try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}paint()})});paint();
+  [].forEach.call(document.querySelectorAll('.fc'),function(f){f.onclick=function(){f.classList.toggle('on')}});
+  var ins=[].slice.call(document.querySelectorAll('.in'));
+  var ex=document.getElementById('ex');if(ex)ex.onclick=function(){ins.forEach(function(i){i.textContent=i.dataset.ex})};
+  var cl=document.getElementById('clr');if(cl)cl.onclick=function(){ins.forEach(function(i){i.textContent=''})};
+  var pr=document.getElementById('pr');if(pr)pr.onclick=function(){window.print()};
+  var r=document.getElementById('res');
+  if(r){var g=function(i){return Math.max(0,+document.getElementById(i).value||0)},w=function(n){return n.toLocaleString('ko-KR')+'원'};
+    var calc=function(){var fee=g('fee'),buy=g('buy')*12,pay=g('pay')*12,pr=g('price'),out=fee+buy,h='';
+      h+='<p>1년에 내는 돈: <b>'+w(out)+'</b> (가입·연회비 '+w(fee)+' + 물건값 '+w(buy)+')</p>';
+      h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
+      h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
+      if(out>50000)h+='<p class="warn">⚠️ 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
+      if(pr>1600000)h+='<p class="warn">⚠️ 개별 상품 가격이 160만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      r.innerHTML=h};
+    [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
+})();
+</script>
+</body>
+</html>

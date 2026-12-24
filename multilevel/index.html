@@ -91,6 +91,15 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
 .step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
 .meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.trk{font-size:12.5px;color:var(--sub)}
+.tys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.step .tys small{font-size:12px;color:var(--sub);margin-right:2px}
+.step .tys span{font-size:12.5px;border:1px solid rgba(233,196,124,.35);background:rgba(233,196,124,.08);border-radius:99px;padding:2px 10px;color:#f3e7cf}
+.tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.tf small{color:var(--sub);font-size:13px;margin-right:4px}
+.tf button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 13px;cursor:pointer}
+.tf button.on{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:700}
+.step.hide{display:none}
 .stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
 .min{font-size:12.5px;color:var(--sub)}
 .step .txt{padding:18px 22px 18px 4px}
@@ -161,7 +170,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 <nav class="bar">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
   <span class="here">EP.02 · 🔺 다단계 판매</span>
-  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/6</b></span>
+  <span class="prog" title="학습 진행도"><span class="lab">학습 진행</span><span class="track"><i id="pbar"></i></span><b id="ptxt">0/11</b></span>
   <a class="call" href="tel:1372">📞 1372</a>
 </nav>
 
@@ -189,74 +198,136 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 </section>
 
 <section class="sec" id="journey">
-  <div class="sh"><span class="tag">교육과정</span><h2>다단계 판매 교육과정 · 6과목</h2><p>공정위 교육과정 흐름 그대로, 개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응 순서로 배워요. 과목마다 웹툰·쇼츠·카드뉴스·게임·실습이 이어져요.</p></div>
+  <div class="sh"><span class="tag">교육과정</span><h2>다단계 판매 교육과정 · 11과목</h2><p>공통 과목(개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응)에 대상별 과목을 더했어요. 과목마다 그 내용에 맞는 콘텐츠(영상·웹툰·게임·점검표·서식·사례집)로 바로 이어져요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <div class="goal"><div><small>교육 대상</small><p>다단계·방문판매 권유를 받은 사람 · 판매원</p></div><div><small>교육 목표</small><p>합법 다단계와 불법 피라미드를 구별하고, 산 물건을 되돌리고 피해를 보상받는 절차를 익혀요.</p></div></div>
+<div class="tf" id="tf"><small>대상별로 보기</small><button data-t="" class="on">전체</button><button data-t="공통">공통</button><button data-t="예비·신규 판매원">예비·신규 판매원</button><button data-t="소비자(청년·고령층)">소비자(청년·고령층)</button><button data-t="리더 판매원">리더 판매원</button><button data-t="업체 준법담당자">업체 준법담당자</button><button data-t="상담원">상담원</button></div>
   <ol class="journey">
-      <li class="step" data-n="1">
+      <li class="step" data-n="1" data-trk="공통">
         <div class="no"><b>01</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 1</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 1</span><span class="trk">👥 공통</span></div>
           <h3>방문판매법 개론</h3>
           <p>방문판매·다단계·후원방문판매가 어떻게 다른지 큰 틀을 잡아요.</p>
           <ul class="pts"><li>방문판매법은 방문판매, 전화권유판매, 다단계판매, 후원방문판매, 계속거래, 사업권유거래를 다뤄요.</li><li>다단계판매업자는 시·도에 등록하고 공제조합 가입 등 소비자피해보상보험계약을 맺어야 해요.</li><li>후원수당 총액은 판매원에게 공급한 물건 가격 합계의 35%를 넘을 수 없어요.</li><li>소비자는 계약서를 받은 날부터 14일, 판매원은 재고를 계약한 날부터 3개월 안에 철회할 수 있어요.</li></ul>
-          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/multilevel.mp4" data-step="1" data-video="../shorts/multilevel.mp4" data-poster="../shorts/multilevel.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>📋 1분 개요</span><span>🎬 쇼츠</span><span>🗂️ 카드뉴스</span><span>🎬 강의 영상</span></div>
+          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/multilevel.mp4" data-step="1" data-video="../shorts/multilevel.mp4" data-poster="../shorts/multilevel.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><a class="go sub" href="videos.html" data-step="1">공정위 강의 영상</a><label class="chk"><input type="checkbox" data-step="1"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step case" data-n="2">
+      <li class="step case" data-n="2" data-trk="공통">
         <div class="no"><b>02</b><span>사례</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 2</span><span class="min">⏱ 10분</span></div>
+          <div class="meta"><span class="stage">과목 2</span><span class="trk">👥 공통</span></div>
           <h3>주요 분쟁·심결 사례</h3>
           <p>실제로 적발된 불법 다단계 수법을 사례로 봐요.</p>
           <ul class="pts"><li>등록 없이 “부업·재테크”라며 사람을 모으는 미등록 다단계</li><li>취업·교육을 미끼로 합숙시키며 물건 구입과 대출을 권하는 수법</li><li>코인·투자 상품으로 위장해 투자금만 돌리는 금전 피라미드</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>📖 웹툰</span><span>📰 뉴스</span></div>
           <div class="acts"><a class="go" href="../webtoon-multilevel/" data-step="2">웹툰</a><a class="go sub" href="news.html" data-step="2">뉴스 사례</a><label class="chk"><input type="checkbox" data-step="2"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="3">
+      <li class="step" data-n="3" data-trk="공통">
         <div class="no"><b>03</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 3</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 3</span><span class="trk">👥 공통</span></div>
           <h3>주요 법위반 유형</h3>
           <p>방문판매법이 금지하는 행위를 구별해요.</p>
           <ul class="pts"><li>판매원에게 등록·자격 유지 조건으로 연 5만 원을 넘는 부담을 지우는 행위</li><li>개별 재화 가격이 160만 원을 넘는 물건을 다단계로 파는 행위</li><li>하위판매원 모집 의무를 지우거나 금전 거래만 하는 사행적 판매원 확장행위</li><li>청약철회를 방해하거나 거짓으로 후원수당을 부풀려 알리는 행위</li></ul>
-          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 체험하기</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>🎮 게임</span><span>🧰 점검표</span></div>
+          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 체험하기</a><a class="go sub" href="kit/detect.html" data-step="3">신종 다단계 판별 체크리스트</a><label class="chk"><input type="checkbox" data-step="3"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="4">
+      <li class="step" data-n="4" data-trk="공통">
         <div class="no"><b>04</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 4</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 4</span><span class="trk">👥 공통</span></div>
           <h3>대응 프로토콜</h3>
           <p>권유받은 순간부터 탈퇴·철회까지 남길 기록을 정리해요.</p>
           <ul class="pts"><li>말보다 기록: 요청·약속·거절은 문자·이메일처럼 날짜가 남는 방법으로 주고받아요.</li><li>모아 둘 증거: 계약서, 구매 영수증과 공제번호 문자, 후원수당 지급 내역, 상위판매원과 주고받은 메시지·녹음</li><li>서면 이의제기: 무엇이 문제인지, 무엇을 언제까지 해 달라는지 적어 보내고, 중요한 건 내용증명 우편으로 보내요.</li><li>원본은 바꾸지 말고 보관하고, 화면은 날짜·주소가 보이게 캡처해요. 통화는 대화 당사자라면 녹음해 둘 수 있어요.</li></ul>
-          <div class="acts"><a class="go" href="../cardnews/multilevel-2/" data-step="4">대응 카드뉴스</a><a class="go sub" href="faq.html" data-step="4">FAQ</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>🗂️ 카드뉴스</span><span>❓ FAQ</span><span>🎮 게임·체험</span></div>
+          <div class="acts"><a class="go" href="../cardnews/multilevel-2/" data-step="4">대응 카드뉴스</a><a class="go sub" href="faq.html" data-step="4">FAQ</a><a class="go sub" href="../protocol-multilevel/" data-step="4">대응 미션 게임</a><label class="chk"><input type="checkbox" data-step="4"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step lab" data-n="5">
+      <li class="step lab" data-n="5" data-trk="공통">
         <div class="no"><b>05</b><span>실습</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 5</span><span class="min">⏱ 15분</span></div>
+          <div class="meta"><span class="stage">과목 5</span><span class="trk">👥 공통</span></div>
           <h3>신고서·보상 신청서 작성</h3>
           <p>청약철회서와 피해 신고서를 직접 써 봐요.</p>
           <ul class="pts"><li>회사가 환불을 안 해 주면 직접판매공제조합·한국특수판매공제조합에 소비자피해보상을 신청해요.</li><li>미등록·불법 영업은 시·도와 공정위에 신고하고, 1372에서 상담받을 수 있어요.</li><li>투자금을 돌려막는 금전 피라미드는 경찰에 고소할 수 있어요.</li></ul>
-          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
+          <div class="tys"><small>콘텐츠</small><span>✍️ 작성 실습</span><span>🧰 서식</span></div>
+          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><a class="go sub" href="kit/withdraw.html" data-step="5">청약철회 통지서 양식</a><label class="chk"><input type="checkbox" data-step="5"> 학습 완료</label></div>
         </div>
       </li>
-      <li class="step" data-n="6">
+      <li class="step" data-n="6" data-trk="공통">
         <div class="no"><b>06</b><span>강의</span></div>
         <div class="txt">
-          <div class="meta"><span class="stage">과목 6</span><span class="min">⏱ 5분</span></div>
+          <div class="meta"><span class="stage">과목 6</span><span class="trk">👥 공통</span></div>
           <h3>법적 대응 절차</h3>
           <p>보상이 안 될 때의 민사·형사 절차를 알아 둬요.</p>
           <ul class="pts"><li>낸 돈을 돌려받으려면 반환청구 소송(3,000만 원 이하는 소액사건심판)을 할 수 있어요.</li><li>불법 피라미드는 방문판매법 위반과 사기로 형사 고소할 수 있어요.</li><li>피해자가 많으면 함께 대응하고, 공제조합 보상 기한을 놓치지 않게 해요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>📚 용어사전</span></div>
           <div class="acts"><a class="go" href="terms.html" data-step="6">용어사전</a><label class="chk"><input type="checkbox" data-step="6"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="7" data-trk="예비·신규 판매원">
+        <div class="no"><b>07</b><span>체험</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 7</span><span class="trk">👥 예비·신규 판매원</span></div>
+          <h3>가입 전 숫자로 판단하기</h3>
+          <p>“얼마 버나”를 말이 아니라 공개된 숫자로 판단해요.</p>
+          <ul class="pts"><li>2025년 등록 판매원 가운데 후원수당을 받은 사람은 15.9%였어요.</li><li>등록·자격 유지 조건으로 1년에 5만 원을 넘게 내게 하면 법 위반이에요.</li><li>판매원도 산 재고를 계약한 날부터 3개월 안에 철회할 수 있어요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 계산기</span><span>🎮 게임·체험</span></div>
+          <div class="acts"><a class="go" href="kit/calc.html" data-step="7">수당 계산기</a><a class="go sub" href="rpg/" data-step="7">다단계 영업 체험 RPG</a><a class="go sub" href="guide/pc.html" data-step="7">다단계 바로알기 앱</a><label class="chk"><input type="checkbox" data-step="7"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="8" data-trk="소비자(청년·고령층)">
+        <div class="no"><b>08</b><span>연습</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 8</span><span class="trk">👥 소비자(청년·고령층)</span></div>
+          <h3>권유 거절과 피해 구제</h3>
+          <p>지인·합숙·투자 권유를 거절하는 말과 피해 구제 순서를 연습해요.</p>
+          <ul class="pts"><li>“물건 없이 돈만 돌면 불법”이라는 기준 하나로 코인·연금형 권유를 걸러요.</li><li>계약서를 받은 날부터 14일 안이면 내용증명으로 철회해요.</li><li>회사가 안 돌려주면 공제조합 소비자피해보상을 신청하고, 1372에서 상담받아요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 연습 카드</span><span>📖 웹툰</span></div>
+          <div class="acts"><a class="go" href="kit/refuse.html" data-step="8">권유 거절 연습 카드</a><a class="go sub" href="../webtoon-multilevel/" data-step="8">웹툰</a><label class="chk"><input type="checkbox" data-step="8"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step case" data-n="9" data-trk="리더 판매원">
+        <div class="no"><b>09</b><span>사례</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 9</span><span class="trk">👥 리더 판매원</span></div>
+          <h3>조직 운영과 법적 책임</h3>
+          <p>하위판매원을 모집·관리하며 저지르기 쉬운 금지행위와 책임을 알아요.</p>
+          <ul class="pts"><li>재고 떠넘기기, 합숙 강요, 취업 미끼 위장 모집은 금지행위예요.</li><li>수당을 부풀려 말하면 위반이고, 개인도 형사처벌을 받을 수 있어요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 사례집</span><span>📰 뉴스</span></div>
+          <div class="acts"><a class="go" href="kit/leader.html" data-step="9">책임 사례집</a><a class="go sub" href="news.html" data-step="9">뉴스 사례</a><label class="chk"><input type="checkbox" data-step="9"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="10" data-trk="업체 준법담당자">
+        <div class="no"><b>10</b><span>점검</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 10</span><span class="trk">👥 업체 준법담당자</span></div>
+          <h3>다단계 준법 실무</h3>
+          <p>후원수당 한도, 기준 변경 통지, 정보 고지를 점검해요.</p>
+          <ul class="pts"><li>후원수당 총액은 판매원에게 공급한 재화 가격 합계의 35%를 넘을 수 없어요.</li><li>후원수당 기준을 바꿀 때는 3개월 전에 판매원에게 알려야 해요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 점검표</span></div>
+          <div class="acts"><a class="go" href="kit/comply.html" data-step="10">다단계 준법 체크리스트</a><label class="chk"><input type="checkbox" data-step="10"> 학습 완료</label></div>
+        </div>
+      </li>
+      <li class="step" data-n="11" data-trk="상담원">
+        <div class="no"><b>11</b><span>점검</span></div>
+        <div class="txt">
+          <div class="meta"><span class="stage">과목 11</span><span class="trk">👥 상담원</span></div>
+          <h3>신종 수법 판별</h3>
+          <p>후원방문판매 위장, 코인·연금형 다단계를 상담 현장에서 가려내요.</p>
+          <ul class="pts"><li>등록·공제 가입 여부부터 조회하고, 돈의 흐름(물건인가 투자금인가)을 확인해요.</li><li>체크리스트에서 3개 이상 해당하면 불법 의심 사례로 안내해요.</li></ul>
+          <div class="tys"><small>콘텐츠</small><span>🧰 점검표</span><span>❓ FAQ</span></div>
+          <div class="acts"><a class="go" href="kit/detect.html" data-step="11">신종 다단계 판별 체크리스트</a><a class="go sub" href="faq.html" data-step="11">FAQ</a><label class="chk"><input type="checkbox" data-step="11"> 학습 완료</label></div>
         </div>
       </li>
   </ol>
   <div class="finish" id="finish">🎉 다단계 판매 교육과정을 모두 마쳤어요! 이제 스스로 지키고 대응할 수 있어요.</div>
 </section>
 
-<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실제 사례와 공식 영상</h2></div><div class="mores"><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>4</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>5</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
+<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실무자료 · 실제 사례 · 공식 영상</h2></div><div class="mores"><a class="more" href="kits.html"><span class="ic">🧰</span><span><b>실무자료 <i>6</i></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></span><em>→</em></a><a class="more" href="videos.html"><span class="ic">🎬</span><span><b>공정위 영상 <i>4</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic">📰</span><span><b>뉴스로 보는 실제 사례 <i>5</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
 
 <section class="sec">
   <div class="sh"><span class="tag">다른 이야기</span><h2>일곱 개의 장터</h2></div>
@@ -284,6 +355,9 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
     if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
   })});
+  var tf=document.getElementById('tf');if(tf)[].forEach.call(tf.querySelectorAll('button'),function(b){b.onclick=function(){
+    [].forEach.call(tf.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+    steps.forEach(function(s){var t=s.dataset.trk;s.classList.toggle('hide',!!b.dataset.t&&t!==b.dataset.t&&t!=='공통')})}});
   paint();
 })();
 </script>

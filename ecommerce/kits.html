@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e3a8a">
+<title>공듀 · 전자상거래 — 실무자료</title>
+<style>
+@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'GmarketSans',"Malgun Gothic",sans-serif;background:#1F3864 url(../real-or-fake/assets/bg_title.webp) center/cover fixed;color:#1d2433;padding:32px 16px;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;background:rgba(12,18,48,.78);z-index:-1}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-family:'Yangjin',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-align:center}
+.sub{color:#dbe4f5;text-align:center;margin:0 0 30px;font-size:17px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.game{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.thumb{height:220px;background:#2E4A7D center/cover}
+.body{padding:18px}
+.game h2{margin:0 0 6px;color:#1F3864;font-size:22px}
+.game p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a4256;font-family:"Malgun Gothic",sans-serif}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;text-align:center;text-decoration:none;color:#fff;background:#ED7D31;border-radius:12px;padding:11px 6px;font-size:15px}
+.links a.mo{background:#1F3864}
+.links a:only-child{grid-column:1/-1}
+.soon{display:flex;align-items:center;justify-content:center;min-height:300px;border:3px dashed rgba(255,255,255,.4);border-radius:24px;color:#c9d3ea;font-size:18px}
+.back{display:inline-block;color:#dbe4f5;text-decoration:none;font-size:15px;margin-bottom:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 16px}
+.back:hover{background:rgba(255,255,255,.22)}
+/* 섹션 배너 */
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:30px 34px;margin:0 0 26px;min-height:230px;display:flex;align-items:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.banner .btxt{position:relative;z-index:2;max-width:62%}
+.banner h1{text-align:left;margin:10px 0 6px;font-size:clamp(34px,5.4vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btag{display:inline-block;color:#fff;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 14px;font-size:13px}
+.bslogan{font-family:'Yangjin',sans-serif;color:#fff;font-size:clamp(19px,2.6vw,26px);margin:0 0 6px}
+.bslogan em{font-style:normal;color:#ffd34d}
+.bdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.6;margin:0 0 12px;font-family:"Malgun Gothic",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.bch{position:absolute;right:2%;bottom:-6px;height:118%;max-height:300px;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.2s ease-in-out infinite}
+.bicon{position:absolute;z-index:0;color:rgba(255,255,255,.14);font-size:150px;line-height:1;right:30%;top:-20px;transform:rotate(-12deg)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.b-card{background:linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)}
+.b-video{background:linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)}
+.b-news{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#60a5fa)}
+.soon{flex-direction:column;gap:10px;text-align:center;line-height:1.5}
+.soon big{font-size:46px}
+@media(max-width:620px){.banner{padding:22px 20px 170px;min-height:0}.banner .btxt{max-width:100%}.bch{height:170px;right:50%;transform:translateX(50%);animation:none}.bicon{right:4%;top:auto;bottom:10px;font-size:110px}}
+.soon small{font-size:14px;opacity:.8}
+.bch{max-height:260px;height:110%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 전자상거래 처음으로</a>
+  <header class="banner" style="background:linear-gradient(120deg,#1e293b,#475569 60%,#94a3b8)">
+    <span class="bicon">✓</span>
+    <div class="btxt">
+      <span class="btag">🛒 전자상거래 · 🧰 공듀 자료실</span>
+      <h1>🧰 실무자료</h1>
+      <p class="bslogan">바로 쓰는 <em>점검표·서식</em></p>
+      <p class="bdesc">전자상거래 교육과정 과목별 점검표·서식 키트·사례집·연습 카드예요. 대상별로 골라 쓰고 인쇄할 수 있어요.</p>
+      <div class="chips"><span>#청약철회</span><span>#안전결제</span><span>#중고거래</span><span>#사업자정보</span></div>
+    </div>
+    <img class="bch" src="../common/gongdu/c_02.png" alt="공듀">
+  </header>
+  <div class="games">
+    <!-- 실무자료 카드는 여기에 같은 모양으로 추가 -->
+    <div class="game">
+      <div class="thumb" style="position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">🛡️</span><img src="../common/gongdu/c_02.png" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
+      <div class="body">
+        <h2>안심쇼핑 5단계 점검표</h2>
+        <p><b>[점검표 · 공통]</b> 멈추고 → 확인하고 → 안전 결제 → 기록하고 → 신고. 사기 전에 하나씩 체크해요.</p>
+        <div class="links"><a href="kit/safe5.html">🧰 열어 보기</a></div>
+      </div>
+    </div>
+    <div class="game">
+      <div class="thumb" style="position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">✉️</span><img src="../common/gongdu/c_02.png" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
+      <div class="body">
+        <h2>청약철회 요청서 양식</h2>
+        <p><b>[서식 · 일반 성인]</b> 받은 날부터 7일 안에, 기록이 남는 방법으로 보내는 철회 요청서예요. 예시를 채워 보고 인쇄할 수 있어요.</p>
+        <div class="links"><a href="kit/withdraw.html">🧰 열어 보기</a></div>
+      </div>
+    </div>
+    <div class="game">
+      <div class="thumb" style="position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">📱</span><img src="../common/gongdu/c_02.png" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
+      <div class="body">
+        <h2>사칭몰·문자 사기 판별 카드(큰글씨)</h2>
+        <p><b>[연습 카드 · 고령층]</b> 택배·결제 문자, SNS 광고 사칭몰을 큰 글씨 카드로 연습해요. 카드를 눌러 답을 확인해요.</p>
+        <div class="links"><a href="kit/smishing.html">🧰 열어 보기</a></div>
+      </div>
+    </div>
+    <div class="game">
+      <div class="thumb" style="position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">📚</span><img src="../common/gongdu/c_02.png" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
+      <div class="body">
+        <h2>온라인 구매 분쟁 사례집</h2>
+        <p><b>[사례집 · 일반 성인]</b> 해외직구 반품, 구독 해지, 숙박 환불, 중고거래까지 자주 묻는 사례를 판단해 봐요.</p>
+        <div class="links"><a href="kit/cases.html">🧰 열어 보기</a></div>
+      </div>
+    </div>
+    <div class="game">
+      <div class="thumb" style="position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">🏬</span><img src="../common/gongdu/c_02.png" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
+      <div class="body">
+        <h2>온라인 판매자 의무 점검표</h2>
+        <p><b>[점검표 · 온라인 판매자]</b> 신원·거래조건 표시, 청약철회 보장, 다크패턴 금지까지 판매자가 지켜야 할 것을 점검해요.</p>
+        <div class="links"><a href="kit/seller.html">🧰 열어 보기</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../common/fx/gongdu-fx.js"></script>
+</body>
+</html>
