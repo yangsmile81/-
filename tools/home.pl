@@ -121,9 +121,10 @@ $a{shortsCss}
 .hero .copy{position:relative;max-width:540px}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
 .badge::before{content:"";width:24px;height:1px;background:currentColor}
-.title{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-weight:400;margin:16px 0 12px;line-height:1;white-space:nowrap;font-size:clamp(60px,7vw,108px);color:var(--ink)}
-.title .lock{display:inline-flex;flex-direction:column;align-items:center}.title .scale{width:auto;height:.5em;margin-bottom:.04em;filter:drop-shadow(0 6px 10px rgba(60,40,20,.18))}
-.title small{display:block;font-size:.24em;white-space:normal;line-height:1.4;margin-bottom:.4em;color:var(--jok);font-family:'MaruBuri',serif;font-weight:700}
+.title{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-weight:400;margin:20px 0 24px;line-height:1;white-space:nowrap;display:flex;width:fit-content;flex-direction:column;align-items:center;font-size:clamp(64px,6.8vw,100px);color:var(--ink)}
+.title .word{position:relative;isolation:isolate;letter-spacing:-.01em}.title .scale{position:absolute;left:50%;top:52%;z-index:-1;width:auto;height:1.45em;transform:translate(-50%,-50%);opacity:.32;pointer-events:none}
+.title .sub{display:flex;align-items:center;gap:.9em;align-self:stretch;margin-top:.45em;font-family:'MaruBuri',serif;font-weight:700;font-size:.15em;letter-spacing:.32em;color:var(--gold)}.title .sub::before,.title .sub::after{content:"";flex:1;height:1px;background:currentColor;opacity:.55}
+.title small{display:block;font-size:.2em;letter-spacing:.12em;line-height:1.4;margin-bottom:.45em;color:var(--jok);font-family:'MaruBuri',serif;font-weight:700}
 .season{font-family:'MaruBuri',serif;font-size:clamp(18px,2vw,24px);color:var(--ink);margin:0 0 16px}
 .season b{color:var(--gold);font-weight:700;margin-right:8px}
 .purpose{font-size:clamp(16px,1.5vw,18px);line-height:1.75;color:var(--ink);margin:0 0 20px}
@@ -235,7 +236,7 @@ main{position:relative}
   .nav .links{display:none}.nav .call{margin-left:auto}
   .hero{display:block;min-height:0;padding:0 0 40px}
   .hero picture{position:relative;height:min(118vw,620px)}.hero picture::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,#f6f2ea,rgba(246,242,234,0))}.hero::before{display:none}.hero .kv{object-position:50% 20%}.hero .copy{margin:-48px 20px 0}
-  .title{font-size:clamp(48px,15vw,64px)}
+  .title{font-size:clamp(46px,13.5vw,60px);display:flex}
   .logline br{display:none}
   .scroll{display:none}
   .whys{grid-template-columns:1fr}
@@ -261,9 +262,8 @@ main{position:relative}
   </picture>
   <div class="copy">
     <span class="badge">공정거래위원회 교육 오리지널 시리즈</span>
-    <h1 class="title"><small>알면 지키고, 모르면 당한다</small><span class="lock"><img class="scale" src="world/art/scale.png?v=3" alt="" width="480" height="269">저울의 품격</span></h1>
+    <h1 class="title"><small>알면 지키고, 모르면 당한다</small><span class="word"><img class="scale" src="world/art/scale.png?v=3" alt="" width="480" height="269">저울의 품격</span><span class="sub">시즌 1 · 기울어진 장터</span></h1>
     <p class="purpose">공정거래위원회가 만든 무료 온라인 교육입니다. 생활 속 일곱 가지 거래 피해를 웹툰·쇼츠·게임으로 먼저 겪어 보고, 개론부터 신고 실습까지 차근차근 배워요.</p>
-    <p class="season"><b>시즌 1</b>기울어진 장터</p>
     <p class="logline">공정이 무너진 장터, 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 속임수에 걸려든 일곱 사람과 함께 <br>우리 모두의 거래를 지키는 법을 찾아 나섭니다.</p>
     <div class="meta"><span class="age">전체</span><span>7개의 장터</span><span>웹툰 · 쇼츠 · 카드뉴스 · 게임</span><span>무료</span></div>
     <div class="btns"><a class="btn gold" href="#cast">나에게 맞는 장터 찾기</a>$trailer</div>
