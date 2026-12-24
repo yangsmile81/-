@@ -258,7 +258,7 @@ $cards  </div>
   </div></article>
 </section>
 </div>
-<footer><img src="../common/ftc_logo.svg" alt="공정거래위원회"><b>조사교육담당관실</b></footer>
+<footer><img src="../common/ftc_logo.svg" alt="공정거래위원회"><b>조사교육담당관실</b><a href="../officials/" style="font-size:13px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a></footer>
 </body>
 </html>
 H

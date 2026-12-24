@@ -395,6 +395,7 @@ my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
     <b>조사교육담당관실</b>
+    <a href="%P%officials/" style="font-size:13px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a>
   </footer>
 F
 sub fill { my ($t, $p) = @_; $t =~ s/%P%/$p/g; $t }
