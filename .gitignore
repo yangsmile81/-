@@ -1,0 +1,14 @@
+# 사용자가 제공한 원본 문서(한글·PDF·오피스)는 공개 저장소에 절대 올리지 않음
+*.hwp
+*.hwpx
+*.hwpml
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.pdf
+# 직접 만든 교육 앱 사용설명서만 예외
+!edu/manual/admin-manual.pdf
+!edu/manual/student-manual.pdf
