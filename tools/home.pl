@@ -89,6 +89,8 @@ SH
 <meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
 <meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
 <meta property="og:image" content="world/art/og.jpg?v=20261224">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&text=%EC%A0%80%EC%9A%B8%EC%9D%98%ED%92%88%EA%B2%A9&display=swap">
 <link rel="preload" as="image" href="world/art/keyvisual.jpg?v=20261224" media="(min-width:701px)">
 <link rel="preload" as="image" href="world/art/keyvisual_m.jpg?v=20261224" media="(max-width:700px)">
 <style>
@@ -104,7 +106,7 @@ $a{shortsCss}
 /* 상단 바 */
 .nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;height:64px;padding:0 clamp(16px,4vw,48px);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
 .nav.solid{background:rgba(246,242,234,.92);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
-.nav .brand{font-family:'Yangjin',sans-serif;font-size:20px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.nav .brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap}
 .nav .brand em{font-style:normal;color:var(--jok)}
 .nav .links{display:flex;gap:24px;margin-left:auto}
 .nav .links a{text-decoration:none;font-size:14px;color:var(--ink2);transition:color .2s}
@@ -119,8 +121,8 @@ $a{shortsCss}
 .hero .copy{position:relative;max-width:540px}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
 .badge::before{content:"";width:24px;height:1px;background:currentColor}
-.title{font-family:'Yangjin',sans-serif;font-weight:400;margin:16px 0 12px;line-height:1.04;font-size:clamp(52px,7vw,104px);color:var(--ink)}
-.title small{display:block;font-size:.3em;line-height:1.4;margin-bottom:.4em;color:var(--jok);font-family:'MaruBuri',serif;font-weight:700}
+.title{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-weight:400;margin:16px 0 12px;line-height:.9;font-size:clamp(76px,10.5vw,156px);color:var(--ink)}
+.title small{display:block;font-size:.2em;line-height:1.4;margin-bottom:.4em;color:var(--jok);font-family:'MaruBuri',serif;font-weight:700}
 .season{font-family:'MaruBuri',serif;font-size:clamp(18px,2vw,24px);color:var(--ink);margin:0 0 16px}
 .season b{color:var(--gold);font-weight:700;margin-right:8px}
 .purpose{font-size:clamp(16px,1.5vw,18px);line-height:1.75;color:var(--ink);margin:0 0 20px}
@@ -232,7 +234,7 @@ main{position:relative}
   .nav .links{display:none}.nav .call{margin-left:auto}
   .hero{display:block;min-height:0;padding:0 0 40px}
   .hero picture{position:relative;height:min(118vw,620px)}.hero picture::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,#f6f2ea,rgba(246,242,234,0))}.hero::before{display:none}.hero .kv{object-position:50% 20%}.hero .copy{margin:-48px 20px 0}
-  .title{font-size:clamp(44px,13vw,60px)}
+  .title{font-size:clamp(68px,20vw,92px)}
   .logline br{display:none}
   .scroll{display:none}
   .whys{grid-template-columns:1fr}
