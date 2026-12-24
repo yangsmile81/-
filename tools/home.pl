@@ -266,7 +266,7 @@ main{position:relative}
     <p class="purpose">공정거래위원회가 만든 무료 온라인 교육입니다. 물건을 사는 소비자부터 가맹·다단계 창업을 준비하는 분, 원사업자와 거래하는 수급사업자까지. 생활과 일에서 꼭 알아야 할 공정거래를 웹툰·쇼츠·게임으로 쉽게 배워요.</p>
     <p class="logline">기울어진 장터에 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 일곱 장터를 돌며 <br>사고팔고 계약하는 모두가 알아야 할 공정의 규칙을 하나씩 밝혀 갑니다.</p>
     <div class="meta"><span class="age">전체</span><span>7개의 장터</span><span>웹툰 · 쇼츠 · 카드뉴스 · 게임</span><span>무료</span></div>
-    <div class="btns"><a class="btn gold" href="#cast">나에게 맞는 장터 찾기</a>$trailer</div>
+    <div class="btns"><a class="btn gold" href="#cast">나에게 맞는 장터 찾기</a>$trailer<a class="btn ghost" href="characters/">등장인물 소개</a></div>
   </div>
   <span class="scroll">아래로 내려 보기</span>
 </header>

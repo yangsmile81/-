@@ -5,7 +5,7 @@
 #   전자상거래(ecommerce/)와 다크패턴 카드뉴스(cardnews/dark-pattern/)는 손으로 관리하므로 만들지 않음.
 use strict; use warnings;
 require './tools/icons.pl';   # 이모지 → 선 아이콘
-END { system($^X, 'tools/keep-phrases.pl') unless $?; }   # 마지막에 줄바꿈 다듬기(뜻 덩어리 묶기)
+END { unless ($?) { system($^X, 'tools/characters.pl'); system($^X, 'tools/keep-phrases.pl') } }   # 마지막에 줄바꿈 다듬기(뜻 덩어리 묶기)
 
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
 sub spit  { my ($f, $s) = @_; $s = iconize($s) if $f =~ /\.html$/; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h; print "wrote $f\n" }
