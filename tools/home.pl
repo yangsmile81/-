@@ -84,7 +84,7 @@ SH
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08060f">
 <title>저울의 품격 — 알면 지키고, 모르면 당한다 | 공정거래 교육 오리지널</title>
-<meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 하도급, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
+<meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
 <meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
 <meta property="og:image" content="world/art/keyvisual_m.jpg">
 <link rel="preload" as="image" href="world/art/keyvisual.jpg" media="(min-width:701px)">
