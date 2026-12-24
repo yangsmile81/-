@@ -147,9 +147,12 @@ my %SHORT = (
  "darkpattern-2" => ['몰래 결제됐다면 캡처 후 해지', '결제·해지 화면을 증거로 남기고 해지·신고하는 흐름을 15초로 보여 줘요.'],
  "installment-2" => ['철회는 내용증명으로!', '7일 안에 서면(내용증명)으로 청약철회하는 흐름을 15초로 보여 줘요.'],
 );
-sub shortblk { my $b = shift; join '', map { short1($_) } ($b, "$b-2") }
+my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과 해결 기준을 15초로 짚어 줘요.'], types=>['주요 법위반 유형', '꼭 기억할 법위반 유형을 15초로 정리해 줘요.'], legal=>['법적 대응', '손해배상·조정 같은 법적 대응 방법을 15초로 알려 줘요.'], startup=>['창업 실무', '사업자등록·근로계약·손익 계산 등 개업 전 할 일을 15초로 보여 줘요.'], counsel=>['분쟁 상담', '상담 현장에서 먼저 짚을 점과 조정 연계를 15초로 보여 줘요.'], leader=>['리더 판매원의 책임', '리더 판매원이 하면 안 되는 금지행위를 15초로 알려 줘요.'], design=>['공정한 화면 설계', '해지·선택 화면을 공정하게 만드는 원칙을 15초로 보여 줘요.']);
+sub shortblk { my $b = shift; my @c = map { "c-$b-$_" } grep { -e "shorts/c-$b-$_.mp4" } qw(case types legal startup leader counsel design);
+  for (@c) { my ($k) = /-(\w+)$/; $SHORT{$_} //= $CSUF{$k} }
+  join '', map { short1($_) } ($b, "$b-2", @c) }
 sub short1 { my $id = shift; my $t = $SHORT{$id}; return '' unless $t && -e "shorts/$id.mp4";
-  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">@{[ $id =~ /-2$/ ? "🆕 공듀 15초 대응 쇼츠" : "공듀 30초 쇼츠" ]}</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
+  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">@{[ $id =~ /^c-/ ? "15초 과목 쇼츠" : $id =~ /-2$/ ? "🆕 공듀 15초 대응 쇼츠" : "공듀 30초 쇼츠" ]}</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
 
 my $T1 = '#7B3FC4'; my $T2 = '#1d9a8a'; my $T3 = '#ED7D31';
 my @S = (

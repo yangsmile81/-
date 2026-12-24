@@ -48,7 +48,17 @@ sub hub_html {
       my $cls = $acts ? 'go sub' : 'go';
       $acts .= qq{<a class="$cls" href="$href" data-step="$n"$vattr>$lab</a>};
     }
-    my %ty; my @ty;
+    # 과목별 15초 쇼츠 (사례·위반 유형·법적 대응·대상별 과목은 c-<아이디>, 대응 프로토콜은 <아이디>-2)
+    my %XS = ('franchise:7' => 'startup', 'franchise:10' => 'counsel', 'multilevel:9' => 'leader',
+              'subcontract:9' => 'counsel', 'darkpattern:8' => 'design', 'installment:11' => 'counsel');
+    my $suf = $XS{"$id:$n"} // { 2 => 'case', 3 => 'types', 6 => 'legal' }->{$n};
+    my $sf = $suf ? "c-$id-$suf" : $n == 4 ? "$id-2" : '';
+    my $hasMS = $sf && -e "shorts/$sf.mp4" && !grep { $_->[1] eq 'short' } @{ $m->{a} };
+    if ($hasMS) {
+      my $cls = $acts ? 'go sub' : 'go';
+      $acts .= qq{<a class="$cls" href="../shorts/$sf.mp4" data-step="$n" data-video="../shorts/$sf.mp4" data-poster="../shorts/$sf.jpg">15초 쇼츠</a>};
+    }
+    my %ty; my @ty; if ($hasMS) { push @ty, ctype($id, 'short'); $ty{$ty[0]}++ }
     for my $x (@{ $m->{a} }) { my $k = $x->[1]; my $c = ctype($id, $k); push @ty, $c unless $ty{$c}++ }
     my $tys = join '', map { qq{<span>$_</span>} } @ty;
     my $trk = $m->{trk} // '공통';

@@ -86,7 +86,7 @@ SH
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f2ea">
 <title>저울의 품격 — 꼭 알아야 할 공정거래 | 공정거래 교육 오리지널</title>
-<meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
+<meta name="description" content="공정거래위원회가 만든 무료 온라인 교육 플랫폼입니다. 일상 속 소비자부터 창업을 준비하는 예비 사업자, 공정한 거래를 만들어가는 사업자까지, 누구나 생활과 경제활동에 꼭 필요한 공정거래 지식을 다양한 콘텐츠로 쉽고 재미있게 배워보세요.">
 <meta property="og:title" content="저울의 품격 — 꼭 알아야 할 공정거래">
 <meta property="og:image" content="world/art/og.jpg?v=20261224">
 <link rel="preload" as="font" type="font/ttf" href="fonts/EastSeaDokdo-Regular.ttf" crossorigin>
@@ -263,7 +263,7 @@ main{position:relative}
   <div class="copy">
     <span class="badge">공정거래위원회 교육 오리지널 시리즈</span>
     <h1 class="title"><small>꼭 알아야 할 공정거래</small><span class="word"><img class="scale" src="world/art/scale.png?v=3" alt="" width="480" height="269">저울의 품격</span><span class="sub">시즌 1 · 기울어진 장터</span></h1>
-    <p class="purpose">공정거래위원회가 만든 무료 온라인 교육입니다. 물건을 사는 소비자부터 가맹·다단계 창업을 준비하는 분, 원사업자와 거래하는 수급사업자까지. 생활과 일에서 꼭 알아야 할 공정거래를 웹툰·쇼츠·게임으로 쉽게 배워요.</p>
+    <p class="purpose">공정거래위원회가 만든 무료 온라인 교육 플랫폼입니다. 일상 속 소비자부터 창업을 준비하는 예비 사업자, 공정한 거래를 만들어가는 사업자까지, 누구나 생활과 경제활동에 꼭 필요한 공정거래 지식을 다양한 콘텐츠로 쉽고 재미있게 배워보세요.</p>
     <p class="logline">기울어진 장터에 저울을 바로 세우는 사람들. <br>공주 공듀와 호위조사관 윤결이 일곱 장터를 돌며 <br>사고팔고 계약하는 모두가 알아야 할 공정의 규칙을 하나씩 밝혀 갑니다.</p>
     <div class="meta"><span class="age">전체</span><span>7개의 장터</span><span>웹툰 · 쇼츠 · 카드뉴스 · 게임</span><span>무료</span></div>
     <div class="btns"><a class="btn gold" href="#cast">나에게 맞는 장터 찾기</a>$trailer<a class="btn ghost" href="characters/">등장인물 소개</a></div>
