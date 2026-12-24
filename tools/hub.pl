@@ -86,7 +86,7 @@ J
     $more .= qq{<a class="more" href="$u"><span class="ic">$ic</span><span><b>$t <i>$n</i></b><small>$d</small></span><em>→</em></a>};
   }
   my $epnav = join '', map { my $x = $main::EP[$_]; my ($t) = grep { $_->{id} eq $x } @S; my $on = $x eq $id ? ' class="on"' : '';
-    $t ? sprintf(qq{<a$on href="../%s/"><img src="../world/art/poster_%s.jpg" alt="" loading="lazy"><span><b>EP.%02d</b>%s</span></a>}, $x, $x, $_ + 1, $t->{nm}) : '' } 0 .. $#main::EP;
+    $t ? sprintf(qq{<a$on href="../%s/"><img src="../world/art/poster_%s.jpg?v=p2" alt="" loading="lazy"><span><b>EP.%02d</b>%s</span></a>}, $x, $x, $_ + 1, $t->{nm}) : '' } 0 .. $#main::EP;
 
   return <<"H";
 <!doctype html>
@@ -260,7 +260,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
     <span class="law">📘 관련 법 · $s->{law}</span>
     <div class="cta"><a class="btn gold" href="#journey">▶ 교육과정 시작</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
   </div>
-  <figure class="art"><img src="../world/art/poster_$id.jpg" alt="$h->[0]와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · $h->[0]</b>$h->[0] $h->[1]세 · $h->[2] — “$h->[4]”</figcaption></figure>
+  <figure class="art"><img src="../world/art/poster_$id.jpg?v=p2" alt="$h->[0]와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · $h->[0]</b>$h->[0] $h->[1]세 · $h->[2] — “$h->[4]”</figcaption></figure>
 </header>
 
 <section class="sec" id="overview">

@@ -43,7 +43,7 @@ sub home_html {
       (['game', '🎮 게임'], ['toon', '📖 웹툰'], ['card', '🗂️ 카드뉴스'], ['video', '🎬 영상'], ['news', '📰 뉴스']);
     $cast .= <<"C";
       <a class="hero-card" href="$id/" style="--c1:$s->{c1};--c2:$s->{c2}">
-        <div class="ph"><img src="world/art/poster_$id.jpg" alt="$h->[0]" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
+        <div class="ph"><img src="world/art/poster_$id.jpg?v=p2" alt="$h->[0]" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
         <div class="info">
           <p class="why">$WHY{$id}</p>
           <p class="aud">🎯 꼭 필요한 분 · $h->[3]</p>
@@ -54,7 +54,7 @@ sub home_html {
 C
     $eps .= <<"E";
       <a class="ep-card" href="$id/" style="--c1:$s->{c1};--c2:$s->{c2}">
-        <img src="world/art/poster_$id.jpg" alt="" loading="lazy">
+        <img src="world/art/poster_$id.jpg?v=p2" alt="" loading="lazy">
         <div class="shade"></div>
         <div class="txt">
           <span class="no">$ep</span>
@@ -303,9 +303,9 @@ $cast    </div>
   <section class="band-sec" id="leads" style="padding-top:0">
     <div class="sec-head rv"><span class="kicker">안내자</span><h2>장터의 안내자</h2><p>사람을 보는 공주와 규칙을 보는 조사관. 둘이 모든 이야기에서 여러분 곁을 지켜요.</p></div>
     <div class="leads">
-      <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg" alt="공듀" loading="lazy"><div class="in"><span class="tag">공주 · 호기심 많은 소비자</span><h3>공듀</h3><p>궁 밖의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 잘 믿고 잘 속지만, 배운 건 끝까지 기억하고 남을 도와요.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
-      <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">호위조사관 · 규칙의 수호자</span><h3>윤결</h3><p>공듀를 몰래 지키는 공정청 조사관. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p><q>증거부터 남기십시오.</q></div></article>
-      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg" alt="백면과 꼬리" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면 &amp; 꼬리</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단. 이들의 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
+      <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg?v=p2" alt="공듀" loading="lazy"><div class="in"><span class="tag">공주 · 호기심 많은 소비자</span><h3>공듀</h3><p>궁 밖의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 잘 믿고 잘 속지만, 배운 건 끝까지 기억하고 남을 도와요.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
+      <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg?v=p2" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">호위조사관 · 규칙의 수호자</span><h3>윤결</h3><p>공듀를 몰래 지키는 공정청 조사관. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p><q>증거부터 남기십시오.</q></div></article>
+      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg?v=p2" alt="백면과 꼬리" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면 &amp; 꼬리</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단. 이들의 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
     </div>
   </section>
 $shorts

@@ -16,7 +16,7 @@ my @SEC = (
  ['installment','할부거래','💳','할부거래법','할부 철회·항변권·상조 보상'],
 );
 my $secs = join '', map { my ($id, $nm, $ic, $law, $d) = @$_;
-  qq{<a class="sc" href="../$id/"><img src="../world/art/poster_$id.jpg" alt="" loading="lazy"><span><i>$ic $law</i><b>$nm</b><small>$d</small></span></a>} } @SEC;
+  qq{<a class="sc" href="../$id/"><img src="../world/art/poster_$id.jpg?v=p2" alt="" loading="lazy"><span><i>$ic $law</i><b>$nm</b><small>$d</small></span></a>} } @SEC;
 
 my $html = <<'H';
 <!doctype html>

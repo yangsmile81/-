@@ -32,10 +32,10 @@ my ($cards, $rel) = ('', '');
 for (@SEC) {
   my ($id, $nm, $c, $learn) = @$_;
   my $h = $HERO{$id};
-  $rel .= qq{      <a href="#p-$id"><span class="av" style="background-image:url(../world/art/poster_$id.jpg);--c:$c"></span><b>$h->[0]</b><small>$nm · $REL{$id}</small></a>\n};
+  $rel .= qq{      <a href="#p-$id"><span class="av" style="background-image:url(../world/art/poster_$id.jpg?v=p2);--c:$c"></span><b>$h->[0]</b><small>$nm · $REL{$id}</small></a>\n};
   $cards .= <<"C";
     <article class="pc" id="p-$id" style="--c:$c">
-      <img src="../world/art/poster_$id.jpg" alt="$h->[0]" width="900" height="1206" loading="lazy">
+      <img src="../world/art/poster_$id.jpg?v=p2" alt="$h->[0]" width="900" height="1206" loading="lazy">
       <div class="in">
         <span class="field">$nm 장터</span>
         <h3>$h->[0] <small>$h->[1]세</small></h3>
@@ -206,12 +206,12 @@ footer b{font-size:16px;color:var(--ink)}
 <section id="map">
   <div class="sh"><span>인물관계도</span><h2>한눈에 보는 인물 관계</h2></div>
   <div class="rel">
-    <div class="rv-top"><span class="av" style="background-image:url(../world/art/poster_villain.jpg)"></span><b>가면상단</b><small>백면 · 꼬리</small></div>
+    <div class="rv-top"><span class="av" style="background-image:url(../world/art/poster_villain.jpg?v=p2)"></span><b>가면상단</b><small>백면 · 꼬리</small></div>
     <div class="arrow">규칙을 어기는 거래로 장터를 흔든다 ↕ 맞선다</div>
     <div class="rv-mid">
-      <div><span class="av big" style="background-image:url(../world/art/poster_gongdu.jpg)"></span><b>공듀</b><small>사람을 보는 공주</small></div>
+      <div><span class="av big" style="background-image:url(../world/art/poster_gongdu.jpg?v=p2)"></span><b>공듀</b><small>사람을 보는 공주</small></div>
       <div class="link">비밀 호위<br><small>티격태격 버디</small></div>
-      <div><span class="av big" style="background-image:url(../world/art/poster_yungyeol.jpg)"></span><b>윤결</b><small>규칙을 보는 조사관</small></div>
+      <div><span class="av big" style="background-image:url(../world/art/poster_yungyeol.jpg?v=p2)"></span><b>윤결</b><small>규칙을 보는 조사관</small></div>
     </div>
     <div class="arrow">일곱 장터에서 만나 함께 규칙을 밝힌다</div>
     <div class="rv-bot">
@@ -222,13 +222,13 @@ $rel    </div>
 <section id="leads">
   <div class="sh"><span>안내자</span><h2>장터의 안내자</h2><p>사람을 보는 공주와 규칙을 보는 조사관. 모든 이야기에서 둘이 함께해요.</p></div>
   <div class="leads">
-    <article class="lc"><img src="../world/art/poster_gongdu.jpg" alt="공듀" loading="lazy"><div class="in">
+    <article class="lc"><img src="../world/art/poster_gongdu.jpg?v=p2" alt="공듀" loading="lazy"><div class="in">
       <span class="tag">한결국의 막내 공주</span><h3>공듀 <small>19세</small></h3>
       <p>궁 밖 백성의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 호기심 많고 사람을 잘 믿는, 우리와 같은 눈높이의 소비자예요.</p>
       <p>배운 것은 끝까지 기억하고, 장터에서 만난 사람들에게 꼭 나눠요.</p>
       <q>잠깐! 이거… 진짜일까?</q>
     </div></article>
-    <article class="lc"><img src="../world/art/poster_yungyeol.jpg" alt="호위조사관 윤결" loading="lazy"><div class="in">
+    <article class="lc"><img src="../world/art/poster_yungyeol.jpg?v=p2" alt="호위조사관 윤결" loading="lazy"><div class="in">
       <span class="tag">공정청 호위조사관</span><h3>윤결 <small>27세</small></h3>
       <p>장터의 규칙을 지키는 공정청 조사관이자 공듀의 비밀 호위. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p>
       <p>겉은 차가워도 백성의 일에는 누구보다 뜨거워요. 어려운 규약을 쉽고 바르게 풀어 주는 사람이에요.</p>
@@ -246,7 +246,7 @@ $cards  </div>
 
 <section id="villain">
   <div class="sh"><span>맞서는 자들</span><h2>저울을 기울이는 자들</h2></div>
-  <article class="villain"><img src="../world/art/poster_villain.jpg" alt="백면과 꼬리" loading="lazy"><div class="in">
+  <article class="villain"><img src="../world/art/poster_villain.jpg?v=p2" alt="백면과 꼬리" loading="lazy"><div class="in">
     <span class="tag">가면상단</span><h3>백면 &amp; 꼬리</h3>
     <p><b>백면</b>은 흰 탈을 쓴 상단주예요. 얼굴도 이름도 바꾸며 장터마다 규칙을 어기는 거래를 퍼뜨리고, 시즌 내내 정체가 드러나지 않아요.</p>
     <p><b>꼬리</b>는 보랏빛 두건을 쓴 검은 고양이 도깨비. 백면의 심부름꾼이지만 늘 한 끗씩 허술해요.</p>
