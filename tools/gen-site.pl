@@ -497,7 +497,7 @@ $sslides  </div>
 $shortsJs</script>
 FD
   require './tools/home.pl';
-  my $html = home_html(S => \@S, fonts => fill($FONTS, ''), foot => fill($FOOT, ''), shortsCss => $shortsCss, sitems => $sitems, nshort => $nshort, feedHtml => $feedHtml);
+  my $html = home_html(S => \@S, fonts => fill($FONTS, ''), foot => fill($FOOT, ''), shortsCss => $shortsCss, sitems => '', nshort => 0, feedHtml => '');   # 쇼츠는 홈에 따로 모으지 않고 각 교육과정 안에서만
   spit('index.html', $html);
 }
 
