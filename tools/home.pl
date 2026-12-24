@@ -76,7 +76,7 @@ $a{sitems}    </div>
 SH
   my $hasTr = -e 'shorts/trailer.mp4';
   my $trailer = $hasTr ? '<a class="btn ghost" href="#trailer">▶ 예고편 보기</a>' : $a{nshort} ? '<button class="btn ghost" id="playTrailer">▶ 쇼츠 보기</button>' : '';
-  my $trSec = $hasTr ? qq{<section class="trailer" id="trailer" aria-label="시즌 1 예고편">\n  <video src="shorts/trailer.mp4?v=20261224d" poster="shorts/trailer.jpg" controls playsinline preload="none"></video>\n</section>\n} : '';
+  my $trSec = $hasTr ? qq{<section class="trailer" id="trailer" aria-label="시즌 1 예고편">\n  <video src="shorts/trailer.mp4?v=20261224e" poster="shorts/trailer.jpg" controls playsinline preload="none"></video>\n</section>\n} : '';
   my $FONTS = $a{fonts};
   return <<"H";
 <!doctype html>
