@@ -43,7 +43,7 @@ sub home_html {
       (['game', '🎮 게임'], ['toon', '📖 웹툰'], ['card', '🗂️ 카드뉴스'], ['video', '🎬 영상'], ['news', '📰 뉴스']);
     $cast .= <<"C";
       <a class="hero-card" href="$id/" style="--c1:$s->{c1};--c2:$s->{c2}">
-        <div class="ph"><img src="world/art/poster_$id.jpg?v=p2" alt="$h->[0]" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
+        <div class="ph"><img src="world/art/symbol_$id.jpg?v=s1" alt="$s->{nm} 과정 상징 이미지" loading="lazy"><span class="pill">$s->{ic} $s->{nm}</span></div>
         <div class="info">
           <p class="why">$WHY{$id}</p>
           <p class="aud">🎯 꼭 필요한 분 · $h->[3]</p>
@@ -164,10 +164,10 @@ main{position:relative}
 .hero-card{display:flex;flex-direction:column;text-decoration:none;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
 .hero-card:hover{border-color:rgba(31,66,119,.4);box-shadow:0 16px 32px -24px rgba(43,36,26,.5)}
 .hero-card .ph{aspect-ratio:3/3.2;overflow:hidden;position:relative;background:#e9e2d4}
-.hero-card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.hero-card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
 .cast-grid .hero-card:first-child{grid-column:span 2}
 .cast-grid .hero-card:first-child .ph{aspect-ratio:auto;height:min(46vw,380px)}
-.cast-grid .hero-card:first-child .ph img{object-position:50% 28%}
+.cast-grid .hero-card:first-child .ph img{object-position:50% 62%}
 .hero-card .pill{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);background:rgba(255,253,248,.94);border-radius:8px;padding:4px 10px}
 .hero-card .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);flex:none}
 .hero-card .pill svg{display:none}
