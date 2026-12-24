@@ -89,12 +89,12 @@ SH
 <meta name="description" content="온라인 쇼핑부터 다단계, 가맹 창업, 광고, 수급사업자 보호, 다크패턴, 할부까지. 웹툰·쇼츠·카드뉴스·게임으로 공정한 거래를 배우는 공정거래위원회 교육 오리지널.">
 <meta property="og:title" content="저울의 품격 — 알면 지키고, 모르면 당한다">
 <meta property="og:image" content="world/art/og.jpg?v=20261224">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&text=%EC%A0%80%EC%9A%B8%EC%9D%98%ED%92%88%EA%B2%A9&display=swap">
+<link rel="preload" as="font" type="font/ttf" href="fonts/EastSeaDokdo-Regular.ttf" crossorigin>
 <link rel="preload" as="image" href="world/art/keyvisual.jpg?v=20261224" media="(min-width:701px)">
 <link rel="preload" as="image" href="world/art/keyvisual_m.jpg?v=20261224" media="(max-width:700px)">
 <style>
-${FONTS}\@font-face{font-family:'MaruBuri';src:url('real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+${FONTS}\@font-face{font-family:'East Sea Dokdo';src:url('fonts/EastSeaDokdo-Regular.ttf') format('truetype');font-display:swap}
+\@font-face{font-family:'MaruBuri';src:url('real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 /* 한지 톤: 미색 바탕, 먹색 글씨, 쪽빛 강조 하나, 금빛은 작은 글씨에만 */
 :root{--paper:#f6f2ea;--card:#fffdf8;--line:rgba(43,36,26,.10);--ink:#1f1b16;--ink2:#575046;--ink3:#867d70;--jok:#1f4277;--jok2:#16335f;--gold:#8a5f1f;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
@@ -249,7 +249,6 @@ main{position:relative}
 </head>
 <body>
 <nav class="nav" id="nav">
-  <a class="brand" href="#top">저울<em>의</em> 품격</a>
   <div class="links"><a href="#why">왜 배워야 할까</a><a href="#cast">일곱 개의 과정</a><a href="#how">교육 흐름</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
   <a class="call" href="tel:1372">📞 1372 신문고</a>
 </nav>
