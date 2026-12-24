@@ -391,7 +391,7 @@ my $KITS = kit_build(\@S, fill($FONTS, '../../'), $GI, \&game);   # <분야>/kit
 my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
-    <div><b>조사교육담당관실</b><span>공정거래위원회 교육 · 공듀</span><a href="%P%officials/" style="display:block;margin-top:4px;font-size:12px;color:inherit;opacity:.75">공무원·지자체 담당자 과정 →</a></div>
+    <b>조사교육담당관실</b>
   </footer>
 F
 sub fill { my ($t, $p) = @_; $t =~ s/%P%/$p/g; $t }
