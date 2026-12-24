@@ -148,7 +148,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
 .flags h3,.help h3{margin:0 0 8px;font-size:16px;color:#fff}
 .flags ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
 .flags li{font-size:14.5px;color:#ffd9da;padding-left:24px;position:relative}
-.flags li::before{content:"🚩";position:absolute;left:0;font-size:13px}
+.flags li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;background:#dc2626}
 .help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .help a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}
 .help a:first-of-type{border-top:0}

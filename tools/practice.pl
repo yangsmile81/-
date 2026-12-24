@@ -220,7 +220,7 @@ $pubTabs
   <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
 </div>
 </div>
-<footer style="text-align:center;padding:24px;color:#9f95b8;font-size:13px;border-top:1px solid var(--line)">공정거래위원회 조사교육과 · 저울의 품격</footer>
+<footer style="text-align:center;padding:24px;color:#9f95b8;font-size:13px;border-top:1px solid var(--line)">공정거래위원회 조사교육담당관실 · 저울의 품격</footer>
 <script>
 (function(){
 var LAW='$p->{law}', ME='$p->{me}', YOU='$p->{you}', MEDN='$medn', KEY='jeoul-practice-$id';

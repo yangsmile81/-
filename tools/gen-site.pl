@@ -4,9 +4,10 @@
 #   실행: github 폴더에서  perl tools/gen-site.pl
 #   전자상거래(ecommerce/)와 다크패턴 카드뉴스(cardnews/dark-pattern/)는 손으로 관리하므로 만들지 않음.
 use strict; use warnings;
+require './tools/icons.pl';   # 이모지 → 선 아이콘
 
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
-sub spit  { my ($f, $s) = @_; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h; print "wrote $f\n" }
+sub spit  { my ($f, $s) = @_; $s = iconize($s) if $f =~ /\.html$/; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h; print "wrote $f\n" }
 sub mkdirp { my $d = ''; for (split m{/}, shift) { $d .= "$_/"; mkdir $d unless -d $d } }
 
 my $GI = 'common/gongdu/';   # 공듀 이미지 폴더: r_*.jpg(실사), c_*.png(만화)
@@ -17,7 +18,7 @@ my @CAT = (
  { k=>'toon',  f=>'webtoons', ic=>'📖', n=>'웹툰',    col=>'#7B3FC4', g=>'#c4b5fd,#5b21b6', b=>'linear-gradient(120deg,#4c1d95,#7c3aed 60%,#c4b5fd)', bic=>'❝',
    tag=>'📖 공듀 만화방', sl=>'이야기로 보는 <em>%N%</em>', ds=>'실제 사례를 바탕으로 한 세로 스크롤 웹툰으로 공듀와 함께 따라가 봐요.', go=>'웹툰 보러 가기 →', big=>1 },
  { k=>'card',  f=>'cardnews', ic=>'🗂️', n=>'카드뉴스', col=>'#1d9a8a', g=>'#5eead4,#0f766e', b=>'linear-gradient(120deg,#0f766e,#14b8a6 60%,#5eead4)', bic=>'❏',
-   tag=>'🗂️ 공듀 노트',  sl=>'핵심만 <em>한 장</em>에 정리!', ds=>'꼭 알아야 할 내용만 뽑아 한 장씩 넘겨 보는 카드로 정리했어요.', go=>'카드뉴스 보기 →' },
+   tag=>'🗂️ 공듀 노트',  sl=>'핵심만 <em>한 장</em>에', ds=>'꼭 알아야 할 내용만 골라 한 장씩 넘겨 보는 카드로 만들었어요.', go=>'카드뉴스 보기 →' },
  { k=>'kit',   f=>'kits',     ic=>'🧰', n=>'실무자료', col=>'#475569', g=>'#cbd5e1,#334155', b=>'linear-gradient(120deg,#1e293b,#475569 60%,#94a3b8)', bic=>'✓',
    tag=>'🧰 공듀 자료실', sl=>'바로 쓰는 <em>점검표·서식</em>', ds=>'%N% 교육과정 과목별 점검표·서식 키트·사례집·연습 카드예요. 대상별로 골라 쓰고 인쇄할 수 있어요.', go=>'자료 보러 가기 →' },
  { k=>'video', f=>'videos',   ic=>'🎬', n=>'동영상',  col=>'#d43b5c', g=>'#fb7185,#9f1239', b=>'linear-gradient(120deg,#9f1239,#e11d48 60%,#fb7185)', bic=>'▶',
@@ -96,13 +97,13 @@ sub game { my ($emo, $g, $img, $title, $desc, @links) = @_;
 G
 # 웹툰 카드 (표지 그림 webtoon-<분야>/panels/cover.jpg 가 없으면 색 배경만)
 my %TC = (multilevel=>['#4c1d95','#8b5cf6'], franchise=>['#9a3412','#f97316'], advertising=>['#9f1239','#f43f5e'], subcontract=>['#115e59','#14b8a6'], darkpattern=>['#312e81','#6366f1'], installment=>['#854d0e','#eab308']);
-sub toonitem { my ($id, $ep, $desc) = @_; my $s = { c1=>$TC{$id}[0], c2=>$TC{$id}[1] }; <<"W" }
+sub toonitem { my ($id, $ep, $desc, $dir) = @_; $dir //= $id; my $s = { c1=>$TC{$id}[0], c2=>$TC{$id}[1] }; <<"W" }
     <div class="game">
-      <div class="thumb" style="position:relative;background:linear-gradient(160deg,$s->{c1},$s->{c2});overflow:hidden"><img src="../webtoon-$id/panels/cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%" onerror="this.remove()"><span style="position:absolute;left:14px;bottom:12px;font-family:Yangjin,sans-serif;color:#fff;font-size:22px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.6)">저울의<br>품격</span></div>
+      <div class="thumb" style="position:relative;background:linear-gradient(160deg,$s->{c1},$s->{c2});overflow:hidden"><img src="../webtoon-$dir/panels/cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%" onerror="this.remove()"><span style="position:absolute;left:14px;bottom:12px;font-family:Yangjin,sans-serif;color:#fff;font-size:22px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.6)">저울의<br>품격</span></div>
       <div class="body">
         <h2>$ep</h2>
         <p>$desc</p>
-        <div class="links"><a href="../webtoon-$id/">📖 웹툰 보기</a></div>
+        <div class="links"><a href="../webtoon-$dir/">📖 웹툰 보기</a></div>
       </div>
     </div>
 W
@@ -248,7 +249,8 @@ my @S = (
    sh=>'할부 철회·항변권, 상조 해약 환급', chips=>['#청약철회','#항변권','#상조','#해약환급금'],
    bub=>'상조 해약하면 돈 돌려받을 수 있어요?',
    c=>{
-     toon=>[ toonitem('installment', '할부거래 편 · 할부의 유혹', '12개월 할부로 산 안마의자, 7일 안에 판매자와 카드사에 서면 철회! 항변권과 상조 보상 신청까지 배워요. (24컷)') ], game=>[ game('💳', '#fde68a,#854d0e', 'c_04.png', '진짜일까? 가짜일까? — 할부거래 편',
+     toon=>[ toonitem('installment', '할부거래 편 · 할부의 유혹', '12개월 할부로 산 안마의자, 7일 안에 판매자와 카드사에 서면 철회! 항변권과 상조 보상 신청까지 배워요. (24컷)'),
+       toonitem('installment', '할부거래 편 2화 · 공짜라던 안마의자', '“상조만 들면 가전이 공짜”? 알고 보니 서류가 두 장. 결합상품의 별도 할부 계약을 가려내고, 상조 14일·할부 7일 철회와 가족과 함께하는 가입 전 비교까지. (8컷 · 세로 스크롤)', 'installment-2') ], game=>[ game('💳', '#fde68a,#854d0e', 'c_04.png', '진짜일까? 가짜일까? — 할부거래 편',
                   '할부 철회, 카드사 항변, 상조 해약 환급… 상황 10개를 보고 업체의 안내가 맞는지 골라 봐요.',
                   '🖥️ PC용', '../quiz-installment/pc.html', 0, '📱 모바일용', '../quiz-installment/mobile.html', 1) ], card=>[ cnitem({c1=>'#854d0e',c2=>'#eab308',cimg=>'c_04.png'}, '#1 할부·상조 내 권리', '해지하면<br>돈 돌려받나요?', '할부 청약철회 7일, 상조 14일, 항변권, 해약환급금과 \'내 상조 찾아줘\' (카드 7장)', '../cardnews/installment/') ],
      video=>[ vid('dy00QqdEhYo','2023.06.18','0:47','제도 변화',$T2,'할부거래법 시행령·시행규칙 등 입법예고','상조업체의 선수금 통지 의무 등 할부거래법 하위 법령 개정 내용을 짧게 알려 줘요.') ],
@@ -388,7 +390,7 @@ my $KITS = kit_build(\@S, fill($FONTS, '../../'), $GI, \&game);   # <분야>/kit
 my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
-    <div><b>조사교육과</b><span>공정거래위원회 교육 · 공듀</span><a href="%P%officials/" style="display:block;margin-top:4px;font-size:12px;color:inherit;opacity:.75">공무원·지자체 담당자 과정 →</a></div>
+    <div><b>조사교육담당관실</b><span>공정거래위원회 교육 · 공듀</span><a href="%P%officials/" style="display:block;margin-top:4px;font-size:12px;color:inherit;opacity:.75">공무원·지자체 담당자 과정 →</a></div>
   </footer>
 F
 sub fill { my ($t, $p) = @_; $t =~ s/%P%/$p/g; $t }
@@ -458,9 +460,9 @@ CSS
 (function(){
   var feed=document.getElementById('feed'),fs=feed.querySelector('.fs'),sl=[].slice.call(fs.querySelectorAll('.sl')),muted=true,cur=-1;
   function vids(){return sl.map(function(s){return s.querySelector('video')})}
-  function setMute(){vids().forEach(function(v){v.muted=muted});sl.forEach(function(s){s.querySelector('.snd').textContent=muted?'🔇':'🔊'})}
+  function setMute(){vids().forEach(function(v){v.muted=muted});sl.forEach(function(s){s.querySelector('.snd').innerHTML=muted?'@@MUTE@@':'@@SOUND@@'})}
   function play(i){vids().forEach(function(v,j){if(j!==i){v.pause();sl[j].classList.remove('paused')}});var v=vids()[i];if(!v)return;cur=i;v.muted=muted;if(v.preload!=='auto')v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){muted=true;setMute();v.play().catch(function(){})})}
-  sl.forEach(function(s){var t=document.createElement('span');t.className='tap';t.textContent='▶';s.appendChild(t);
+  sl.forEach(function(s){var t=document.createElement('span');t.className='tap';t.innerHTML='@@PLAY@@';s.appendChild(t);
     s.querySelector('video').addEventListener('click',function(){var v=this;if(v.paused){v.play();s.classList.remove('paused')}else{v.pause();s.classList.add('paused')}});
     s.querySelector('.snd').addEventListener('click',function(e){e.stopPropagation();muted=!muted;setMute();if(!muted&&cur>=0)vids()[cur].play()})});
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.6&&feed.classList.contains('on'))play(sl.indexOf(e.target))})},{root:fs,threshold:[.6]});
@@ -475,6 +477,7 @@ CSS
   document.addEventListener('keydown',function(e){if(!feed.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowUp'){e.preventDefault();go(cur-1)}});
 })();
 JS
+  $shortsJs =~ s/@@(MUTE|SOUND|PLAY)@@/icon_js(lc $1)/ge;
   my $shortsHtml = $nshort ? <<"SH" : '';
   <section class="shorts" aria-label="공듀 30초 쇼츠">
     <h2>🎬 공듀 30초 쇼츠 <small>옆으로 넘겨 보고, 누르면 전체 화면으로 위아래로 넘겨 봐요</small></h2>
@@ -691,7 +694,7 @@ sub cnpage {
   my $li = join '', map { "<li><span>$_</span></li>" } @{ $d->{chk} };
   push @cards, qq{    <section class="card c7">\n      @{[ $hd->() ]}\n      <span class="kicker">공듀 체크리스트</span>\n      <h2>이것만은<br>꼭 지켜요!</h2>\n      <ul class="list" style="width:88cqw">$li</ul>\n      <img class="ch" src="${P}c_main.png" alt="공듀">\n    </section>\n};
   my $ca = join '', map { my ($b, $t, $h) = @$_; my $ext = $h =~ /^http/ ? ' target="_blank" rel="noopener"' : ''; qq{<a href="$h"$ext><b>$b</b>$t</a>} } @{ $d->{calls} };
-  push @cards, qq{    <section class="card c8">\n      @{[ $hd->() ]}\n      <span class="kicker">도움이 필요하면</span>\n      <h2>혼자 고민하지 말고<br>바로 도움 받기!</h2>\n      <div class="calls">$ca</div>\n      <div class="photo" style="background-image:url(${P}r_main.jpg)"></div>\n      <p class="end">공정위 교육 · 공듀<br>공정거래위원회 조사교육과</p>\n    </section>\n};
+  push @cards, qq{    <section class="card c8">\n      @{[ $hd->() ]}\n      <span class="kicker">도움이 필요하면</span>\n      <h2>혼자 고민하지 말고<br>바로 도움 받기!</h2>\n      <div class="calls">$ca</div>\n      <div class="photo" style="background-image:url(${P}r_main.jpg)"></div>\n      <p class="end">공정위 교육 · 공듀<br>공정거래위원회 조사교육담당관실</p>\n    </section>\n};
   my $cards = join "\n", @cards;
   mkdirp($dir);
   spit("$dir/index.html", <<"H");

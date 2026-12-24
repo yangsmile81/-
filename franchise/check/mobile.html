@@ -886,7 +886,7 @@ R.menu=()=>{const pa=curPath();const tot=allIds().length,dn=doneCnt(allIds());co
 R.my=R.menu;
 R.about=()=>`${subTop('가맹창업 체크 소개')}<div class="sec"><div class="logo" style="font-size:26px"><span class="mk" style="width:34px;height:34px">${ic('check',20,3)}</span>가맹창업 <b>체크</b></div><h2 style="font-size:20px;margin:16px 0 8px;line-height:1.4">어느 브랜드도 팔지 않는<br>가맹창업 정보 앱</h2><p style="color:var(--ink2);line-height:1.7;font-size:15px">계약 직전의 길목에서, 예비 사장님이 숫자를 직접 확인하고 14일을 제대로 쓰도록 돕습니다. 창업 결심부터 폐업·재기까지 7단계, 필요한 것만 골라 배우세요.</p></div>
  <div class="sec"><div class="sec-h"><h2>운영 원칙</h2></div>${['특정 브랜드를 홍보·추천·순위 매기지 않아요','모든 정보에 출처와 기준일을 표시해요','일반 안내이며 개별 법률자문이 아니에요','회원가입·로그인 없이 누구나 무료로 이용해요','이름·연락처·계정 등 개인정보를 수집하지 않아요','학습 기록은 서버가 아닌 이용자 기기에만 남아요','익명 설문 응답으로 콘텐츠를 계속 고쳐요'].map(t=>`<div class="ck on" style="cursor:default"><i>${ic('check',14,3)}</i><span style="text-decoration:none;color:var(--ink)">${t}</span></div>`).join('')}</div>
- <div class="foot">프로토타입 · 2026. 11.<br>기획: 조사교육과</div>`;
+ <div class="foot">프로토타입 · 2026. 11.<br>기획: 조사교육담당관실</div>`;
 R.dev=(t)=>`${subTop(decodeURIComponent(t||'준비 중'))}${devBox(decodeURIComponent(t||'이 메뉴'),'')}`;
 
 /* ============ 라우터 ============ */

@@ -21,11 +21,13 @@ my @EP = (
    p=>'바쁜 역관 서진, "첫 달 무료"라더니 한 달 뒤 날아온 결제 알림!', c=>['#3730a3','#8b5cf6'] },
  { id=>'installment', nm=>'할부거래',   no=>6, ep=>'할부의 유혹',         tag=>'할부거래 웹툰',
    p=>'떡집 복순 할매가 12개월 할부로 산 안마의자, 되돌릴 수 있을까?', c=>['#854d0e','#eab308'] },
+ { id=>'installment', dir=>'installment-2', nm=>'할부거래', no=>7, ep=>'2화 · 공짜라던 안마의자', tag=>'할부거래 웹툰',
+   p=>'상조만 들면 안마의자가 공짜라는데, 서류는 왜 두 장일까?', c=>['#854d0e','#eab308'] },
 );
 
 my $tpl = slurp('webtoon/index.html');
 for my $e (@EP) {
-  my $t = $tpl; my $id = $e->{id}; my ($c1, $c2) = @{ $e->{c} };
+  my $t = $tpl; my $id = $e->{id}; my $dir = $e->{dir} // $id; my ($c1, $c2) = @{ $e->{c} };
   $t =~ s{<title>.*?</title>}{<title>저울의 품격 · $e->{nm} 편 — $e->{ep}</title>}s;
   $t =~ s{href="\.\./ecommerce/webtoons\.html"}{href="../$id/webtoons.html"};
   $t =~ s{linear-gradient\(160deg,#2a2f6b,#5b3c8f 55%,#f08a24\)}{linear-gradient(160deg,$c1,$c2)};
@@ -50,7 +52,7 @@ for my $e (@EP) {
 .who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
 .who-hero.say,.who-hero.shout,.who-hero.think{background:#fff6dc}.who-hero.say::after{background:#fff6dc}
 </style>};
-  mkdir "webtoon-$id" unless -d "webtoon-$id";
-  mkdir "webtoon-$id/panels" unless -d "webtoon-$id/panels";
-  spit("webtoon-$id/index.html", $t);
+  mkdir "webtoon-$dir" unless -d "webtoon-$dir";
+  mkdir "webtoon-$dir/panels" unless -d "webtoon-$dir/panels";
+  spit("webtoon-$dir/index.html", $t);
 }

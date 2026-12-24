@@ -1,4 +1,4 @@
-# 실무자료(🧰) — 분야별 교육계획(2027)의 교과목별 콘텐츠(점검표·서식 키트·사례집·카드·계산기)
+# 실무자료(🧰) — 분야별 교과목별 콘텐츠(점검표·서식 키트·사례집·카드·계산기)
 #   kit_build(\@S, $FONTS_FILLED, $GI) → { 분야id => [목록 카드 HTML, ...] }, 페이지는 <분야>/kit/<slug>.html
 #   ty: check 점검표 · form 서식(인쇄) · cases 사례집 · cards 연습 카드 · calc 계산기
 #   숫자(기간·금액·비율)는 법령·공정위 누리집 기준(2026-12 확인). 바꿀 때는 원문을 다시 확인할 것.
@@ -233,7 +233,7 @@ our %KIT = (
     tips=>['앱 안 해지 메뉴와 고객센터 양쪽에 남겨요.', '결제 내역, 가입·해지 화면 녹화를 함께 보관해요.', '안 되면 1372 상담 → 한국소비자원 피해구제, 다크패턴은 공정위 신고.'] },
  ],
  installment => [
-  { s=>'mysangjo', ic=>'🔎', ty=>'check', trk=>'상조 가입자(고령층)', big=>1, t=>'내 상조 지키기(큰글씨)',
+  { s=>'mysangjo', ic=>'🔎', ty=>'check', vid=>'installment-mysangjo', trk=>'상조 가입자(고령층)', big=>1, t=>'내 상조 지키기(큰글씨)',
     d=>'가입 전 확인, 납입 중 조회, 문제 시 상담. 큰 글씨로 하나씩 체크해요.',
     groups=>[
      ['가입 중', ['「내 상조 찾아줘」에서 내 가입 내역과 납입 금액을 조회했어요.', '상조회사가 선수금의 50%를 은행·공제조합에 보전하고 있는지 확인했어요.', '해약하면 돌려받을 예상 환급금을 계산해 봤어요.']],
@@ -393,7 +393,8 @@ details summary{cursor:pointer;color:var(--c1);font-weight:700}
 <body>
 <div class="wrap$big">
   <a class="back" href="../kits.html">← $s->{nm} 실무자료</a><a class="back" href="../">교육과정</a>
-  <header class="hd"><span class="ic">$k->{ic}</span><span class="tag">$s->{ic} $s->{nm} · 🧰 $tyn · 대상: $k->{trk}</span><h1>$k->{t}</h1><p>$k->{d}</p></header>
+  <header class="hd"><span class="ic">$k->{ic}</span><span class="tag">$s->{ic} $s->{nm} · 🧰 $tyn · 대상: $k->{trk}</span><h1>$k->{t}</h1><p>$k->{d}</p></header>@{[ $k->{vid} ? qq{
+  <video src="../../shorts/$k->{vid}.mp4" controls playsinline preload="metadata" style="display:block;width:min(100%,360px);aspect-ratio:9/16;margin:16px auto;border-radius:14px;background:#000"></video>} : "" ]}
 $body
   <div class="more"><a href="../practice.html">✍️ 신고서 작성 실습</a><a href="../cardnews.html">🗂️ 카드뉴스</a><a href="../faq.html">❓ 자주 묻는 질문</a></div>
 </div>
@@ -431,7 +432,7 @@ sub kit_build {
     my $list = $KIT{ $s->{id} } or next;
     my $d = "$s->{id}/kit"; mkdir $d unless -d $d;
     for my $k (@$list) {
-      open my $h, '>:raw', "$d/$k->{s}.html" or die "$d/$k->{s}: $!"; print $h kit_page($s, $k, $fonts); close $h;
+      open my $h, '>:raw', "$d/$k->{s}.html" or die "$d/$k->{s}: $!"; print $h iconize(kit_page($s, $k, $fonts)); close $h;
       push @{ $out{ $s->{id} } }, $gamefn->($k->{ic}, "$s->{c2},$s->{c1}", $s->{cimg}, $k->{t},
         "<b>[$TYN{$k->{ty}} · $k->{trk}]</b> $k->{d}", "🧰 열어 보기", "kit/$k->{s}.html", 0);
     }
