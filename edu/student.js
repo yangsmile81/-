@@ -351,7 +351,7 @@
   }
   function sysNotify(n) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opt = { body: n.title, tag: "notice-" + n.id, icon: "icon-192.png", badge: "icon-192.png", data: { url: `${U.studentUrl(C)}#notice` } };
+    const opt = { body: n.title, tag: "notice-" + n.id, icon: "icons/student-192.png", badge: "icons/notify-badge-96.png", data: { url: `${U.studentUrl(C)}#notice` } };
     const fallback = () => { try { new Notification((n.important ? "[중요] " : "") + "새 공지사항", opt); } catch (e) {} };
     if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => r ? r.showNotification((n.important ? "[중요] " : "") + "새 공지사항", opt) : fallback()).catch(fallback);
     else fallback();
