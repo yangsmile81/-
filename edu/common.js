@@ -210,7 +210,7 @@
   U.evLessons = (lessons, d) => lessons.filter((l) => l.date === d && l.kind !== "기타" && l.title).sort((a, b) => a.period - b.period);
   U.mean = (a) => { const v = a.filter((x) => typeof x === "number" && x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   U.f2 = (x) => (x == null ? "-" : (Math.round(x * 100) / 100).toFixed(2));
-  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=20261223i" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">${window.ICON ? window.ICON("book-open") : ""} 사용설명서 (PDF)</a><span class="install-slot"></span></div>`; // 화면 하단 설명서 버튼 + 앱 설치 버튼 자리(install.js가 채움)
+  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=20261225a" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">${window.ICON ? window.ICON("book-open") : ""} 사용설명서 (PDF)</a><span class="install-slot"></span></div>`; // 화면 하단 설명서 버튼 + 앱 설치 버튼 자리(install.js가 채움)
   U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
   U.dayToken = (token, date) => {
@@ -301,7 +301,7 @@
         <div style="position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:14px"></div>
       </div>
       <p class="small muted mt" id="qrMsg" style="text-align:center">종이의 QR 코드를 네모 안에 맞춰 주세요.</p>
-      <div style="text-align:center"><label class="btn line sm" style="display:inline-block">📷 사진 찍어서 인식<input type="file" accept="image/*" capture="environment" id="qrFile" class="hidden"></label></div>`);
+      <div style="text-align:center"><label class="btn line sm">${window.ICON ? window.ICON("camera") : ""} 사진 찍어서 인식<input type="file" accept="image/*" capture="environment" id="qrFile" class="hidden"></label></div>`);
     const finish = (val) => {
       if (done) return; done = true; stop = true;
       if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -473,7 +473,7 @@
     });
     function cell(c, ri) {
       const { l, n } = c.cover[ri];
-      return `<td rowspan="${n}" class="tt-l ${U.KIND_CLS[l.kind] || "k-th"}${ed ? " click" : ""}" ${ed ? `data-tt="${l.id}"` : ""}><b>${U.esc(l.title)}</b>${l.instructor ? `<div class="small">(${U.esc(l.instructor)})</div>` : ""}${l.room ? `<div class="small tt-r">📍 ${U.esc(l.room)}</div>` : ""}</td>`;
+      return `<td rowspan="${n}" class="tt-l ${U.KIND_CLS[l.kind] || "k-th"}${ed ? " click" : ""}" ${ed ? `data-tt="${l.id}"` : ""}><b>${U.esc(l.title)}</b>${l.instructor ? `<div class="small">(${U.esc(l.instructor)})</div>` : ""}${l.room ? `<div class="small tt-r">${window.ICON ? window.ICON("map-pin") : ""} ${U.esc(l.room)}</div>` : ""}</td>`;
     }
     return h + `</tbody></table></div>`;
   };
@@ -741,10 +741,32 @@
   /* 출석 상태 */
   U.STATUS = ["출석", "지각", "조퇴", "결석", "공결"];
   U.PRESENT = ["출석", "지각", "조퇴"];
-  U.badge = (st) => {
-    const cls = { 이석: "info", 지금: "warn", 예정: "mute", 출석: "ok", 지각: "warn", 조퇴: "warn", 결석: "bad", 공결: "info", 대기: "wait", 승인: "ok", 반려: "bad", 취소: "mute", 미체크: "mute", 제출: "ok", 미제출: "mute", 지각제출: "warn" }[st] || "mute";
-    return `<span class="badge ${cls}">${U.esc(st)}</span>`;
+  /* 상태 배지: 색만으로 구분하지 않도록 아이콘 + 글자. 용어 통일(완료·승인 대기·미응답·반려·예정·마감) */
+  U.ST_CLS = { 이석: "excuse", 공결: "excuse", 지금: "info", "진행 중": "info", 예정: "mute", 마감: "mute", 출석: "ok", 지각: "warn", 조퇴: "warn", 결석: "bad", 대기: "wait", "승인 대기": "wait", 승인: "ok", 완료: "ok", 반려: "bad", 취소: "mute", 미체크: "mute", 제출: "ok", 미제출: "warn", 미응답: "warn", 지각제출: "warn", 오류: "bad" };
+  U.ST_LABEL = { 대기: "승인 대기", 지금: "진행 중", 제출: "완료", 미체크: "예정" };
+  U.ST_IC = { ok: "check", warn: "clock", wait: "clock", bad: "circle-x", info: "info" };
+  U.badge = (st, label) => {
+    const cls = U.ST_CLS[st] || "mute", ic = U.ST_IC[cls];
+    return `<span class="badge ${cls}">${ic && window.ICON ? window.ICON(ic) : ""}${U.esc(label || U.ST_LABEL[st] || st)}</span>`;
   };
+  /* 확인 창: 버튼 두 개(+선택 입력). 결과는 Promise로 {value} 또는 null(취소) */
+  U.ask = (opt) => new Promise((resolve) => {
+    const inp = opt.input;
+    const m = U.modal(opt.title, `${opt.html || ""}
+      ${inp ? `<label for="askIn">${U.esc(inp.label)}${inp.required ? ' <span class="req">*</span>' : ""}</label><textarea id="askIn" placeholder="${U.esc(inp.placeholder || "")}" style="min-height:80px">${U.esc(inp.value || "")}</textarea><p class="err-msg" id="askErr"></p>` : ""}
+      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn line" id="askNo">${U.esc(opt.cancel || "취소")}</button><button type="button" class="btn ${opt.okCls || ""}" id="askOk">${U.esc(opt.ok || "확인")}</button></div>`);
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; m.close(); resolve(v); };
+    const obs = new MutationObserver(() => { if (!document.body.contains(m.el)) { obs.disconnect(); fin(null); } });
+    obs.observe(document.body, { childList: true });
+    m.el.querySelector("#askNo").onclick = () => fin(null);
+    m.el.querySelector("#askOk").onclick = () => {
+      const v = inp ? m.el.querySelector("#askIn").value.trim() : "";
+      if (inp && inp.required && !v) { m.el.querySelector("#askErr").textContent = inp.requiredMsg || "내용을 입력해 주세요."; m.el.querySelector("#askIn").focus(); return; }
+      fin({ value: v });
+    };
+    setTimeout(() => (m.el.querySelector(inp ? "#askIn" : "#askOk") || {}).focus && m.el.querySelector(inp ? "#askIn" : "#askOk").focus(), 30);
+  });
 
   /* 알림 메시지 */
   U.toast = (msg, type) => {
@@ -764,7 +786,7 @@
     const wrap = document.createElement("div");
     wrap.className = "modal-wrap";
     wrap.innerHTML = `<div class="modal ${opt.wide ? "wide" : ""}" role="dialog" aria-label="${U.esc(title)}">
-      <div class="modal-head"><h3>${U.esc(title)}</h3><button class="btn ghost sm" data-close aria-label="닫기">✕</button></div>
+      <div class="modal-head"><h3>${U.esc(title)}</h3><button class="btn ghost sm" data-close aria-label="닫기">${window.ICON ? window.ICON("x") : "닫기"}</button></div>
       <div class="modal-body">${html}</div></div>`;
     const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
     const onKey = (e) => { if (e.key === "Escape") close(); };
