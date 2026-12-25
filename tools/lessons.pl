@@ -69,6 +69,7 @@ sub lesson_page { my ($s, $n, $T, $F, $foot) = @_; my $id = $s->{id}; my $x = $L
     qq{    <details class="qa"><summary>$q</summary><div class="ans">$p<p class="src">출처: $sl</p></div></details>\n} } @{ $x->{f} };
   my $i = 0; my $ox = join '', map { my ($a, $q, $e) = split /\|/, $_, 3; $i++;
     qq{      <li data-a="$a"><p class="q">$q</p><div class="oxb"><button type="button" data-v="O" aria-label="맞아요">O</button><button type="button" data-v="X" aria-label="아니에요">X</button></div><p class="ex" hidden><b></b> $e</p></li>\n} } @{ $x->{ox} };
+  my $extra = $x->{extra} ? $x->{extra} : '';
   my ($sq, @st) = @{ $x->{seq} }; my $j = 0; my $seq = join '', map { $j++; qq{<button type="button" data-n="$j"><span class="no"></span>$_</button>} } @st;
   my ($sit, @op) = @{ $x->{sit} }; my $ops = join '', map { my ($a, $q, $e) = split /\|/, $_, 3;
     qq{<li><button type="button" data-v="$a">$q</button><p class="ex" hidden>$e</p></li>} } @op;
@@ -105,7 +106,7 @@ $ox    </ol>
     <p class="lead">$sit</p>
     <ul class="ops">$ops</ul>
   </section>
-  <h2>더 궁금하다면</h2>
+$extra  <h2>더 궁금하다면</h2>
   <div class="qas">
 $faq  </div>
   <p class="note">2026년 12월 법령을 바탕으로, 이해를 돕기 위해 쉬운 말로 줄여 쓴 내용이에요. 법령과 제도는 바뀔 수 있으니 실제 사건에서는 국가법령정보센터와 공정거래위원회 누리집을 확인하세요.</p>

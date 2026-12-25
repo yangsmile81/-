@@ -66,7 +66,7 @@
 </header>
 <div class="kit wrap">
 <p class="for">연습 카드 · 소비자</p>
-<div class="fcs"><button class="fc"><span class="f">무료 체험이 끝나자 알림 없이 유료로 결제됐어요.<small>눌러서 답 보기</small></span><span class="b"><b>숨은 갱신</b><br><small>유료 전환·가격 인상은 바뀌기 전 30일 안에 알리고 동의를 받아야 해요.</small></span></button>
+<div class="fcs"><button class="fc"><span class="f">무료 체험이 끝나자 알림 없이 유료로 결제됐어요.<small>눌러서 답 보기</small></span><span class="b"><b>숨은 갱신</b><br><small>유료 전환·가격 인상은 전환·증액일 전 30일 이내에 알리고 동의를 받아야 해요.</small></span></button>
 <button class="fc"><span class="f">첫 화면 1만 원, 결제 단계에서 수수료가 붙어 1만 5천 원.<small>눌러서 답 보기</small></span><span class="b"><b>순차공개 가격책정</b><br><small>처음부터 총가격을 보여 줘야 해요.</small></span></button>
 <button class="fc"><span class="f">유료 보험 옵션이 미리 체크돼 있어요.<small>눌러서 답 보기</small></span><span class="b"><b>특정 옵션 사전 선택</b></span></button>
 <button class="fc"><span class="f">“구독할게요”는 크고, “괜찮아요”는 작은 회색 글씨.<small>눌러서 답 보기</small></span><span class="b"><b>잘못된 계층구조</b></span></button>
@@ -99,7 +99,7 @@
       h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
       h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
       if(out>50000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
-      if(pr>2000000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 200만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      if(pr>2000000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 200만 원(부가가치세 포함)을 넘으면 다단계로 팔 수 없어요.</p>';
       r.innerHTML=h};
     [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
 })();
