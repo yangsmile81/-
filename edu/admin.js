@@ -49,7 +49,7 @@
     app.innerHTML = `
       ${banner()}
       <div class="login-box">
-        <div class="logo-line"><div class="k">신규자교육 관리자</div><div class="muted">${esc(C)}기</div></div>
+        ${U.orgBrand("org-brand")}<div class="logo-line"><div class="k">신규자교육 관리자</div><div class="muted">${esc(C)}기</div></div>
         <form class="card" id="lg" method="post" action="#" autocomplete="on">
           ${fb ? `<label for="lgEmail">관리자 이메일</label><input id="lgEmail" name="email" type="email" class="field" required autocomplete="username" value="${esc(rem.email || "")}">` : ""}
           <label for="lgPw">비밀번호</label><input id="lgPw" name="password" type="password" class="field" required autocomplete="current-password">
@@ -81,7 +81,7 @@
     app.innerHTML = `
       ${banner()}
       <div class="login-box">
-        <div class="logo-line"><div class="k">신규자교육 관리자</div><div class="muted">${esc(C)}기</div></div>
+        ${U.orgBrand("org-brand")}<div class="logo-line"><div class="k">신규자교육 관리자</div><div class="muted">${esc(C)}기</div></div>
         <form class="card" id="pr" novalidate>
           <h3>관리자 비밀번호 재설정</h3>
           ${fb ? `<p class="small">관리자 이메일을 넣고 <b>재설정 메일 보내기</b>를 누르면, 그 메일함으로 <b>비밀번호 재설정 링크</b>가 갑니다. 링크를 열어 새 비밀번호를 정한 뒤 다시 로그인하세요.</p>
@@ -161,7 +161,7 @@
     const backTo = tab === "dash" ? "" : sec[0] === "more" && tab !== "more" ? "more" : "dash";
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar">${backTo ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">${IC("chevron-left")}</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">관리자 · ${esc(C)}기${tab !== "dash" ? ` · ${esc(SUBNAME[tab])}` : ""}</div></div>
+        ${U.orgBrand("brandbar")}<div class="topbar">${backTo ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">${IC("chevron-left")}</button>` : ""}${U.orgBrand("tb-brand")}<div class="title grow">${esc(courseTitle())}<div class="who">관리자 · ${esc(C)}기${tab !== "dash" ? ` · ${esc(SUBNAME[tab])}` : ""}</div></div>
           <button class="btn sm accent" id="btnQrFull" title="출석 QR(오늘·만능·수업별)을 골라 화면 가득 띄웁니다">${IC("qr-code")} QR 띄우기</button></div>
         ${banner()}
         <div class="a-layout">

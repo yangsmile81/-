@@ -210,7 +210,9 @@
   U.evLessons = (lessons, d) => lessons.filter((l) => l.date === d && l.kind !== "기타" && l.title).sort((a, b) => a.period - b.period);
   U.mean = (a) => { const v = a.filter((x) => typeof x === "number" && x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   U.f2 = (x) => (x == null ? "-" : (Math.round(x * 100) / 100).toFixed(2));
-  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=20261225a" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">${window.ICON ? window.ICON("book-open") : ""} 사용설명서 (PDF)</a><span class="install-slot"></span></div>`; // 화면 하단 설명서 버튼 + 앱 설치 버튼 자리(install.js가 채움)
+  /* 기관 표시: 공정거래위원회 공식 로고(원본 SVG, 비율·색 그대로) + 조사교육담당관실 */
+  U.orgBrand = (cls) => `<div class="${cls}"><img class="org-logo" src="${U.appBase()}ftc-logo.svg" alt="공정거래위원회" width="247" height="59"><span class="org-unit">조사교육담당관실</span></div>`;
+  U.manualFoot = (kind) => `<div class="manual-foot"><a class="btn line sm" href="${U.appBase()}manual/${kind}-manual.pdf?v=20261225b" download="신규자교육_${kind === "admin" ? "관리자" : "교육생"}_사용설명서.pdf">${window.ICON ? window.ICON("book-open") : ""} 사용설명서 (PDF)</a><span class="install-slot"></span></div>`; // 화면 하단 설명서 버튼 + 앱 설치 버튼 자리(install.js가 채움)
   U.adminUrl = (c) => `${U.appBase()}admin/?c=${encodeURIComponent(c)}`;
   /* 날짜별 출석 코드: ATT.날짜.일일토큰 (그날 QR만 인정) */
   U.dayToken = (token, date) => {

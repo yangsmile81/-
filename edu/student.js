@@ -62,7 +62,7 @@
   }
   function shell(inner) {
     app.innerHTML = `${modeBanner()}<div class="login-box">
-        <div class="logo-line"><div class="k">${esc(courseTitle())}</div><div class="muted small">교육생 앱</div></div>${inner}
+        ${U.orgBrand("org-brand")}<div class="logo-line"><div class="k">${esc(courseTitle())}</div><div class="muted small">교육생 앱</div></div>${inner}
         <p class="small muted" style="text-align:center">${esc(C)}기 · <a href="${U.adminUrl(C)}">관리자</a></p>${U.manualFoot("student")}</div>`;
   }
   const pinField = (id, label, hint) => `<label for="${id}">${label} <span class="req">*</span></label>
@@ -420,7 +420,7 @@
     const body = { home: viewHome, att: viewAtt, req: viewReq, tt: viewTT, survey: viewSurvey, notice: viewNotice, task: viewTask, group: viewGroup, more: viewMore }[tab] || viewHome;
     U.keepInputs(app, () => {
       app.innerHTML = `
-        <div class="topbar">${canBack() ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">${IC("chevron-left")}</button>` : ""}<div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
+        ${U.orgBrand("brandbar")}<div class="topbar">${canBack() ? `<button class="back-btn" id="btnTopBack" aria-label="뒤로 가기" title="뒤로">${IC("chevron-left")}</button>` : ""}${U.orgBrand("tb-brand")}<div class="title grow">${esc(courseTitle())}<div class="who">${esc(me.name)} · ${esc(me.dept)}${me.group ? ` · ${me.group}분임` : ""}</div></div>
           <button class="btn sm" id="btnOut">나가기</button></div>
         ${modeBanner()}
         <main class="s-main">${["tt", "notice", "task", "group"].includes(tab) ? `<a href="#more" class="back-link">${IC("chevron-left")} 더보기</a>` : ""}${body()}${tab === "more" ? U.manualFoot("student") : ""}</main>

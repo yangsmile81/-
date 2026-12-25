@@ -299,6 +299,24 @@ table.att-tbl td.c { padding: 4px 6px; }
 .topbar .back-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); margin-left: -10px; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--text); cursor: pointer; padding: 0; }
 .topbar .back-btn:hover, .topbar .back-btn:active { background: var(--hover); }
 .topbar .back-btn .ic { width: 26px; height: 26px; }
+/* 기관 표시: 공정거래위원회 공식 로고(높이만 정하고 너비는 원래 비율대로) + 조사교육담당관실 */
+.org-logo { display: block; flex: none; width: auto; max-width: none; }
+.org-unit { color: var(--text-2); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.2; }
+.org-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: var(--s4); }
+.org-brand .org-logo { height: 44px; }
+.org-brand .org-unit { font-size: var(--fs-cap); }
+/* 휴대폰: 위쪽 막대 위에 한 줄(스크롤하면 올라가고 위쪽 막대만 남음) */
+.brandbar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 9px var(--s4); padding-top: max(8px, env(safe-area-inset-top)); background: #fff; border-bottom: 1px solid var(--line); }
+.brandbar .org-logo { height: 28px; }
+.brandbar .org-unit { font-size: var(--fs-cap); padding-left: 12px; border-left: 1px solid var(--line-2); }
+.tb-brand { display: none; }
+/* PC: 위쪽 막대 왼쪽에 함께 */
+@media (min-width: 900px) {
+  .brandbar { display: none; }
+  .tb-brand { display: flex; align-items: center; gap: 12px; flex: none; padding-right: var(--s4); margin-right: var(--s1); border-right: 1px solid var(--line); }
+  .tb-brand .org-logo { height: 32px; }
+  .tb-brand .org-unit { font-size: var(--fs-cap); }
+}
 .mode-banner { background: #fff8e6; color: #7a4d00; font-size: var(--fs-cap); padding: 8px var(--s4); border-bottom: 1px solid #f3e2b5; }
 .back-link { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); margin: -6px 0 6px -6px; padding: 0 8px 0 2px; border-radius: var(--r-ctl); color: var(--text-2); font-size: var(--fs-b2); font-weight: 600; text-decoration: none; }
 .back-link:hover { background: var(--hover); text-decoration: none; }
