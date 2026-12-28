@@ -3,182 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0b14">
-<title>수급사업자, 처음이세요? — 저울의 품격 EP.05</title>
+<meta name="theme-color" content="#F7F5F0">
+<title>수급사업자, 처음이세요? — 저울의 품격</title>
 <meta name="description" content="수급사업자의 기본부터 꼭 알아야 할 권리까지, 웹툰·쇼츠·카드뉴스·게임으로 차근차근 배워요.">
 <style>
 @font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'East Sea Dokdo';src:url('../fonts/EastSeaDokdo-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{--paper:#F7F5F0;--card:#FFFFFF;--line:#D8D2C7;--ink:#172333;--ink2:#526071;--jok:#1F3864;--jok2:#172B4D;--gold:#805C23;--goldline:#B78B43;--focus:#005FCC;--red:#A3322B;--ease:cubic-bezier(.2,.7,.2,1);--pad:clamp(20px,4vw,48px)}
 *{box-sizing:border-box}
-:root{--c1:#115e59;--c2:#14b8a6;--gold:#e9c47c;--ink:#0d0b14;--card:#17131f;--line:rgba(255,255,255,.09);--sub:#b8b0c8}
-html{background:var(--ink);scroll-behavior:smooth}
-body{margin:0;font-family:"Malgun Gothic",sans-serif;color:#f1edf8;word-break:keep-all;overflow-x:hidden;line-height:1.6}
+html{background:var(--paper);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic",sans-serif;font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
-.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:rgba(13,11,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{font-family:'Yangjin',sans-serif;font-size:19px;text-decoration:none;color:#fff;white-space:nowrap}
-.brand em{font-style:normal;color:var(--gold)}
-.bar .here{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.call{text-decoration:none;font-size:13px;border:1px solid rgba(233,196,124,.6);color:var(--gold);border-radius:99px;padding:6px 12px;white-space:nowrap}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+section[id]{scroll-margin-top:80px}
+.cnt{font-variant-numeric:tabular-nums;opacity:.75;margin-left:2px}
 
-/* 1. 첫 화면 */
-.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;max-width:1200px;margin:0 auto;padding:clamp(28px,5vw,60px) clamp(16px,4vw,40px) 10px}
-.hero .copy{position:relative;z-index:2;min-width:0}
-.hero>*{min-width:0}
-.kick{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--gold);letter-spacing:.08em}
-.kick i{font-style:normal;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px;padding:3px 11px;letter-spacing:0}
-h1{font-family:'Yangjin',sans-serif;font-weight:400;font-size:clamp(38px,5.6vw,72px);line-height:1.12;margin:12px 0 14px;color:#fff}
-h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.def{font-size:clamp(16px,1.6vw,19px);line-height:1.85;color:#e4def0;margin:0 0 18px;max-width:600px}
-.law{display:inline-block;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin-bottom:22px}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
-.btn{font-family:'GmarketSans',sans-serif;font-size:16px;text-decoration:none;border-radius:12px;padding:14px 22px;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,filter .15s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.btn.gold{background:linear-gradient(180deg,#f5d79b,#c99a48);color:#1a1206}
-.btn.ghost{border:1px solid rgba(255,255,255,.3);color:#fff;background:rgba(255,255,255,.06)}
-.hero .art{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;max-height:560px;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.5)}
-.hero .art img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.hero .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,11,20,.85),transparent 45%)}
-.hero .art figcaption{position:absolute;left:18px;right:18px;bottom:16px;z-index:2;font-size:14px;color:#e4def0}
-.hero .art figcaption b{display:block;font-family:'MaruBuri',serif;font-size:19px;color:#fff;margin-bottom:2px}
+/* 상단 바 */
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:24px;height:64px;padding:0 var(--pad);background:rgba(247,245,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand em{font-style:normal;color:var(--jok)}
+.bar .links{display:flex;gap:24px;margin-left:auto}
+.bar .links a{font-size:15px;color:var(--ink2);text-decoration:none}
+.bar .links a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.call{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;white-space:nowrap}
 
-/* 공통 섹션 */
-.sec{max-width:1200px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,4vw,40px) 0}
-.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.sh h2{font-family:'MaruBuri',serif;font-size:clamp(24px,3vw,34px);margin:0;color:#fff}
-.sh .tag{font-size:12px;letter-spacing:.25em;color:var(--gold)}
-.sh p{flex-basis:100%;margin:2px 0 0;color:var(--sub)}
+/* 과정 소개 */
+.wrap{max-width:1280px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.crumb{padding-top:24px;font-size:15px;color:var(--ink2)}
+.crumb ol{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0}
+.crumb li+li::before{content:"/";margin:0 8px;color:var(--goldline)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(32px,5vw,72px);padding-top:32px}
+h1,h2{font-family:'MaruBuri',serif;font-weight:700;color:var(--ink)}
+h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
+.def{margin:0 0 16px;max-width:620px}
+.law{margin:0 0 28px;font-size:16px;color:var(--gold)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn,.go{font-family:'GmarketSans',sans-serif;font-size:16px;line-height:1.4;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;border-radius:8px;border:1px solid var(--jok);background:var(--jok);color:#fff;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.btn{padding:12px 24px}
+.go{padding:10px 16px}
+.btn:hover,.go:hover{background:var(--jok2)}
+.btn.sub,.go.sub{background:var(--card);color:var(--jok);border-color:var(--line)}
+.btn.sub:hover,.go.sub:hover{border-color:var(--jok)}
+.art{margin:0}
+.art img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 20%;border-radius:12px;background:#ECE7DD}
+.art figcaption{margin-top:12px;font-size:16px;color:var(--ink2);line-height:1.6}
+.art figcaption b{color:var(--ink)}
+.art q{display:block;font-family:'MaruBuri',serif;font-size:18px;color:var(--jok)}
 
-/* 2. 1분 개요 */
-.flow{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:f}
-.flow li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px}
-.flow li:not(:last-child)::after{content:"›";position:absolute;right:-12px;top:50%;transform:translateY(-50%);z-index:2;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1206;font:700 17px/21px sans-serif;text-align:center}
-.flow .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font-weight:700;font-size:13px;margin-bottom:8px}
-.flow b{display:block;font-size:17px;color:#fff}
-.flow small{color:var(--sub);font-size:13.5px}
-.ov{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
-.musts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.must{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c2);border-radius:14px;padding:16px 18px}
-.must b{display:block;font-size:17px;color:#fff;margin-bottom:4px}
-.must p{margin:0;font-size:14.5px;color:#d3cbe2;line-height:1.7}
-.side{display:flex;flex-direction:column;gap:12px}
-.flags{background:linear-gradient(160deg,rgba(229,72,77,.16),rgba(229,72,77,.05));border:1px solid rgba(229,72,77,.4);border-radius:14px;padding:16px 18px}
-.flags h3,.help h3{margin:0 0 8px;font-size:16px;color:#fff}
-.flags ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
-.flags li{font-size:14.5px;color:#ffd9da;padding-left:24px;position:relative}
-.flags li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;background:#dc2626}
-.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.help a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}
+/* 공통 구역 */
+.sec{padding-top:80px}
+.sh{margin-bottom:24px}
+.sh h2{font-size:clamp(26px,2.6vw,32px);line-height:1.35;margin:0 0 8px}
+.sh p{margin:0;color:var(--ink2);max-width:720px}
+
+/* 1분 개요 */
+.flow{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.flow li{padding:24px}
+.flow li+li{border-left:1px solid var(--line)}
+.flow .n{font-family:'MaruBuri',serif;font-weight:700;font-size:20px;color:var(--gold)}
+.flow b{display:block;font-size:18px}
+.flow small{display:block;color:var(--ink2);font-size:16px;line-height:1.6}
+.ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.musts{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.must h3,.flags h3,.help h3{margin:0 0 4px;font-size:18px;line-height:1.5}
+.must p{margin:0;font-size:16px;color:var(--ink2)}
+.side{display:grid;gap:24px}
+.flags,.help{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.flags{border-color:#DDB9B4}
+.flags h3{color:var(--red)}
+.flags ul,.pts{margin:0;padding-left:20px}
+.flags li{font-size:16px}
+.flags li::marker{color:var(--red)}
+.help a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:48px;font-size:16px;text-decoration:none;border-top:1px solid var(--line)}
 .help a:first-of-type{border-top:0}
-.help a b{font-size:14.5px;color:#fff}
-.help a span{font-size:13px;color:var(--gold);white-space:nowrap}
+.help a span{color:var(--jok)}
+.help a:hover b{text-decoration:underline;text-underline-offset:4px}
 
-/* 3. 교육과정 */
-.goal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.goal div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-.goal small{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:4px}
-.goal p{margin:0;font-size:15px;color:#e4def0}
-.journey{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative;counter-reset:m}
-.journey::before{content:"";position:absolute;left:46px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--c2),rgba(233,196,124,.2))}
-.step{position:relative;display:grid;grid-template-columns:92px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s}
-.step:hover{border-color:rgba(233,196,124,.45)}
-.step .no{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:6px}
-.step .no b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));font-family:'GmarketSans',sans-serif;font-size:19px;color:#fff;box-shadow:0 0 0 5px var(--card)}
-.step .no span{font-size:12px;color:var(--sub);background:var(--card);padding:0 4px}
-.step.case .no b{background:linear-gradient(135deg,#7c3aed,#c084fc)}
-.step.lab .no b{background:linear-gradient(135deg,#b45309,var(--gold));color:#1a1206}
-.meta{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-.trk{font-size:12.5px;color:var(--sub)}
-.tys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
-.step .tys small{font-size:12px;color:var(--sub);margin-right:2px}
-.step .tys span{font-size:12.5px;border:1px solid rgba(233,196,124,.35);background:rgba(233,196,124,.08);border-radius:99px;padding:2px 10px;color:#f3e7cf}
-.tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
-.tf small{color:var(--sub);font-size:13px;margin-right:4px}
-.tf button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 13px;cursor:pointer}
-.tf button.on{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:700}
-.step.hide{display:none}
-.stage{font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1206;background:var(--gold);border-radius:99px;padding:3px 10px}
-.min{font-size:12.5px;color:var(--sub)}
-.step .txt{padding:18px 22px 18px 4px}
-.step h3{margin:0 0 4px;font-size:20px;color:#fff;font-family:'GmarketSans',sans-serif}
-.step p{margin:0 0 10px;color:#d3cbe2;font-size:15px}
-.pts{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
-.pts li{position:relative;padding-left:18px;font-size:14.5px;color:#e4def0;line-height:1.65}
-.pts li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c2)}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.go{font-family:'GmarketSans',sans-serif;font-size:15px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:10px;padding:10px 18px;cursor:pointer}
-.go.sub{background:transparent;border:1px solid rgba(255,255,255,.3)}
+/* 대상과 목표 */
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding-top:32px;margin-top:80px;border-top:1px solid var(--goldline)}
+.goal h2{font-size:20px;margin:0 0 4px}
+.goal p{margin:0}
+.pick{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;font-size:16px}
+.pick a{display:inline-flex;align-items:center;min-height:48px;color:var(--jok);text-underline-offset:4px}
 
-/* 4. 더 알아보기 */
-.mores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.more{display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.more:hover{border-color:rgba(233,196,124,.45)}
-.more .ic{font-size:30px}
-.more b{display:block;color:#fff;font-size:16px}
-.more b i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
-.more small{color:var(--sub);font-size:13.5px}
-.more em{margin-left:auto;font-style:normal;color:var(--gold);font-size:20px}
+/* 과목 */
+.journey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.step{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;scroll-margin-top:80px}
+.step[hidden]{display:none}
+.no{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font-size:16px;color:var(--ink2)}
+.no b{font-family:'MaruBuri',serif;font-size:24px;line-height:1.3;color:var(--gold)}
+.step h3{margin:0 0 8px;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:22px;line-height:1.4}
+.for{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--jok)}
+.aim{margin:0 0 16px}
+.pts{margin-bottom:24px;font-size:16px;color:var(--ink2)}
+.pts li+li{margin-top:6px}
+.pts li::marker{color:var(--goldline)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.tf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.tf button{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer}
+.tf button:hover{border-color:var(--jok);color:var(--jok)}
+.tf button[aria-pressed="true"]{background:var(--jok);border-color:var(--jok);color:#fff}
 
-/* 5. 다른 섹션 */
-.eps{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
-.eps a{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;text-decoration:none;border:2px solid transparent}
-.eps a img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .5s}
-.eps a:hover img{transform:scale(1.06)}
-.eps a::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
-.eps a span{position:absolute;left:10px;right:8px;bottom:8px;z-index:2;font-size:14px;color:#fff;font-weight:700;line-height:1.3}
-.eps a span b{display:block;font-family:'MaruBuri',serif;font-size:11.5px;color:var(--gold)}
-.eps a.on{border-color:var(--gold)}
-.foot{margin:56px auto 0;padding:26px 16px 34px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:16px;color:#9f95b8}
-.foot img{height:46px;width:auto;background:#fff;border-radius:8px;padding:6px 10px}
-.foot b{display:block;color:#efeaf8;font-size:16px}
-.foot span{font-size:13px}
+/* 참고 자료 · 다른 과정 */
+.mores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.more{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.more:hover,.eps a:hover{border-color:var(--jok)}
+.more b{display:block;font-size:18px;color:var(--jok)}
+.more small{font-size:16px;color:var(--ink2)}
+.eps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.eps a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.eps img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 55%;background:#ECE7DD}
+.eps b{display:block;padding:12px 16px;font-size:16px}
+.foot{margin-top:80px;padding:40px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;color:var(--ink2)}
+.foot img{height:44px;width:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.foot b{color:var(--ink);font-size:16px}
 
 /* 쇼츠 창 */
-.vbox{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.88)}
+.vbox{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(23,35,51,.9)}
 .vbox.on{display:flex}
-.vbox video{max-height:88vh;max-width:94vw;aspect-ratio:9/16;border-radius:14px;background:#000}
-.vbox button{position:absolute;right:18px;top:14px;font-size:26px;color:#fff;background:none;border:0;cursor:pointer}
+.vbox video{max-height:86vh;max-width:92vw;aspect-ratio:9/16;border-radius:12px;background:#000}
+.vbox button{position:absolute;right:16px;top:16px;min-height:48px;padding:0 20px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:0;border-radius:8px;cursor:pointer}
+.vbox button:focus-visible{outline-color:#fff}
 
-@media(max-width:900px){
-  .hero{grid-template-columns:1fr}.hero .art{order:-1;aspect-ratio:16/11;max-height:none}
-  .flow{grid-template-columns:1fr 1fr}.flow li:nth-child(2)::after{display:none}
-  .ov{grid-template-columns:1fr}.eps{grid-template-columns:repeat(4,1fr)}
-  
+@media(max-width:1023px){
+  .ov{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow li:nth-child(3){border-left:0}.flow li:nth-child(n+3){border-top:1px solid var(--line)}
+  .eps{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(max-width:620px){
-  .bar .here{display:none}
-  .musts{grid-template-columns:1fr}.mores{grid-template-columns:1fr}
-  .journey::before{display:none}
-  .step{grid-template-columns:1fr}.step .no{flex-direction:row;padding:16px 18px 0;justify-content:flex-start}.step .no b{width:42px;height:42px;font-size:16px}.step .txt{padding:10px 18px 18px}
-  .goal{grid-template-columns:1fr}
-  .step:hover{transform:none}
-  .eps{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){
+  body{font-size:17px}
+  .bar .links{display:none}.call{margin-left:auto}
+  .hero{grid-template-columns:1fr;gap:24px;padding-top:20px}.art{order:-1}.art img{aspect-ratio:16/9;object-position:50% 10%}
+  .sec{padding-top:48px}.goal{margin-top:48px}
+  .journey,.goal,.musts{grid-template-columns:1fr}
+  .musts{gap:20px}
+  .tf{display:grid;grid-template-columns:1fr 1fr}.tf button{padding:8px 12px;line-height:1.4}
+  .foot{margin-top:48px}
 }
+@media(max-width:479px){
+  .flow{grid-template-columns:1fr}.flow li{padding:16px 20px}.flow li+li{border-left:0;border-top:1px solid var(--line)}
+  .step,.musts,.flags,.help,.more{padding:20px}
+  .eps{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
-<nav class="bar">
+<nav class="bar" aria-label="주 메뉴">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
-  <span class="here">EP.05 · <svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg> 수급사업자</span>
-  <a class="call" href="tel:1372"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> 1372</a>
+  <div class="links"><a href="#overview">1분 개요</a><a href="#journey">공통 과목</a><a href="#target">대상별 과목</a></div>
+  <a class="call" href="tel:1372">1372 상담</a>
 </nav>
-
-<header class="hero">
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">교육과정</a></li><li aria-current="page">수급사업자</li></ol></nav>
+<main>
+<header class="hero wrap">
   <div class="copy">
-    <span class="kick">EP.05 <i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg> 수급사업자</i></span>
-    <h1><em>수급사업자</em>,<br>처음이세요?</h1>
+    <h1>수급사업자,<br>처음이세요?</h1>
     <p class="def">원사업자가 물건 제조·수리, 건설, 용역 일을 다른 중소사업자(수급사업자)에게 맡기는 거래예요. 힘의 차이가 큰 거래라서 「하도급법」이 수급사업자를 보호해요.</p>
-    <span class="law"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg> 관련 법 · 하도급법</span>
-    <div class="cta"><a class="btn gold" href="#journey"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg> 교육과정 시작</a><a class="btn ghost" href="#overview">1분 개요부터</a></div>
+    <p class="law">관련 법 · 하도급법</p>
+    <div class="cta"><a class="btn" href="#journey">교육과정 시작</a><a class="btn sub" href="#overview">1분 개요부터</a></div>
   </div>
-  <figure class="art"><img src="../world/art/poster_subcontract.jpg?v=p2" alt="무쇠와 공듀, 윤결"><figcaption><b>이번 이야기의 주인공 · 무쇠</b>무쇠 38세 · 작은 대장간 공방 주인 — “계약서도 쇠처럼 단단히.”</figcaption></figure>
+  <figure class="art"><img src="../world/art/poster_subcontract.jpg?v=p2" alt="수급사업자 과정의 주인공 무쇠"><figcaption><q>계약서도 쇠처럼 단단히.</q><b>무쇠</b> 38세 · 작은 대장간 공방 주인</figcaption></figure>
 </header>
 
-<section class="sec" id="overview">
-  <div class="sh"><span class="tag">1분 개요</span><h2>큰 그림부터 잡아요</h2><p>수급사업자는 이렇게 흘러가요. 단계마다 내 권리가 있어요.</p></div>
+<section class="sec wrap" id="overview">
+  <div class="sh"><h2>1분 개요</h2><p>수급사업자의 큰 그림부터 잡아요. 단계마다 내 권리가 있어요.</p></div>
   <ol class="flow"><li><span class="n">1</span><b>서면 계약</b><small>일 시작 전에 계약서</small></li><li><span class="n">2</span><b>작업·납품</b><small>약속한 대로 만들기</small></li><li><span class="n">3</span><b>검사</b><small>받은 날부터 10일 안에 결과</small></li><li><span class="n">4</span><b>대금</b><small>받은 날부터 60일 안에</small></li></ol>
   <div class="ov">
-    <div class="musts"><div class="must"><b>일 시작 전에 계약서</b><p>원사업자는 작업을 시작하기 전에 대금·납기·검사 방법 등을 적은 서면을 발급해야 해요.</p></div><div class="must"><b>대금은 60일 안에</b><p>목적물을 받은 날부터 60일 이내에 대금을 지급해야 하고, 늦으면 지연이자가 붙어요.</p></div><div class="must"><b>부당한 감액·반품 금지</b><p>정당한 이유 없이 대금을 깎거나 납품받은 물건을 돌려보낼 수 없어요.</p></div><div class="must"><b>기술자료는 함부로 주지 마세요</b><p>원사업자는 정당한 이유가 있을 때만 서면으로 기술자료를 요구할 수 있고, 받은 자료를 마음대로 쓰면 안 돼요.</p></div></div>
+    <div class="musts"><div class="must"><h3>일 시작 전에 계약서</h3><p>원사업자는 작업을 시작하기 전에 대금·납기·검사 방법 등을 적은 서면을 발급해야 해요.</p></div><div class="must"><h3>대금은 60일 안에</h3><p>목적물을 받은 날부터 60일 이내에 대금을 지급해야 하고, 늦으면 지연이자가 붙어요.</p></div><div class="must"><h3>부당한 감액·반품 금지</h3><p>정당한 이유 없이 대금을 깎거나 납품받은 물건을 돌려보낼 수 없어요.</p></div><div class="must"><h3>기술자료는 함부로 주지 마세요</h3><p>원사업자는 정당한 이유가 있을 때만 서면으로 기술자료를 요구할 수 있고, 받은 자료를 마음대로 쓰면 안 돼요.</p></div></div>
     <div class="side">
       <div class="flags"><h3>이런 말을 들으면 멈추세요</h3><ul><li>“계약서는 나중에 쓰자”</li><li>“일단 단가부터 깎고 보자”</li><li>“도면 원본 좀 보내 줘”</li></ul></div>
       <div class="help"><h3>도움받는 곳</h3><a href="https://www.kofair.or.kr" target="_blank" rel="noopener"><b>한국공정거래조정원</b><span>분쟁조정 신청 <svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정거래위원회</b><span>신고·정보공개 <svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></div>
@@ -186,139 +181,116 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,var(--gold));-webk
   </div>
 </section>
 
-<section class="sec" id="journey">
-  <div class="sh"><span class="tag">교육과정</span><h2>수급사업자 교육과정 · 9과목</h2><p>공통 과목(개론 → 사례 → 위반 유형 → 대응 → 신고 실습 → 법적 대응)에 대상별 과목을 더했어요. 과목마다 그 내용에 맞는 콘텐츠(영상·웹툰·게임·점검표·서식·사례집)로 바로 이어져요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
-  <div class="goal"><div><small>교육 대상</small><p>하도급법상 수급사업자(중소 제조·건설·용역업체)</p></div><div><small>교육 목표</small><p>원사업자의 법 위반을 일찍 알아차리고, 증거를 남겨 신고·분쟁조정·소송까지 대응할 수 있게 해요.</p></div></div>
-<div class="tf" id="tf"><small>대상별로 보기</small><button data-t="" class="on">전체</button><button data-t="수급사업자">수급사업자</button><button data-t="신규 협력사">신규 협력사</button><button data-t="원사업자 구매·하도급 실무자">원사업자 구매·하도급 실무자</button><button data-t="중소기업 단체 상담원">중소기업 단체 상담원</button></div>
+<div class="wrap"><div class="goal">
+  <div><h2>교육 대상</h2><p>하도급법상 수급사업자(중소 제조·건설·용역업체)</p></div>
+  <div><h2>교육 목표</h2><p>원사업자의 법 위반을 일찍 알아차리고, 증거를 남겨 신고·분쟁조정·소송까지 대응할 수 있게 해요.</p></div>
+  <div class="pick"><b>나에게 맞는 과목 바로 가기</b><a href="#target" data-pick="신규 협력사">신규 협력사</a><a href="#target" data-pick="원사업자 구매·하도급 실무자">원사업자 구매·하도급 실무자</a><a href="#target" data-pick="중소기업 단체 상담원">중소기업 단체 상담원</a></div>
+</div></div>
+
+<section class="sec wrap" id="journey">
+  <div class="sh"><h2>수급사업자가 꼭 알아야 할 기본 과목</h2><p>개론부터 사례, 위반 유형, 대응, 신고 실습, 법적 대응까지 여섯 과목이에요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <ol class="journey">
-      <li class="step" data-n="1" data-trk="수급사업자">
-        <div class="no"><b>01</b><span>강의</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 1</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>하도급법 개론</h3>
-          <p>하도급 거래의 기본 의무를 익혀요.</p>
-          <ul class="pts"><li>제조·수리·건설·용역을 맡길 때 원사업자는 일을 시작하기 전에 서면(계약서)을 줘야 해요.</li><li>하도급대금은 물건을 받은 날부터 60일 이내에 줘야 하고, 늦으면 지연이자를 붙여야 해요.</li><li>주요 원재료 가격이 크게 오르면 대금을 조정하는 납품대금 연동제가 있어요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> 1분 개요</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 카드뉴스</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 강의 영상</span></div>
-          <div class="acts"><a class="go" href="#overview" data-step="1">1분 개요</a><a class="go sub" href="../shorts/subcontract.mp4" data-step="1" data-video="../shorts/subcontract.mp4" data-poster="../shorts/subcontract.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html" data-step="1">카드뉴스</a><a class="go sub" href="videos.html" data-step="1">공정위 강의 영상</a></div>
-        </div>
+      <li class="step" id="s1" data-trk="수급사업자">
+        <p class="no"><b>01</b>강의</p>
+        <h3>하도급법 개론</h3>
+        <p class="aim">하도급 거래의 기본 의무를 익혀요.</p>
+        <ul class="pts"><li>제조·수리·건설·용역을 맡길 때 원사업자는 일을 시작하기 전에 서면(계약서)을 줘야 해요.</li><li>하도급대금은 물건을 받은 날부터 60일 이내에 줘야 하고, 늦으면 지연이자를 붙여야 해요.</li><li>주요 원재료 가격이 크게 오르면 대금을 조정하는 납품대금 연동제가 있어요.</li></ul>
+        <div class="acts"><a class="go" href="#overview">1분 개요</a><a class="go sub" href="../shorts/subcontract.mp4" data-video="../shorts/subcontract.mp4" data-poster="../shorts/subcontract.jpg">30초 쇼츠</a><a class="go sub" href="cardnews.html">카드뉴스</a><a class="go sub" href="videos.html">공정위 강의 영상</a></div>
       </li>
-      <li class="step case" data-n="2" data-trk="수급사업자">
-        <div class="no"><b>02</b><span>사례</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 2</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>주요 분쟁 사례</h3>
-          <p>수급사업자들이 자주 겪는 분쟁을 봐요.</p>
-          <ul class="pts"><li>말로만 주문받고 일을 끝냈더니 단가를 깎자는 경우</li><li>다 만든 물건을 이런저런 이유로 받지 않거나 돌려보내는 경우</li><li>기술자료를 넘기라고 하고는 다른 업체에 주는 경우</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg> 웹툰</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg> 뉴스</span></div>
-          <div class="acts"><a class="go" href="../webtoon-subcontract/" data-step="2">웹툰</a><a class="go sub" href="news.html" data-step="2">뉴스 사례</a><a class="go sub" href="../shorts/c-subcontract-case.mp4" data-step="2" data-video="../shorts/c-subcontract-case.mp4" data-poster="../shorts/c-subcontract-case.jpg">15초 쇼츠</a></div>
-        </div>
+      <li class="step" id="s2" data-trk="수급사업자">
+        <p class="no"><b>02</b>사례</p>
+        <h3>주요 분쟁 사례</h3>
+        <p class="aim">수급사업자들이 자주 겪는 분쟁을 봐요.</p>
+        <ul class="pts"><li>말로만 주문받고 일을 끝냈더니 단가를 깎자는 경우</li><li>다 만든 물건을 이런저런 이유로 받지 않거나 돌려보내는 경우</li><li>기술자료를 넘기라고 하고는 다른 업체에 주는 경우</li></ul>
+        <div class="acts"><a class="go" href="../webtoon-subcontract/">웹툰</a><a class="go sub" href="news.html">뉴스 사례</a><a class="go sub" href="../shorts/c-subcontract-case.mp4" data-video="../shorts/c-subcontract-case.mp4" data-poster="../shorts/c-subcontract-case.jpg">15초 쇼츠</a></div>
       </li>
-      <li class="step" data-n="3" data-trk="수급사업자">
-        <div class="no"><b>03</b><span>강의</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 3</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>주요 법위반 사항 및 유형</h3>
-          <p>하도급법이 금지하는 행위를 구별해요.</p>
-          <ul class="pts"><li>서면 미발급·늦은 발급, 부당한 하도급대금 결정(일률적 단가 인하 등)</li><li>부당한 위탁 취소, 부당 반품, 부당 감액</li><li>대금·지연이자 미지급, 정당한 사유 없는 기술자료 요구·유용</li><li>신고나 분쟁조정 신청을 이유로 한 보복조치</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> 게임</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> 게임·체험</span></div>
-          <div class="acts"><a class="go" href="games.html" data-step="3">게임으로 판별하기</a><a class="go sub" href="../quiz-subcontract/" data-step="3">진짜일까 가짜일까</a><a class="go sub" href="../shorts/c-subcontract-types.mp4" data-step="3" data-video="../shorts/c-subcontract-types.mp4" data-poster="../shorts/c-subcontract-types.jpg">15초 쇼츠</a></div>
-        </div>
+      <li class="step" id="s3" data-trk="수급사업자">
+        <p class="no"><b>03</b>강의</p>
+        <h3>주요 법위반 사항 및 유형</h3>
+        <p class="aim">하도급법이 금지하는 행위를 구별해요.</p>
+        <ul class="pts"><li>서면 미발급·늦은 발급, 부당한 하도급대금 결정(일률적 단가 인하 등)</li><li>부당한 위탁 취소, 부당 반품, 부당 감액</li><li>대금·지연이자 미지급, 정당한 사유 없는 기술자료 요구·유용</li><li>신고나 분쟁조정 신청을 이유로 한 보복조치</li></ul>
+        <div class="acts"><a class="go" href="games.html">게임으로 판별하기</a><a class="go sub" href="../quiz-subcontract/">진짜일까 가짜일까</a><a class="go sub" href="../shorts/c-subcontract-types.mp4" data-video="../shorts/c-subcontract-types.mp4" data-poster="../shorts/c-subcontract-types.jpg">15초 쇼츠</a></div>
       </li>
-      <li class="step" data-n="4" data-trk="수급사업자">
-        <div class="no"><b>04</b><span>강의</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 4</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>법위반 대응 프로토콜</h3>
-          <p>서면이의제기, 이메일·문자, 관련 서면 수집·보존 방법이에요.</p>
-          <ul class="pts"><li>계약서를 못 받았다면 작업 내용·대금·기한을 적어 원사업자에게 확인을 요청해요. 15일 안에 답이 없으면 그 내용대로 위탁한 것으로 추정돼요.</li><li>모아 둘 증거: 발주서·견적서·세금계산서, 납품 확인서, 단가 인하 요청 이메일·문자, 회의록, 통화 녹음</li><li>서면 이의제기: 감액·반품 통보에 동의하지 않는다는 뜻을 날짜가 남는 서면으로 바로 보내요.</li><li>원사업자는 하도급 거래 서류를 3년간 보존해야 하니, 필요하면 자료를 요청해요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 카드뉴스</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg> FAQ</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg> 연습 카드</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> 게임·체험</span></div>
-          <div class="acts"><a class="go" href="../cardnews/subcontract-2/" data-step="4">대응 카드뉴스</a><a class="go sub" href="faq.html" data-step="4">FAQ</a><a class="go sub" href="kit/cards.html" data-step="4">대응 카드</a><a class="go sub" href="../protocol-subcontract/" data-step="4">대응 미션 게임</a><a class="go sub" href="../shorts/subcontract-2.mp4" data-step="4" data-video="../shorts/subcontract-2.mp4" data-poster="../shorts/subcontract-2.jpg">15초 쇼츠</a></div>
-        </div>
+      <li class="step" id="s4" data-trk="수급사업자">
+        <p class="no"><b>04</b>강의</p>
+        <h3>법위반 대응 프로토콜</h3>
+        <p class="aim">서면이의제기, 이메일·문자, 관련 서면 수집·보존 방법이에요.</p>
+        <ul class="pts"><li>계약서를 못 받았다면 작업 내용·대금·기한을 적어 원사업자에게 확인을 요청해요. 15일 안에 답이 없으면 그 내용대로 위탁한 것으로 추정돼요.</li><li>모아 둘 증거: 발주서·견적서·세금계산서, 납품 확인서, 단가 인하 요청 이메일·문자, 회의록, 통화 녹음</li><li>서면 이의제기: 감액·반품 통보에 동의하지 않는다는 뜻을 날짜가 남는 서면으로 바로 보내요.</li><li>원사업자는 하도급 거래 서류를 3년간 보존해야 하니, 필요하면 자료를 요청해요.</li></ul>
+        <div class="acts"><a class="go" href="../cardnews/subcontract-2/">대응 카드뉴스</a><a class="go sub" href="faq.html">FAQ</a><a class="go sub" href="kit/cards.html">대응 카드</a><a class="go sub" href="../protocol-subcontract/">대응 미션 게임</a><a class="go sub" href="../shorts/subcontract-2.mp4" data-video="../shorts/subcontract-2.mp4" data-poster="../shorts/subcontract-2.jpg">15초 쇼츠</a></div>
       </li>
-      <li class="step lab" data-n="5" data-trk="수급사업자">
-        <div class="no"><b>05</b><span>실습</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 5</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>신고서·분쟁조정 신청서 작성</h3>
-          <p>공정위 신고서와 분쟁조정 신청서를 직접 써 봐요.</p>
-          <ul class="pts"><li>한국공정거래조정원 하도급분쟁조정협의회에 분쟁조정을 신청할 수 있어요.</li><li>법 위반은 공정위에 신고해요. 신고를 이유로 거래를 끊는 것도 보복조치로 위반이에요.</li><li>신고서에는 원사업자 정보, 위반 사실, 날짜별 경위, 증거 목록을 빠짐없이 적어요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M12 20h9M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> 작성 실습</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg> 서식</span></div>
-          <div class="acts"><a class="go" href="practice.html" data-step="5">작성 실습 시작</a><a class="go sub" href="kit/confirm.html" data-step="5">위탁 내용 확인 요청서</a><a class="go sub" href="kit/object.html" data-step="5">서면 이의제기서</a></div>
-        </div>
+      <li class="step" id="s5" data-trk="수급사업자">
+        <p class="no"><b>05</b>실습</p>
+        <h3>신고서·분쟁조정 신청서 작성</h3>
+        <p class="aim">공정위 신고서와 분쟁조정 신청서를 직접 써 봐요.</p>
+        <ul class="pts"><li>한국공정거래조정원 하도급분쟁조정협의회에 분쟁조정을 신청할 수 있어요.</li><li>법 위반은 공정위에 신고해요. 신고를 이유로 거래를 끊는 것도 보복조치로 위반이에요.</li><li>신고서에는 원사업자 정보, 위반 사실, 날짜별 경위, 증거 목록을 빠짐없이 적어요.</li></ul>
+        <div class="acts"><a class="go" href="practice.html">작성 실습 시작</a><a class="go sub" href="kit/confirm.html">위탁 내용 확인 요청서</a><a class="go sub" href="kit/object.html">서면 이의제기서</a></div>
       </li>
-      <li class="step" data-n="6" data-trk="수급사업자">
-        <div class="no"><b>06</b><span>강의</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 6</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 수급사업자</span></div>
-          <h3>손해배상·가처분 등 법적 대응</h3>
-          <p>조정이 안 될 때 쓸 수 있는 법원 절차예요.</p>
-          <ul class="pts"><li>부당 감액·반품·위탁취소, 보복조치 등은 손해의 최대 3배, 기술자료 유용은 최대 5배까지 배상을 청구할 수 있어요.</li><li>대금을 안 주면 지급명령이나 소송으로, 급한 피해는 가처분으로 막을 수 있어요.</li><li>공정위 처분을 받은 원사업자가 다투는 동안에도 내 손해배상 청구는 따로 진행할 수 있어요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg> 용어사전</span></div>
-          <div class="acts"><a class="go" href="terms.html" data-step="6">용어사전</a><a class="go sub" href="../shorts/c-subcontract-legal.mp4" data-step="6" data-video="../shorts/c-subcontract-legal.mp4" data-poster="../shorts/c-subcontract-legal.jpg">15초 쇼츠</a></div>
-        </div>
-      </li>
-      <li class="step" data-n="7" data-trk="신규 협력사">
-        <div class="no"><b>07</b><span>안내</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 7</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 신규 협력사</span></div>
-          <h3>하도급 거래 첫걸음</h3>
-          <p>처음 협력사가 됐다면 계약서, 대금 기한, 연동 약정부터 확인해요.</p>
-          <ul class="pts"><li>작업을 시작하기 전에 위탁 내용·대금·지급 방법·납기를 적은 서면을 받아요.</li><li>대금은 목적물을 받은 날부터 60일 안에, 늦으면 지연이자까지 받아요.</li><li>주요 원재료 비용이 대금의 10% 이상이면 납품대금 연동 약정을 넣어요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg> 사례집</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 카드뉴스</span></div>
-          <div class="acts"><a class="go" href="kit/first.html" data-step="7">첫걸음 가이드북</a><a class="go sub" href="cardnews.html" data-step="7">카드뉴스</a></div>
-        </div>
-      </li>
-      <li class="step" data-n="8" data-trk="원사업자 구매·하도급 실무자">
-        <div class="no"><b>08</b><span>점검</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 8</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 원사업자 구매·하도급 실무자</span></div>
-          <h3>하도급 준법 실무</h3>
-          <p>계약·대금·기술자료·사후 단계별로 원사업자 의무를 점검해요.</p>
-          <ul class="pts"><li>기술자료는 정당한 사유가 있을 때 목적·권리 귀속·대가를 적은 서면으로만 요구해요.</li><li>연동제를 운영하고, 원재료 가격 상승에 따른 조정 협의에 응해요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg> 점검표</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 강의 영상</span></div>
-          <div class="acts"><a class="go" href="kit/prime.html" data-step="8">하도급 준법 체크리스트</a><a class="go sub" href="videos.html" data-step="8">공정위 강의 영상</a></div>
-        </div>
-      </li>
-      <li class="step case" data-n="9" data-trk="중소기업 단체 상담원">
-        <div class="no"><b>09</b><span>사례</span></div>
-        <div class="txt">
-          <div class="meta"><span class="stage">과목 9</span><span class="trk"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg> 중소기업 단체 상담원</span></div>
-          <h3>분쟁 상담과 조정 연계</h3>
-          <p>심결·조정 사례를 바탕으로 상담하고 분쟁조정으로 연결해요.</p>
-          <ul class="pts"><li>기술자료 유용은 최대 5배, 부당 감액·반품·보복조치는 최대 3배 배상 책임이 있어요.</li><li>건설 위탁은 계약일부터 30일 안에 대금 지급보증을 해야 해요.</li></ul>
-          <div class="tys"><small>콘텐츠</small><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> 쇼츠</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg> 사례집</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg> 뉴스</span><span><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg> FAQ</span></div>
-          <div class="acts"><a class="go" href="kit/cases.html" data-step="9">심결·조정 사례집</a><a class="go sub" href="news.html" data-step="9">뉴스 사례</a><a class="go sub" href="faq.html" data-step="9">FAQ</a><a class="go sub" href="../shorts/c-subcontract-counsel.mp4" data-step="9" data-video="../shorts/c-subcontract-counsel.mp4" data-poster="../shorts/c-subcontract-counsel.jpg">15초 쇼츠</a></div>
-        </div>
+      <li class="step" id="s6" data-trk="수급사업자">
+        <p class="no"><b>06</b>강의</p>
+        <h3>손해배상·가처분 등 법적 대응</h3>
+        <p class="aim">조정이 안 될 때 쓸 수 있는 법원 절차예요.</p>
+        <ul class="pts"><li>부당 감액·반품·위탁취소, 보복조치 등은 손해의 최대 3배, 기술자료 유용은 최대 5배까지 배상을 청구할 수 있어요.</li><li>대금을 안 주면 지급명령이나 소송으로, 급한 피해는 가처분으로 막을 수 있어요.</li><li>공정위 처분을 받은 원사업자가 다투는 동안에도 내 손해배상 청구는 따로 진행할 수 있어요.</li></ul>
+        <div class="acts"><a class="go" href="terms.html">용어사전</a><a class="go sub" href="../shorts/c-subcontract-legal.mp4" data-video="../shorts/c-subcontract-legal.mp4" data-poster="../shorts/c-subcontract-legal.jpg">15초 쇼츠</a></div>
       </li>
   </ol>
 </section>
 
-<section class="sec"><div class="sh"><span class="tag">더 알아보기</span><h2>실무자료 · 실제 사례 · 공식 영상</h2></div><div class="mores"><a class="more" href="kits.html"><span class="ic"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 0-2-2z"/></svg></span><span><b>실무자료 <i>6</i></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></span><em>→</em></a><a class="more" href="videos.html"><span class="ic"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span><b>공정위 영상 <i>5</i></b><small>공정거래위원회 TV의 교육·홍보 영상</small></span><em>→</em></a><a class="more" href="news.html"><span class="ic"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg></span><span><b>뉴스로 보는 실제 사례 <i>8</i></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></span><em>→</em></a></div></section>
-
-<section class="sec">
-  <div class="sh"><span class="tag">다른 이야기</span><h2>일곱 개의 장터</h2></div>
-  <nav class="eps"><a href="../ecommerce/"><img src="../world/art/poster_ecommerce.jpg?v=p2" alt="" loading="lazy"><span><b>EP.01</b>전자상거래</span></a><a href="../multilevel/"><img src="../world/art/poster_multilevel.jpg?v=p2" alt="" loading="lazy"><span><b>EP.02</b>다단계 판매</span></a><a href="../franchise/"><img src="../world/art/poster_franchise.jpg?v=p2" alt="" loading="lazy"><span><b>EP.03</b>가맹사업</span></a><a href="../advertising/"><img src="../world/art/poster_advertising.jpg?v=p2" alt="" loading="lazy"><span><b>EP.04</b>표시광고</span></a><a class="on" href="../subcontract/"><img src="../world/art/poster_subcontract.jpg?v=p2" alt="" loading="lazy"><span><b>EP.05</b>수급사업자</span></a><a href="../darkpattern/"><img src="../world/art/poster_darkpattern.jpg?v=p2" alt="" loading="lazy"><span><b>EP.06</b>다크패턴</span></a><a href="../installment/"><img src="../world/art/poster_installment.jpg?v=p2" alt="" loading="lazy"><span><b>EP.07</b>할부거래</span></a></nav>
+<section class="sec wrap" id="target">
+  <div class="sh"><h2>나에게 필요한 대상별 과목</h2><p>공통 과목에 이어 배우는 3과목이에요. 내 상황에 맞는 대상을 골라 보세요.</p></div>
+  <div class="tf" id="tf" role="group" aria-label="대상별 과목 보기"><button type="button" data-t="" aria-pressed="true">전체 <span class="cnt">3</span></button><button type="button" data-t="신규 협력사" aria-pressed="false">신규 협력사 <span class="cnt">1</span></button><button type="button" data-t="원사업자 구매·하도급 실무자" aria-pressed="false">원사업자 구매·하도급 실무자 <span class="cnt">1</span></button><button type="button" data-t="중소기업 단체 상담원" aria-pressed="false">중소기업 단체 상담원 <span class="cnt">1</span></button></div>
+  <ol class="journey" start="7">
+      <li class="step" id="s7" data-trk="신규 협력사">
+        <p class="no"><b>07</b>안내</p>
+        <h3>하도급 거래 첫걸음</h3>
+        <p class="for">신규 협력사</p><p class="aim">처음 협력사가 됐다면 계약서, 대금 기한, 연동 약정부터 확인해요.</p>
+        <ul class="pts"><li>작업을 시작하기 전에 위탁 내용·대금·지급 방법·납기를 적은 서면을 받아요.</li><li>대금은 목적물을 받은 날부터 60일 안에, 늦으면 지연이자까지 받아요.</li><li>주요 원재료 비용이 대금의 10% 이상이면 납품대금 연동 약정을 넣어요.</li></ul>
+        <div class="acts"><a class="go" href="kit/first.html">첫걸음 가이드북</a><a class="go sub" href="cardnews.html">카드뉴스</a></div>
+      </li>
+      <li class="step" id="s8" data-trk="원사업자 구매·하도급 실무자">
+        <p class="no"><b>08</b>점검</p>
+        <h3>하도급 준법 실무</h3>
+        <p class="for">원사업자 구매·하도급 실무자</p><p class="aim">계약·대금·기술자료·사후 단계별로 원사업자 의무를 점검해요.</p>
+        <ul class="pts"><li>기술자료는 정당한 사유가 있을 때 목적·권리 귀속·대가를 적은 서면으로만 요구해요.</li><li>연동제를 운영하고, 원재료 가격 상승에 따른 조정 협의에 응해요.</li></ul>
+        <div class="acts"><a class="go" href="kit/prime.html">하도급 준법 체크리스트</a><a class="go sub" href="videos.html">공정위 강의 영상</a></div>
+      </li>
+      <li class="step" id="s9" data-trk="중소기업 단체 상담원">
+        <p class="no"><b>09</b>사례</p>
+        <h3>분쟁 상담과 조정 연계</h3>
+        <p class="for">중소기업 단체 상담원</p><p class="aim">심결·조정 사례를 바탕으로 상담하고 분쟁조정으로 연결해요.</p>
+        <ul class="pts"><li>기술자료 유용은 최대 5배, 부당 감액·반품·보복조치는 최대 3배 배상 책임이 있어요.</li><li>건설 위탁은 계약일부터 30일 안에 대금 지급보증을 해야 해요.</li></ul>
+        <div class="acts"><a class="go" href="kit/cases.html">심결·조정 사례집</a><a class="go sub" href="news.html">뉴스 사례</a><a class="go sub" href="faq.html">FAQ</a><a class="go sub" href="../shorts/c-subcontract-counsel.mp4" data-video="../shorts/c-subcontract-counsel.mp4" data-poster="../shorts/c-subcontract-counsel.jpg">15초 쇼츠</a></div>
+      </li>
+  </ol>
 </section>
+
+<section class="sec wrap"><div class="sh"><h2>더 알아보는 참고 자료</h2></div><div class="mores"><a class="more" href="kits.html"><b>실무자료 <span class="cnt">6</span></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></a><a class="more" href="videos.html"><b>공정위 영상 <span class="cnt">5</span></b><small>공정거래위원회 TV의 교육·홍보 영상</small></a><a class="more" href="news.html"><b>뉴스로 보는 실제 사례 <span class="cnt">8</span></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></a></div></section>
+
+<section class="sec wrap">
+  <div class="sh"><h2>다른 교육과정</h2></div>
+  <nav class="eps" aria-label="다른 교육과정"><a href="../ecommerce/"><img src="../world/art/symbol_ecommerce.jpg?v=s1" alt="" loading="lazy"><b>전자상거래</b></a><a href="../multilevel/"><img src="../world/art/symbol_multilevel.jpg?v=s1" alt="" loading="lazy"><b>다단계 판매</b></a><a href="../franchise/"><img src="../world/art/symbol_franchise.jpg?v=s1" alt="" loading="lazy"><b>가맹사업</b></a><a href="../advertising/"><img src="../world/art/symbol_advertising.jpg?v=s1" alt="" loading="lazy"><b>표시광고</b></a><a href="../darkpattern/"><img src="../world/art/symbol_darkpattern.jpg?v=s1" alt="" loading="lazy"><b>다크패턴</b></a><a href="../installment/"><img src="../world/art/symbol_installment.jpg?v=s1" alt="" loading="lazy"><b>할부거래</b></a></nav>
+</section>
+</main>
   <footer class="foot">
     <img src="../common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
     <b>조사교육담당관실</b>
     <a href="../officials/" style="font-size:13px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a>
   </footer>
 
-<div class="vbox" id="vbox"><button aria-label="닫기">✕</button><video controls playsinline></video></div>
+<div class="vbox" id="vbox" role="dialog" aria-modal="true" aria-label="쇼츠 보기"><button type="button">닫기</button><video controls playsinline></video></div>
 <script>
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var vb=document.getElementById('vbox'),vv=vb.querySelector('video');
-  function closeV(){vv.pause();vb.classList.remove('on')}
-  vb.querySelector('button').onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
+  var each=function(q,f){[].forEach.call(document.querySelectorAll(q),f)};
+  var vb=document.getElementById('vbox'),vv=vb.querySelector('video'),x=vb.querySelector('button'),from=null;
+  function closeV(){if(!vb.classList.contains('on'))return;vv.pause();vb.classList.remove('on');if(from)from.focus()}
+  x.onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
-  [].forEach.call(document.querySelectorAll('.go'),function(a){a.addEventListener('click',function(e){
-    if(a.dataset.video){e.preventDefault();vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');vv.play().catch(function(){})}
-  })});
-  var tf=document.getElementById('tf');if(tf)[].forEach.call(tf.querySelectorAll('button'),function(b){b.onclick=function(){
-    [].forEach.call(tf.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
-    steps.forEach(function(s){var t=s.dataset.trk;s.classList.toggle('hide',!!b.dataset.t&&t!==b.dataset.t&&t!=='공통')})}});
+  each('.go[data-video]',function(a){a.addEventListener('click',function(e){
+    e.preventDefault();from=a;vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');x.focus();vv.play().catch(function(){})})});
+  function pick(t){
+    each('#tf button',function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t))});
+    each('#target .step',function(s){s.hidden=!!t&&s.dataset.trk!==t})}
+  each('#tf button',function(b){b.onclick=function(){pick(b.dataset.t)}});
+  each('[data-pick]',function(a){a.addEventListener('click',function(){pick(a.dataset.pick)})});
 })();
 </script>
 </body>
