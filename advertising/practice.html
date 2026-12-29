@@ -3,83 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0b14">
-<title>표시광고 신고서·분쟁조정 신청서 작성 실습 — 저울의 품격</title>
-<meta name="description" content="표시광고 피해를 입었을 때 쓰는 서면 이의제기(내용증명), 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
+<meta name="theme-color" content="#F7F5F0">
+<title>표시광고 신고서 작성 실습 — 저울의 품격</title>
+<meta name="description" content="표시광고 피해를 입었을 때 쓰는 이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
+<link rel="stylesheet" href="../common/list.css?v=a1">
 <style>
-@font-face{font-family:'Yangjin';src:url('../real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'GmarketSans';src:url('../real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-*{box-sizing:border-box}
-:root{--c1:#9f1239;--c2:#f43f5e;--gold:#e9c47c;--ink:#0d0b14;--card:#17131f;--line:rgba(255,255,255,.1);--sub:#b8b0c8}
-html{background:var(--ink)}
-body{margin:0;font-family:"Malgun Gothic",sans-serif;color:#f1edf8;word-break:keep-all;line-height:1.6}
-a{color:inherit}
-.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:rgba(13,11,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{font-family:'Yangjin',sans-serif;font-size:19px;text-decoration:none;color:#fff;white-space:nowrap}
-.brand em{font-style:normal;color:var(--gold)}
-.bar .back{margin-left:auto;font-size:13.5px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
-.top{max-width:1240px;margin:0 auto;padding:28px clamp(14px,4vw,40px) 6px}
-.top small{color:var(--gold);letter-spacing:.2em;font-size:12px}
-.top h1{font-family:'MaruBuri',serif;font-size:clamp(24px,3.4vw,36px);margin:6px 0 6px}
-.top p{margin:0;color:var(--sub);max-width:820px}
-.safe{display:inline-block;margin-top:10px;font-size:13px;color:#7ee2a8;border:1px solid rgba(126,226,168,.35);border-radius:8px;padding:4px 10px}
-.tabs{max-width:1240px;margin:18px auto 0;padding:0 clamp(14px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px}
-.tabs button{font-family:'GmarketSans',sans-serif;font-size:15px;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;cursor:pointer}
-.tabs button small{font-family:"Malgun Gothic",sans-serif;font-size:11.5px;color:var(--gold);margin-left:4px}
-.tabs button.on{background:linear-gradient(90deg,var(--c1),var(--c2));border-color:transparent}
-.tip{max-width:1240px;margin:12px auto 0;padding:0 clamp(14px,4vw,40px)}
-.tip ol{margin:0;padding:14px 18px 14px 36px;background:rgba(233,196,124,.08);border:1px solid rgba(233,196,124,.3);border-radius:14px;font-size:14.5px;color:#f3e6c8}
-.grid{max-width:1240px;margin:14px auto 0;padding:0 clamp(14px,4vw,40px) 40px;display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
-form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-fieldset{border:0;margin:0 0 14px;padding:0}
-legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);margin-bottom:8px}
-.f{display:block;margin-bottom:10px}
-.f span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
-.f input,.f textarea{width:100%;font:inherit;font-size:14.5px;color:#fff;background:#221c2e;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.f textarea{min-height:110px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cks{display:grid;gap:6px}
-.cks label{font-size:14px;display:flex;gap:7px;align-items:flex-start;cursor:pointer}
-.cks input{margin-top:4px;accent-color:var(--c2)}
+.prac{padding-top:32px}
+.safe{margin:0 0 20px;font-size:16px;color:var(--ink2)}.safe b{color:#1D6B3A}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--jok);border-radius:8px;overflow:hidden}
+.tabs button{font:inherit;font-size:16px;font-weight:700;line-height:1.4;min-height:56px;padding:8px 12px;border:0;background:var(--card);color:var(--jok);cursor:pointer}
+.tabs button+button{border-left:1px solid var(--jok)}
+.tabs button:focus-visible{outline-offset:-4px}
+.tabs button.on{background:var(--jok);color:#fff}
+.tabs button.on:focus-visible{outline-color:#fff}
+.tabs small{font-size:15px;font-weight:400}
+.tip ol{margin:20px 0 0;padding:0 0 0 24px;font-size:16px}
+.tip li::marker{color:var(--gold);font-weight:700}
+.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start;margin-top:32px}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:18px;margin-bottom:12px}
+.f{display:block;margin-bottom:12px}
+.f span{display:block;font-size:15px;color:var(--ink2);margin-bottom:4px}
+.f input,.f textarea{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8A929C;border-radius:8px;padding:10px 12px}
+.f textarea{min-height:152px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.cks label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;font-size:16px;cursor:pointer}
+.cks input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--jok)}
 [data-only]{display:none}
-.paper-wrap{position:sticky;top:64px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.tools button,.tools a{font-family:'GmarketSans',sans-serif;font-size:14px;color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none}
-.tools .ghost{background:transparent;border:1px solid rgba(255,255,255,.3)}
-.paper{background:#fffdf7;color:#1d1a16;border-radius:6px;padding:clamp(22px,4vw,46px);box-shadow:0 20px 50px rgba(0,0,0,.45);font-family:"Batang","MaruBuri",serif;font-size:15px;line-height:1.85;min-height:600px;white-space:normal}
-.paper h2{text-align:center;font-size:24px;letter-spacing:.3em;margin:0 0 24px}
-.paper h3{font-size:15.5px;margin:18px 0 6px;border-bottom:1px solid #d8cfbf;padding-bottom:3px}
-.paper table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14.5px}
-.paper th,.paper td{border:1px solid #bfb39d;padding:6px 9px;text-align:left;vertical-align:top}
-.paper th{background:#f3ecdd;width:22%;font-weight:700}
+.toview{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.paper{scroll-margin-top:80px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 12px rgba(23,35,51,.08);padding:clamp(20px,4vw,48px);font-family:"Batang",serif;font-size:16px;line-height:1.85;min-height:600px}
+.paper h2{text-align:center;font-size:26px;letter-spacing:.2em;margin:0 0 24px}
+.paper h3{font-size:17px;margin:20px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.paper table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 12px}
+.paper th,.paper td{border:1px solid #BFB8AA;overflow-wrap:anywhere;padding:8px 10px;text-align:left;vertical-align:top}
+.paper th{background:var(--paper);width:24%}
 .paper .pre{white-space:pre-wrap}
-.paper .sign{text-align:right;margin-top:26px}
-.paper .blank{color:#b3261e;background:#fdecea;border-radius:3px;padding:0 3px}
-.where{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px}
-.where b{display:block;color:#fff;margin-bottom:6px}
-.where a{display:inline-block;margin:3px 8px 3px 0;color:var(--gold)}
-.note{margin-top:10px;font-size:12.5px;color:var(--sub)}
-@media(max-width:960px){.grid{grid-template-columns:1fr}.paper-wrap{position:static}}
-@media print{body{background:#fff}.bar,.top,.tabs,.tip,form,.tools,.where,.note{display:none!important}.grid{display:block;padding:0}.paper{box-shadow:none;min-height:0;padding:0}}
+.paper .sign{text-align:right;margin-top:28px}
+.paper .blank{color:var(--red);background:#FBECEA;padding:0 4px}
+.where{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;font-size:16px}
+.where b{display:block}
+.where a{display:inline-flex;align-items:center;min-height:32px;margin-right:12px;color:var(--jok);text-underline-offset:4px}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.toview{display:flex;position:sticky;bottom:12px}.f input,.f textarea,.cks input{scroll-margin-bottom:88px}}
+@media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
+@media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
-<nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">표시광고 · 작성 실습</span><a class="back" href="./#journey">← 교육과정으로</a></nav>
-<header class="top">
-  <small>교육과정 · 실습</small>
-  <h1>표시광고 신고서·분쟁조정 신청서 작성 실습</h1>
-  <p>공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
-  <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
+<nav class="bar" aria-label="주 메뉴"><a class="brand" href="../">저울<em>의</em> 품격</a><a class="call" href="tel:1372">1372 상담</a></nav>
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">교육과정</a></li><li><a href="./">표시광고</a></li><li aria-current="page">작성 실습</li></ol></nav>
+<main>
+<header class="head wrap">
+  <h1>표시광고 신고서 작성 실습</h1>
+  <p>이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 써 보는 연습장이에요. 칸을 채우면 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.</p>
+  <nav class="kinds" aria-label="같은 과정의 다른 자료"><ul><li><a href="webtoons.html">웹툰</a></li><li><a href="cardnews.html">카드뉴스</a></li><li><a href="games.html">게임</a></li><li><a href="videos.html">동영상</a></li><li><a href="news.html">뉴스</a></li><li><a href="terms.html">용어사전</a></li><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="kits.html">실무자료</a></li><li><a href="practice.html" aria-current="page">작성 실습</a></li></ul></nav>
 </header>
+<section class="prac wrap">
+<p class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요. <b id="saved"></b></p>
 <div class="tabs" id="tabs">
-  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
-  <button type="button" data-t="rep">② 공정위 신고서</button>
-  <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>
+  <button type="button" data-t="obj" class="on">서면 이의제기 <small>내용증명</small></button>
+  <button type="button" data-t="rep">공정위 신고서</button>
+  <button type="button" data-t="med">분쟁조정·피해구제 신청서</button>
   
 </div>
 <div class="tip"><ol id="tip"></ol></div>
-<div class="grid">
+<div class="work">
 <form id="f" autocomplete="off">
   <fieldset data-for="obj rep med">
     <legend>나 (소비자)</legend>
@@ -124,15 +113,24 @@ legend{font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);mar
 3. 해당 민원 건의 처리 경위서</textarea></label>
     <div class="two"><label class="f"><span>제출 기한</span><input name="ddl" value="2026. 12. 24.(목)"></label><label class="f"><span>제출 방법</span><input name="how" value="전자우편 또는 방문 제출"></label></div>
   </fieldset>
+  <a class="go toview" href="#paper">작성한 문서 보기</a>
 </form>
 <div class="paper-wrap">
-  <div class="tools"><button type="button" id="copy">📋 글자 복사</button><button type="button" id="print" class="ghost">🖨 인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">↺ 예시로 되돌리기</button></div>
+  <div class="tools"><button type="button" id="copy" class="go">글자 복사</button><button type="button" id="print" class="go sub">인쇄·PDF 저장</button><button type="button" id="reset" class="go sub">예시로 되돌리기</button></div>
   <article class="paper" id="paper"></article>
   <div class="where" id="where"></div>
   <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
 </div>
 </div>
-<footer style="display:flex;align-items:center;justify-content:center;gap:16px;padding:24px;color:#efeaf8;font-size:16px;font-weight:700;border-top:1px solid var(--line)"><img src="../common/ftc_logo.svg" alt="공정거래위원회" style="height:44px;width:auto;background:#fff;border-radius:8px;padding:6px 10px">조사교육담당관실<a href="../officials/" style="font-size:13px;font-weight:400;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a></footer>
+<p class="next"><a class="go sub" href="./#journey">표시광고 과정으로 돌아가기</a></p>
+</section>
+</main>
+  <footer class="foot">
+    <img src="../common/ftc_logo.svg" alt="공정거래위원회">
+    <b>조사교육담당관실</b>
+    <a href="../officials/" style="font-size:15px;color:inherit;text-underline-offset:4px">공무원·지자체 담당자 과정</a>
+  </footer>
+<script>(function(){var a=document.querySelector('.kinds a[aria-current]'),u=a&&a.closest('ul');if(u)u.scrollLeft=a.offsetLeft-u.offsetLeft-(u.clientWidth-a.offsetWidth)/2})();</script>
 <script>
 (function(){
 var LAW='표시광고법', ME='소비자', YOU='광고 사업자', MEDN='한국소비자원 피해구제', KEY='jeoul-practice-advertising';
@@ -183,13 +181,14 @@ function render(){
       '<p>정당한 사유 없이 자료를 제출하지 않거나 거짓 자료를 제출하면 관련 법에 따라 과태료 등 불이익을 받을 수 있습니다.</p><p class="sign">'+today()+'<br>'+b('org')+'</p>';
   }
   paper.innerHTML=h;
-  document.getElementById('where').innerHTML = tab==='obj' ? '<b>📮 어떻게 보내나요?</b>우체국 창구나 인터넷우체국의 <a href="https://service.epost.go.kr" target="_blank" rel="noopener">내용증명 ↗</a>으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.' :
-    tab==='rep' ? '<b>📨 어디에 내나요?</b>'+FTC+' 우편·방문 제출도 할 수 있어요. 상담은 <a href="tel:1372">1372 소비자상담센터</a>.' :
-    tab==='med' ? '<b>🤝 어디에 신청하나요?</b>'+MED : '<b>📁 참고</b>요구서는 기관 공문 양식에 맞춰 시행하고, 사건 기록에 남겨요.';
-  try{var d={};[].forEach.call(f.elements,function(e){if(e.name)d[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+  document.getElementById('where').innerHTML = tab==='obj' ? '<b>어떻게 보내나요?</b>우체국 창구나 인터넷우체국의 <a href="https://service.epost.go.kr" target="_blank" rel="noopener">내용증명 ↗</a>으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.' :
+    tab==='rep' ? '<b>어디에 내나요?</b>'+FTC+' 우편·방문 제출도 할 수 있어요. 상담은 <a href="tel:1372">1372 소비자상담센터</a>.' :
+    tab==='med' ? '<b>어디에 신청하나요?</b>'+MED : '<b>참고</b>요구서는 기관 공문 양식에 맞춰 시행하고, 사건 기록에 남겨요.';
+  try{var d={};[].forEach.call(f.elements,function(e){if(e.name)d[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d));saved("이 기기에 저장했어요.")}catch(e){saved("저장하지 못했어요. 창을 닫기 전에 복사하거나 인쇄해 두세요.")}
 }
+function saved(t){var s=document.getElementById("saved");if(s)s.textContent=t}
 function load(d){[].forEach.call(f.elements,function(e){if(!e.name)return;var k=e.name+(e.type==='checkbox'?'|'+e.value:'');if(k in d){if(e.type==='checkbox')e.checked=d[k];else e.value=d[k]}})}
-function setTab(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t)});
+function setTab(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-pressed',String(x.dataset.t===t))});
   [].forEach.call(f.querySelectorAll('fieldset'),function(fs){fs.style.display=(' '+fs.dataset.for+' ').indexOf(' '+t+' ')>=0?'':'none'});
   [].forEach.call(f.querySelectorAll('[data-only]'),function(x){x.style.display=x.dataset.only===t?'block':'none'});
   document.getElementById('tip').innerHTML=TIPS[t].map(function(x){return '<li>'+x+'</li>'}).join('');render()}
@@ -197,11 +196,10 @@ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)load(sv)}catch(e)
 f.addEventListener('input',render);f.addEventListener('change',render);
 [].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.onclick=function(){setTab(x.dataset.t)}});
 document.getElementById('copy').onclick=function(){var t=paper.innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alertOk()},function(){var r=document.createRange();r.selectNodeContents(paper);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');alertOk()})};
-function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
+function alertOk(){var bt=document.getElementById('copy');bt.textContent='복사했어요';setTimeout(function(){bt.textContent='글자 복사'},1600)}
 document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
 setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
-</script>
-</body>
+</script></body>
 </html>

@@ -60,75 +60,37 @@ my @CFAQ = (
 push @{ $FAQ{$_} }, @CFAQ for keys %FAQ;
 sub owncnt { my ($id, $k) = @_; scalar @{ ($k eq 'dict' ? $TERMS{$id} : $FAQ{$id}) // [] } }
 
-# ---------- 카드 만들기 ----------
-my %CH = ('YTN'=>'#e60012', '연합뉴스TV'=>'#0a5bd3', 'KBS'=>'#0b3d91', 'SBS'=>'#00a0e9', 'MBC'=>'#1a1a1a');
-sub vid { my ($id, $date, $len, $tag, $tc, $title, $desc) = @_; <<"V" }
-    <a class="game vid" href="https://www.youtube.com/watch?v=$id" target="_blank" rel="noopener">
-      <div class="thumb" style="background-image:url(https://i.ytimg.com/vi/$id/hqdefault.jpg)"><span class="play">▶</span><span class="tagb" style="background:$tc">$tag</span><span class="len">$len</span></div>
-      <div class="body">
-        <time>공정거래위원회 TV · $date</time>
-        <h2>$title</h2>
-        <p>$desc</p>
-        <span class="yt">유튜브에서 보기 ↗</span>
-      </div>
-    </a>
-V
-sub news { my ($id, $ch, $date, $title, $desc) = @_; my ($k) = $ch =~ /^(\S+?)(?:\s|$)/; my $c = $CH{$k} // $CH{substr($ch,0,3)} // '#1F3864'; <<"N" }
-    <a class="game news" href="https://www.youtube.com/watch?v=$id" target="_blank" rel="noopener">
-      <div class="thumb" style="background-image:url(https://i.ytimg.com/vi/$id/hqdefault.jpg)"><span class="play">▶</span><span class="chn" style="background:$c">$ch</span></div>
-      <div class="body">
-        <time>$date</time>
-        <h2>$title</h2>
-        <p>$desc</p>
-        <span class="yt">유튜브에서 보기 ↗</span>
-      </div>
-    </a>
-N
-sub game { my ($emo, $g, $img, $title, $desc, @links) = @_;
-  my $l = ''; while (my ($t, $h, $mo) = splice @links, 0, 3) { $l .= qq{<a@{[ $mo ? ' class="mo"' : '' ]} href="$h">$t</a>} }
-  <<"G" }
-    <div class="game">
-      <div class="thumb" style="position:relative;background:linear-gradient(135deg,$g);overflow:hidden"><span style="position:absolute;left:18px;bottom:8px;font-size:86px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">$emo</span><img src="../${GI}$img" alt="" style="position:absolute;right:6px;bottom:-4px;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))"></div>
-      <div class="body">
-        <h2>$title</h2>
-        <p>$desc</p>
-        <div class="links">$l</div>
-      </div>
-    </div>
-G
-# 웹툰 카드 (표지 그림 webtoon-<분야>/panels/cover.jpg 가 없으면 색 배경만)
-my %TC = (multilevel=>['#4c1d95','#8b5cf6'], franchise=>['#9a3412','#f97316'], advertising=>['#9f1239','#f43f5e'], subcontract=>['#115e59','#14b8a6'], darkpattern=>['#312e81','#6366f1'], installment=>['#854d0e','#eab308']);
-sub toonitem { my ($id, $ep, $desc, $dir) = @_; $dir //= $id; my $s = { c1=>$TC{$id}[0], c2=>$TC{$id}[1] }; <<"W" }
-    <div class="game">
-      <div class="thumb" style="position:relative;background:linear-gradient(160deg,$s->{c1},$s->{c2});overflow:hidden"><img src="../webtoon-$dir/panels/cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%" onerror="this.remove()"><span style="position:absolute;left:14px;bottom:12px;font-family:Yangjin,sans-serif;color:#fff;font-size:22px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.6)">저울의<br>품격</span></div>
-      <div class="body">
-        <h2>$ep</h2>
-        <p>$desc</p>
-        <div class="links"><a href="../webtoon-$dir/">📖 웹툰 보기</a></div>
-      </div>
-    </div>
-W
-sub cnitem { my ($s, $title, $sub, $desc, $href) = @_; <<"C" }
-    <div class="game">
-      <div class="thumb" style="position:relative;background:radial-gradient(circle at 75% 80%,$s->{c2},$s->{c1} 60%,#141a3d);overflow:hidden"><span style="position:absolute;left:16px;top:16px;right:44%;font-family:Yangjin,sans-serif;color:#fff;font-size:24px;line-height:1.2;text-shadow:0 3px 0 rgba(0,0,0,.3)">$sub</span><img src="../${GI}$s->{cimg}" alt="공듀" style="position:absolute;right:4px;bottom:-4px;height:96%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))"></div>
-      <div class="body">
-        <h2>$title</h2>
-        <p>$desc</p>
-        <div class="links"><a href="$href">🗂️ 카드뉴스 보기</a></div>
-      </div>
-    </div>
-C
-
-# ---------- 기존 전자상거래 페이지에서 다크패턴 자료 ----------
-my $vidT  = slurp('ecommerce/videos.html');
-my $newsT = slurp('ecommerce/news.html');
-my $cardT = slurp('ecommerce/cardnews.html');
-my @vids  = $vidT  =~ m{(    <a class="game vid".*?\n    </a>\n)}sg;
-my @newsE = $newsT =~ m{(    <a class="game news".*?\n    </a>\n)}sg;
-my ($dpCard) = $cardT =~ m{(    <div class="game">.*?\n    </div>\n)}s;
-die "extract failed" unless @vids == 9 && @newsE == 6 && $dpCard;
-my @dpVids = grep { />다크패턴</ } @vids;
-my ($mlVid) = grep { />불법 다단계</ } @vids;
+require './tools/listpage.pl';   # 카드·목록 틀
+# ---------- 전자상거래 자료 (다크패턴·다단계 과정도 일부를 함께 씀) ----------
+my @ecVids = (
+  vid('osiXW4oLgFM', '2024.03.12', '4:15', '다크패턴', '', '눈속임 상술 \'다크패턴\' 이제 그만!… 소비자 보호를 위해 공정위가 함께합니다', '다크패턴의 주요 유형과 실태조사 결과, 소비자 피해 사례, 법 개정으로 달라지는 점을 정리했어요.'),
+  vid('YUady3Ddf6E', '2024.03.22', '0:51', '다크패턴', '', '6가지 다크패턴 행위, 이제 전자상거래법 개정으로 금지됩니다!', '금지되는 다크패턴 6가지를 1분 안에 짧게 알려 줘요.'),
+  vid('HN_X91fzvbo', '2023.06.19', '4:36', '다크패턴', '', '다크패턴 이야기 | 공정라디오 5화', '공정위 담당 사무관이 직접 들려주는 다크패턴 이야기예요.'),
+  vid('2m1ujWQrSwE', '2023.04.26', '0:59', '다크패턴', '', '소비자 낚는 눈속임 상술 이제 그만! [키득키득 EP.08]', '공정위가 발표한 온라인 다크패턴 소비자 보호 방안을 짧게 소개해요.'),
+  vid('x49Q1GABqYo', '2023.05.15', '5:23', '온라인 쇼핑', '', '[전자상거래법 교육 소비자편] 소비자 피해 사례', '온라인으로 산 물건에 문제가 있을 때, 청약철회부터 피해 대응 방법까지 알려 줘요.'),
+  vid('2pvzvHwGSuk', '2022.11.02', '2:05', '신고·피해구제', '', '소비자 피해를 입었다면? 신고 가능 여부를 확인하세요!', '어떤 불공정 행위를 신고할 수 있는지 사례로 알아봐요.'),
+  vid('2mA2xrQKHeo', '2022.08.11', '1:58', '불법 다단계', '', '공정위 5년차 조사관의 불법 다단계 근절 만화! [어쨌든 출근 2화]', '불법 다단계 피해 예방 3단계: 의심하고, 확인하고, 신고하자!'),
+  vid('Sd5PCt0nMCA', '2020.08.19', '1:26', '해외쇼핑', '', '만화로 배우는 공정경쟁 19화 | 해외쇼핑 소비자 피해 사례', '해외 쇼핑몰에서 물건을 살 때 생길 수 있는 피해를 만화로 보여 줘요.'),
+  vid('T5G-5_dkgto', '2020.08.18', '1:48', '온라인 쇼핑', '', '만화로 배우는 공정경쟁 18화 | 잘못된 상품 반송, 비용은 누가?', '주문과 다른 상품이 왔을 때 반송비는 누가 내야 하는지 만화로 알려 줘요.'),
+);
+my @newsE = (
+  news('yh7npMVtR6Q', '연합뉴스TV', '2025.12.01', '"꼼수 가격 근절" 쿠팡 등 온라인몰 28개사 자율규약', '쿠팡·네이버 등 28개 온라인몰이 다크패턴을 막는 자율규약을 도입했어요. 공정위가 시행을 발표했어요.'),
+  news('pnqzZ53sWVo', 'SBS 8뉴스', '2025.10.23', '"싸네?" 클릭했다가… 배송비만 4만 원, 이제 싹 막는다', '결제 단계에서 붙는 추가 비용, 어려운 해지 등 다크패턴을 막기 위해 공정위가 구체적인 기준을 마련했어요.'),
+  news('r_8zF4JuiHg', 'YTN', '2025.05.08', '[팩트추적] "무료라더니 슬쩍 결제" 눈속임 상술 다크패턴', '6가지 다크패턴을 금지한 개정 전자상거래법 시행 뒤에도 눈속임 상술이 여전한지 추적했어요.'),
+  news('juzBK3j9wM4', 'KBS 9시 뉴스', '2024.12.02', '"멤버십 중도해지 방해 혐의"… 쿠팡 등에 공정위 제재 절차 착수', '한 달을 채우기 전엔 멤버십 해지가 안 되게 한 쿠팡·네이버·컬리에 공정위가 제재 절차를 시작했어요.'),
+  news('kmSRep_jmhs', 'YTN', '2023.11.06', '\'반값\' 알고 보니 눈속임… 온라인 다크패턴 속지 마세요', '표시된 가격보다 실제 결제 금액이 더 비싼 사례 등, 온라인 다크패턴에 속지 않는 방법을 알려 줘요.'),
+  news('JzswUwXUHvs', 'YTN', '2023.08.01', '\'슬그머니 유료 전환 안 돼\'… 정부, 다크패턴 가이드라인', '몰래 유료로 바뀌는 결제, 복잡한 해지 등을 바로잡도록 공정위가 자율관리 가이드라인을 내놨어요.'),
+);
+my $dpCard = cnitem({}, '#1 구독 함정 다크패턴 6가지', '', '무료체험 후 몰래 유료 전환, 결제 직전 추가 요금, 숨은 해지 버튼까지. 2025년부터 금지된 눈속임 설계 6가지와 대처법 (카드 8장)', '../cardnews/dark-pattern/');
+my @ecGames = (
+  game('', '', '', '진짜일까? 가짜일까?', '광고·문자·중고거래·결제 화면 10개를 보고 안전한지 위험한지 고르는 사기 구별 게임 (약 5분)', 'PC용', '../real-or-fake/pc.html', 0, '모바일용', '../real-or-fake/mobile.html', 1),
+  game('', '', '', '함정을 찾아라!', '쇼핑몰·결제·구독 해지·후기·해외직구·숙소 예약 화면 6개에 숨은 함정 25개를 콕 집어내는 숨은그림찾기 게임 (약 7분)', 'PC용', '../find-the-trap/pc.html', 0, '모바일용', '../find-the-trap/mobile.html', 1),
+  game('', '', '', '사기 채팅을 막아라!', '중고거래·SNS 공구·택배 문자·고객센터 사칭·판매자 사기, 사기꾼과의 대화 5개에서 안전한 답장을 골라 사기 신호 15개를 막는 채팅 시뮬레이션 (약 8분)', 'PC용', '../chat-defense/pc.html', 0, '모바일용', '../chat-defense/mobile.html', 1),
+);
+my @ecToons = ( toonitem('ecommerce', '제1화 「30만 원의 유혹」', '품절된 게임기를 반값에 판다는 중고거래 글, 그 뒤에 숨은 사기냥의 함정을 탐정 안심이가 파헤쳐요. (40컷 · 약 5분)') );
+my @dpVids = grep { />다크패턴 ·/ } @ecVids;
+my ($mlVid) = grep { />불법 다단계 ·/ } @ecVids;
+die "ecommerce items" unless @dpVids && $mlVid;
 
 # ---------- 공듀 30초 쇼츠 (shorts/<id>.mp4 가 있으면 동영상 목록 맨 앞에) ----------
 my %SHORT = (
@@ -151,8 +113,7 @@ my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과
 sub shortblk { my $b = shift; my @c = map { "c-$b-$_" } grep { -e "shorts/c-$b-$_.mp4" } qw(case types legal startup leader counsel design);
   for (@c) { my ($k) = /-(\w+)$/; $SHORT{$_} //= $CSUF{$k} }
   join '', map { short1($_) } ($b, "$b-2", @c) }
-sub short1 { my $id = shift; my $t = $SHORT{$id}; return '' unless $t && -e "shorts/$id.mp4";
-  qq{    <div class="game short">\n      <video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none"></video>\n      <div class="body"><span class="sb">@{[ $id =~ /^c-/ ? "15초 과목 쇼츠" : $id =~ /-2$/ ? "🆕 공듀 15초 대응 쇼츠" : "공듀 30초 쇼츠" ]}</span><h2>$t->[0]</h2><p>$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>⬇ 영상 내려받기 (mp4)</a></div>\n    </div>\n} }
+sub short1 { my $id = shift; my $t = $SHORT{$id}; $t && -e "shorts/$id.mp4" ? shortitem($id, $t) : '' }
 
 my $T1 = '#7B3FC4'; my $T2 = '#1d9a8a'; my $T3 = '#ED7D31';
 my @S = (
@@ -202,7 +163,7 @@ my @S = (
              news('CIoMMhe2pH4','YTN','2023.05.09','이것도 필수 저것도 필수…공정위, 필수품목에 선전포고','가맹점이 본부에서 꼭 사야 하는 필수품목 제도를 공정위가 손보기로 했어요.') ] } },
  { id=>'ecommerce',   nm=>'전자상거래', ic=>'🛒', law=>'전자상거래법', c1=>'#1e3a8a', c2=>'#3b82f6', cimg=>'c_02.png',
    sh=>'온라인 쇼핑 사기, 중고거래, 청약철회', series=>'안심쇼핑 탐정단', chips=>['#청약철회','#안전결제','#중고거래','#사업자정보'],
-   cnt=>{ game=>4, toon=>1, card=>2, video=>9, news=>6 } },
+   c=>{ game=>[@ecGames], toon=>[@ecToons], card=>[$dpCard], video=>[@ecVids], news=>[@newsE] } },
  { id=>'advertising', nm=>'표시광고',   ic=>'📢', law=>'표시광고법',  c1=>'#9f1239', c2=>'#f43f5e', rimg=>'r_01.jpg', cimg=>'c_01.png', rcap=>'공듀',
    sl=>'광고 속 <em>과장·거짓</em>을 가려내요', ds=>'거짓·과장·기만 광고와 뒷광고를 구별하는 똑똑한 소비자가 되어 봐요.',
    sh=>'거짓·과장 광고, 뒷광고 구별하기', chips=>['#거짓과장광고','#기만광고','#뒷광고','#부당비교'],
@@ -316,39 +277,6 @@ for my $s (@S) {
 
 # ---------- 용어사전 · 자주 묻는 질문 페이지 본문 ----------
 sub esc { my $t = shift; $t =~ s/&/&amp;/g; $t =~ s/</&lt;/g; $t =~ s/>/&gt;/g; $t =~ s/"/&quot;/g; $t }
-my $OWNCSS = <<'X';
-.tool{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(14,20,52,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px 14px;margin:0 0 18px}
-.tool input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#1d2433}
-.tool .cnt{color:#dbe4f5;font-size:14px;white-space:nowrap}
-.tool .all{font:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffd34d;color:#3a2150;cursor:pointer}
-.idx{display:flex;flex-wrap:wrap;gap:5px;width:100%}
-.idx button{font:inherit;font-size:14px;min-width:38px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
-.idx button.on{background:#ffd34d;color:#3a2150;border-color:#ffd34d}
-.idx button:disabled{opacity:.3;cursor:default}
-.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.term{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px}
-.term h2{margin:0;font-size:21px;color:#0f2a5a;display:flex;align-items:center;gap:10px;line-height:1.3}
-.term h2 .cho{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--cc,#0e7490);color:#fff;font-size:17px}
-.term p{margin:0;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#2b3344}
-.term .tip{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a4300}
-.term .tip b{display:block;font-family:'GmarketSans',sans-serif;font-size:13px;color:#b45309;margin-bottom:2px}
-.qas{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
-.qa{background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden}
-.qa summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;font-size:18px;line-height:1.45;color:#0f2a5a}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary::after{content:"＋";margin-left:auto;flex:none;color:#be185d;font-size:20px}
-.qa[open] summary::after{content:"－"}
-.qa .q,.qa .a-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#be185d;color:#fff;font-size:16px}
-.qa .ans{display:flex;gap:12px;padding:0 18px 16px;border-top:1px dashed #e5d3de;padding-top:14px}
-.qa .a-mark{background:#0e7490}
-.qa .ans div{flex:1;min-width:0}
-.qa .ans p{margin:0 0 10px;font-family:"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;color:#2b3344}
-.qa .src{font-size:13px!important;color:#5a6378!important;margin:6px 0 0!important}
-.qa .src a{color:#0e5aa7;word-break:break-all}
-.none{display:none;text-align:center;color:#dbe4f5;padding:40px 0;font-size:17px}
-.note{color:#c9d3ea;font-size:13px;line-height:1.6;text-align:center;margin:22px auto 0;max-width:760px;font-family:"Malgun Gothic",sans-serif}
-@media(max-width:620px){.tool{gap:8px;padding:10px}.idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.idx button{flex:none;min-width:34px}.term h2{font-size:19px}.qa summary{font-size:16px;padding:14px}.qa .ans{padding:12px 14px 14px}}
-X
 my $OWNJS = <<'X';
 <script>
 (function(){
@@ -371,18 +299,18 @@ sub ownbody {
   my ($s, $c) = @_;
   if ($c->{k} eq 'dict') {
     my @t = @{ $TERMS{$s->{id}} // [] }; return '' unless @t;
-    my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="🔍 용어나 뜻으로 찾기 (예: 청약철회)" aria-label="용어 검색"><span class="cnt" id="cnt"></span><div class="idx" id="idx" aria-label="첫 글자로 찾기"></div></div>\n  <div class="terms" style="--cc:$s->{c1}">\n};
+    my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="용어나 뜻으로 찾기 (예: 청약철회)" aria-label="용어 검색"><span class="cnt" id="cnt"></span><div class="idx" id="idx" aria-label="첫 글자로 찾기"></div></div>\n  <div class="terms">\n};
     for (sort { $a->[0] cmp $b->[0] } @t) { my ($w, $d, $tip) = @$_;
-      $h .= qq{    <article class="term" data-k="@{[ esc("$w $d") ]}"><h2><span class="cho"></span>$w</h2><p>$d</p>@{[ $tip ? qq{<p class="tip"><b>💡 공듀 한마디</b>$tip</p>} : '' ]}</article>\n} }
+      $h .= qq{    <article class="term" data-k="@{[ esc("$w $d") ]}"><h2>$w</h2><p>$d</p>@{[ $tip ? qq{<p class="tip"><b>공듀 한마디</b>$tip</p>} : '' ]}</article>\n} }
     return $h . qq{  </div>\n  <p class="none" id="none">찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">용어 풀이는 이해를 돕기 위해 쉬운 말로 줄여 쓴 것이에요. 정확한 내용은 법령(국가법령정보센터)과 공정거래위원회 누리집을 확인하세요.</p>\n};
   }
   my @f = @{ $FAQ{$s->{id}} // [] }; return '' unless @f;
-  my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="🔍 궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="all" id="all">모두 펼치기</button></div>\n  <div class="qas">\n};
+  my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="go sub" id="all">모두 펼치기</button></div>\n  <div class="qas">\n};
   for (@f) { my ($q, $a, @src) = @$_;
     my $ap = join '', map { "<p>$_</p>" } split /\n\n/, $a;
     my $sl = join ' · ', map { my ($n, $u) = split /\|/, $_, 2; qq{<a href="$u" target="_blank" rel="noopener">$n ↗</a>} } @src;
     (my $plain = "$q $a") =~ s/<[^>]+>//g;
-    $h .= qq{    <details class="qa" data-k="@{[ esc($plain) ]}"><summary><span class="q">Q</span><span>$q</span></summary><div class="ans"><span class="a-mark">A</span><div>$ap<p class="src">📎 출처: $sl</p></div></div></details>\n} }
+    $h .= qq{    <details class="qa" data-k="@{[ esc($plain) ]}"><summary>$q</summary><div class="ans">$ap<p class="src">출처: $sl</p></div></details>\n} }
   return $h . qq{  </div>\n  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>\n};
 }
 
@@ -390,7 +318,6 @@ my $FONTS = <<'F';
 @font-face{font-family:'Yangjin';src:url('%P%real-or-fake/fonts/Yangjin.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'GmarketSans';src:url('%P%real-or-fake/fonts/GmarketSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 F
-my $KITS = kit_build(\@S, fill($FONTS, '../../'), $GI, \&game);   # <분야>/kit/*.html + 목록 카드
 my $FOOT = <<'F';
   <footer class="foot">
     <img src="%P%common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
@@ -399,6 +326,7 @@ my $FOOT = <<'F';
   </footer>
 F
 sub fill { my ($t, $p) = @_; $t =~ s/%P%/$p/g; $t }
+my $KITS = kit_build(\@S, fill($FOOT, '../../'));   # <분야>/kit/*.html + 목록 카드
 sub cntlabel { my ($k, $n) = @_; return '준비 중' unless $n; $k eq 'toon' ? "${n}화" : "${n}개" }
 
 # ================= 루트: 공듀 메인 (밝은 테마 + 실사 공듀) =================
@@ -540,45 +468,14 @@ C
   spit("$id/index.html", $hub);
 
   # ---- 목록 페이지 ----
-  next if $id eq "ecommerce";   # 전자상거래 목록 페이지는 손으로 관리
   listpage($s, $_, $chips) for @CAT;
 }
-# 전자상거래는 허브를 손으로 관리하지만 용어사전·FAQ 페이지는 여기서 만듦
-for my $s (grep { $_->{id} eq 'ecommerce' } @S) { listpage($s, $_, join '', map { "<span>$_</span>" } @{ $s->{chips} }) for grep { $_->{own} || $_->{k} eq 'kit' } @CAT }
 
 sub listpage {
-    my ($s, $c, $chips) = @_; my $id = $s->{id};
-    my $tpl = slurp($c->{k} eq 'video' ? 'ecommerce/videos.html' : $c->{k} eq 'news' ? 'ecommerce/news.html' : 'ecommerce/cardnews.html');
-    my $items = ($c->{k} eq 'kit' ? $KITS->{$id} : $s->{c}{$c->{k}}) // [];
-    my $sl = $c->{sl}; $sl =~ s/%N%/$s->{nm}/g;
-    my $ds = $c->{ds}; $ds =~ s/%N%/$s->{nm}/g;
-    my $banner = <<"B";
-  <a class="back" href="./">← $s->{nm} 처음으로</a>
-  <header class="banner" style="background:$c->{b}">
-    <span class="bicon">$c->{bic}</span>
-    <div class="btxt">
-      <span class="btag">$s->{ic} $s->{nm} · $c->{tag}</span>
-      <h1>$c->{ic} $c->{n}</h1>
-      <p class="bslogan">$sl</p>
-      <p class="bdesc">$ds</p>
-      <div class="chips">$chips</div>
-    </div>
-    <img class="bch" src="../$GI$s->{cimg}" alt="공듀">
-  </header>
-B
-    my $soon = qq{    <div class="soon"><big>$c->{ic}</big>$s->{nm} $c->{n}@{[ @$items ? ' 더' : '' ]} 준비 중이에요<br><small>공듀가 곧 가져올게요!</small></div>\n};
-    $soon = '' if @$items;   # 콘텐츠가 있으면 "준비 중" 칸을 두지 않음
-    my $grid = qq{  <div class="games">\n    <!-- $c->{n} 카드는 여기에 같은 모양으로 추가 -->\n} . join('', ($c->{k} eq 'video' ? shortblk($id) : ''), @$items) . $soon . qq{  </div>\n};
-    if ($c->{own}) { my $b = ownbody($s, $c); $items = [1] if $b; $grid = $b ? $b . $OWNJS : qq{  <div class="games">\n$soon  </div>\n}; }
-    my $t = $tpl;
-    $t =~ s{<title>.*?</title>}{<title>공듀 · $s->{nm} — $c->{n}</title>}s;
-    $t =~ s{<meta name="theme-color" content="[^"]*">}{<meta name="theme-color" content="$s->{c1}">};
-    $t =~ s{  <a class="back" href="\./">.*?</header>\n}{$banner}s or die "banner $id $c->{k}";
-    $t =~ s{  <div class="games">.*?\n  </div>\n}{$grid}s or die "grid $id $c->{k}";
-    $t =~ s{  <p class="src">.*?</p>\n}{}s if !@$items || $c->{own};
-    $t =~ s{</style>}{.soon small{font-size:14px;opacity:.8}\n.bch{max-height:260px;height:110%}\n@{[ $c->{own} ? $OWNCSS : '' ]}</style>};
-    $t =~ s{</body>}{<script src="../common/fx/gongdu-fx.js"></script>\n</body>};
-    spit("$id/$c->{f}.html", $t);
+  my ($s, $c) = @_; my $k = $c->{k};
+  my $items = ($k eq 'kit' ? $KITS->{$s->{id}} : $s->{c}{$k}) // [];
+  spit("$s->{id}/$c->{f}.html", list_html(s => $s, f => $c->{f}, items => $items, shorts => $k eq 'video' ? shortblk($s->{id}) : '',
+    foot => fill($FOOT, '../'), $c->{own} ? (own => ownbody($s, $c), js => $OWNJS) : ()));
 }
 
 # ================= 분야별 카드뉴스 =================

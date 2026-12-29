@@ -287,12 +287,12 @@ sub kit_body {
       $h .= join '', map { $n++; qq{<li><label><input type="checkbox" data-i="$n"><span>$_</span></label></li>} } @{ $g->[1] };
       $h .= qq{</ul></section>\n};
     }
-    $h = qq{<div class="prog"><div class="bar"><i id="bar"></i></div><b id="cnt">0/$n</b></div>\n$h};
+    $h = qq{<div class="prog"><div class="meter"><i id="bar"></i></div><b id="cnt">0/$n</b></div>\n$h};
   } elsif ($ty eq 'form') {
     $h .= qq{<div class="paper"><h2 class="ptitle">$k->{t}</h2><p class="to">수신: $k->{to}</p><table class="ff">};
     for my $f (@{ $k->{fields} }) { my ($l, $ex) = @$f; $h .= qq{<tr><th>$l</th><td><div class="in" contenteditable="true" data-ex="$ex"></div></td></tr>}; }
     $h .= qq{</table><p class="date">20&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.</p><p class="sign">보내는 사람&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</p></div>\n};
-    $h .= qq{<div class="tools"><button id="ex">✏️ 작성 예시 채우기</button><button id="clr">지우기</button><button id="pr">🖨️ 인쇄·PDF 저장</button></div>\n};
+    $h .= qq{<div class="tools"><button class="go" id="pr">인쇄·PDF 저장</button><button class="go sub" id="ex">작성 예시 채우기</button><button class="go sub" id="clr">지우기</button></div>\n};
     $h .= qq{<section class="tips"><h2>보내기 전에 확인해요</h2><ul>} . join('', map { "<li>$_</li>" } @{ $k->{tips} }) . qq{</ul></section>\n};
   } elsif ($ty eq 'cases') {
     my $n = 0;
@@ -320,84 +320,60 @@ C
   $h;
 }
 
-sub kit_page {
-  my ($s, $k, $fonts) = @_;
-  my $body = kit_body($k);
-  my $tyn = $TYN{ $k->{ty} };
-  my $big = $k->{big} ? ' big' : '';
-  <<"P";
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>$k->{t} — $s->{nm} 실무자료 · 저울의 품격</title>
-<meta name="theme-color" content="$s->{c1}">
-<style>
-$fonts
-:root{--c1:$s->{c1};--c2:$s->{c2};--ink:#1f2433;--sub:#5b6275;--line:#e4e6ee}
-*{box-sizing:border-box}
-body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.65;word-break:keep-all}
-.wrap{max-width:860px;margin:0 auto;padding:18px 18px 60px}
-.back{display:inline-block;color:var(--c1);font-weight:700;text-decoration:none;margin:4px 12px 14px 0;font-size:14px}
-.hd{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden}
-.hd .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
-.hd h1{font-family:'GmarketSans',sans-serif;font-size:27px;line-height:1.3;margin:12px 0 8px}
-.hd p{margin:0;opacity:.93}
-.hd .ic{position:absolute;right:18px;top:12px;font-size:64px;opacity:.35}
-.grp,.tips,.case,.paper,.calc,.res{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:16px}
-h2{font-size:18px;margin:0 0 10px;color:var(--c1)}
+my $KITCSS = <<'X';
+.kit{max-width:960px;padding-top:32px}
+.kit.big{font-size:21px}.kit.big .ck span,.kit.big .fc{font-size:22px}
+.kit h2{font-family:'GmarketSans',sans-serif;font-size:20px;line-height:1.45;margin:0 0 12px}
+.for{margin:0 0 8px;font-size:16px;color:var(--gold)}
+.grp,.tips,.case,.calc,.res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:24px}
+.prog{position:sticky;top:64px;z-index:5;display:flex;align-items:center;gap:16px;background:var(--paper);padding:12px 0}
+.meter{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--jok)}
+.prog b{font-variant-numeric:tabular-nums}
 .ck{list-style:none;margin:0;padding:0}
-.ck li{border-top:1px dashed var(--line)}.ck li:first-child{border-top:0}
-.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
-.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c1)}
-.ck input:checked+span{color:var(--sub);text-decoration:line-through}
-.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
-.bar{flex:1;height:12px;background:#e7e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
-.case .ch{font-weight:800;font-size:17px}.case .ch b{background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:6px}
-.sit{margin:8px 0;color:var(--sub)}
-details summary{cursor:pointer;color:var(--c1);font-weight:700}
-.jd{font-weight:800;margin:8px 0 2px}.jd.ok{color:#15803d}.jd.no{color:#b91c1c}.jd.warn{color:#b45309}
-.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
-.fc{position:relative;min-height:190px;border:0;border-radius:18px;padding:0;cursor:pointer;font:inherit;text-align:left;background:none}
-.fc span{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;transition:opacity .25s;font-size:17px;line-height:1.55}
-.fc .f{background:#fff;border:2px solid var(--c1);color:var(--ink);font-weight:700}
-.fc .f small{display:block;margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:400}
-.fc .b{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;opacity:0}
-.fc .b small{opacity:.9}
-.fc.on .f{opacity:0}.fc.on .b{opacity:1}
-.big .fc span,.big .ck label{font-size:21px}.big .fc{min-height:230px}
-.paper{padding:28px}
-.ptitle{text-align:center;font-size:22px;color:var(--ink);letter-spacing:.1em}
+.ck li+li{border-top:1px solid var(--line)}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;min-height:48px;cursor:pointer}
+.ck input{width:24px;height:24px;flex:none;margin:3px 0 0;accent-color:var(--jok)}
+.ck input:checked+span{color:var(--ink2)}
+.ch{font-weight:700}.ch b{color:var(--gold);margin-right:8px}
+.sit{margin:4px 0 8px;color:var(--ink2)}
+.kit summary{display:flex;align-items:center;min-height:48px;cursor:pointer;color:var(--jok);font-weight:700;text-decoration:underline;text-underline-offset:4px;list-style:none}
+.kit summary::-webkit-details-marker{display:none}
+.case details p{margin:0}
+.jd{font-weight:700}.jd.ok{color:#1D6B3A}.jd.no{color:var(--red)}.jd.warn{color:var(--gold)}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.fc{display:grid;min-height:192px;border:1px solid var(--line);border-radius:12px;padding:24px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;background:var(--card)}
+.fc:hover{border-color:var(--jok)}
+.fc span{grid-area:1/1;align-self:center}
+.fc .f{font-weight:700}.fc small{display:block;margin-top:12px;font-size:15px;font-weight:400;color:var(--ink2)}
+.fc .b{visibility:hidden}.fc.on .f{visibility:hidden}.fc.on .b{visibility:visible}
+.fc.on{background:var(--jok);color:#fff;border-color:var(--jok)}.fc.on small{color:#fff}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,4vw,48px)}
+.kit .ptitle{text-align:center;font-family:'MaruBuri',serif;font-size:26px;margin-bottom:24px}
 .to{font-weight:700}
-.ff{width:100%;border-collapse:collapse}
-.ff th{width:150px;text-align:left;vertical-align:top;background:#f3f4f8;border:1px solid var(--line);padding:10px;font-size:14.5px}
-.ff td{border:1px solid var(--line);padding:6px}
-.in{min-height:44px;padding:6px;outline:none;border-radius:6px}.in:focus{background:#fffbe8}
-.in:empty::before{content:attr(data-ex);color:#b3b7c6}
-.date,.sign{text-align:right;margin:18px 4px 0}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.tools button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:#eceef5}
-.tools #pr{background:var(--c1);color:#fff}
+.ff{width:100%;border-collapse:collapse;font-size:16px}
+.ff th{width:160px;text-align:left;vertical-align:top;background:var(--paper);border:1px solid var(--line);padding:12px}
+.ff td{border:1px solid var(--line);padding:4px}
+.in{min-height:48px;padding:8px;border-radius:4px}.in:focus{outline:2px solid var(--focus)}
+.in:empty::before{content:attr(data-ex);color:#6B7480}
+.date,.sign{text-align:right;margin:20px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .tips ul{margin:0;padding-left:20px}
-.calc label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line);font-weight:600}
-.calc label:first-child{border-top:0}
-.calc input{width:140px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:right}
-.res p{margin:6px 0}.res .warn{color:#b91c1c;font-weight:800}.res .big2{font-size:22px;font-weight:800;color:var(--c1)}
-.src{font-size:12.5px;color:var(--sub);margin:10px 0 0}
-.more{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
-.more a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--c1);font-weight:700}
-\@media print{body{background:#fff}.back,.hd,.tools,.tips,.more,.prog{display:none}.paper{border:0;padding:0}.in:empty::before{content:''}}
-</style>
-</head>
-<body>
-<div class="wrap$big">
-  <a class="back" href="../kits.html">← $s->{nm} 실무자료</a><a class="back" href="../">교육과정</a>
-  <header class="hd"><span class="ic">$k->{ic}</span><span class="tag">$s->{ic} $s->{nm} · 🧰 $tyn · 대상: $k->{trk}</span><h1>$k->{t}</h1><p>$k->{d}</p></header>@{[ $k->{vid} ? qq{
-  <video src="../../shorts/$k->{vid}.mp4" controls playsinline preload="metadata" style="display:block;width:min(100%,360px);aspect-ratio:9/16;margin:16px auto;border-radius:14px;background:#000"></video>} : "" ]}
-$body
-  <div class="more"><a href="../practice.html">✍️ 신고서 작성 실습</a><a href="../cardnews.html">🗂️ 카드뉴스</a><a href="../faq.html">❓ 자주 묻는 질문</a></div>
-</div>
+.calc label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:center;padding:12px 0}
+.calc label+label{border-top:1px solid var(--line)}
+.calc input{width:152px;min-height:48px;padding:0 12px;border:1px solid var(--ink2);border-radius:8px;font:inherit;text-align:right}
+.res p{margin:8px 0}.res .warn{color:var(--red);font-weight:700}.res .big2{font-size:24px;font-weight:700;color:var(--jok)}
+.src{font-size:15px;color:var(--ink2);margin:12px 0 0}
+.kit video{display:block;width:min(100%,320px);aspect-ratio:9/16;margin:0 auto 24px;border-radius:12px;background:var(--ink)}
+@media(max-width:680px){.grp,.tips,.case,.calc,.res{padding:20px}.ff,.ff tbody,.ff tr,.ff th,.ff td{display:block;width:100%}.ff th{border-bottom:0}}
+@media print{body{background:#fff}.bar,.crumb,.head,.tools,.tips,.next,.prog,.foot{display:none}.paper{border:0;padding:0}.in:empty::before{content:''}}
+X
+
+sub kit_page {
+  my ($s, $k, $foot) = @_;
+  my $tyn = $TYN{ $k->{ty} };
+  my $vid = $k->{vid} ? qq{<video src="../../shorts/$k->{vid}.mp4" controls playsinline preload="metadata" aria-label="$k->{t}"></video>\n} : '';
+  my $body = kit_body($k);
+  my $js = <<"J";
 <script>
 (function(){
   var K='jeoul-kit-$s->{id}-$k->{s}',st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
@@ -421,20 +397,20 @@ $body
     [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
 })();
 </script>
-</body>
-</html>
-P
+J
+  shell(root => '../../', css => $KITCSS, title => "$k->{t}, $s->{nm} 실무자료", desc => $k->{d}, h1 => $k->{t}, lead => $k->{d}, foot => $foot, js => $js,
+        crumb => [[$s->{nm}, '../'], ['실무자료', '../kits.html'], $k->{t}], kinds => '',
+        body => qq{<div class="kit wrap@{[ $k->{big} ? ' big' : '' ]}">\n<p class="for">$tyn · $k->{trk}</p>\n$vid$body  <p class="next acts"><a class="go sub" href="../kits.html">실무자료 목록</a><a class="go sub" href="../practice.html">신고서 작성 실습</a><a class="go sub" href="../cardnews.html">카드뉴스</a><a class="go sub" href="../faq.html">자주 묻는 질문</a></p>\n</div>});
 }
 
 sub kit_build {
-  my ($S, $fonts, $GI, $gamefn) = @_; my %out;
+  my ($S, $foot) = @_; my %out;
   for my $s (@$S) {
     my $list = $KIT{ $s->{id} } or next;
     my $d = "$s->{id}/kit"; mkdir $d unless -d $d;
     for my $k (@$list) {
-      open my $h, '>:raw', "$d/$k->{s}.html" or die "$d/$k->{s}: $!"; print $h iconize(kit_page($s, $k, $fonts)); close $h;
-      push @{ $out{ $s->{id} } }, $gamefn->($k->{ic}, "$s->{c2},$s->{c1}", $s->{cimg}, $k->{t},
-        "<b>[$TYN{$k->{ty}} · $k->{trk}]</b> $k->{d}", "🧰 열어 보기", "kit/$k->{s}.html", 0);
+      open my $h, '>:raw', "$d/$k->{s}.html" or die "$d/$k->{s}: $!"; print $h iconize(kit_page($s, $k, $foot)); close $h;
+      push @{ $out{ $s->{id} } }, kititem($k, $TYN{$k->{ty}});
     }
     print "kits $s->{id}: " . scalar(@$list) . "\n";
   }

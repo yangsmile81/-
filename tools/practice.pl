@@ -4,6 +4,7 @@
 #   지자체 과정의 '서면자료요구 실습'을 한 화면에서 연습. 입력 내용은 브라우저에만 저장(전송 없음).
 #   실행: github 폴더에서  perl tools/practice.pl
 use strict; use warnings;
+require './tools/listpage.pl';
 sub spit { my ($f, $s) = @_; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h; print "wrote $f\n" }
 
 my $CONS = ['한국소비자원 피해구제', 'https://www.kca.go.kr'];
@@ -164,7 +165,7 @@ $offCss</style>
   <small>교육과정 · 실습</small>
   <h1>@{[ $off ? "지자체 담당자 · 서면자료요구서 작성 실습" : "$p->{nm} 신고서·분쟁조정 신청서 작성 실습" ]}</h1>
   <p>@{[ $off ? "위임사무를 맡은 지자체 담당자가 사업자에게 보낼 서면자료요구서를 직접 써 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 만들어져요. <!--" : "" ]}공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.@{[ $off ? "-->" : "" ]}</p>
-  <span class="safe">🔒 입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
+  <span class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
 </header>
 <div class="tabs" id="tabs">
 $pubTabs
@@ -214,7 +215,7 @@ $pubTabs
   </fieldset>
 </form>
 <div class="paper-wrap">
-  <div class="tools"><button type="button" id="copy">📋 글자 복사</button><button type="button" id="print" class="ghost">🖨 인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">↺ 예시로 되돌리기</button></div>
+  <div class="tools"><button type="button" id="copy">글자 복사</button><button type="button" id="print" class="ghost">인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">예시로 되돌리기</button></div>
   <article class="paper" id="paper"></article>
   <div class="where" id="where"></div>
   <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
@@ -271,13 +272,14 @@ function render(){
       '<p>정당한 사유 없이 자료를 제출하지 않거나 거짓 자료를 제출하면 관련 법에 따라 과태료 등 불이익을 받을 수 있습니다.</p><p class="sign">'+today()+'<br>'+b('org')+'</p>';
   }
   paper.innerHTML=h;
-  document.getElementById('where').innerHTML = tab==='obj' ? '<b>📮 어떻게 보내나요?</b>우체국 창구나 인터넷우체국의 <a href="https://service.epost.go.kr" target="_blank" rel="noopener">내용증명 ↗</a>으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.' :
-    tab==='rep' ? '<b>📨 어디에 내나요?</b>'+FTC+' 우편·방문 제출도 할 수 있어요. 상담은 <a href="tel:1372">1372 소비자상담센터</a>.' :
-    tab==='med' ? '<b>🤝 어디에 신청하나요?</b>'+MED : '<b>📁 참고</b>요구서는 기관 공문 양식에 맞춰 시행하고, 사건 기록에 남겨요.';
-  try{var d={};[].forEach.call(f.elements,function(e){if(e.name)d[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+  document.getElementById('where').innerHTML = tab==='obj' ? '<b>어떻게 보내나요?</b>우체국 창구나 인터넷우체국의 <a href="https://service.epost.go.kr" target="_blank" rel="noopener">내용증명 ↗</a>으로 보내면 보낸 날짜와 내용이 공식 기록으로 남아요.' :
+    tab==='rep' ? '<b>어디에 내나요?</b>'+FTC+' 우편·방문 제출도 할 수 있어요. 상담은 <a href="tel:1372">1372 소비자상담센터</a>.' :
+    tab==='med' ? '<b>어디에 신청하나요?</b>'+MED : '<b>참고</b>요구서는 기관 공문 양식에 맞춰 시행하고, 사건 기록에 남겨요.';
+  try{var d={};[].forEach.call(f.elements,function(e){if(e.name)d[e.name+(e.type==='checkbox'?'|'+e.value:'')]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d));saved("이 기기에 저장했어요.")}catch(e){saved("저장하지 못했어요. 창을 닫기 전에 복사하거나 인쇄해 두세요.")}
 }
+function saved(t){var s=document.getElementById("saved");if(s)s.textContent=t}
 function load(d){[].forEach.call(f.elements,function(e){if(!e.name)return;var k=e.name+(e.type==='checkbox'?'|'+e.value:'');if(k in d){if(e.type==='checkbox')e.checked=d[k];else e.value=d[k]}})}
-function setTab(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t)});
+function setTab(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-pressed',String(x.dataset.t===t))});
   [].forEach.call(f.querySelectorAll('fieldset'),function(fs){fs.style.display=(' '+fs.dataset.for+' ').indexOf(' '+t+' ')>=0?'':'none'});
   [].forEach.call(f.querySelectorAll('[data-only]'),function(x){x.style.display=x.dataset.only===t?'block':'none'});
   document.getElementById('tip').innerHTML=TIPS[t].map(function(x){return '<li>'+x+'</li>'}).join('');render()}
@@ -285,7 +287,7 @@ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)load(sv)}catch(e)
 f.addEventListener('input',render);f.addEventListener('change',render);
 [].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.onclick=function(){setTab(x.dataset.t)}});
 document.getElementById('copy').onclick=function(){var t=paper.innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alertOk()},function(){var r=document.createRange();r.selectNodeContents(paper);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');alertOk()})};
-function alertOk(){var bt=document.getElementById('copy');bt.textContent='✓ 복사했어요';setTimeout(function(){bt.textContent='📋 글자 복사'},1600)}
+function alertOk(){var bt=document.getElementById('copy');bt.textContent='복사했어요';setTimeout(function(){bt.textContent='글자 복사'},1600)}
 document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
 setTab(document.querySelector('[data-t=obj]')?'obj':'req');
@@ -294,5 +296,63 @@ setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 </body>
 </html>
 H
+  $html = public_page($html, $p) unless $off;
   spit($off ? "officials/request.html" : "$id/practice.html", $html);
+}
+
+# 공개 과정용: 같은 입력칸·문서·동작을 A안 틀(common/list.css)에 얹음
+sub public_page {
+  my ($h, $p) = @_;
+  my ($tabs) = $h =~ m{(<div class="tabs" id="tabs">.*?</div>)}s; my ($grid) = $h =~ m{(<div class="grid">.*?)<footer}s; my ($js) = $h =~ m{(<script>.*?</script>)}s; my ($foot) = '';
+  die "practice $p->{id}" unless $tabs && $grid && $js;
+  $tabs =~ s{(?:①|②|③) }{}g; $grid =~ s/<div class="grid">/<div class="work">/; $grid =~ s/ class="ghost"/ class="go sub"/g; $grid =~ s/id="copy"/id="copy" class="go"/;
+  $grid =~ s{</form>}{  <a class="go toview" href="#paper">작성한 문서 보기</a>\n</form>};
+  my $css = <<'X';
+.prac{padding-top:32px}
+.safe{margin:0 0 20px;font-size:16px;color:var(--ink2)}.safe b{color:#1D6B3A}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--jok);border-radius:8px;overflow:hidden}
+.tabs button{font:inherit;font-size:16px;font-weight:700;line-height:1.4;min-height:56px;padding:8px 12px;border:0;background:var(--card);color:var(--jok);cursor:pointer}
+.tabs button+button{border-left:1px solid var(--jok)}
+.tabs button:focus-visible{outline-offset:-4px}
+.tabs button.on{background:var(--jok);color:#fff}
+.tabs button.on:focus-visible{outline-color:#fff}
+.tabs small{font-size:15px;font-weight:400}
+.tip ol{margin:20px 0 0;padding:0 0 0 24px;font-size:16px}
+.tip li::marker{color:var(--gold);font-weight:700}
+.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start;margin-top:32px}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:18px;margin-bottom:12px}
+.f{display:block;margin-bottom:12px}
+.f span{display:block;font-size:15px;color:var(--ink2);margin-bottom:4px}
+.f input,.f textarea{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8A929C;border-radius:8px;padding:10px 12px}
+.f textarea{min-height:152px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.cks label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;font-size:16px;cursor:pointer}
+.cks input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--jok)}
+[data-only]{display:none}
+.toview{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.paper{scroll-margin-top:80px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 12px rgba(23,35,51,.08);padding:clamp(20px,4vw,48px);font-family:"Batang",serif;font-size:16px;line-height:1.85;min-height:600px}
+.paper h2{text-align:center;font-size:26px;letter-spacing:.2em;margin:0 0 24px}
+.paper h3{font-size:17px;margin:20px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.paper table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 12px}
+.paper th,.paper td{border:1px solid #BFB8AA;overflow-wrap:anywhere;padding:8px 10px;text-align:left;vertical-align:top}
+.paper th{background:var(--paper);width:24%}
+.paper .pre{white-space:pre-wrap}
+.paper .sign{text-align:right;margin-top:28px}
+.paper .blank{color:var(--red);background:#FBECEA;padding:0 4px}
+.where{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;font-size:16px}
+.where b{display:block}
+.where a{display:inline-flex;align-items:center;min-height:32px;margin-right:12px;color:var(--jok);text-underline-offset:4px}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.toview{display:flex;position:sticky;bottom:12px}.f input,.f textarea,.cks input{scroll-margin-bottom:88px}}
+@media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
+@media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
+X
+  my $t = "$p->{nm} 신고서 작성 실습";
+  my $ft = qq{  <footer class="foot">\n    <img src="../common/ftc_logo.svg" alt="공정거래위원회">\n    <b>조사교육담당관실</b>\n    <a href="../officials/" style="font-size:15px;color:inherit;text-underline-offset:4px">공무원·지자체 담당자 과정</a>\n  </footer>\n};
+  shell(css => $css, title => $t, h1 => $t, desc => "$p->{nm} 피해를 입었을 때 쓰는 이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.",
+    lead => '이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 써 보는 연습장이에요. 칸을 채우면 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.', crumb => [[$p->{nm}, './'], '작성 실습'], kinds => kinds($p->{id}, 'practice'),
+    foot => $ft, js => $js,
+    body => qq{<section class="prac wrap">\n<p class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요. <b id="saved"></b></p>\n$tabs\n<div class="tip"><ol id="tip"></ol></div>\n$grid<p class="next"><a class="go sub" href="./#journey">$p->{nm} 과정으로 돌아가기</a></p>\n</section>});
 }
