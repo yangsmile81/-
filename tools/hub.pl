@@ -39,21 +39,14 @@ sub hub_html {
       my $cls = $acts ? 'go sub' : 'go';
       $acts .= qq{<a class="$cls" href="$href"$vattr>$lab</a>};
     }
-    # 과목별 15초 쇼츠 (사례·위반 유형·법적 대응·대상별 과목은 c-<아이디>, 대응 프로토콜은 <아이디>-2)
-    my %XS = ('ecommerce:7' => 'senior', 'ecommerce:8' => 'teen', 'ecommerce:9' => 'seller',
-              'multilevel:7' => 'numbers', 'multilevel:8' => 'refuse', 'multilevel:10' => 'comply', 'multilevel:11' => 'detect',
-              'franchise:8' => 'disclosure', 'franchise:9' => 'hq',
-              'advertising:7' => 'shop', 'advertising:8' => 'creator', 'advertising:9' => 'agency', 'advertising:10' => 'watch',
-              'subcontract:7' => 'first', 'subcontract:8' => 'prime', 'darkpattern:7' => 'selfcheck',
-              'installment:7' => 'mysangjo', 'installment:8' => 'compare', 'installment:9' => 'rights', 'installment:10' => 'comply',
-              'franchise:7' => 'startup', 'franchise:10' => 'counsel', 'multilevel:9' => 'leader',
-              'subcontract:9' => 'counsel', 'darkpattern:8' => 'design', 'installment:11' => 'counsel');
-    my $suf = $XS{"$id:$n"} // { 2 => 'case', 3 => 'types', 5 => 'practice', 6 => 'legal' }->{$n};
-    my $sf = $suf ? "c-$id-$suf" : $n == 4 ? "$id-2" : '';
+    # 과목별 26초 쇼츠 (사례·위반 유형·법적 대응·대상별 과목은 c-<아이디>, 대응 프로토콜은 <아이디>-2)
+    my $sf = $n == 1 ? "" : lesson_short($id, $n);
     if ($sf && -e "shorts/$sf.mp4" && !grep { $_->[1] eq 'short' } @{ $m->{a} }) {
       my $cls = $acts ? 'go sub' : 'go';
-      $acts .= qq{<a class="$cls" href="../shorts/$sf.mp4" data-video="../shorts/$sf.mp4" data-poster="../shorts/$sf.jpg">15초 쇼츠</a>};
+      $acts .= qq{<a class="$cls" href="../shorts/$sf.mp4" data-video="../shorts/$sf.mp4" data-poster="../shorts/$sf.jpg">26초 쇼츠</a>};
     }
+    $acts .= qq{<a class="go sub" href="../cardnews/$id-s$n/">카드뉴스</a>} if lesson_has_card($id, $n) && $acts !~ />카드뉴스</;
+    $acts = qq{<a class="go" href="learn-$n.html">과목 익히기</a>} . ($acts =~ s{class="go"}{class="go sub"}r);
     my $isT = $n > $NCOMMON; my $trk = $m->{trk} // '공통';
     push @trk, $trk if $isT && !$seen{$trk}++;
     my $for = $isT ? qq{<p class="for">$trk</p>} : '';

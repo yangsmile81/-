@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F7F5F0">
 <title>공정한 UX 가이드(좋은 예·나쁜 예), 다크패턴 실무자료 — 저울의 품격</title>
 <meta name="description" content="같은 기능도 이렇게 설계하면 안전해요. 화면 설계 예시로 비교해요.">
-<link rel="stylesheet" href="../../common/list.css?v=a1">
+<link rel="stylesheet" href="../../common/list.css?v=a2">
 <style>
 .kit{max-width:960px;padding-top:32px}
 .kit.big{font-size:21px}.kit.big .ck span,.kit.big .fc{font-size:22px}
@@ -66,7 +66,7 @@
 </header>
 <div class="kit wrap">
 <p class="for">사례집 · 기획자·디자이너</p>
-<article class="case"><div class="ch"><b>사례 1</b> 구독 갱신 알림</div><p class="sit">갱신 전날 앱 알림 한 번만 보냈어요.</p><details><summary>판단 보기</summary><p class="jd no"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M18 6 6 18M6 6l12 12"/></svg> 위반이에요</p><p>유료 전환·가격 인상은 30일 전까지 알리고, 동의를 받아야 해요.</p></details></article>
+<article class="case"><div class="ch"><b>사례 1</b> 구독 갱신 알림</div><p class="sit">갱신 전날 앱 알림 한 번만 보냈어요.</p><details><summary>판단 보기</summary><p class="jd no"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M18 6 6 18M6 6l12 12"/></svg> 위반이에요</p><p>유료 전환·가격 인상은 바뀌기 전 30일 안에 알리고, 동의를 받아야 해요.</p></details></article>
 <article class="case"><div class="ch"><b>사례 2</b> 총액 표시</div><p class="sit">목록 화면에 “1박 120,000원(세금·수수료 포함)”으로 표시했어요.</p><details><summary>판단 보기</summary><p class="jd ok"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><circle cx="12" cy="12" r="8"/></svg> 괜찮아요</p><p>처음부터 총액을 보여 주면 순차공개 가격책정이 아니에요.</p></details></article>
 <article class="case"><div class="ch"><b>사례 3</b> 선택 버튼</div><p class="sit">“네, 혜택 받을게요”(파란 큰 버튼) / “혜택 포기”(작은 회색 글씨)</p><details><summary>판단 보기</summary><p class="jd no"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M18 6 6 18M6 6l12 12"/></svg> 위반이에요</p><p>선택지를 크기·색으로 차별해 한쪽으로 유도하면 잘못된 계층구조예요.</p></details></article>
 <article class="case"><div class="ch"><b>사례 4</b> 해지 흐름</div><p class="sit">설정 → 구독 관리 → 해지 → 해지 완료(2단계)</p><details><summary>판단 보기</summary><p class="jd ok"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><circle cx="12" cy="12" r="8"/></svg> 괜찮아요</p><p>가입과 비슷한 단계로 해지할 수 있게 해요.</p></details></article>
@@ -98,7 +98,7 @@
       h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
       h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
       if(out>50000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
-      if(pr>1600000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 160만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      if(pr>2000000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 200만 원을 넘으면 다단계로 팔 수 없어요.</p>';
       r.innerHTML=h};
     [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
 })();

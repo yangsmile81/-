@@ -5,6 +5,16 @@
 use strict; use warnings;
 
 my %G = (
+  multilevel => {
+    nm => "다단계 판매", steps => "다단계 바로 알기 5단계",
+    lead => "부업 권유, 가입 조건, 후원수당…<br>합법과 불법을 가려내는 눈을 길러 봐요!",
+    hot => "피해가 의심되면 <b>1372</b> 소비자상담센터 · 불법 피라미드는 <b>112</b>나 공정위에 신고",
+    calls => [["tel:1372", "1372", "소비자상담센터"], ["tel:112", "112", "경찰 신고"], ["https://www.ftc.go.kr", "공정위", "사업자 조회"]] },
+  franchise => {
+    nm => "가맹사업", steps => "든든한 창업 5단계",
+    lead => "정보공개서, 가맹금, 필수품목…<br>계약 전후에 꼭 확인할 것을 찾아봐요!",
+    hot => "가맹 분쟁은 <b>한국공정거래조정원</b>에 조정 신청 · 법 위반은 <b>공정거래위원회</b>에 신고",
+    calls => [["https://www.kofair.or.kr", "조정원", "분쟁조정<br>신청"], ["https://franchise.ftc.go.kr", "조회", "정보공개서"], ["https://www.ftc.go.kr", "공정위", "신고·상담"]] },
   advertising => {
     nm => '표시광고', steps => '광고 똑똑이 5단계',
     lead => '뒷광고, 과장 광고, 가짜 할인…<br>광고 속 함정을 찾아내는 눈을 길러 봐요!',
@@ -35,7 +45,7 @@ for my $id (sort keys %G) {
   my $g = $G{$id}; my $dir = "quiz-$id"; -d $dir or mkdir $dir or die $!;
   -f "$dir/data.js" or die "$dir/data.js 가 없어요\n";
   for my $f (qw(pc.html mobile.html index.html)) {
-    my $t = slurp("real-or-fake/$f");
+    my $t = slurp("real-or-fake/$f");  $t =~ s/\xC2\xA0/ /g;   # 줄바꿈 다듬기로 붙은 빈칸 되돌림
     must(\$t, qr{href="common/core\.css"}, 'href="../real-or-fake/common/core.css"', $f);
     $t =~ s{url\(assets/}{url(../real-or-fake/assets/}g;   # mobile 은 배경을 엔진이 넣음
     $t =~ s{<title>진짜일까\? 가짜일까\? — }{<title>진짜일까? 가짜일까? $g->{nm} 편 — };

@@ -1,8 +1,8 @@
 # 안쪽 목록 페이지 틀 (A안) — gen-site.pl 이 require. 모양은 common/list.css 한 곳에서 관리
 use strict; use warnings;
-our $LISTV = 'a1';                     # list.css 를 고치면 올림(캐시 갱신)
+our $LISTV = "a2";                     # list.css 를 고치면 올림(캐시 갱신)
 our $BRANDL = '저울<em>의</em> 품격';
-my @KINDS = (['webtoons', '웹툰'], ['cardnews', '카드뉴스'], ['games', '게임'], ['videos', '동영상'], ['news', '뉴스'],
+my @KINDS = (["learn", "과목 익히기"], ['webtoons', '웹툰'], ['cardnews', '카드뉴스'], ['games', '게임'], ['videos', '동영상'], ['news', '뉴스'],
              ['terms', '용어사전'], ['faq', '자주 묻는 질문'], ['kits', '실무자료'], ['practice', '작성 실습']);
 my %KH = (webtoons => '웹툰으로 보는 %N%', cardnews => '%N% 카드뉴스', games => '%N% 게임과 체험 도구', videos => '%N% 동영상', news => '%N% 뉴스',
           terms => '%N% 용어사전', faq => '%N%, 자주 묻는 질문', kits => '%N% 실무자료');
@@ -37,12 +37,12 @@ sub cover { my ($src, $alt, $kind, $title, $desc, $lab, $href) = @_;
 sub split_len { my $d = shift; my $n = ''; $n = $1 if $d =~ s/\s*\(((?:카드 )?\d+[^()]*)\)\s*$//; ($d, $n) }
 sub toonitem { my ($id, $ep, $desc, $dir) = @_; $dir //= $id; my $w = $dir eq 'ecommerce' ? 'webtoon' : "webtoon-$dir";
   my ($d, $n) = split_len($desc); cover("../$w/panels/cover.jpg", '웹툰 표지', join(' · ', grep { $_ } '웹툰', $n), $ep, $d, '웹툰 보기', "../$w/") }
-sub cnitem { my ($s, $title, $sub, $desc, $href) = @_; my ($k) = $href =~ m{cardnews/([\w-]+)/}; die "card $k" unless -e "common/shots/card-$k.jpg";
+sub cnitem { my ($s, $title, $sub, $desc, $href) = @_; my ($k) = $href =~ m{cardnews/([\w-]+)/}; die "card $k" unless -e "common/shots/card-$k.jpg" || $ENV{NOSHOT};
   my ($d, $n) = split_len($desc); $n =~ s/^카드 //; $title =~ s/^#(\d+) //; my $no = $1; $n ||= '7장';
-  cover("../common/shots/card-$k.jpg", '카드뉴스 표지', "카드뉴스 $no편 · $n", $title, $d, '카드뉴스 보기', $href) }
+  cover("../common/shots/card-$k.jpg", '카드뉴스 표지', ($k =~ m{-s\d+$} ? "${no}과목 카드뉴스 · $n" : "카드뉴스 $no편 · $n"), $title, $d, '카드뉴스 보기', $href) }
 sub kititem { my ($k, $tyn) = @_;
   qq{    <article class="item"><div class="tx"><p class="kind">$tyn · $k->{trk}</p><h2>$k->{t}</h2><p class="d">$k->{d}</p><div class="acts">@{[ acts("$tyn 열기", "kit/$k->{s}.html") ]}</div></div></article>\n} }
-sub shortitem { my ($id, $t) = @_; my $s = $id =~ /^c-|-2$/ ? 15 : 25;
+sub shortitem { my ($id, $t) = @_; my $s = $id =~ /^c-|-2$/ ? 26 : 25;
   my $k = $id =~ /^c-/ ? '과목 쇼츠' : $id =~ /-2$/ ? '대응 쇼츠' : '핵심 쇼츠';
   qq{    <article class="item"><video src="../shorts/$id.mp4" poster="../shorts/$id.jpg" controls playsinline preload="none" aria-label="$t->[0]"></video><div class="tx"><p class="kind">$k · $s초</p><h3>$t->[0]</h3><p class="d">$t->[1]</p><a class="dl" href="../shorts/$id.mp4" download>영상 내려받기</a></div></article>\n} }
 

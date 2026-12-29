@@ -23,6 +23,18 @@ my @EP = (
    p=>'떡집 복순 할매가 12개월 할부로 산 안마의자, 되돌릴 수 있을까?', c=>['#854d0e','#eab308'] },
  { id=>'installment', dir=>'installment-2', nm=>'할부거래', no=>7, ep=>'2화 · 공짜라던 안마의자', tag=>'할부거래 웹툰',
    p=>'상조만 들면 안마의자가 공짜라는데, 서류는 왜 두 장일까?', c=>['#854d0e','#eab308'] },
+ { id=>'ecommerce', dir=>'ecommerce-2', nm=>'전자상거래', no=>8, ep=>'2화 · 은호 공방의 첫 주문', tag=>'전자상거래 웹툰', ai=>1,
+   p=>'한지 등을 만드는 은호, 온라인 가게를 열면 무엇부터 챙겨야 할까?', c=>['#1e3a8a','#3b82f6'] },
+ { id=>'multilevel', dir=>'multilevel-2', nm=>'다단계 판매', no=>9, ep=>'2화 · 수당표의 숫자', tag=>'다단계 판매 웹툰', ai=>1,
+   p=>'준법담당이 된 도윤, 새 수당표의 합계가 어딘가 이상한데…?', c=>['#4c1d95','#8b5cf6'] },
+ { id=>'franchise', dir=>'franchise-2', nm=>'가맹사업', no=>10, ep=>'2화 · 본부가 된 국밥집', tag=>'가맹사업 웹툰', ai=>1,
+   p=>'소문난 국밥집 사장 장만복, 가맹점을 내려면 무엇부터 해야 할까?', c=>['#9a3412','#f97316'] },
+ { id=>'advertising', dir=>'advertising-2', nm=>'표시광고', no=>11, ep=>'2화 · 하리의 첫 기획', tag=>'표시광고 웹툰', ai=>1,
+   p=>'광고 기획자가 된 하리, 협찬 표시를 빼 달라는 부탁을 받았다!', c=>['#9f1239','#f43f5e'] },
+ { id=>'subcontract', dir=>'subcontract-2', nm=>'수급사업자', no=>12, ep=>'2화 · 이번엔 내가 맡길 차례', tag=>'수급사업자 웹툰', ai=>1,
+   p=>'일을 맡기는 쪽이 된 대장장이 무쇠, 무엇부터 챙겨야 할까?', c=>['#115e59','#14b8a6'] },
+ { id=>'darkpattern', dir=>'darkpattern-2', nm=>'다크패턴', no=>13, ep=>'2화 · 해지 단추를 찾아라', tag=>'다크패턴 웹툰', ai=>1,
+   p=>'번역 앱을 만든 서진, 해지 단추는 어디에 두어야 할까?', c=>['#3730a3','#8b5cf6'] },
 );
 
 my $tpl = slurp('webtoon/index.html');
@@ -47,6 +59,8 @@ for my $e (@EP) {
     </div>}s;
   $t =~ s{<p class="credit">.*?</p>}{<p class="credit">그림: ChatGPT 이미지 생성 · 대본·편집: 공정위 에듀 공듀 · 법 내용은 공정위 누리집·법령 원문 기준</p>};
   $t =~ s{const PARTS = \{.*?\};}{const PARTS = WEBTOON.parts || {};}s or die "parts $id";
+  $t =~ s{그림: ChatGPT 이미지 생성}{그림: AI 이미지 생성} if $e->{ai};
+  $t =~ s{</style>}{.panel{padding-top:15%;background:#fff}\n\@media(max-width:560px){.panel{padding-top:21%}}\n</style>} if $e->{ai};   # 말풍선이 얼굴을 가리지 않게 컷 위에 자리를 둠
   # 캐릭터별 말풍선 색 (공듀 연보라, 호위조사관 남색 계열)
   $t =~ s{</style>}{.who-gongdu.say,.who-gongdu.shout,.who-gongdu.think{background:#f6eeff}.who-gongdu.say::after{background:#f6eeff}
 .who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
