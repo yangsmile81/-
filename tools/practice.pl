@@ -244,7 +244,7 @@ function party(t1,t2){return '<table><tr><th>'+t1+'</th><td>'+b('me')+' (연락�
 function render(){
   var vio=cks('viol'), h='';
   if(tab==='obj'){
-    h='<h2>내 용 증 명</h2>'+party('발신인 ('+ME+')','수신인 ('+YOU+')')+
+    h='<h2>내 용 증 명</h2>'+party('발신인<br>('+ME+')','수신인<br>('+YOU+')')+
       '<p><b>제목: '+b('deal')+' 관련 이의제기 및 요청</b></p>'+
       '<h3>1. 거래 내용</h3><p>'+b('deal')+' (금액 '+b('amt')+'원)</p>'+
       '<h3>2. 문제가 된 사실</h3><p class="pre">'+b('story')+'</p>'+
@@ -338,7 +338,7 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 .paper h3{font-size:17px;margin:20px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .paper table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 12px}
 .paper th,.paper td{border:1px solid #BFB8AA;overflow-wrap:anywhere;padding:8px 10px;text-align:left;vertical-align:top}
-.paper th{background:var(--paper);width:24%}
+.paper th{background:var(--paper);width:116px}
 .paper .pre{white-space:pre-wrap}
 .paper .sign{text-align:right;margin-top:28px}
 .paper .blank{color:var(--red);background:#FBECEA;padding:0 4px}
