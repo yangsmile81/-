@@ -548,8 +548,8 @@
         <div class="row mb">${W.map((x) => `<button class="btn ${x.no === ttWeek ? "" : "ghost"} sm" data-ttw="${x.no}">${x.no}주차</button>`).join("")}</div>
         ${U.ttLegend()}
       </div>
-      ${ttMode === "week" ? `<div class="card">${U.ttTable(S.lessons, w, st, { today: t })}<p class="small muted mt">표가 넓으면 옆으로 밀어 보세요.</p></div>`
-        : w.days.map((d) => `<div class="card ${d === t ? "hl" : ""}"><h3>${U.fmtDay(d)}${d === t ? " · 오늘" : ""}</h3>${lessonRows(d, d === t)}</div>`).join("")}`;
+      ${ttMode === "week" ? `<div class="card">${U.ttTable(S.lessons, w, st, { today: t })}<p class="small muted mt">표가 넓으면 옆으로 밀어 보세요.</p><button class="btn line mt" data-ttreq="${w.days.includes(t) ? t : w.days[0]}">이 주 시간표에서 이석·결석 신청</button></div>`
+        : w.days.map((d) => `<div class="card ${d === t ? "hl" : ""}"><div class="row between"><h3>${U.fmtDay(d)}${d === t ? " · 오늘" : ""}</h3>${U.inRange(me, d) ? `<button class="btn line sm" data-ttreq="${d}" aria-label="${U.fmtDay(d)} 이석·결석 신청">이석·결석 신청</button>` : ""}</div>${lessonRows(d, d === t)}</div>`).join("")}`;
   }
 
   function viewAtt() {
@@ -608,6 +608,7 @@
     if (!rq.date) rq.date = t;
     const ab = rq.type === "결석";
     const ls = U.lessonsOn(S.lessons, rq.date), st = setting();
+    const grid = pickWeeks().length > 0; // 시간표가 있으면 시간표에서 고르기, 없으면 직접 입력
     const quick = [["오늘 하루", 0], ["오늘~내일", 1], ["오늘~모레", 2]];
     return `<form class="card" id="reqForm">
         <h3>이석·결석 신청</h3>
@@ -616,18 +617,22 @@
           <label class="${ab ? "on" : ""}"><input type="radio" name="rqType" value="결석" ${ab ? "checked" : ""}> 결석 <span class="small">(하루 이상)</span></label>
         </div>
         ${ab ? `
-        <label>결석 기간 (시작일 <span class="req">*</span> ~ 종료일 <span class="req">*</span>)</label>
+        ${grid ? `<label>결석할 날짜 <span class="req">*</span></label>${pickHtml()}` : `<label>결석 기간 (시작일 <span class="req">*</span> ~ 종료일 <span class="req">*</span>)</label>`}
         <div class="row small mb">${quick.map(([k, n]) => `<button type="button" class="btn sm ${rq.date === t && (rq.dateTo || t) === U.addDays(t, n) ? "" : "line"}" data-rqq="${n}">${k}</button>`).join("")}</div>
         <div class="row slot-row"><input type="date" id="rqDate" data-fresh="1" value="${rq.date}" aria-label="시작일"> ~ <input type="date" id="rqDateTo" data-fresh="1" value="${rq.dateTo || rq.date}" aria-label="종료일"></div>
         <p class="small ${rq.dateTo && rq.dateTo < rq.date ? "" : "muted"}" ${rq.dateTo && rq.dateTo < rq.date ? 'style="color:var(--bad)"' : ""}>${(() => { if (rq.dateTo && rq.dateTo < rq.date) return "종료일이 시작일보다 빠릅니다."; const ds = absentDays(); return ds.length ? `해당 교육일 <b>${ds.length}일</b> (${ds.map(U.fmtMD).join(", ")}) · 주말·휴일은 빠집니다.` : "이 기간에는 교육일이 없습니다."; })()}</p>`
         : `
+        ${grid ? `<label>이석할 수업 <span class="req">*</span></label>${pickHtml()}
+        <details id="rqMan" ${rq.man ? "open" : ""}><summary class="small">달력에서 날짜 직접 고르기</summary>
+          <input type="date" id="rqDate" data-fresh="1" value="${rq.date}" aria-label="이석 날짜"></details>
+        <label>이석 시각 <span class="req">*</span></label>` : `
         <label for="rqDate">날짜 <span class="req">*</span></label>
         <input type="date" id="rqDate" data-fresh="1" value="${rq.date}" required>
-        <label>이석하는 수업 ${ls.length ? "(여러 개 고를 수 있습니다)" : ""}</label>
-        ${ls.length ? `<div class="pick-list">${ls.map((l) => `<label class="check"><input type="checkbox" data-rql="${l.id}" ${rq.lessons.includes(l.id) ? "checked" : ""}><span>${esc(U.periodLabel(l))} ${esc(l.title || "")}<span class="muted">${esc(U.lessonTime(l, st))}${l.instructor ? " · " + esc(l.instructor) : ""}</span></span></label>`).join("")}</div>
+        <label>이석하는 수업 ${ls.length ? "(여러 개 고를 수 있습니다)" : ""}</label>`}
+        ${grid ? "" : ls.length ? `<div class="pick-list">${ls.map((l) => `<label class="check"><input type="checkbox" data-rql="${l.id}" ${rq.lessons.includes(l.id) ? "checked" : ""}><span>${esc(U.periodLabel(l))} ${esc(l.title || "")}<span class="muted">${esc(U.lessonTime(l, st))}${l.instructor ? " · " + esc(l.instructor) : ""}</span></span></label>`).join("")}</div>
           <p class="small muted">수업을 고르면 이석 시각이 자동으로 채워집니다. 필요하면 고쳐 쓰세요.</p>`
           : `<p class="small muted">이 날짜에 등록된 수업이 없습니다. 이석 시각을 직접 넣어 주세요.</p>`}
-        <div class="row mt slot-row"><input type="time" id="rqFrom" data-fresh="1" value="${rq.from}" aria-label="시작 시각"> ~ <input type="time" id="rqTo" data-fresh="1" value="${rq.to}" aria-label="종료 시각"></div>
+        <div class="row slot-row"><input type="time" id="rqFrom" data-fresh="1" value="${rq.from}" aria-label="시작 시각"> ~ <input type="time" id="rqTo" data-fresh="1" value="${rq.to}" aria-label="종료 시각"></div>
         <p class="err-msg" id="rqTimeErr">${rq.from && rq.to && rq.from >= rq.to ? "종료 시각이 시작 시각보다 빠르거나 같습니다." : ""}</p>`}
         <label for="rqReason">사유 <span class="req">*</span></label>
         <textarea id="rqReason" data-fresh="1" required placeholder="예: 병원 진료, 부서 긴급 업무 등">${esc(rq.reason)}</textarea>
@@ -638,6 +643,51 @@
         <button class="btn big mt" type="submit">${IC("check")} 신청 내용 확인</button>
         <p class="small muted" style="text-align:center;margin:8px 0 0">다음 화면에서 내용을 확인한 뒤 최종 제출합니다.</p>
       </form>`;
+  }
+  /* 시간표에서 고르기: 이석은 수업 칸, 결석은 날짜(시작일→마지막 날)를 누른다 */
+  const pickWeeks = () => (S.lessons.length ? U.weeks(myDays()) : []);
+  const liveReqs = () => myReqs().filter((r) => r.status === "대기" || r.status === "승인");
+  const absReqOn = (d) => liveReqs().find((r) => r.type === "결석" && U.reqOn(r, d));
+  const leaveReqOn = (l) => { const [a, b] = U.lessonTime(l, setting()).split("~"); return liveReqs().find((r) => r.type === "이석" && r.date === l.date && r.from < b && r.to > a); };
+  function pickWeekNo(W) {
+    if (rq.wk && W[rq.wk - 1]) return rq.wk;
+    const w = W.find((x) => x.days.includes(rq.date)) || W.find((x) => x.days[x.days.length - 1] >= rq.date) || W[W.length - 1];
+    return w.no;
+  }
+  function pickHtml() {
+    const W = pickWeeks(), no = pickWeekNo(W), w = W[no - 1], P = U.periods(setting()), t = U.today(), ab = rq.type === "결석";
+    const sel = ab ? absentDays() : [];
+    const md = (d) => U.fmtMD(d).replace(/\(.*/, ""), wd = (d) => (U.fmtMD(d).match(/\((.)\)/) || [])[1] || "";
+    let h = `<div class="tp-week"><button type="button" class="btn line sm" data-tpw="${no - 1}" ${no > 1 ? "" : "disabled"} aria-label="이전 주">${IC("chevron-left")}</button><b>${no}주차 <span class="small muted">${md(w.days[0])} ~ ${md(w.days[w.days.length - 1])}</span></b><button type="button" class="btn line sm" data-tpw="${no + 1}" ${no < W.length ? "" : "disabled"} aria-label="다음 주">${IC("chevron-right")}</button></div>
+      <p class="small muted tp-hint">${ab ? "결석할 날을 누르세요. 여러 날이면 <b>첫날</b>과 <b>마지막 날</b>을 차례로 누르세요." : "빠질 수업을 누르세요. 같은 날 수업은 여러 개 고를 수 있습니다."}</p>
+      <div class="tp-grid" style="grid-template-columns:26px repeat(${w.days.length},minmax(0,1fr));grid-template-rows:auto repeat(${P.length},minmax(46px,auto))">`;
+    P.forEach((p, i) => { h += `<div class="tp-p" style="grid-row:${i + 2};grid-column:1" aria-label="${p.no}교시 ${p.from}">${p.no}</div>`; });
+    w.days.forEach((d, i) => {
+      const col = i + 2, on = ab ? sel.includes(d) : rq.lessons.length && rq.date === d, gone = absReqOn(d), ls = U.lessonsOn(S.lessons, d);
+      const head = `<span>${wd(d)}</span><b>${md(d)}</b>${d === t ? "<i>오늘</i>" : ""}`;
+      h += ab ? `<button type="button" class="tp-d${on ? " on" : ""}" style="grid-column:${col}" data-tpd="${d}" aria-pressed="${!!on}" aria-label="${U.fmtDay(d)}${gone ? " 결석 신청됨" : " 결석"}" ${gone ? "disabled" : ""}>${head}</button>` : `<div class="tp-d${on ? " cur" : ""}" style="grid-column:${col}">${head}</div>`;
+      ls.forEach((l) => {
+        const r = gone || (!ab && leaveReqOn(l)), lon = ab ? on : rq.date === d && rq.lessons.includes(l.id);
+        h += `<button type="button" class="tp-l ${U.KIND_CLS[l.kind] || "k-th"}${lon ? " on" : ""}" style="grid-column:${col};grid-row:${l.period + 1}/span ${Math.max(1, Math.min(l.span || 1, P.length - l.period + 1))}" ${ab ? `data-tpd="${d}" tabindex="-1"` : `data-tpl="${l.id}" aria-pressed="${!!lon}"`} aria-label="${esc(`${U.fmtDay(d)} ${U.periodLabel(l)} ${l.title || ""}${r ? ` ${r.type} 신청됨` : ""}`)}" ${r ? "disabled" : ""}>${r ? `<em>${esc(r.type)}<br>${r.status === "승인" ? "승인" : "신청됨"}</em>` : `${lon && !ab ? IC("check") : ""}${esc(l.title || "")}`}</button>`;
+      });
+    });
+    const picked = U.lessonsOn(S.lessons, rq.date).filter((l) => rq.lessons.includes(l.id));
+    return h + `</div>${ab ? "" : `<div class="tp-sum${picked.length ? " on" : ""}" aria-live="polite">${picked.length ? `<b>${U.fmtDay(rq.date)}</b>${picked.map((l) => `<div>${esc(U.periodLabel(l))} ${esc(l.title || "")}</div>`).join("")}` : `고른 수업이 없습니다. 이석 날짜: <b>${U.fmtDay(rq.date)}</b>`}</div>`}`;
+  }
+  function pickLesson(id) {
+    const l = S.lessons.find((x) => x.id === id); if (!l) return;
+    if (rq.date !== l.date) { if (rq.lessons.length) U.toast("이석은 하루씩 신청합니다. 새로 고른 날로 바꿨습니다."); rq.date = l.date; rq.lessons = []; }
+    rq.lessons = rq.lessons.includes(id) ? rq.lessons.filter((x) => x !== id) : [...rq.lessons, id];
+    if (rq.lessons.length) fillLeaveTimes(); else rq.from = rq.to = "";
+  }
+  function pickDay(d) {
+    /* 첫날을 누른 다음 더 뒤의 날을 누르면 기간이 되고, 그 밖에는 새로 시작 */
+    if (rq.anchor && d > rq.anchor) { rq.date = rq.anchor; rq.dateTo = d; rq.anchor = ""; }
+    else { rq.date = rq.dateTo = rq.anchor = d; }
+  }
+  function reqFromTT(d) {
+    if (d) rq = { ...rq, date: d, dateTo: d, lessons: [], from: "", to: "", anchor: d };
+    rq.wk = 0; go("req"); scrollTo(0, 0);
   }
   function absentDays() {
     const a = rq.date, b = rq.dateTo && rq.dateTo >= rq.date ? rq.dateTo : rq.date;
@@ -985,6 +1035,7 @@
     $("btnOut").onclick = () => { if (confirm("이 기기에서 나갈까요?\n다시 들어올 때 이름·소속과와 확인 번호가 필요합니다.")) logout(); };
     app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
     app.querySelectorAll("[data-ttw]").forEach((b) => (b.onclick = () => { ttWeek = +b.dataset.ttw; render(true); }));
+    app.querySelectorAll("[data-ttreq]").forEach((b) => (b.onclick = () => reqFromTT(b.dataset.ttreq)));
     app.querySelectorAll("[data-ttm]").forEach((b) => (b.onclick = () => { ttMode = b.dataset.ttm; render(true); }));
     app.querySelectorAll("[data-notice]").forEach((li) => (li.onclick = () => openNotice(li.dataset.notice)));
 
@@ -1001,10 +1052,19 @@
     const rf = $("reqForm");
     if (rf) {
       const rerender = () => { rf.outerHTML = reqFormHtml(); bind(); };
+      const pick = (sel, fn) => rf.querySelectorAll(sel).forEach((b) => (b.onclick = () => {
+        fn(b); const k = b.dataset; rerender();
+        const n = k.tpl ? app.querySelector(`[data-tpl="${k.tpl}"]`) : k.tpd ? app.querySelector(`.tp-d[data-tpd="${k.tpd}"]`) : app.querySelector(`[data-tpw][aria-label="${b.getAttribute("aria-label")}"]`);
+        if (n) n.focus({ preventScroll: true });
+      }));
+      pick("[data-tpw]", (b) => { rq.wk = +b.dataset.tpw; });
+      pick("[data-tpl]", (b) => pickLesson(b.dataset.tpl));
+      pick("[data-tpd]", (b) => pickDay(b.dataset.tpd));
+      if ($("rqMan")) $("rqMan").ontoggle = (e) => { rq.man = e.target.open; };
       rf.querySelectorAll("[name=rqType]").forEach((r) => (r.onchange = () => { rq.type = r.value; if (rq.type === "결석") rq.dateTo = rq.dateTo || rq.date; rerender(); }));
-      rf.querySelectorAll("[data-rqq]").forEach((b) => (b.onclick = () => { const t = U.today(); rq.date = t; rq.dateTo = U.addDays(t, +b.dataset.rqq); rerender(); }));
-      $("rqDate").onchange = (e) => { rq.date = e.target.value; if (rq.type === "이석") rq.lessons = []; else if (!rq.dateTo || rq.dateTo < rq.date) rq.dateTo = rq.date; rerender(); };
-      if ($("rqDateTo")) $("rqDateTo").onchange = (e) => { rq.dateTo = e.target.value; rerender(); };
+      rf.querySelectorAll("[data-rqq]").forEach((b) => (b.onclick = () => { const t = U.today(); rq.date = t; rq.dateTo = U.addDays(t, +b.dataset.rqq); rq.wk = 0; rq.anchor = ""; rerender(); }));
+      $("rqDate").onchange = (e) => { rq.date = e.target.value; rq.wk = 0; rq.anchor = ""; if (rq.type === "이석") rq.lessons = []; else if (!rq.dateTo || rq.dateTo < rq.date) rq.dateTo = rq.date; rerender(); };
+      if ($("rqDateTo")) $("rqDateTo").onchange = (e) => { rq.dateTo = e.target.value; rq.anchor = ""; rerender(); };
       rf.querySelectorAll("[data-rql]").forEach((c) => (c.onchange = () => {
         rq.lessons = c.checked ? [...new Set([...rq.lessons, c.dataset.rql])] : rq.lessons.filter((x) => x !== c.dataset.rql);
         fillLeaveTimes(); $("rqFrom").value = rq.from; $("rqTo").value = rq.to;
