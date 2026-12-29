@@ -40,9 +40,15 @@ sub hub_html {
       $acts .= qq{<a class="$cls" href="$href"$vattr>$lab</a>};
     }
     # 과목별 15초 쇼츠 (사례·위반 유형·법적 대응·대상별 과목은 c-<아이디>, 대응 프로토콜은 <아이디>-2)
-    my %XS = ('franchise:7' => 'startup', 'franchise:10' => 'counsel', 'multilevel:9' => 'leader',
+    my %XS = ('ecommerce:7' => 'senior', 'ecommerce:8' => 'teen', 'ecommerce:9' => 'seller',
+              'multilevel:7' => 'numbers', 'multilevel:8' => 'refuse', 'multilevel:10' => 'comply', 'multilevel:11' => 'detect',
+              'franchise:8' => 'disclosure', 'franchise:9' => 'hq',
+              'advertising:7' => 'shop', 'advertising:8' => 'creator', 'advertising:9' => 'agency', 'advertising:10' => 'watch',
+              'subcontract:7' => 'first', 'subcontract:8' => 'prime', 'darkpattern:7' => 'selfcheck',
+              'installment:7' => 'mysangjo', 'installment:8' => 'compare', 'installment:9' => 'rights', 'installment:10' => 'comply',
+              'franchise:7' => 'startup', 'franchise:10' => 'counsel', 'multilevel:9' => 'leader',
               'subcontract:9' => 'counsel', 'darkpattern:8' => 'design', 'installment:11' => 'counsel');
-    my $suf = $XS{"$id:$n"} // { 2 => 'case', 3 => 'types', 6 => 'legal' }->{$n};
+    my $suf = $XS{"$id:$n"} // { 2 => 'case', 3 => 'types', 5 => 'practice', 6 => 'legal' }->{$n};
     my $sf = $suf ? "c-$id-$suf" : $n == 4 ? "$id-2" : '';
     if ($sf && -e "shorts/$sf.mp4" && !grep { $_->[1] eq 'short' } @{ $m->{a} }) {
       my $cls = $acts ? 'go sub' : 'go';
