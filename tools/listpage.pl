@@ -33,7 +33,7 @@ sub game { my ($emo, $g, $img, $title, $desc, @l) = @_; my @a;
   qq{    <article class="item"><span class="pic"><img src="../common/shots/$k.jpg" alt="$title 시작 화면" loading="lazy"></span><div class="tx"><p class="kind">$m</p><h2>$title</h2><p class="d">$desc</p><div class="acts">@{[ acts(@a) ]}</div></div></article>\n} }
 
 sub cover { my ($src, $alt, $kind, $title, $desc, $lab, $href) = @_;
-  qq{    <article class="item cover"><span class="pic"><img src="$src" alt="$alt" loading="lazy"></span><div class="tx"><p class="kind">$kind</p><h2>$title</h2><p class="d">$desc</p><div class="acts">@{[ acts($lab, $href) ]}</div></div></article>\n} }
+  qq{    <article class="item cover"><span class="pic"><img src="$src" alt="$alt" loading="lazy"@{[ $src =~ m{webtoon-(?!installment)\w+-2/} ? q( style="object-position:50% 100%") : q() ]}></span><div class="tx"><p class="kind">$kind</p><h2>$title</h2><p class="d">$desc</p><div class="acts">@{[ acts($lab, $href) ]}</div></div></article>\n} }
 sub split_len { my $d = shift; my $n = ''; $n = $1 if $d =~ s/\s*\(((?:카드 )?\d+[^()]*)\)\s*$//; ($d, $n) }
 sub toonitem { my ($id, $ep, $desc, $dir) = @_; $dir //= $id; my $w = $dir eq 'ecommerce' ? 'webtoon' : "webtoon-$dir";
   my ($d, $n) = split_len($desc); cover("../$w/panels/cover.jpg", '웹툰 표지', join(' · ', grep { $_ } '웹툰', $n), $ep, $d, '웹툰 보기', "../$w/") }
