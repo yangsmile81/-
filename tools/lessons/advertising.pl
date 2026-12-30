@@ -1,5 +1,6 @@
 # 과목별 보강 자료 — 표시광고
 {
+std => do './tools/lessons/advertising-story.pl',
 terms => [
  ['종전거래가격', '할인하기 전에 실제로 팔던 가격이에요. 할인율을 계산하는 기준이 돼요.', '원칙적으로 광고 직전 약 20일 동안 실제로 판 가격 가운데 가장 낮은 가격을 봐요.'],
  ['중요정보 고시', '소비자가 꼭 알아야 할 정보를 업종별로 정해 표시·광고에 넣게 한 공정위 고시예요.', '내 업종이 들어 있는지 먼저 찾아봐요.'],
@@ -41,7 +42,47 @@ s => {
 5 => { t=>['임시중지명령','실증책임'], f=>['뒷광고','신고한 뒤에는'],
  ox=>['O|부당한 광고는 국민신문고로도 신고할 수 있다.|우편으로 신고서를 낼 수도 있어요.','X|신고서에는 광고가 마음에 안 드는 이유만 쓰면 된다.|어떤 문구가 사실과 어떻게 다른지 적어요.','O|부당한 광고가 분명해 보이고 피해를 되돌리기 어려울 것 같으면 공정위가 광고를 임시로 멈추게 할 수 있다.|임시중지명령이라고 해요.','X|환불도 공정위 신고만 하면 처리된다.|환불은 1372와 한국소비자원 피해구제로 이어져요.','O|광고가 실린 주소와 날짜는 꼭 적는다.|조사할 광고를 정확히 찾을 수 있어요.'],
  seq=>['신고서를 쓰는 순서예요.','광고한 사업자 찾기','광고 문구와 본 날짜 적기','사실과 다른 점 쓰기','화면과 자료 붙이기'],
- sit=>['거짓 효능 광고를 신고하면서 돈도 돌려받고 싶어요.','O|공정위에 신고하고, 환불은 1372에 상담한다|맞아요. 두 절차를 함께 진행할 수 있어요.','X|신고만 하고 환불은 저절로 되길 기다린다|환불은 따로 요청해야 해요.','X|환불받으면 신고할 수 없다고 생각한다|환불과 신고는 별개예요.'] },
+ sit=>['거짓 효능 광고를 신고하면서 돈도 돌려받고 싶어요.','O|공정위에 신고하고, 환불은 1372에 상담한다|맞아요. 두 절차를 함께 진행할 수 있어요.','X|신고만 하고 환불은 저절로 되길 기다린다|환불은 따로 요청해야 해요.','X|환불받으면 신고할 수 없다고 생각한다|환불과 신고는 별개예요.'],
+  extra=> <<'H',
+  <section class="lbox lmemo" id="memo" aria-labelledby="h-memo">
+    <h2 id="h-memo">직접 적어 보기 — 하리의 광고 신고 메모</h2>
+    <p class="lead">아래 광고 화면을 읽고, 신고서에 적을 핵심 사실을 직접 적어 보세요. 점수는 없고, 적은 내용은 어디에도 보내지 않아요.</p>
+    <div class="msrc">
+      <b>하리가 본 광고</b>
+      <p>2026년 12월 10일, 하리는 환영구슬에서 “내 돈 주고 산 인생템!”이라는 제목의 크림 후기 영상을 봤어요. 영상에는 “2주 만에 미백 효과”라고 적혀 있었고, 설명란 맨 끝에 ‘업체로부터 제품을 받아 만들었습니다’라는 문구가 숨어 있었어요. 하리는 그 영상을 보고 89,000원짜리 크림을 샀어요.</p>
+    </div>
+    <div class="mform">
+      <label for="m-date">광고한 사업자·본 날짜</label>
+      <input id="m-date" type="text" autocomplete="off" placeholder="예: ○○화장품 환영구슬 계정, 12월 10일">
+      <label for="m-ad">광고 문구·실린 곳</label>
+      <input id="m-ad" type="text" autocomplete="off" placeholder="예: 환영구슬 영상, ‘2주 만에 미백 효과’">
+      <label for="m-what">사실과 다른 점·숨은 표시</label>
+      <textarea id="m-what" rows="3" placeholder="협찬 표시가 어디에 숨었나요? 효능의 근거는 있나요?"></textarea>
+      <label for="m-ask">요구할 것</label>
+      <input id="m-ask" type="text" autocomplete="off" placeholder="예: 광고 근거 제시, 구입대금 89,000원 환급">
+      <label class="mcheck"><input type="checkbox" id="m-ok"> 사업자·날짜·문구·다른 점·요구를 모두 적었어요.</label>
+    </div>
+    <div class="mtools">
+      <button type="button" class="go sub" id="m-ex">예시 답안 보기</button>
+      <button type="button" class="go sub" id="m-clr">내 메모 지우기</button>
+    </div>
+    <p class="mnote">적은 내용은 이 기기(브라우저)에만 임시로 남아요. 어디에도 제출하지 않고, ‘내 메모 지우기’를 누르면 바로 지워져요.</p>
+  </section>
+  <script>
+  (function(){
+    var K='jeoul-advertising5-memo', ids=['m-date','m-ad','m-what','m-ask'];
+    var g=function(i){return document.getElementById(i)};
+    var d={}; try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+    ids.forEach(function(i){ if(d[i]) g(i).value=d[i]; });
+    function save(){ var o={}; ids.forEach(function(i){o[i]=g(i).value}); try{localStorage.setItem(K,JSON.stringify(o))}catch(e){} }
+    ids.forEach(function(i){ g(i).addEventListener('input', save); });
+    g('m-ex').onclick=function(){ g('m-date').value='○○화장품 환영구슬 계정 · 2026년 12월 10일'; g('m-ad').value='환영구슬 후기 영상 · “2주 만에 미백 효과”, “내 돈 주고 산 인생템”'; g('m-what').value='영상 제목·첫 화면에는 협찬 표시가 없고, 설명란 맨 끝에 “업체로부터 제품을 받아 만들었습니다”라고만 숨어 있음. “2주 만에 미백 효과”의 근거 자료는 찾을 수 없음.'; g('m-ask').value='광고 내용의 근거를 제시하고, 근거가 없다면 구입대금 89,000원 환급'; save(); };
+    g('m-clr').onclick=function(){ ids.forEach(function(i){ g(i).value='' }); g('m-ok').checked=false; try{localStorage.removeItem(K)}catch(e){}; };
+  })();
+  </script>
+H
+H
+ },
 7 => { t=>['최상급 표현','종전거래가격','실증자료'], f=>['근거 자료는 언제','정가 대비 50%','“친환경”이라고'],
  card=>{ t=>'걸리지 않는 광고 만들기', big=>'잘 팔리고<br><span>안전한 광고</span>', sub=>'광고를 올리기 전<br>판매자가 확인할 세 가지', def=>['광고 전 3점검','사실, 근거,<br>표시','광고를 올린 뒤가 아니라 <em>올리기 전</em>에 확인해요.',['1위·최고','할인율','효능','친환경']],
   p=>[['점검 ① 1위','1위라고 쓰려면<br>무엇을 적을까요?','📊조사 기관 + 🗓️조사 기간 + 🎯조사 범위','“○○ 조사, 상반기 온라인 판매량”처럼 <b>함께 밝혀요</b>.'],['점검 ② 할인','할인 기준은<br>진짜 팔던 가격','🧾실제 판매<br>가격 → 🏷️할인율','원칙적으로 <b>직전 약 20일</b> 동안 판 가격 가운데 가장 낮은 가격이 기준이에요.'],['점검 ③ 자료','요청받으면<br>15일 안에 내요','📨공정위<br>요청 → 📑실증자료<br>제출','광고 문구와 <b>시험 조건이 맞는지</b> 미리 확인해요.']],
