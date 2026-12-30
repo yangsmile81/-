@@ -122,7 +122,7 @@ dd{margin:2px 0 0;color:var(--ink)}
 .bad{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .bad .villain{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 .bad .villain .in{padding:24px}
-#kkori img{object-position:50% 20%}
+#kkori img{object-position:34% 20%}
 .top .links{display:flex;gap:16px;overflow-x:auto;white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:32px;align-items:start}
 .lead{margin:0;font-size:17px;line-height:1.85}
@@ -212,7 +212,7 @@ footer b{font-size:16px;color:var(--ink)}
 <section id="map">
   <div class="sh"><span>인물관계도</span><h2>한눈에 보는 인물 관계</h2></div>
   <div class="rel">
-    <div class="rv-top"><span class="av" style="background-image:url(../world/art/poster_villain.jpg?v=p2)"></span><span class="av" style="background-image:url(../world/art/poster_kkori.jpg?v=1);margin-left:12px"></span><b>가면상단</b><small>백면 · 꼬리</small></div>
+    <div class="rv-top"><span class="av" style="background-image:url(../world/art/poster_villain.jpg?v=p2)"></span><span class="av" style="background-image:url(../world/art/poster_kkori.jpg?v=2);margin-left:12px"></span><b>가면상단</b><small>백면 · 꼬리</small></div>
     <div class="arrow">규칙을 어기는 거래로 장터를 흔든다 ↕ 맞선다</div>
     <div class="rv-mid">
       <div><span class="av big" style="background-image:url(../world/art/poster_gongdu.jpg?v=p2)"></span><b>공듀</b><small>사람을 보는 공주</small></div>
@@ -258,7 +258,7 @@ $cards  </div>
     <p>흰 탈로 얼굴을 가린 상단주예요. 얼굴도 이름도 바꾸며 장터마다 규칙을 어기는 거래를 퍼뜨리고, 시즌 내내 정체가 드러나지 않아요.</p>
     <q>싸고 좋은 게 있는데… 오늘만이야.</q>
   </div></article>
-  <article class="villain" id="kkori"><img src="../world/art/poster_kkori.jpg?v=1" alt="보랏빛 두건을 쓴 검은 고양이 도깨비 꼬리" loading="lazy"><div class="in">
+  <article class="villain" id="kkori"><img src="../world/art/poster_kkori.jpg?v=2" alt="보랏빛 두건을 쓴 검은 고양이 도깨비 꼬리" loading="lazy"><div class="in">
     <span class="tag">백면의 심부름꾼</span><h3>꼬리</h3>
     <p>보랏빛 두건을 쓴 검은 고양이 도깨비예요. 백면의 심부름으로 장터를 누비지만, 늘 한 끗씩 허술해서 꼭 증거를 흘리고 도망가요.</p>
     <q>시키신 대로 했는데… 또 들켰습니까?</q>

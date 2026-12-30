@@ -320,7 +320,7 @@ $cast    </div>
       <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg?v=p2" alt="공듀" loading="lazy"><div class="in"><span class="tag">공주 · 호기심 많은 소비자</span><h3>공듀</h3><p>궁 밖의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 잘 믿고 잘 속지만, 배운 건 끝까지 기억하고 남을 도와요.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
       <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg?v=p2" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">호위조사관 · 규칙의 수호자</span><h3>윤결</h3><p>공듀를 몰래 지키는 공정청 조사관. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p><q>증거부터 남기십시오.</q></div></article>
       <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg?v=p2" alt="흰 탈을 쓴 상단주 백면" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단의 주인. 그 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
-      <article class="lead-card villain rv"><img src="world/art/poster_kkori.jpg?v=1" alt="보랏빛 두건을 쓴 검은 고양이 도깨비 꼬리" loading="lazy"><div class="in"><span class="tag">백면의 심부름꾼</span><h3>꼬리</h3><p>보랏빛 두건을 쓴 검은 고양이 도깨비. 재빠르지만 늘 한 끗씩 허술해서 꼭 증거를 흘려요.</p><q>시키신 대로 했는데… 또 들켰습니까?</q></div></article>
+      <article class="lead-card villain rv"><img src="world/art/poster_kkori.jpg?v=2" alt="보랏빛 두건을 쓴 검은 고양이 도깨비 꼬리" loading="lazy"><div class="in"><span class="tag">백면의 심부름꾼</span><h3>꼬리</h3><p>보랏빛 두건을 쓴 검은 고양이 도깨비. 재빠르지만 늘 한 끗씩 허술해서 꼭 증거를 흘려요.</p><q>시키신 대로 했는데… 또 들켰습니까?</q></div></article>
     </div>
   </section>
 $shorts
