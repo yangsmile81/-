@@ -117,7 +117,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 $a{shortsCss}
 /* 상단 바 */
 .nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;height:64px;padding:0 clamp(16px,4vw,48px);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
-.nav:not(.solid){background:linear-gradient(rgba(246,242,234,.92),rgba(246,242,234,.7) 60%,rgba(246,242,234,0))}
 .nav.solid{background:rgba(246,242,234,.92);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
 .nav .brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap}
 .nav .brand em{font-style:normal;color:var(--jok)}
@@ -125,8 +124,12 @@ $a{shortsCss}
 .nav .links a{text-decoration:none;font-size:14px;color:var(--ink2);transition:color .2s}
 .nav .links a:hover{color:var(--ink)}
 .nav .call{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;white-space:nowrap}
+.nav .links a{font-size:16px;font-weight:700;color:var(--ink)}.nav .links a:hover{color:var(--jok)}
+\@media (min-width:761px){.nav:not(.solid){background:rgba(250,247,240,.94);box-shadow:0 1px 0 var(--line)}.hero{margin-top:64px}}
+\@media (max-width:1100px) and (min-width:761px){.nav{gap:16px}.nav .links{gap:18px}.nav .links a{font-size:15px;white-space:nowrap}}
+\@media (max-width:760px){.nav:not(.solid) .call{position:absolute;right:12px;top:calc(min(118vw,620px) - 88px)}}
 /* 히어로: 왼쪽 글, 오른쪽 액자 그림 */
-.hero{position:relative;display:flex;align-items:center;min-height:min(100vh,960px);padding:112px clamp(20px,6vw,96px) 80px;overflow:hidden;isolation:isolate}
+.hero{position:relative;display:flex;align-items:center;min-height:min(calc(100vh - 64px),960px);padding:64px clamp(20px,6vw,96px) 80px;overflow:hidden;isolation:isolate}
 .hero picture{position:absolute;inset:0;z-index:-2;display:block;background:#e9e2d4}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(246,242,234,.96) 0,rgba(246,242,234,.86) 28%,rgba(246,242,234,.3) 46%,rgba(246,242,234,0) 58%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}
 \@media (max-width:1280px) and (min-width:761px){.hero::before{background:linear-gradient(90deg,rgba(246,242,234,.97) 0,rgba(246,242,234,.88) 38%,rgba(246,242,234,.35) 50%,rgba(246,242,234,0) 60%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}.hero .kv{object-position:85% 40%}}
@@ -259,7 +262,7 @@ section[id],header[id]{scroll-margin-top:80px}
   .hero picture{position:relative;height:min(118vw,620px)}.hero picture::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,#f6f2ea,rgba(246,242,234,0))}.hero::before{display:none}.hero .kv{object-position:50% 20%}.hero .copy{margin:-48px 20px 0}
   .title{font-size:clamp(46px,13.5vw,60px);display:flex}
   .logline br{display:none}
-  .hero .say{right:16px;left:16px;width:auto;bottom:auto;top:calc(min(118vw,620px) - 215px);font-size:18px}.hero .vbtn{right:12px;bottom:auto;top:calc(min(118vw,620px) - 132px)}.hero .vbtn button{min-height:40px;padding:0 12px}
+  .hero .say{right:16px;left:16px;width:auto;bottom:auto;top:calc(min(118vw,620px) - 215px);font-size:18px}.hero .vbtn{right:12px;bottom:auto;top:calc(min(118vw,620px) - 136px)}.hero .vbtn button{min-height:40px;padding:0 12px}
   .scroll{display:none}
   .whys{grid-template-columns:1fr}
   .how{grid-template-columns:1fr 1fr}
