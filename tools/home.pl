@@ -132,8 +132,8 @@ $a{shortsCss}
 .hero{position:relative;display:flex;align-items:center;min-height:min(calc(100vh - 64px),960px);padding:64px clamp(20px,6vw,96px) 80px;overflow:hidden;isolation:isolate}
 .hero picture{position:absolute;inset:0;z-index:-2;display:block;background:#e9e2d4}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(246,242,234,.96) 0,rgba(246,242,234,.86) 28%,rgba(246,242,234,.3) 46%,rgba(246,242,234,0) 58%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}
-\@media (max-width:1280px) and (min-width:761px){.hero::before{background:linear-gradient(90deg,rgba(246,242,234,.97) 0,rgba(246,242,234,.88) 38%,rgba(246,242,234,.35) 50%,rgba(246,242,234,0) 60%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}.hero .kv{object-position:85% 40%}}
-.hero .kv{width:100%;height:100%;object-fit:cover;object-position:72% 40%;display:block}
+\@media (max-width:1280px) and (min-width:761px){.hero::before{background:linear-gradient(90deg,rgba(246,242,234,.97) 0,rgba(246,242,234,.88) 38%,rgba(246,242,234,.35) 50%,rgba(246,242,234,0) 60%),linear-gradient(0deg,#f6f2ea 0,rgba(246,242,234,0) 16%)}.hero .kv{object-position:85% 0}}
+.hero .kv{width:100%;height:100%;object-fit:cover;object-position:72% 0;display:block}
 .hero .copy{position:relative;max-width:540px}
 .hero .kvv{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}.hero .kvv.on{opacity:1}
 .hero .say{position:absolute;right:clamp(20px,4vw,64px);bottom:19%;z-index:1;width:min(44vw,600px);margin:0;text-align:center;font-family:'MaruBuri',serif;font-weight:700;font-size:clamp(18px,1.7vw,24px);line-height:1.5;color:#fff;text-shadow:0 1px 3px rgba(20,14,8,.9),0 0 16px rgba(20,14,8,.65);opacity:0;transition:opacity .3s ease;pointer-events:none}
