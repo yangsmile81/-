@@ -356,6 +356,9 @@ $a{feedHtml}<script>
     function lab(){box.hidden=false;sb.textContent=v.muted?'소리 켜기':'소리 끄기';pb.textContent=hold?'영상 재생':'영상 멈춤'}
     function go(){if(!v.src)v.src=matchMedia('(max-width:700px)').matches?v.dataset.m:v.dataset.w;var p=v.play();if(p)p.catch(function(e){if(e.name==='NotAllowedError'){hold=true;lab()}})}
     function cap(){var t=v.currentTime,n=-1;for(var i=0;i<L.length;i++)if(t>=L[i][0]&&t<L[i][1])n=i;if(n===cur)return;cur=n;say.classList.toggle('on',n>=0);if(n>=0){say.textContent='';var b=document.createElement('b');b.textContent=L[n][2];say.appendChild(b);say.appendChild(document.createTextNode(L[n][3]))}}
+    // 자막을 두 사람 한가운데(영상 너비의 70.3%)에 맞춤
+    function mid(){var s=say.style;if(innerWidth<=760){s.left=s.right=s.transform='';return}var W=v.clientWidth,w=Math.max(W,v.clientHeight*16/9),p=parseFloat(getComputedStyle(v).objectPosition)/100;s.left=(W-w)*p+w*.703+'px';s.right='auto';s.transform='translateX(-50%)'}
+    mid();addEventListener('resize',mid);
     v.muted=true;
     v.addEventListener('playing',function(){v.classList.add('on');lab()});v.addEventListener('timeupdate',cap);
     sb.addEventListener('click',function(){if(v.muted){v.muted=false;v.volume=1;if(v.src)v.currentTime=0;hold=false;go()}else v.muted=true;lab()});
