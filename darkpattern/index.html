@@ -16,7 +16,13 @@
 html{background:var(--paper);scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic",sans-serif;font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--jok);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .15s}
+.skip:focus{top:8px}
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px;padding:14px 20px;background:var(--card);border:1px solid var(--jok);border-radius:12px;font-size:16px}
+.resume strong{color:var(--jok)}
+.resume a{display:inline-flex;align-items:center;min-height:44px;color:var(--jok);font-weight:700;text-underline-offset:4px}
+.resume button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
 section[id]{scroll-margin-top:80px}
 .cnt{font-variant-numeric:tabular-nums;opacity:.75;margin-left:2px}
 
@@ -152,13 +158,14 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
+<a class="skip" href="#main">본문 바로가기</a>
 <nav class="bar" aria-label="주 메뉴">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
-  <div class="links"><a href="#overview">1분 개요</a><a href="#journey">공통 과목</a><a href="#target">대상별 과목</a></div>
-  <a class="call" href="tel:1372">1372 상담</a>
+  <div class="links"><a href="#overview">1분 개요</a><a href="#journey">만물장터 과목</a><a href="#target">대상별 과목</a><a href="../search.html">비춤경 찾기(통합검색)</a></div>
+  <a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a>
 </nav>
-<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">교육과정</a></li><li aria-current="page">다크패턴</li></ol></nav>
-<main>
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">만물장터(교육과정)</a></li><li aria-current="page">다크패턴</li></ol></nav>
+<main id="main">
 <header class="hero wrap">
   <div class="copy">
     <h1>다크패턴,<br>처음이세요?</h1>
@@ -169,6 +176,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   <figure class="art"><img src="../world/art/poster_darkpattern.jpg?v=p2" alt="다크패턴 과정의 주인공 서진"><figcaption><q>다음, 다음, 확인… 어라?</q><b>서진</b> 31세 · 사역원 역관 · 어느새 구독 일곱 개</figcaption></figure>
 </header>
 
+<div class="wrap"><div class="resume" id="resumeSlot" data-root="../" hidden></div></div>
 <section class="sec wrap" id="overview">
   <div class="sh"><h2>1분 개요</h2><p>다크패턴의 큰 그림부터 잡아요. 단계마다 내 권리가 있어요.</p></div>
   <ol class="flow"><li><span class="n">1</span><b>무료 체험</b><small>카드 정보부터 등록</small></li><li><span class="n">2</span><b>자동 전환</b><small>모르는 새 유료 결제</small></li><li><span class="n">3</span><b>해지 시도</b><small>버튼이 꼭꼭 숨어 있어요</small></li><li><span class="n">4</span><b>확인 습관</b><small>알림·총액·해지 경로 확인</small></li></ol>
@@ -188,7 +196,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 </div></div>
 
 <section class="sec wrap" id="journey">
-  <div class="sh"><h2>누구나 알아야 할 공통 과목</h2><p>개론부터 사례, 위반 유형, 대응, 신고 실습, 법적 대응까지 여섯 과목이에요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
+  <div class="sh"><h2>누구나 알아야 할 공통 과목</h2><p>개론부터 사례, 위반 유형, 대응, 신고·조정 실습까지 다섯 과목이에요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <ol class="journey">
       <li class="step" id="s1" data-trk="공통">
         <p class="no"><b>01</b>강의</p>
@@ -225,29 +233,22 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
         <ul class="pts"><li>먼저 사업자에게 환불을 요청하고, 안 되면 1372 상담과 한국소비자원 피해구제를 신청해요.</li><li>다크패턴은 공정위에 신고할 수 있어요.</li><li>앱 마켓에서 결제했다면 앱 마켓의 환불 절차도 함께 이용해요.</li></ul>
         <div class="acts"><a class="go" href="learn-5.html">과목 익히기</a><a class="go sub" href="practice.html">작성 실습 시작</a><a class="go sub" href="kit/refund.html">해지·환불 요청서 양식</a><a class="go sub" href="../shorts/c-darkpattern-practice.mp4" data-video="../shorts/c-darkpattern-practice.mp4" data-poster="../shorts/c-darkpattern-practice.jpg">26초 쇼츠</a></div>
       </li>
-      <li class="step" id="s6" data-trk="공통">
-        <p class="no"><b>06</b>강의</p>
-        <h3>법적 대응 절차</h3>
-        <p class="aim">환불을 거부당했을 때의 다음 단계예요.</p>
-        <ul class="pts"><li>소비자 동의 없이 결제된 금액은 돌려 달라고 청구할 수 있어요.</li><li>금액이 작으면 소액사건심판이나 지급명령을 이용해요.</li><li>같은 피해자가 많으면 집단분쟁조정을 신청할 수 있어요.</li></ul>
-        <div class="acts"><a class="go" href="learn-6.html">과목 익히기</a><a class="go sub" href="terms.html">용어사전</a><a class="go sub" href="../shorts/c-darkpattern-legal.mp4" data-video="../shorts/c-darkpattern-legal.mp4" data-poster="../shorts/c-darkpattern-legal.jpg">26초 쇼츠</a></div>
-      </li>
   </ol>
 </section>
 
 <section class="sec wrap" id="target">
   <div class="sh"><h2>나에게 필요한 대상별 과목</h2><p>공통 과목에 이어 배우는 2과목이에요. 내 상황에 맞는 대상을 골라 보세요.</p></div>
   <div class="tf" id="tf" role="group" aria-label="대상별 과목 보기"><button type="button" data-t="" aria-pressed="true">전체 <span class="cnt">2</span></button><button type="button" data-t="온라인 사업자" aria-pressed="false">온라인 사업자 <span class="cnt">1</span></button><button type="button" data-t="기획자·디자이너" aria-pressed="false">기획자·디자이너 <span class="cnt">1</span></button></div>
-  <ol class="journey" start="7">
-      <li class="step" id="s7" data-trk="온라인 사업자">
-        <p class="no"><b>07</b>점검</p>
+  <ol class="journey" start="6">
+      <li class="step" id="s6" data-trk="온라인 사업자">
+        <p class="no"><b>06</b>점검</p>
         <h3>다크패턴 자율 점검</h3>
         <p class="for">온라인 사업자</p><p class="aim">가격·구독·선택 화면·해지 흐름을 하나씩 열어 보며 점검해요.</p>
         <ul class="pts"><li>처음부터 총가격을 보여 주고, 유료 전환·가격 인상은 전환·증액일 전 30일 이내에 알리고 동의를 받아요.</li><li>해지를 가입보다 어렵게 만들거나 거절한 선택을 반복해 묻지 않아요.</li></ul>
         <div class="acts"><a class="go" href="learn-7.html">과목 익히기</a><a class="go sub" href="kit/selfcheck.html">다크패턴 자율 점검표</a><a class="go sub" href="../shorts/c-darkpattern-selfcheck.mp4" data-video="../shorts/c-darkpattern-selfcheck.mp4" data-poster="../shorts/c-darkpattern-selfcheck.jpg">26초 쇼츠</a><a class="go sub" href="../cardnews/darkpattern-s7/">카드뉴스</a></div>
       </li>
-      <li class="step" id="s8" data-trk="기획자·디자이너">
-        <p class="no"><b>08</b>사례</p>
+      <li class="step" id="s7" data-trk="기획자·디자이너">
+        <p class="no"><b>07</b>사례</p>
         <h3>공정한 화면 설계</h3>
         <p class="for">기획자·디자이너</p><p class="aim">같은 기능도 공정하게 설계하는 방법을 좋은 예·나쁜 예로 비교해요.</p>
         <ul class="pts"><li>선택지의 크기·색·위치를 공정하게, 해지는 가입과 비슷한 단계로.</li><li>혜택 안내는 한 번, 바로 해지할 수 있게.</li></ul>
@@ -256,7 +257,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   </ol>
 </section>
 
-<section class="sec wrap"><div class="sh"><h2>더 알아보는 참고 자료</h2></div><div class="mores"><a class="more" href="kits.html"><b>실무자료 <span class="cnt">4</span></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></a><a class="more" href="videos.html"><b>공정위 영상 <span class="cnt">4</span></b><small>공정거래위원회 TV의 교육·홍보 영상</small></a><a class="more" href="news.html"><b>뉴스로 보는 실제 사례 <span class="cnt">6</span></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></a></div></section>
+<section class="sec wrap"><div class="sh"><h2>더 알아보는 참고 자료</h2></div><div class="mores"><a class="more" href="webtoons.html"><b>웹툰 <span class="cnt">2</span></b><small>이야기로 보는 웹툰 — 유혹·위기·규약·반격·에필로그 다섯 막</small></a><a class="more" href="kits.html"><b>실무자료 <span class="cnt">4</span></b><small>과목별 점검표·서식 키트·사례집·연습 카드</small></a><a class="more" href="videos.html"><b>공정위 영상 <span class="cnt">4</span></b><small>공정거래위원회 TV의 교육·홍보 영상</small></a><a class="more" href="news.html"><b>뉴스로 보는 실제 사례 <span class="cnt">6</span></b><small>방송 뉴스로 보도된 제재 사례와 피해 주의보</small></a></div></section>
 
 <section class="sec wrap">
   <div class="sh"><h2>다른 교육과정</h2></div>
@@ -278,7 +279,10 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   x.onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
   each('.go[data-video]',function(a){a.addEventListener('click',function(e){
-    e.preventDefault();from=a;vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');x.focus();vv.play().catch(function(){})})});
+    e.preventDefault();from=a;vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';
+    [].slice.call(vv.querySelectorAll('track')).forEach(function(t){t.remove()});
+    if(a.dataset.caption){var tr=document.createElement('track');tr.kind='captions';tr.srclang='ko';tr.label='한국어';tr.src=a.dataset.caption;vv.appendChild(tr)}
+    vb.classList.add('on');x.focus();vv.play().catch(function(){})})});
   function pick(t){
     each('#tf button',function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t))});
     each('#target .step',function(s){s.hidden=!!t&&s.dataset.trk!==t})}
@@ -286,5 +290,6 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   each('[data-pick]',function(a){a.addEventListener('click',function(){pick(a.dataset.pick)})});
 })();
 </script>
+<script src="../common/resume.js?v=1" defer></script>
 </body>
 </html>

@@ -53,7 +53,8 @@ for my $e (@EP) {
       <a href="tel:1372"><b>1372</b><span>소비자상담센터</span></a>
       <a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정위</b><span>누리집 신고·정보공개 ↗</span></a>
     </div>}s;
-  $t =~ s{<div class="btns">.*?</div>}{<div class="btns">
+  my $prevbtn = ($id eq 'ecommerce' && $dir eq 'ecommerce-2') ? qq{\n      <a class="btn" href="../webtoon/">← 이전 화 · 30만 원의 유혹</a>} : '';
+  $t =~ s{<div class="btns">.*?</div>}{<div class="btns">$prevbtn
       <a class="btn alt" href="../$id/games.html">게임으로 연습하기 ▶</a>
       <a class="btn" href="../$id/">$e->{nm} 처음으로</a>
     </div>}s;

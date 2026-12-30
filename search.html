@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F5F0">
+<title>비춤경 찾기(통합검색) — 저울의 품격</title>
+<meta name="description" content="저울의 품격 통합검색. 61개 과목과 용어사전, 자주 묻는 질문을 상황 문장으로 찾아보세요.">
+<link rel="stylesheet" href="common/list.css?v=a5">
+<style>
+.srch-hero{padding-top:32px}
+.srch-hero h1{font-size:clamp(30px,4vw,44px)}
+.srch-hero p{color:var(--ink2);max-width:760px}
+.box{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.box label{display:block;font-weight:700;margin-bottom:8px}
+.box input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--jok);border-radius:10px;background:#fff;color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--jok);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--jok);color:#fff;border-color:var(--jok)}
+.cnt{margin-top:10px;color:var(--ink2);font-size:15px}
+.hits{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.hits li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.hits .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink2)}
+.hits .kind{background:var(--jok);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}
+.hits a{font-family:'MaruBuri',serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;display:inline-block;margin:6px 0}
+.hits a:hover{text-decoration:underline;text-underline-offset:4px}
+.hits p{margin:0;color:var(--ink2);font-size:16px}
+.hits mark{background:#FFE9A8;color:inherit;padding:0 1px}
+.empty{color:var(--ink2);margin-top:20px}
+.note{margin-top:28px;color:var(--ink2);font-size:15px}
+</style>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<nav class="bar" aria-label="주 메뉴"><a class="brand" href="./">저울<em>의</em> 품격</a><a class="srch" href="index.html#cast">만물장터(교육과정)</a><a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a></nav>
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="./">홈</a></li><li aria-current="page">비춤경 찾기</li></ol></nav>
+<main id="main">
+<header class="head wrap srch-hero">
+  <h1>비춤경 찾기 <small style="font-size:.55em;font-weight:400;color:var(--jok)">(통합검색)</small></h1>
+  <p>61개 과목과 용어사전, 자주 묻는 질문(FAQ)을 한 번에 찾아요. 상황 문장으로 검색하거나, 세계관 이름(만물장터·일삼칠이 신문고·비춤경)과 현실 용어(교육과정·1372 상담·환불) 모두로 찾을 수 있어요.</p>
+</header>
+<section class="wrap list" style="padding-bottom:56px">
+  <div class="box">
+    <label for="q">찾고 싶은 말이나 상황을 적어 보세요</label>
+    <input id="q" type="search" placeholder="예: 환불 거절, 가맹 계약 전 서류, 포장 뜯었는데 반품" autocomplete="off">
+    <div class="filters" id="filters" role="group" aria-label="자료 종류 고르기">
+      <button type="button" data-k="" aria-pressed="true">전체 <span id="cAll"></span></button>
+      <button type="button" data-k="과목" aria-pressed="false">과목 <span id="cL"></span></button>
+      <button type="button" data-k="용어" aria-pressed="false">용어사전 <span id="cT"></span></button>
+      <button type="button" data-k="FAQ" aria-pressed="false">FAQ <span id="cF"></span></button>
+    </div>
+    <div class="cnt" id="cnt" role="status" aria-live="polite">색인을 불러오는 중이에요…</div>
+  </div>
+  <ul class="hits" id="hits"></ul>
+  <p class="empty" id="empty" hidden>찾는 내용이 없어요. 다른 말로 다시 찾아보거나, 아래 교육과정에서 골라 보세요.</p>
+  <p class="note">검색 결과는 이 사이트에 실린 과목·용어·질문만 대상으로 해요. 자세한 법령은 국가법령정보센터와 공정거래위원회 누리집에서 확인하세요.</p>
+  <p class="next"><a class="go sub" href="index.html#cast">만물장터 교육과정으로 돌아가기</a></p>
+</section>
+</main>
+<footer class="foot">
+  <img src="common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
+  <b>조사교육담당관실</b>
+</footer>
+<script>
+(function(){
+  var idx=null, items=[], kind='', q='', E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var inp=document.getElementById('q'), hits=document.getElementById('hits'), cnt=document.getElementById('cnt'), empty=document.getElementById('empty'), fb=document.getElementById('filters');
+  var norm=function(s){return String(s).toLowerCase().replace(/\s+/g,'')};
+  var hay=function(it){return norm(it.k+' '+it.t+' '+it.c+' '+it.d)};
+  function mark(text,toks){ var out=E(text); if(!toks.length) return out;
+    toks.forEach(function(t){ if(!t) return; out=out.split(E(t)).join('<mark>'+E(t)+'</mark>'); });
+    return out; }
+  function run(){
+    q=(inp.value||'').trim(); var qq=q; [['만물장터','교육과정'],['일삼칠이 신문고','1372 상담'],['일삼칠이신문고','1372'],['비춤경','통합검색'],['장터 규약','법령'],['공정청','공정위']].forEach(function(p){ qq=qq.split(p[0]).join(p[1]); }); var toks=qq?qq.split(/\s+/).filter(Boolean):[]; var nt=toks.map(norm);
+    var list=items.filter(function(it){ if(kind&&it.k!==kind) return false; if(!nt.length) return false; var h=hay(it); return nt.every(function(t){return h.indexOf(t)>=0}); });
+    list=list.slice(0,80);
+    hits.innerHTML=list.map(function(it){
+      var d=it.d.length>150?it.d.slice(0,150)+'…':it.d;
+      return '<li><div class="meta"><span class="kind">'+E(it.k)+'</span><span>'+E(it.c)+'</span></div><a href="'+E(it.u)+'">'+mark(it.t,toks)+'</a><p>'+mark(d,toks)+'</p></li>';
+    }).join('');
+    if(!q){ cnt.textContent='과목 '+idx.counts['과목']+'개 · 용어 '+idx.counts['용어']+'개 · FAQ '+idx.counts['FAQ']+'개를 찾아볼 수 있어요. 검색어를 입력해 보세요.'; empty.hidden=true; return; }
+    cnt.textContent=(kind?kind+' 안에서 ':'')+'“'+q+'” 검색 결과 '+list.length+'건'+(list.length>=80?' (앞 80건만 보여요)':'');
+    empty.hidden=list.length>0;
+  }
+  function load(){
+    fetch('search-index.json').then(function(r){return r.json()}).then(function(d){ idx=d; items=d.items||[];
+      document.getElementById('cAll').textContent=d.counts['과목']+d.counts['용어']+d.counts['FAQ'];
+      document.getElementById('cL').textContent=d.counts['과목']; document.getElementById('cT').textContent=d.counts['용어']; document.getElementById('cF').textContent=d.counts['FAQ'];
+      var m=location.search.match(/[?&]q=([^&]*)/); if(m){ inp.value=decodeURIComponent(m[1].replace(/\+/g,' ')); }
+      run();
+    }).catch(function(){ cnt.textContent='색인을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'; });
+  }
+  for(var i=0;i<fb.children.length;i++){ fb.children[i].onclick=function(){ kind=this.dataset.k; for(var j=0;j<fb.children.length;j++) fb.children[j].setAttribute('aria-pressed',String(fb.children[j]===this)); run(); }; }
+  inp.addEventListener('input',run);
+  load();
+})();
+</script>
+</body>
+</html>
