@@ -5,7 +5,7 @@ const MODE = document.body.dataset.mode || 'pc';
 /* 다른 분야 게임이 이 엔진을 함께 쓰도록 문구·경로를 바꿀 수 있게 함: data.js 에서 const GAME = { base:'../real-or-fake/', ... } */
 const G = Object.assign({
   base: '',
-  stepLine: n => `안심쇼핑 5단계 중 <b>‘${n}’</b>를 기억하세요!`,
+  stepLine: n => `만물장터 5단계 중 <b>‘${n}’</b>를 기억하세요!`,
   outro: '모든 화면을 살펴봤어요. 아래 다섯 단계를 기억해 두세요.'
 }, typeof GAME === 'object' ? GAME : {});
 

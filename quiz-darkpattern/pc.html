@@ -15,7 +15,7 @@ html,body{overflow:hidden;background:#0b1430}
 body[data-screen="title"] #backdrop{background-image:url(../real-or-fake/assets/bg_title.webp)}
 body[data-screen="game"] #backdrop{background-image:url(../real-or-fake/assets/bg_game.webp)}
 body[data-screen="result"] #backdrop{background-image:url(../real-or-fake/assets/bg_result.webp)}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;border-radius:6px;box-shadow:0 0 60px rgba(0,0,0,.5)}
+#stage{position:absolute;left:50%;top:calc(50% + 28px);width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;border-radius:6px;box-shadow:0 0 60px rgba(0,0,0,.5)}
 .screen{display:none;position:absolute;inset:0}
 .screen.on{display:block}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center}
@@ -110,8 +110,11 @@ kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em
 #fsBtn{right:118px}
 .topbar{right:200px}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body data-mode="pc">
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
 <div id="backdrop"></div>
 
 <div id="stage">
@@ -197,7 +200,7 @@ kbd{display:inline-block;font-family:var(--f-ui);font-weight:700;font-size:.72em
 <script src="../real-or-fake/common/engine.js"></script>
 <script>
 /* 16:9 무대를 창 크기에 맞춤 */
-function fitStage(){ const s = Math.min(innerWidth / 1600, innerHeight / 900); document.documentElement.style.setProperty('--s', s); }
+function fitStage(){ const s = Math.min(innerWidth / 1600, (innerHeight - 56) / 900); document.documentElement.style.setProperty('--s', s); }
 addEventListener('resize', fitStage); fitStage();
 /* 전체 화면 (빔프로젝터용) */
 document.getElementById('fsBtn').onclick = () => {
@@ -205,5 +208,6 @@ document.getElementById('fsBtn').onclick = () => {
 };
 </script>
 <script src="../common/fx/gongdu-fx.js" data-back="../darkpattern/games.html" data-font="off" data-sfx="off" data-minfont="0"></script>
+<script src="../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

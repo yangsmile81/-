@@ -27,8 +27,11 @@ a.card:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.22)}
 .note{color:#c9d3ea;font-size:14px;margin-top:22px;line-height:1.7}
 @media (max-width:640px){ .cards{grid-template-columns:1fr} .ico{font-size:48px} .card b{font-size:24px} }
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav sn-fixed" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
 <div class="wrap">
   <h1>함정을<br><em>찾아라!</em></h1>
   <p class="sub">어디에서 플레이하나요?</p>
@@ -54,5 +57,6 @@ a.card:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.22)}
 const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 768;
 document.getElementById(isPhone ? 'moCard' : 'pcCard').classList.add('rec');
 </script>
+<script src="../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

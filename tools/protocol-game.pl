@@ -108,7 +108,7 @@ C
 
 my $PCCSS = <<'C';
 html,body{height:100%;overflow:hidden}
-.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;font-size:26px;color:#fff}
+.stage{position:absolute;left:50%;top:calc(50% + 28px);width:1600px;height:900px;transform-origin:center;font-size:26px;color:#fff}
 .scr{position:absolute;inset:0;padding:60px 80px;flex-direction:column}
 .top{display:flex;align-items:center;gap:24px;margin-bottom:26px}.top .bar{flex:1}
 #s0{justify-content:center}#s0 h1{font-size:110px;line-height:1.05;text-shadow:0 6px 0 rgba(0,0,0,.25)}
@@ -218,7 +218,7 @@ function snd(k){if(mute)return;try{const a=new Audio('../real-or-fake/sfx/'+SFX[
 function buzz(n){if(!PC&&navigator.vibrate)navigator.vibrate(n)}
 \$('sfx').textContent=mute?'🔇':'🔊';
 \$('sfx').onclick=()=>{mute=!mute;localStorage.setItem('jeoul-sfx-mute',mute?'1':'0');\$('sfx').textContent=mute?'🔇':'🔊'};
-if(PC){const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);\$('stage').style.transform='translate(-50%,-50%) scale('+s+')'};addEventListener('resize',fit);fit();
+if(PC){const fit=()=>{const s=Math.min(innerWidth/1600,(innerHeight-56)/900);\$('stage').style.transform='translate(-50%,-50%) scale('+s+')'};addEventListener('resize',fit);fit();
   \$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
 function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);

@@ -1,0 +1,43 @@
+/* 「저울의 품격」 공용 페이지 내비 — 홈(index.html)을 뺀 모든 하위 페이지 상단의 ← 뒤로가기 · ⌂ 홈으로 */
+.sitenav{position:relative;z-index:120;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;box-sizing:border-box;width:100%;max-width:100%;height:56px;min-height:56px;margin:0;padding:0 12px;overflow:hidden;background:#F7F5F0;border-bottom:1px solid #D8D2C7;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;font-weight:700;line-height:1;letter-spacing:0;text-align:left;color:#172333}
+.sitenav .sn-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-height:44px;min-width:44px;height:44px;margin:0;padding:0 14px;border:1.5px solid #B78B43;border-radius:10px;background:#FFFFFF;color:#805C23;font:inherit;font-weight:700;font-size:15px;line-height:1;letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;text-transform:none}
+.sitenav .sn-btn+.sn-btn{margin-left:0}
+.sitenav .sn-home{border-color:#1F3864;color:#1F3864}
+.sitenav .sn-btn:hover{background:#1F3864;color:#fff;border-color:#1F3864}
+.sitenav .sn-btn:active{transform:translateY(1px)}
+.sitenav .sn-btn:focus-visible{outline:2px solid #005FCC;outline-offset:2px}
+@media (max-width:360px){.sitenav{padding:0 8px;gap:6px}.sitenav .sn-btn{padding:0 10px;font-size:14px}}
+
+/* 카드뉴스(어두운 무대, body 바깥 여백 16px 12px) — 상단을 가로로 꽉 채우고, 기존 '← 카드뉴스 목록' 알약은 숨겨 중복 제거 */
+.sitenav.sn-cardnews{margin:-16px -12px 14px;width:auto}
+.sitenav.sn-cardnews ~ .top{justify-content:flex-start}
+.sitenav.sn-cardnews ~ .top>a{display:none}
+@media (max-width:740px){.sitenav.sn-cardnews{margin-left:-6px;margin-right:-6px}}
+
+/* 게임 버전 선택 화면(가운데 정렬 flex/grid 본문) — 내비를 상단에 고정하고 본문이 내비를 피하게 */
+.sitenav.sn-fixed{position:fixed;top:0;left:0;right:0;z-index:150;height:56px}
+body:has(> .sitenav.sn-fixed){padding-top:80px !important}
+
+/* 모바일 게임(진짜일까? 가짜일까?·함정을 찾아라·사기 채팅 등): 화면 높이에서 내비 56px을 빼고, 음향 버튼은 내비 아래로 */
+body[data-mode="mobile"] > .sitenav ~ .screen{min-height:calc(100dvh - 56px);overflow-x:clip}
+body[data-mode="mobile"] > .sitenav ~ #title .layer{min-height:calc(100dvh - 56px)}
+body > .sitenav ~ .mute{top:calc(66px + env(safe-area-inset-top))}
+
+/* 대응 미션(protocol-*) 모바일: 화면 높이 보정 · 음향/전체화면 버튼을 내비 아래로 */
+body > .sitenav ~ #stage .scr{min-height:calc(100dvh - 56px)}
+body > .sitenav ~ .sfx,body > .sitenav ~ .fs{top:68px}
+
+/* 가맹창업 체크(데스크톱에서 폰 틀을 고정 높이로 보여 주는 화면) */
+@media (min-width:600px){body > .sitenav ~ .phone{height:calc(100vh - 104px)}}
+
+/* 생성 목록·과목·자료 페이지의 주 메뉴 바: 좁은 화면에서 브랜드·검색·상담 링크가 가로로 넘치지 않게 줄바꿈 */
+@media (max-width:640px){
+  nav.bar[aria-label="주 메뉴"]{height:auto;min-height:56px;flex-wrap:wrap;row-gap:2px;padding-top:6px;padding-bottom:6px;gap:4px 8px}
+  nav.bar[aria-label="주 메뉴"] .brand{font-size:26px}
+  nav.bar[aria-label="주 메뉴"] .srch,nav.bar[aria-label="주 메뉴"] .call{display:inline-flex;align-items:center;min-height:32px;font-size:12px;padding:0 6px;white-space:nowrap}
+}
+
+/* 전체 화면 팝업·쇼츠 보기 창은 내비 위에 덮어 팝업 내용과 닫기 버튼을 가리지 않게 */
+body > .sitenav ~ #modal,body > .sitenav ~ .modal{z-index:200}
+body > .sitenav ~ #toast{z-index:210}
+body > .sitenav ~ .vbox{z-index:210}

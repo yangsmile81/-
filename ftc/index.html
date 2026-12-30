@@ -74,8 +74,11 @@ a{color:var(--pt)}
 @media(max-width:760px){.lessons,.cards,.res{grid-template-columns:1fr}.bar nav{display:none}}
 @media print{.bar,.quiz{display:none}body{background:#fff}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
 <a class="skip" href="#org" style="position:absolute;left:8px;top:-70px;z-index:99;background:#1F3864;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700" onfocus="this.style.top='8px'" onblur="this.style.top='-70px'">본문 바로가기</a>
 <header class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><nav><a href="#org">1 조직</a><a href="#proc">2 사건처리 절차</a><a href="#inv">3 조사방법</a><a href="../officials/">공무원 과정</a></nav></header>
 
@@ -153,5 +156,6 @@ a{color:var(--pt)}
   if(q.classList.contains('done'))return;q.classList.add('done');b.classList.add(b.dataset.a==='1'?'ok':'no');
   [].forEach.call(q.querySelectorAll('button'),function(x){if(x.dataset.a==='1')x.classList.add('ok')})}})});
 </script>
+<script src="../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

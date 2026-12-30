@@ -261,8 +261,11 @@ html.pc .toast{bottom:40px}
 html.pc .foot{font-size:13.5px}
 @media (max-width:1100px){html.pc .home-cols{grid-template-columns:1fr}html.pc .home-side{position:static}html.pc .gnb-sub .tagline{display:none}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 홈으로</a></nav>
+
 <a class="skip" href="#view" onclick="event.preventDefault();const h=document.querySelector('#view h1');if(h){h.setAttribute('tabindex','-1');h.focus()}">본문 바로가기</a>
 <div class="splash" id="splash" aria-hidden="true"><div><span class="mk">✓</span><b>가맹창업 체크</b><small>계약 전, 꼭 확인할 것</small></div></div>
 <div class="phone">
@@ -277,7 +280,7 @@ html.pc .foot{font-size:13.5px}
 /* ============ 화면 모드 (PC / 모바일) ============ */
 // <html data-mode="pc|mobile">로 고정, 없으면 화면 폭 1024px 기준 자동
 const MODE=document.documentElement.dataset.mode||(matchMedia('(min-width:1024px)').matches?'pc':'mobile');
-const PC=MODE==='pc',APP=MODE==='app';document.documentElement.classList.toggle('pc',PC);document.documentElement.classList.toggle('app',APP);
+const PC=MODE==='pc'&&innerWidth>=900,APP=MODE==='app';document.documentElement.classList.toggle('pc',PC);document.documentElement.classList.toggle('app',APP);
 const FILE_PC='pc.html',FILE_MO='mobile.html';
 let BIG=false;try{BIG=localStorage.getItem('gmcheck_v1_big')==='1'}catch(e){};document.documentElement.classList.toggle('big',BIG);
 /* ============ 아이콘 ============ */
@@ -920,5 +923,6 @@ route();
 if(APP)setTimeout(()=>{const s=document.getElementById('splash');s.classList.add('off');setTimeout(()=>s.remove(),500)},900);
 </script>
 <script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="markDone:correct,toggleSave:found,route:next"></script>
+<script src="../../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

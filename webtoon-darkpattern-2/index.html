@@ -12,9 +12,6 @@
   --f-body:'NanumSquareNeo',"Malgun Gothic",sans-serif;--f-display:'Yangjin','NanumSquareNeo',"Malgun Gothic",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:#2b2f3a}
-.backbtn{position:fixed;left:12px;top:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 12px;border-radius:99px;background:rgba(20,18,60,.82);color:#fff;text-decoration:none;font:800 15px/1 "NanumSquareNeo","Malgun Gothic",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.backbtn:hover{background:rgba(91,60,143,.95)}
-.backbtn b{font-size:20px;line-height:.8}
 body{font-family:var(--f-body);color:#1d2433}
 .wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh}
 
@@ -109,9 +106,12 @@ body{font-family:var(--f-body);color:#1d2433}
 .who-guard.say{background:#e8eef9;border-color:#1F3864}.who-guard.say::after{background:#e8eef9;border-color:#1F3864}
 .who-hero.say,.who-hero.shout,.who-hero.think{background:#fff6dc}.who-hero.say::after{background:#fff6dc}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body>
-<a class="backbtn" href="../darkpattern/webtoons.html" aria-label="웹툰 목록으로 돌아가기"><b>‹</b> 목록</a>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
+
 <div class="wrap">
   <header class="cover">
     <span class="tag">다크패턴 웹툰</span>
@@ -177,5 +177,6 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
   {threshold: .35});
 document.querySelectorAll('.panel').forEach(el => io.observe(el));
 </script>
+<script src="../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

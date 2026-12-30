@@ -132,8 +132,11 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:3cqw 0 0;line-he
 .skip:focus{top:8px}
 .card:focus-visible,.nav:focus-visible{outline:3px solid #005FCC;outline-offset:3px}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav sn-cardnews" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 홈으로</a></nav>
+
 <a class="skip" href="#track">본문 바로가기</a>
 <div class="top"><a href="../../subcontract/cardnews.html">← 카드뉴스 목록</a><span>공듀 카드뉴스 · 수급사업자 2과목</span></div>
 
@@ -223,5 +226,6 @@ addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur() + 1); if
 sync();
 </script>
 <script src="../../common/fx/gongdu-fx.js"></script>
+<script src="../../common/site-nav.js?v=1" defer></script>
 </body>
 </html>

@@ -52,8 +52,11 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 @media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
 @media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
 <a class="skip" href="#main">본문 바로가기</a>
 <nav class="bar" aria-label="주 메뉴"><a class="brand" href="../">저울<em>의</em> 품격</a><a class="srch" href="../search.html">비춤경 찾기(통합검색)</a><a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a></nav>
 <nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">만물장터(교육과정)</a></li><li><a href="./">표시광고</a></li><li aria-current="page">작성 실습</li></ol></nav>
@@ -208,5 +211,6 @@ document.getElementById('print').onclick=function(){window.print()};
 document.getElementById('reset').onclick=function(){load(DEF);render()};
 setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
-</script></body>
+</script><script src="../common/site-nav.js?v=1" defer></script>
+</body>
 </html>

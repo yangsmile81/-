@@ -80,8 +80,11 @@ form{border:1px solid #dcdbe6;border-radius:8px;color:#1f2340}
 .tools .ghost{background:#fff;color:#1F3864;border:1px solid #1F3864}
 .where{border:1px solid #dcdbe6}.where b{color:#1f2340}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+
 <nav class="bar"><a class="brand" href="../">저울<em>의</em> 품격</a><span style="font-size:13px;color:var(--sub)">공무원 과정 · 작성 실습</span><a class="back" href="./">← 공무원 과정으로</a></nav>
 <header class="top">
   <small>교육과정 · 실습</small>
@@ -221,5 +224,6 @@ document.getElementById('reset').onclick=function(){load(DEF);render()};
 setTab(document.querySelector('[data-t=obj]')?'obj':'req');
 })();
 </script>
+<script src="../common/site-nav.js?v=1" defer></script>
 </body>
 </html>
