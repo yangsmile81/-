@@ -54,7 +54,7 @@ sub hub_html {
     push @trk, $trk if $isT && !$seen{$trk}++;
     my $for = $isT ? qq{<p class="for">$trk</p>} : '';
     my $th = -e "$id/art/step_" . sprintf('%02d', $n) . '.jpg'
-      ? qq{        <img class="thumb" src="art/step_@{[ sprintf '%02d', $n ]}.jpg" alt="$m->{t} 삽화" width="800" height="450" loading="lazy" decoding="async">\n} : '';
+      ? qq{        <img class="thumb" src="art/step_@{[ sprintf '%02d', $n ]}.jpg?v=2" alt="$m->{t} 삽화" width="800" height="450" loading="lazy" decoding="async">\n} : '';
     my $li = <<"J";
       <li class="step" id="s$n" data-trk="$trk">
 $th        <p class="no"><b>@{[ sprintf '%02d', $n ]}</b>$m->{m}</p>
