@@ -247,14 +247,21 @@ const CASES = {
     }
     if (MODE === 'shot') {
       const p = PATHS[0];
-      await load(p);
-      const doc = f.contentDocument; hideScrollbars(doc);
+      const tok = 'qa=' + Date.now();
+      f.src = ROOT + p + (p.includes('?') ? '&' : '?') + tok;
+      let doc = null, win = null;
+      for (let i = 0; i < 60; i++) {
+        await sleep(250);
+        try { doc = f.contentDocument; win = f.contentWindow; if (doc && doc.documentElement && doc.body && win.location.href.indexOf(tok) >= 0 && doc.readyState !== 'loading') break; } catch (e) {}
+        if (i === 59) { try { if (doc && doc.documentElement && doc.body && win.location.href.indexOf(tok) >= 0) break; } catch (e) {} }
+      }
+      hideScrollbars(doc); await sleep(700);
       for (const sel of CLICKS) {
         const el = doc.querySelector(sel);
-        if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(700); }
+        if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(1200); }
       }
-      await sleep(500);
-      window.__R = { shot: p, iw: f.contentWindow.innerWidth, ih: f.contentWindow.innerHeight, sw: doc.documentElement.scrollWidth };
+      await sleep(900);
+      window.__R = { shot: p, iw: win.innerWidth, ih: win.innerHeight, sw: doc.documentElement.scrollWidth, imgs: [...doc.images].map(i=>({s:i.src.split('/').pop(), nw:i.naturalWidth, r:[Math.round(i.getBoundingClientRect().left),Math.round(i.getBoundingClientRect().top),Math.round(i.getBoundingClientRect().width),Math.round(i.getBoundingClientRect().height)]})).slice(0,20) };
       out.textContent = 'READY shot ' + p;
       document.title = 'READY';
       return;
