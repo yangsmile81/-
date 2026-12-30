@@ -167,6 +167,7 @@ const CASES = {
     const ALLSET = Q.get('all');
     if (ALLSET) {
       const res = [];
+      if (Q.get('hide')) f.style.visibility = 'hidden';
       for (const c of (CASES[ALLSET] || [])) {
         f.width = c.w; f.height = c.h; f.style.width = c.w + 'px'; f.style.height = c.h + 'px';
         await new Promise(r => { f.onload = () => setTimeout(r, 600); f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now(); });
