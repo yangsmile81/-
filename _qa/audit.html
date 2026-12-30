@@ -168,7 +168,7 @@ const CASES = {
     const ALLSET = Q.get('all');
     if (ALLSET) {
       const res = [];
-      if (Q.get('hide')) f.style.visibility = 'hidden';
+      f.setAttribute('aria-hidden', 'true');
       async function waitDoc(c){
         const marker = c.p.split('?')[0];
         const t0 = Date.now();
