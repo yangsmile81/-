@@ -126,7 +126,9 @@ function audit(win, doc, W, H){
 
 (async () => {
   try {
-    const pages = (await (await fetch('pages.json?x='+Date.now())).json())[LIST] || [];
+    let pages;
+    if (Q.get('paths')) pages = Q.get('paths').split(',');
+    else pages = (await (await fetch('pages.json?x='+Date.now())).json())[LIST] || [];
     const slice = pages.slice(START, START + COUNT);
     const res = [];
     for (const p of slice) {
