@@ -53,9 +53,11 @@ sub hub_html {
     my $isT = $n > $NCOMMON; my $trk = $m->{trk} // '공통';
     push @trk, $trk if $isT && !$seen{$trk}++;
     my $for = $isT ? qq{<p class="for">$trk</p>} : '';
+    my $th = -e "$id/art/step_" . sprintf('%02d', $n) . '.jpg'
+      ? qq{        <img class="thumb" src="art/step_@{[ sprintf '%02d', $n ]}.jpg" alt="$m->{t} 삽화" width="800" height="450" loading="lazy" decoding="async">\n} : '';
     my $li = <<"J";
       <li class="step" id="s$n" data-trk="$trk">
-        <p class="no"><b>@{[ sprintf '%02d', $n ]}</b>$m->{m}</p>
+$th        <p class="no"><b>@{[ sprintf '%02d', $n ]}</b>$m->{m}</p>
         <h3>$m->{t}</h3>
         $for<p class="aim">$m->{d}</p>
         <ul class="pts">$pts</ul>
@@ -92,8 +94,11 @@ $a{fonts}\@font-face{font-family:'East Sea Dokdo';src:url('../fonts/EastSeaDokdo
 \@font-face{font-family:'MaruBuri';src:url('../real-or-fake/fonts/MaruBuri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 :root{--paper:#F7F5F0;--card:#FFFFFF;--line:#D8D2C7;--ink:#172333;--ink2:#526071;--jok:#1F3864;--jok2:#172B4D;--gold:#805C23;--goldline:#B78B43;--focus:#005FCC;--red:#A3322B;--ease:cubic-bezier(.2,.7,.2,1);--pad:clamp(20px,4vw,48px)}
 *{box-sizing:border-box}
+img{max-width:100%}
 html{background:var(--paper);scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic",sans-serif;font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+main,.foot{overflow-wrap:anywhere}
+main *,.foot *{min-width:0}
 a{color:inherit}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--jok);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .15s}
@@ -108,12 +113,12 @@ section[id]{scroll-margin-top:80px}
 
 /* 상단 바 */
 .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:24px;height:64px;padding:0 var(--pad);background:rgba(247,245,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;flex:0 1 auto;min-width:0}
 .brand em{font-style:normal;color:var(--jok)}
 .bar .links{display:flex;gap:24px;margin-left:auto}
 .bar .links a{font-size:15px;color:var(--ink2);text-decoration:none}
 .bar .links a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.call{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;white-space:nowrap}
+.call{display:inline-flex;align-items:center;justify-content:center;min-height:40px;text-decoration:none;font-size:14px;line-height:1.3;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 12px;white-space:nowrap;flex:0 1 auto;min-width:0}
 
 /* 과정 소개 */
 .wrap{max-width:1280px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
@@ -152,7 +157,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 .flow b{display:block;font-size:18px}
 .flow small{display:block;color:var(--ink2);font-size:16px;line-height:1.6}
 .ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
-.musts{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.musts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .must h3,.flags h3,.help h3{margin:0 0 4px;font-size:18px;line-height:1.5}
 .must p{margin:0;font-size:16px;color:var(--ink2)}
 .side{display:grid;gap:24px}
@@ -164,11 +169,12 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 .flags li::marker{color:var(--red)}
 .help a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:48px;font-size:16px;text-decoration:none;border-top:1px solid var(--line)}
 .help a:first-of-type{border-top:0}
+.help a b,.help a span{min-width:0}
 .help a span{color:var(--jok)}
 .help a:hover b{text-decoration:underline;text-underline-offset:4px}
 
 /* 대상과 목표 */
-.goal{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding-top:32px;margin-top:80px;border-top:1px solid var(--goldline)}
+.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding-top:32px;margin-top:80px;border-top:1px solid var(--goldline)}
 .goal h2{font-size:20px;margin:0 0 4px}
 .goal p{margin:0}
 .pick{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;font-size:16px}
@@ -176,8 +182,9 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 
 /* 과목 */
 .journey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.step{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;scroll-margin-top:80px}
+.step{display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;scroll-margin-top:80px}
 .step[hidden]{display:none}
+.step .thumb{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;object-position:50% 40%;border-radius:10px;margin:0 0 18px;background:#ECE7DD}
 .no{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font-size:16px;color:var(--ink2)}
 .no b{font-family:'MaruBuri',serif;font-size:24px;line-height:1.3;color:var(--gold)}
 .step h3{margin:0 0 8px;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:22px;line-height:1.4}
@@ -186,14 +193,15 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 .pts{margin-bottom:24px;font-size:16px;color:var(--ink2)}
 .pts li+li{margin-top:6px}
 .pts li::marker{color:var(--goldline)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;min-width:0}
+.acts a{max-width:100%;white-space:normal}
 .tf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .tf button{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer}
 .tf button:hover{border-color:var(--jok);color:var(--jok)}
 .tf button[aria-pressed="true"]{background:var(--jok);border-color:var(--jok);color:#fff}
 
 /* 참고 자료 · 다른 과정 */
-.mores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.mores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px}
 .more{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
 .more:hover,.eps a:hover{border-color:var(--jok)}
 .more b{display:block;font-size:18px;color:var(--jok)}
@@ -215,23 +223,24 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 
 \@media(max-width:1023px){
   .ov{grid-template-columns:1fr}
-  .flow{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .flow li:nth-child(3){border-left:0}.flow li:nth-child(n+3){border-top:1px solid var(--line)}
   .eps{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 \@media(max-width:760px){
   body{font-size:17px}
-  .bar .links{display:none}.call{margin-left:auto}
-  .hero{grid-template-columns:1fr;gap:24px;padding-top:20px}.art{order:-1}.art img{aspect-ratio:16/9;object-position:50% 10%}
+  .bar{gap:12px}.bar .links{display:none}.call{margin-left:auto}
+  .hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px}.art{order:-1}.art img{aspect-ratio:16/9;object-position:50% 10%}
   .sec{padding-top:48px}.goal{margin-top:48px}
-  .journey,.goal,.musts{grid-template-columns:1fr}
+  .journey,.goal,.musts{grid-template-columns:minmax(0,1fr)}
   .musts{gap:20px}
-  .tf{display:grid;grid-template-columns:1fr 1fr}.tf button{padding:8px 12px;line-height:1.4}
+  .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tf button{padding:8px 12px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
   .foot{margin-top:48px}
 }
 \@media(max-width:479px){
-  .flow{grid-template-columns:1fr}.flow li{padding:16px 20px}.flow li+li{border-left:0;border-top:1px solid var(--line)}
+  .flow{grid-template-columns:minmax(0,1fr)}.flow li{padding:16px 20px}.flow li+li{border-left:0;border-top:1px solid var(--line)}
   .step,.musts,.flags,.help,.more{padding:20px}
+  .bar{gap:10px;padding:0 16px}.brand{font-size:27px}.call{font-size:12px;padding:4px 9px;min-height:36px;max-width:62vw}
   .eps{grid-template-columns:1fr 1fr}
 }
 \@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
