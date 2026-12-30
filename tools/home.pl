@@ -117,6 +117,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 $a{shortsCss}
 /* 상단 바 */
 .nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;height:64px;padding:0 clamp(16px,4vw,48px);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
+.nav:not(.solid){background:linear-gradient(rgba(246,242,234,.92),rgba(246,242,234,.7) 60%,rgba(246,242,234,0))}
 .nav.solid{background:rgba(246,242,234,.92);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
 .nav .brand{font-family:'East Sea Dokdo','Yangjin',sans-serif;font-size:32px;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap}
 .nav .brand em{font-style:normal;color:var(--jok)}
