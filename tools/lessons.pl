@@ -41,6 +41,7 @@ our $STD_CHECKED = '2026-12-30';
 sub lesson_story { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return '';
   my $P = sub { join '', map { "<p>$_</p>" } @{ $_[0] || [] } };
   my $sc = $st->{scene}; my $tr = $st->{trick}; my $lw = $st->{law}; my $in = $st->{info};
+  my $chk = $in->{checked} || $STD_CHECKED;
   my $signs = join '', map { "<li>$_</li>" } @{ $tr->{signs} || [] };
   my @rl = @{ $lw->{rules} || [] };
   my $rdiv = sub { '<div><dt>' . $_[0][0] . '</dt><dd>' . $_[0][1] . '</dd></div>' };
@@ -85,7 +86,7 @@ $rules2    </li>
     <ul class="llaws">$laws</ul>
     <p class="ldates"><b>공포·시행</b> $in->{dates}</p>
     <ul class="lwins">$wins</ul>
-    <p class="lnote"><b>검토일</b> $STD_CHECKED · $in->{note}</p>
+    <p class="lnote"><b>검토일</b> $chk · $in->{note}</p>
   </aside>
 $pledge</section>
 S

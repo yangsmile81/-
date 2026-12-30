@@ -1,5 +1,6 @@
 # 과목별 보강 자료 — 다크패턴
 {
+std => do './tools/lessons/darkpattern-story.pl',
 terms => [
  ['총금액 표시', '물건값에 꼭 내야 하는 수수료와 배송비까지 더한 금액을 처음부터 보여 주는 것이에요.', '첫 화면 금액과 마지막 결제 금액을 비교해 봐요.'],
  ['유료 전환 동의', '무료 이용이 유료로 바뀌거나 요금이 오르기 전 30일 안에 소비자의 동의를 받는 절차예요.', '동의한 적이 없다면 결제 내역부터 저장해요.'],
@@ -41,7 +42,47 @@ s => {
 5 => { t=>['피해구제 신청','앱 마켓 환불'], f=>['함께 해결할 수','신고한 뒤에는'],
  ox=>['O|환불은 사업자 요청, 1372 상담, 피해구제 순서로 진행할 수 있다.|요청한 기록을 함께 내요.','X|다크패턴은 개인정보 문제라 공정위가 다루지 않는다.|전자상거래법 위반으로 공정위에 신고할 수 있어요.','O|신고할 때는 화면이 바뀌는 과정을 순서대로 낸다.|첫 화면과 마지막 화면이 모두 필요해요.','X|신청서에는 서비스 이름을 안 적어도 된다.|서비스 이름, 결제일, 금액을 정확히 적어요.','O|원하는 해결 방법을 분명하게 적는다.|환불 금액과 해지를 함께 요청할 수 있어요.'],
  seq=>['환불 요청서를 쓰는 순서예요.','서비스와 결제일 적기','동의하지 않은 사실 적기','돌려받을 금액 적기','회신받을 날짜와 연락처 적기'],
- sit=>['고객센터가 “규정상 환불 불가”라고만 답해요.','O|답변을 저장하고 1372에 상담한다|맞아요. 회사 규정보다 법이 우선이에요.','X|포기하고 새 계정을 만든다|피해가 그대로 남아요.','X|같은 문의를 백 번 보낸다|한 번을 정확히 남기고 다음 절차로 가요.'] },
+ sit=>['고객센터가 “규정상 환불 불가”라고만 답해요.','O|답변을 저장하고 1372에 상담한다|맞아요. 회사 규정보다 법이 우선이에요.','X|포기하고 새 계정을 만든다|피해가 그대로 남아요.','X|같은 문의를 백 번 보낸다|한 번을 정확히 남기고 다음 절차로 가요.'],
+  extra=> <<'H',
+  <section class="lbox lmemo" id="memo" aria-labelledby="h-memo">
+    <h2 id="h-memo">직접 적어 보기 — 서진의 결제자료</h2>
+    <p class="lead">아래 결제자료를 읽고, 환불 요청서에 적을 핵심 사실을 직접 적어 보세요. 점수는 없고, 적은 내용은 어디에도 보내지 않아요.</p>
+    <div class="msrc">
+      <b>서진의 결제자료</b>
+      <p>서진은 10월 1일 ‘첫 달 무료’라고 쓴 영상 구독 서비스에 가입하며 카드를 등록했어요. 유료 전환 안내를 받지 못한 채 11월 1일 13,900원이 결제됐어요. 해지 메뉴는 ‘설정 → 개인정보수정’ 안에 숨어 있었고, 해지 버튼을 누를 때마다 할인 팝업이 세 번씩 떴어요.</p>
+    </div>
+    <div class="mform">
+      <label for="m-date">서비스·결제일</label>
+      <input id="m-date" type="text" autocomplete="off" placeholder="예: ○○ 구독, 10월 1일 가입, 11월 1일 결제">
+      <label for="m-item">결제 금액</label>
+      <input id="m-item" type="text" autocomplete="off" placeholder="예: 13,900원, 카드 자동결제">
+      <label for="m-what">있었던 일</label>
+      <textarea id="m-what" rows="3" placeholder="유료 전환 안내를 받았나요? 해지할 때 무엇이 막혔나요?"></textarea>
+      <label for="m-ask">요구할 것</label>
+      <input id="m-ask" type="text" autocomplete="off" placeholder="예: 동의 없이 결제된 금액 환급, 구독 해지">
+      <label class="mcheck"><input type="checkbox" id="m-ok"> 서비스·결제일·금액·요구를 모두 적었어요.</label>
+    </div>
+    <div class="mtools">
+      <button type="button" class="go sub" id="m-ex">예시 답안 보기</button>
+      <button type="button" class="go sub" id="m-clr">내 메모 지우기</button>
+    </div>
+    <p class="mnote">적은 내용은 이 기기(브라우저)에만 임시로 남아요. 어디에도 제출하지 않고, ‘내 메모 지우기’를 누르면 바로 지워져요.</p>
+  </section>
+  <script>
+  (function(){
+    var K='jeoul-darkpattern5-memo', ids=['m-date','m-item','m-what','m-ask'];
+    var g=function(i){return document.getElementById(i)};
+    var d={}; try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+    ids.forEach(function(i){ if(d[i]) g(i).value=d[i]; });
+    function save(){ var o={}; ids.forEach(function(i){o[i]=g(i).value}); try{localStorage.setItem(K,JSON.stringify(o))}catch(e){} }
+    ids.forEach(function(i){ g(i).addEventListener('input', save); });
+    g('m-ex').onclick=function(){ g('m-date').value='○○ 구독 서비스 · 10월 1일 가입 · 11월 1일 결제'; g('m-item').value='13,900원 · 카드 자동결제'; g('m-what').value='유료 전환 안내를 받지 못했는데 11월 1일 13,900원이 결제됨. 해지 메뉴는 설정 → 개인정보수정 안에 있었고, 해지 버튼을 누를 때마다 할인 팝업이 반복됨.'; g('m-ask').value='동의 없이 결제된 13,900원 환급 및 구독 해지'; save(); };
+    g('m-clr').onclick=function(){ ids.forEach(function(i){ g(i).value='' }); g('m-ok').checked=false; try{localStorage.removeItem(K)}catch(e){}; };
+  })();
+  </script>
+H
+H
+ },
 7 => { t=>['총금액 표시','유료 전환 동의','자율규약'], f=>['어떻게 점검하나요','마감 임박'],
  card=>{ t=>'우리 쇼핑몰 다크패턴 점검', big=>'손님이 되어<br><span>눌러 보세요</span>', sub=>'온라인 사업자를 위한<br>네 화면 점검법', def=>['점검하는 방법','직접 가입하고<br>직접 해지해요','관리자 화면 말고 <em>손님 화면</em>으로 확인해요.',['가격 화면','구독 화면','선택 화면','해지 화면']],
   p=>[['화면 ① 가격','첫 금액과<br>마지막 금액이 같나요?','🏷️첫 화면 → 🧾결제<br>화면','배송비나 수수료가 <b>꼭 필요하다면</b> 처음부터 더해요.'],['화면 ② 구독','유료로 바꾸기 전<br>30일 안에','📨알림 → ✅동의 → 💳결제','바뀌는 날, <b>전후 가격</b>, 결제 방법, 해지 방법을 알려요.'],['화면 ③ 해지','가입보다<br>복잡한가요?','🖱️가입<br>단계 수 + 🚪해지<br>단계 수','가입한 곳에서 <b>똑같이 해지</b>할 수 있게 해요.']],

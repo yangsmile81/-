@@ -50,7 +50,7 @@ my @P = (
    med=>[['한국공정거래조정원 하도급분쟁조정협의회', 'https://www.kofair.or.kr']] },
  { id=>'darkpattern', nm=>'다크패턴', law=>'전자상거래법', c1=>'#3730a3', c2=>'#8b5cf6', me=>'소비자', you=>'온라인 사업자',
    deal=>'영상 구독 서비스 무료 체험', amt=>'13,900',
-   story=>"2026. 10. 1. '첫 달 무료' 체험에 가입함.\n유료 전환 안내 알림을 받지 못했는데 11. 1. 13,900원이 결제됨.\n해지 메뉴가 설정 깊숙이 숨겨져 있었고, 해지 버튼을 누를 때마다 할인 팝업이 반복됨.",
+   story=>"2026. 10. 1. '첫 달 무료' 체험에 가입함.\n유료 전환 안내 알림을 받지 못했는데 11. 1. 13,900원이 결제됨.\n해지 메뉴는 ‘설정 → 개인정보수정’ 안에 숨겨져 있었고, 해지할 때 가입에는 없던 본인인증을 새로 요구하며 설문에 답하지 않으면 넘어가지 못하게 함. 해지 버튼을 누를 때마다 할인 팝업도 반복됨.",
    viol=>['숨은 갱신(알림·동의 없는 유료 전환)','순차공개 가격책정(총액 숨기기)','특정 옵션 사전 선택','잘못된 계층구조','취소·탈퇴 방해','반복 간섭'],
    ev=>['결제·구독 내역','가입·해지 화면 녹화','받은(받지 못한) 알림 문자·이메일','고객센터 상담 기록'],
    want=>'동의 없이 결제된 13,900원을 환급하고 구독을 해지해 주십시오.',
@@ -92,7 +92,7 @@ OC
   my $pubTabs = $off ? "" : qq{  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
   <button type="button" data-t="rep">② 공정위 신고서</button>
   <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>};
-  my $sim = (!$off && $id eq 'ecommerce');
+  my $sim = (!$off && ($id eq 'ecommerce' || $id eq 'darkpattern'));
   my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
   my $simNote = $sim ? qq{  <p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
   my $simFlag = $sim ? qq{  <p class="simflag">가상 자료 예시 · 실제 신고/제출 아님 — 연습용 모의 문서</p>\n} : '';
@@ -362,7 +362,7 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 @media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
 @media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
 X
-  my $sim = $p->{id} eq 'ecommerce';
+  my $sim = ($p->{id} eq 'ecommerce' || $p->{id} eq 'darkpattern');
   my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
   my $simNote = $sim ? qq{<p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
   my $t = "$p->{nm} 신고서 작성 실습";
