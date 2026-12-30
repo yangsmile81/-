@@ -2,6 +2,10 @@
    새 탭·인앱 웹뷰처럼 이전 기록이 없으면 링크에 적힌 상위 페이지로 안전하게 이동합니다.
    긴 글에서는 위쪽 버튼이 화면 밖으로 나가면 왼쪽 아래에 같은 버튼을 띄웁니다. */
 (function () {
+  /* 콘텐츠 누적 조회수(상단 바 오른쪽·쇼츠)는 common/visits.js 가 맡음 */
+  var me = document.currentScript;
+  if (me) { var vs = document.createElement('script'); vs.src = new URL('visits.js?v=2', me.src).href; document.head.appendChild(vs); }
+
   function bind(a) {
     a.addEventListener('click', function (e) {
       var same = false;

@@ -376,7 +376,7 @@ $a{feedHtml}<script>
 })();
 </script>
 <script src="common/resume.js?v=1" defer></script>
-<script src="common/visits.js?v=1" defer></script>
+<script src="common/visits.js?v=2" defer></script>
 </body>
 </html>
 H
