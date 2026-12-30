@@ -195,6 +195,9 @@ section[id],header[id]{scroll-margin-top:80px}
 .foot img{height:44px;width:auto;background:#fff;border-radius:8px;padding:6px 10px;border:1px solid var(--line)}
 .foot b{display:block;color:var(--ink);font-size:16px}
 .foot span{font-size:13px}
+.visits{flex-basis:100%;display:flex;justify-content:center;gap:8px 20px;margin:4px 0 0;font-size:13px;color:var(--ink3)}.visits[hidden]{display:none}
+.visits span+span{position:relative}.visits span+span::before{content:"";position:absolute;left:-10px;top:.45em;width:1px;height:.8em;background:var(--line)}
+.visits b{display:inline;margin-left:2px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 /* 나타나기: 짧게 한 번 */
 .rv{opacity:1}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
@@ -360,6 +363,7 @@ section[id],header[id]{scroll-margin-top:80px}
     <img src="common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
     <b>조사교육담당관실</b>
     <a href="officials/" style="font-size:13px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a>
+    <p class="visits" id="visits" hidden></p>
   </footer>
 
 <script>
@@ -390,5 +394,6 @@ section[id],header[id]{scroll-margin-top:80px}
 })();
 </script>
 <script src="common/resume.js?v=1" defer></script>
+<script src="common/visits.js?v=1" defer></script>
 </body>
 </html>

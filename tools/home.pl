@@ -249,6 +249,9 @@ section[id],header[id]{scroll-margin-top:80px}
 .foot img{height:44px;width:auto;background:#fff;border-radius:8px;padding:6px 10px;border:1px solid var(--line)}
 .foot b{display:block;color:var(--ink);font-size:16px}
 .foot span{font-size:13px}
+.visits{flex-basis:100%;display:flex;justify-content:center;gap:8px 20px;margin:4px 0 0;font-size:13px;color:var(--ink3)}.visits[hidden]{display:none}
+.visits span+span{position:relative}.visits span+span::before{content:"";position:absolute;left:-10px;top:.45em;width:1px;height:.8em;background:var(--line)}
+.visits b{display:inline;margin-left:2px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 /* 나타나기: 짧게 한 번 */
 .rv{opacity:1}
 \@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
@@ -344,7 +347,7 @@ $shorts
     <div class="acts"><a class="btn gold" href="tel:1372">1372 소비자상담센터</a><a class="btn ghost" href="https://www.ftc.go.kr" target="_blank" rel="noopener">공정위 누리집 ↗</a></div>
   </section>
 </main>
-$a{foot}
+@{[ $a{foot} =~ s{(\s*</footer>)}{\n    <p class="visits" id="visits" hidden></p>$1}r ]}
 $a{feedHtml}<script>
 (function(){
   var nav=document.getElementById('nav');function sc(){nav.classList.toggle('solid',scrollY>40)}addEventListener('scroll',sc,{passive:true});sc();
@@ -373,6 +376,7 @@ $a{feedHtml}<script>
 })();
 </script>
 <script src="common/resume.js?v=1" defer></script>
+<script src="common/visits.js?v=1" defer></script>
 </body>
 </html>
 H
