@@ -20,6 +20,7 @@
 - 분야별 카드뉴스: `cardnews/<분야>/` (생성기가 만듦, 다크패턴은 `cardnews/dark-pattern/`)
 - 6개 분야 페이지는 `tools/gen-site.pl`로 만듭니다 (`perl tools/gen-site.pl`, github 폴더에서 실행). 내용을 추가하면 이 스크립트의 분야 목록을 고친 뒤 다시 실행하세요. `ecommerce/`는 스크립트가 건드리지 않습니다.
 - 예전 주소(`games.html`, `m.html` 등)는 `ecommerce/`로 자동 이동합니다.
+- 모든 하위 페이지 위의 공용 내비(**← 뒤로가기** · **⌂ 홈으로**)는 `common/site-nav.css` · `common/site-nav.js`와 `tools/site-nav.pl`이 맡습니다. 페이지를 다시 만든 뒤 `perl tools/site-nav.pl`을 한 번 실행하세요(`tools/gen-site.pl`은 끝에서 자동 실행).
 
 ---
 

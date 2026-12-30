@@ -7,7 +7,7 @@
 my %X = (
  ecommerce => { base => '공통',
   add => { 0 => [['공정위 강의 영상', 'video']], 1 => [['분쟁 사례집', 'kit/cases.html']],
-           2 => [['진짜일까 가짜일까', '../real-or-fake/']], 3 => [['안심쇼핑 5단계 점검표', 'kit/safe5.html'], ['대응 미션 게임', '../protocol-ecommerce/']],
+           2 => [['진짜일까 가짜일까', '../real-or-fake/']], 3 => [['만물장터 5단계 점검표', 'kit/safe5.html'], ['대응 미션 게임', '../protocol-ecommerce/']],
            4 => [['청약철회 요청서 양식', 'kit/withdraw.html']] },
   tracks => [
    { t => '광고·문자 사기 막기', trk => '고령층', m => '체험', d => '사칭몰·택배 문자처럼 고령층이 많이 겪는 사기를 큰 글씨로 연습해요.',

@@ -36,3 +36,8 @@ body > .sitenav ~ .sfx,body > .sitenav ~ .fs{top:68px}
   nav.bar[aria-label="주 메뉴"] .brand{font-size:26px}
   nav.bar[aria-label="주 메뉴"] .srch,nav.bar[aria-label="주 메뉴"] .call{display:inline-flex;align-items:center;min-height:32px;font-size:12px;padding:0 6px;white-space:nowrap}
 }
+
+/* 전체 화면 팝업·쇼츠 보기 창은 내비 위에 덮어 팝업 내용과 닫기 버튼을 가리지 않게 */
+body > .sitenav ~ #modal,body > .sitenav ~ .modal{z-index:200}
+body > .sitenav ~ #toast{z-index:210}
+body > .sitenav ~ .vbox{z-index:210}
