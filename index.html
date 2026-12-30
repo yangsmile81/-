@@ -152,7 +152,7 @@ section[id],header[id]{scroll-margin-top:80px}
 .ftc3 ul{margin:0 0 12px;padding-left:18px;color:var(--ink2);font-size:14px;line-height:1.8}
 .ftc3 em{font-style:normal;color:var(--jok);font-size:14px}
 /* 안내자(그림 카드는 그림 위에 글을 얹으므로 아래쪽만 어둡게) */
-.leads{display:grid;grid-template-columns:1fr 1fr .9fr;gap:16px}
+.leads{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .lead-card{position:relative;border-radius:16px;overflow:hidden;min-height:520px;background:#2a2520;isolation:isolate}
 .lead-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;z-index:-2}
 .lead-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(24,20,16,.88) 10%,rgba(24,20,16,.2) 50%,rgba(24,20,16,0) 70%)}
@@ -189,7 +189,7 @@ section[id],header[id]{scroll-margin-top:80px}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 @media(max-width:1279px){.cast-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1023px){.cast-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:1100px){.how{grid-template-columns:repeat(3,1fr)}.leads{grid-template-columns:1fr 1fr}.lead-card:last-child{grid-column:span 2;min-height:380px}}
+@media(max-width:1100px){.how{grid-template-columns:repeat(3,1fr)}.leads{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.ftc3{grid-template-columns:1fr}}
 @media(max-width:760px){
   .nav .links{display:none}.nav .call{margin-left:auto}
@@ -200,7 +200,7 @@ section[id],header[id]{scroll-margin-top:80px}
   .scroll{display:none}
   .whys{grid-template-columns:1fr}
   .how{grid-template-columns:1fr 1fr}
-  .leads{grid-template-columns:1fr}.lead-card{min-height:440px}.lead-card:last-child{grid-column:auto}
+  .leads{grid-template-columns:1fr}.lead-card{min-height:440px}
   .sinmungo{grid-template-columns:1fr;margin:0 20px}
   .sc{width:148px}
 }
@@ -230,7 +230,7 @@ section[id],header[id]{scroll-margin-top:80px}
   <span class="scroll">아래로 내려 보기</span>
 </header>
 <section class="trailer" id="trailer" aria-label="시즌 1 예고편">
-  <video src="shorts/trailer.mp4?v=20261224e" poster="shorts/trailer.jpg" controls playsinline preload="none"></video>
+  <video src="shorts/trailer.mp4?v=20261230a" poster="shorts/trailer.jpg" controls playsinline preload="none"></video>
 </section>
 
 <main id="main">
@@ -331,7 +331,8 @@ section[id],header[id]{scroll-margin-top:80px}
     <div class="leads">
       <article class="lead-card rv"><img src="world/art/poster_gongdu.jpg?v=p2" alt="공듀" loading="lazy"><div class="in"><span class="tag">공주 · 호기심 많은 소비자</span><h3>공듀</h3><p>궁 밖의 삶이 궁금해 신분을 숨기고 장터에 나왔어요. 잘 믿고 잘 속지만, 배운 건 끝까지 기억하고 남을 도와요.</p><q>잠깐! 이거… 진짜일까?</q></div></article>
       <article class="lead-card rv"><img src="world/art/poster_yungyeol.jpg?v=p2" alt="호위조사관 윤결" loading="lazy"><div class="in"><span class="tag">호위조사관 · 규칙의 수호자</span><h3>윤결</h3><p>공듀를 몰래 지키는 공정청 조사관. 말수는 적지만 법 조항과 숫자를 정확히 짚어 줘요.</p><q>증거부터 남기십시오.</q></div></article>
-      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg?v=p2" alt="백면과 꼬리" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면 &amp; 꼬리</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단. 이들의 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
+      <article class="lead-card villain rv"><img src="world/art/poster_villain.jpg?v=p2" alt="흰 탈을 쓴 상단주 백면" loading="lazy"><div class="in"><span class="tag">저울을 기울이는 자</span><h3>백면</h3><p>장터마다 얼굴을 바꿔 새 속임수를 파는 가면상단의 주인. 그 수법이 곧 여러분이 조심해야 할 수법이에요.</p><q>싸고 좋은 게 있는데… 오늘만이야.</q></div></article>
+      <article class="lead-card villain rv"><img src="world/art/poster_kkori.jpg?v=1" alt="보랏빛 두건을 쓴 검은 고양이 도깨비 꼬리" loading="lazy"><div class="in"><span class="tag">백면의 심부름꾼</span><h3>꼬리</h3><p>보랏빛 두건을 쓴 검은 고양이 도깨비. 재빠르지만 늘 한 끗씩 허술해서 꼭 증거를 흘려요.</p><q>시키신 대로 했는데… 또 들켰습니까?</q></div></article>
     </div>
   </section>
 
