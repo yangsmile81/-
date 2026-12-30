@@ -41,25 +41,25 @@ button,.btn,.tag,.opt,.card{font-family:'GmarketSans','Malgun Gothic',sans-serif
 .sfx{position:fixed;right:12px;top:12px;z-index:9;border:0;border-radius:50%;width:40px;height:40px;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer}
 html,body{height:100%;overflow:hidden}
 .stage{position:absolute;left:50%;top:calc(50% + 28px);width:1600px;height:900px;transform-origin:center;font-size:26px;color:#fff}
-.scr{position:absolute;inset:0;padding:60px 80px;flex-direction:column}
-.top{display:flex;align-items:center;gap:24px;margin-bottom:26px}.top .bar{flex:1}
+.scr{position:absolute;inset:0;padding:30px 80px 34px;flex-direction:column}
+.top{display:flex;align-items:center;gap:24px;margin-bottom:16px}.top .bar{flex:1}
 #s0{justify-content:center}#s0 h1{font-size:110px;line-height:1.05;text-shadow:0 6px 0 rgba(0,0,0,.25)}
 #s0 p{font-size:32px;margin:26px 0 40px;max-width:900px;line-height:1.5}
-#s0 .ch{right:50px;bottom:60px;width:auto;height:auto;max-width:620px;max-height:720px}
+#s0 .ch{right:40px;bottom:0;width:640px;height:auto;max-width:640px;max-height:720px}
 #s0 h1,#s0 p,#s0 .tag,#s0 div{max-width:860px;position:relative;z-index:2}
-.story{color:#1d2340;max-width:980px;font-size:28px;line-height:1.55}
-.cards{grid-template-columns:repeat(4,1fr);margin-top:18px}.card{min-height:150px;font-size:27px}
-.panel.q{color:#1d2340;width:1080px}.panel.q h2{font-size:44px;margin:.3em 0}
-.opt{font-size:28px}
+.story{color:#1d2340;max-width:1240px;font-size:26px;line-height:1.5;padding:.9em 1.3em}
+.cards{grid-template-columns:repeat(4,1fr);margin-top:14px}.card{min-height:128px;font-size:26px}
+.panel.q{color:#1d2340;width:1080px;padding:1em 1.3em}.panel.q h2{font-size:38px;line-height:1.3;margin:.25em 0}
+.opts{margin-top:.6em;gap:.45em}.opt{font-size:26px;padding:.6em .9em}.fb{margin-top:.6em;padding:.7em 1em;font-size:25px;line-height:1.5}
 .side .ch{right:30px;bottom:30px;max-height:600px;max-width:380px}
 .res{color:#1d2340;width:1000px;text-align:center}
-.keys{position:absolute;left:80px;bottom:24px;font-size:20px;opacity:.75}
+.keys{position:absolute;left:80px;bottom:4px;font-size:18px;opacity:.75}
 .fs{position:fixed;right:60px;top:12px;z-index:9;border:0;border-radius:20px;height:40px;padding:0 14px;background:rgba(255,255,255,.85);font-size:16px;cursor:pointer}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=2">
 </head>
 <body class="pc">
-<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 메인으로</a></nav>
 
 <a class="skip" href="#stage">본문 바로가기</a>
 <button class="sfx" id="sfx" aria-label="효과음 끄기">🔊</button>
@@ -79,13 +79,13 @@ html,body{height:100%;overflow:hidden}
   <div class="panel story"><b>상황</b> "하루 매출 100만 원 보장!" 그 말 믿고 연 가게, 매출은 절반도 안 되고 본부는 비싼 필수품목만 강요해요.<br><b style="color:var(--c1)">쓸모 있는 증거 4개</b>를 골라 주세요.</div>
   <div class="cards" id="cards"></div>
   <div class="fb" id="fb1" style="color:#1d2340"></div>
-  <div style="margin-top:22px"><button class="btn" id="ok1">선택 완료 (0/4)</button></div>
+  <div style="margin-top:16px"><button class="btn" id="ok1">선택 완료 (0/4)</button></div>
 </section>
 
 <section class="scr side" id="s2">
   <div class="top"><span class="tag" style="background:#ffd34d;color:#3a2a00" id="qtag">2단계 · 서면 대응</span><div class="bar"><i id="pb2"></i></div></div>
   <div class="panel q"><span class="tag" id="qno">Q1</span><h2 id="qt"></h2><div class="opts" id="opts"></div><div class="fb" id="fb2"></div></div>
-  <div style="margin-top:22px"><button class="btn" id="ok2">다음 →</button></div>
+  <div style="margin-top:16px"><button class="btn" id="ok2">다음 →</button></div>
   <img class="ch" src="../common/gongdu/c_main.png" alt="공듀">
 </section>
 
@@ -154,6 +154,6 @@ addEventListener('keydown',e=>{const on=document.querySelector('.scr.on').id;
   if(e.key==='Enter'){if(on==='s0')start();else if(on==='s1'&&!$('ok1').disabled)judge1();else if(on==='s2')next2()}});
 </script>
 <script src="../common/fx/gongdu-fx.js"></script>
-<script src="../common/site-nav.js?v=1" defer></script>
+<script src="../common/site-nav.js?v=2" defer></script>
 </body>
 </html>

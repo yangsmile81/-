@@ -1,4 +1,4 @@
-/* 「저울의 품격」 공용 페이지 내비 — 홈(index.html)을 뺀 모든 하위 페이지 상단의 ← 뒤로가기 · ⌂ 홈으로 */
+/* 「저울의 품격」 공용 페이지 내비 — 홈(index.html)을 뺀 모든 하위 페이지 상단의 ← 뒤로가기 · ⌂ 메인으로 */
 .sitenav{position:relative;z-index:120;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;box-sizing:border-box;width:100%;max-width:100%;height:56px;min-height:56px;margin:0;padding:0 12px;overflow:hidden;background:#F7F5F0;border-bottom:1px solid #D8D2C7;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;font-weight:700;line-height:1;letter-spacing:0;text-align:left;color:#172333}
 .sitenav .sn-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-height:44px;min-width:44px;height:44px;margin:0;padding:0 14px;border:1.5px solid #B78B43;border-radius:10px;background:#FFFFFF;color:#805C23;font:inherit;font-weight:700;font-size:15px;line-height:1;letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;text-transform:none}
 .sitenav .sn-btn+.sn-btn{margin-left:0}
@@ -41,3 +41,12 @@ body > .sitenav ~ .sfx,body > .sitenav ~ .fs{top:68px}
 body > .sitenav ~ #modal,body > .sitenav ~ .modal{z-index:200}
 body > .sitenav ~ #toast{z-index:210}
 body > .sitenav ~ .vbox{z-index:210}
+
+/* 글을 내려 읽어 위쪽 버튼이 화면에서 사라지면 왼쪽 아래에 같은 두 버튼을 띄운다 (site-nav.js 가 넣음) */
+.sn-float{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:110;display:none;gap:6px;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.sn-float.on{display:flex}
+.sn-float a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1.5px solid #1F3864;border-radius:10px;background:rgba(255,255,255,.96);color:#1F3864;font-size:14px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(23,35,51,.18)}
+.sn-float a.sn-back{border-color:#B78B43;color:#805C23}
+.sn-float a:hover{background:#1F3864;border-color:#1F3864;color:#fff}
+.sn-float a:focus-visible{outline:2px solid #005FCC;outline-offset:2px}
+@media print{.sitenav,.sn-float{display:none !important}}

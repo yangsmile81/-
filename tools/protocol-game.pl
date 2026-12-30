@@ -109,19 +109,19 @@ C
 my $PCCSS = <<'C';
 html,body{height:100%;overflow:hidden}
 .stage{position:absolute;left:50%;top:calc(50% + 28px);width:1600px;height:900px;transform-origin:center;font-size:26px;color:#fff}
-.scr{position:absolute;inset:0;padding:60px 80px;flex-direction:column}
-.top{display:flex;align-items:center;gap:24px;margin-bottom:26px}.top .bar{flex:1}
+.scr{position:absolute;inset:0;padding:30px 80px 34px;flex-direction:column}
+.top{display:flex;align-items:center;gap:24px;margin-bottom:16px}.top .bar{flex:1}
 #s0{justify-content:center}#s0 h1{font-size:110px;line-height:1.05;text-shadow:0 6px 0 rgba(0,0,0,.25)}
 #s0 p{font-size:32px;margin:26px 0 40px;max-width:900px;line-height:1.5}
-#s0 .ch{right:50px;bottom:60px;width:auto;height:auto;max-width:620px;max-height:720px}
+#s0 .ch{right:40px;bottom:0;width:640px;height:auto;max-width:640px;max-height:720px}
 #s0 h1,#s0 p,#s0 .tag,#s0 div{max-width:860px;position:relative;z-index:2}
-.story{color:#1d2340;max-width:980px;font-size:28px;line-height:1.55}
-.cards{grid-template-columns:repeat(4,1fr);margin-top:18px}.card{min-height:150px;font-size:27px}
-.panel.q{color:#1d2340;width:1080px}.panel.q h2{font-size:44px;margin:.3em 0}
-.opt{font-size:28px}
+.story{color:#1d2340;max-width:1240px;font-size:26px;line-height:1.5;padding:.9em 1.3em}
+.cards{grid-template-columns:repeat(4,1fr);margin-top:14px}.card{min-height:128px;font-size:26px}
+.panel.q{color:#1d2340;width:1080px;padding:1em 1.3em}.panel.q h2{font-size:38px;line-height:1.3;margin:.25em 0}
+.opts{margin-top:.6em;gap:.45em}.opt{font-size:26px;padding:.6em .9em}.fb{margin-top:.6em;padding:.7em 1em;font-size:25px;line-height:1.5}
 .side .ch{right:30px;bottom:30px;max-height:600px;max-width:380px}
 .res{color:#1d2340;width:1000px;text-align:center}
-.keys{position:absolute;left:80px;bottom:24px;font-size:20px;opacity:.75}
+.keys{position:absolute;left:80px;bottom:4px;font-size:18px;opacity:.75}
 .fs{position:fixed;right:60px;top:12px;z-index:9;border:0;border-radius:20px;height:40px;padding:0 14px;background:rgba(255,255,255,.85);font-size:16px;cursor:pointer}
 C
 
@@ -150,7 +150,7 @@ sub page {
   my $good = jarr($g->{good}); my $bad = jarr($g->{bad});
   my $qs = '[' . join(',', map { my ($q, $o, $a, $e) = @$_; "{q:'" . esc($q) . "',o:" . jarr($o) . ",a:$a,e:'" . esc($e) . "'}" } @{ $g->{qs} }) . ']';
   my $img = "../common/gongdu/$g->{img}";
-  my $dock = sub { my ($id2, $label) = @_; $pc ? qq{<div style="margin-top:22px"><button class="btn" id="$id2">$label</button></div>} : qq{<div class="dock"><button class="btn" id="$id2">$label</button></div>} };
+  my $dock = sub { my ($id2, $label) = @_; $pc ? qq{<div style="margin-top:16px"><button class="btn" id="$id2">$label</button></div>} : qq{<div class="dock"><button class="btn" id="$id2">$label</button></div>} };
   my $other = $pc ? 'mobile.html' : 'pc.html';
   return <<"H";
 <!doctype html>

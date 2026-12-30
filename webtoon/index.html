@@ -113,10 +113,10 @@ body{font-family:var(--f-body);color:#1d2433}
 @keyframes bob{50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.panel,.bb{transition:none!important;opacity:1!important;transform:none!important}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=1">
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=2">
 </head>
 <body>
-<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 홈으로</a></nav>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../">⌂ 메인으로</a></nav>
 
 <a class="skip" href="#strip" style="position:absolute;left:8px;top:-70px;z-index:99;background:#1F3864;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700" onfocus="this.style.top='8px'" onblur="this.style.top='-70px'">본문 바로가기</a>
 <div class="wrap">
@@ -197,6 +197,6 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
   {threshold: .35});
 document.querySelectorAll('.panel').forEach(el => io.observe(el));
 </script>
-<script src="../common/site-nav.js?v=1" defer></script>
+<script src="../common/site-nav.js?v=2" defer></script>
 </body>
 </html>

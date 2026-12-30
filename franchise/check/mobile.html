@@ -261,10 +261,10 @@ html.pc .toast{bottom:40px}
 html.pc .foot{font-size:13.5px}
 @media (max-width:1100px){html.pc .home-cols{grid-template-columns:1fr}html.pc .home-side{position:static}html.pc .gnb-sub .tagline{display:none}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=1">
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=2">
 </head>
 <body>
-<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 홈으로</a></nav>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 메인으로</a></nav>
 
 <a class="skip" href="#view" onclick="event.preventDefault();const h=document.querySelector('#view h1');if(h){h.setAttribute('tabindex','-1');h.focus()}">본문 바로가기</a>
 <div class="splash" id="splash" aria-hidden="true"><div><span class="mk">✓</span><b>가맹창업 체크</b><small>계약 전, 꼭 확인할 것</small></div></div>
@@ -350,7 +350,7 @@ const STAGES=[
 // 콘텐츠: k=종류(card/route/dev/link), r=이동경로
 const C={
  toon1:{t:'사장님이 되기로 했다 1화',f:'웹툰',m:'5분',d:'퇴직금 1억, 무엇을 할까',k:'route',r:'toon/1'},
- tycoon:{t:'가맹점 순이익 타이쿤',f:'게임',m:'10분',d:'원하는 순이익, 얼마나 팔아야 할까',k:'route',r:'game'},
+ tycoon:{t:'가맹점 순이익 키우기',f:'게임',m:'10분',d:'원하는 순이익, 얼마나 팔아야 할까',k:'route',r:'game'},
  dataquiz:{t:'데이터 예측 퀴즈',f:'퀴즈',m:'3분',d:'먼저 맞혀 보고 실제 통계 확인',k:'route',r:'dataquiz'},
  diag:{t:'창업 적합성 자가진단',f:'체크리스트',m:'3분',d:'5문항으로 나의 맞춤 경로 찾기',k:'route',r:'diag'},
  v5page:{t:'정보공개서, 이 5쪽만 보세요',f:'영상',m:'5분',d:'직영점·개폐점·매출편차·법위반·총비용',k:'dev',plan:'기본편 5분 영상. 직영점 운영 여부, 개점·해지 수, 평균매출 편차, 법 위반 이력, 창업비용 총액 5가지를 실제 열람 화면으로 시연. 끝에 확인 퀴즈 3문항.'},
@@ -822,7 +822,7 @@ R.toon=(n)=>{
  <div class="sec"><div class="banner" style="background:var(--pri-l)"><span style="font-size:28px">🧭</span><div style="flex:1"><b>나는 지수일까, 민호일까?</b><span>창업 적합성 자가진단 3분</span></div></div><a class="btn" style="margin-top:12px" href="#diag">자가진단 하러 가기</a><a class="btn line" style="margin-top:10px" href="#toon/2">다음 화</a></div>`};
 
 /* --- 게임 --- */
-R.game=()=>`${subTop('게임')}<div class="sec"><div style="border-radius:18px;background:linear-gradient(135deg,#FF9A3D,#FF5E62);color:#fff;padding:22px"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">시제품 · 10분</span><h2 style="font-size:23px;margin:10px 0 6px">가맹점 순이익 타이쿤</h2><p style="font-size:14px;opacity:.95;line-height:1.5">업종을 고르고 목표 순이익을 정하면 영업 시작! 손님 주문을 처리할수록 재료비·로열티·수수료가 실시간으로 빠져나가요.</p><a class="btn-w" style="display:inline-flex;margin-top:14px;background:#fff;color:#E5501E;padding:10px 16px;border-radius:10px;font-weight:700;gap:4px;align-items:center" href="${encodeURI('가맹점 순이익 타이쿤.html')}" target="_blank" onclick="markDone('tycoon')">게임 시작 ${ic('ext',16)}</a></div></div>
+R.game=()=>`${subTop('게임')}<div class="sec"><div style="border-radius:18px;background:linear-gradient(135deg,#FF9A3D,#FF5E62);color:#fff;padding:22px"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">시제품 · 10분</span><h2 style="font-size:23px;margin:10px 0 6px">가맹점 순이익 키우기</h2><p style="font-size:14px;opacity:.95;line-height:1.5">업종을 고르고 목표 순이익을 정하면 영업 시작! 손님 주문을 처리할수록 재료비·로열티·수수료가 실시간으로 빠져나가요.</p><a class="btn-w" style="display:inline-flex;margin-top:14px;background:#fff;color:#E5501E;padding:10px 16px;border-radius:10px;font-weight:700;gap:4px;align-items:center" href="${encodeURI('가맹점 순이익 키우기.html')}" target="_blank" onclick="markDone('tycoon')">게임 시작 ${ic('ext',16)}</a></div></div>
  <div class="sec"><div class="sec-h"><h2>더 많은 게임</h2></div>
  ${[['영업 화법 간파하기','이 말, 믿어도 될까? 5문항','#pitch',0],['데이터 예측 퀴즈','먼저 맞히고 실제 통계 확인','#dataquiz',0],['가맹 상식 OX','8문제로 내 준비도 점검','#quiz',0],['한 달 버티기','잔고가 0원이 되면 종료되는 생존 게임','#dev/'+encodeURIComponent('한 달 버티기'),1],['가맹점 1년 살아보기','1~6단계 종합 복습 게임','#dev/'+encodeURIComponent('가맹점 1년 살아보기'),1]].map(x=>`<a class="li" href="${x[2]}">${thumb('게임')}<div class="tx"><b>${x[0]}${x[3]?'<span class="badge-dev">개발중</span>':''}</b><span>${x[1]}</span></div><span class="chev">${ic('chev',18)}</span></a>`).join('')}</div>`;
 
@@ -923,6 +923,6 @@ route();
 if(APP)setTimeout(()=>{const s=document.getElementById('splash');s.classList.add('off');setTimeout(()=>s.remove(),500)},900);
 </script>
 <script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="markDone:correct,toggleSave:found,route:next"></script>
-<script src="../../common/site-nav.js?v=1" defer></script>
+<script src="../../common/site-nav.js?v=2" defer></script>
 </body>
 </html>

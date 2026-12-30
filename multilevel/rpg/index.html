@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>드림라인 다이어리</title>
+<title>꿈사다리 일기</title>
 <style>
 @import url(https://fonts.googleapis.com/css2?family=Jua&display=swap);
 /* Kenney풍 톤앤매너: 짙은 슬레이트 바탕, 둥근 납작 패널, 아래로 두툼한 그림자 버튼 */
@@ -213,10 +213,10 @@ tr.sum td{font-weight:700;border-top:2px solid rgba(255,255,255,.4)}
 .credit{font-size:11px;color:var(--ink2);text-align:center;margin-top:14px;opacity:.8}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=1">
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=2">
 </head>
 <body>
-<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 홈으로</a></nav>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 메인으로</a></nav>
 
 <div id="root"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox win"></div></div>
@@ -298,7 +298,7 @@ function wnd(x, y, w, h, night, fr) {
   let s = B(x, y, w, h, fr) + B(x + 2, y + 2, w - 4, h - 4, night ? '#27306E' : '#9FD8FF');
   s += night ? B(x + w - 11, y + 4, 5, 5, '#FFF3B0') + B(x + w - 10, y + 5, 2, 2, '#FFFBE0') + B(x + 5, y + 6, 1, 1, '#fff', 'class="tw1"') + B(x + 10, y + h - 7, 1, 1, '#fff', 'class="tw1" style="animation-delay:.6s"')
     : B(x + 5, y + 6, 8, 2, '#fff') + B(x + 7, y + 5, 4, 1, '#fff') + B(x + w - 14, y + h - 8, 7, 2, '#fff') + B(x + 3, y + h - 5, w - 6, 3, '#BDE6FF');
-  return s + B(x + (w >> 1) - 1, y + 2, 2, h - 4, fr) + B(x + 2, y + (h >> 1) - 1, w - 4, 2, fr) + B(x - 1, y + h, w + 2, 2, shade(fr, .75));
+  return s + B(x + (w >> 2), y + 2, 1, h - 4, fr) + B(x + w - (w >> 2) - 1, y + 2, 1, h - 4, fr) + B(x + (w >> 1) - 1, y + 2, 2, h - 4, fr) + B(x + 2, y + (h >> 1) - 1, w - 4, 2, fr) + B(x - 1, y + h, w + 2, 2, shade(fr, .75));
 }
 const plant = (x, y) => B(x + 2, y + 10, 10, 8, '#B5674A') + B(x + 1, y + 9, 12, 2, '#9A5238') + B(x, y + 1, 14, 8, '#5FB06E') + B(x + 2, y - 2, 10, 3, '#7CC48E') + B(x + 5, y - 4, 4, 2, '#7CC48E') + B(x + 8, y + 3, 4, 5, '#4A9A5A') + B(x + 2, y + 2, 2, 2, '#9BE0A0');
 const table = (x, y, w, c) => B(x, y, w, 3, c || '#8A5A3B') + B(x, y + 3, w, 1, '#5A3826') + B(x + (w >> 1) - 2, y + 4, 4, 10, '#5A3826') + B(x + (w >> 1) - 7, y + 13, 14, 2, '#5A3826');
@@ -309,7 +309,7 @@ const SCOL = ['#E0485B', '#6C7BF0', '#5FB06E', '#E8B64C', '#B69CF0', '#7FC8E8', 
 function scene(kind, me, other, mood) {
   if (kind === 'room') return roomArt(me, mood);
   let bg = '', fg = '';
-  if (kind === 'cafe') bg = room('ws', 'fw', 46) + wnd(8, 6, 40, 26) + lamp(70) + lamp(98) + B(110, 5, 44, 15, '#2A1C14') + B(111, 6, 42, 13, '#4A3628') + T(132, 15.2, 'CAFE 드림', 22, '#FFE59A', 1) + table(64, 43, 32) + cup(70, 39) + cup(86, 39) + plant(142, 40);
+  if (kind === 'cafe') bg = room('ws', 'fw', 46) + wnd(8, 6, 40, 26) + lamp(70) + lamp(98) + B(110, 5, 44, 15, '#2A1C14') + B(111, 6, 42, 13, '#4A3628') + T(132, 15.2, '꿈길 찻집', 22, '#FFE59A', 1) + table(64, 43, 32) + cup(70, 39) + cup(86, 39) + plant(142, 40);
   else if (kind === 'seminar') {
     bg = B(0, 0, 160, 65, '#1B1640') + B(0, 40, 160, 10, '#6B3E26') + B(0, 40, 160, 1, '#B07A4A') + B(0, 49, 160, 1, '#3A2016') + B(0, 50, 160, 15, '#2A2250')
       + B(0, 0, 14, 40, '#8E2236') + B(3, 0, 2, 40, '#6E1A2A') + B(9, 0, 2, 40, '#6E1A2A') + B(146, 0, 14, 40, '#8E2236') + B(149, 0, 2, 40, '#6E1A2A') + B(155, 0, 2, 40, '#6E1A2A') + B(0, 0, 160, 4, '#A8283E') + B(0, 4, 160, 1, '#E8B64C')
@@ -333,14 +333,14 @@ function scene(kind, me, other, mood) {
   else if (kind === 'sns') bg = room('wg', 'fc', 50, '#8A7AC8') + B(33, 2, 52, 60, '#16122B') + B(35, 3, 48, 58, '#2B2350') + B(38, 7, 42, 48, '#fff') + B(41, 10, 36, 22, '#FDE8EF') + B(55, 13, 8, 15, '#6C7BF0') + B(57, 11, 4, 2, '#fff') + B(56, 18, 6, 4, '#fff')
     + ico('star', 44 * 4, 12 * 4, 2, 'tw1') + ico('star', 68 * 4, 22 * 4, 2, 'tw1', .4) + B(41, 35, 30, 2, '#D9CCF7') + B(41, 39, 22, 2, '#D9CCF7') + ico('heart', 41 * 4, 44 * 4, 3) + T(50, 49, '128', 14, '#E0485B') + ico('note', 62 * 4, 44 * 4, 3) + T(71, 49, '24', 14, '#5D5683') + B(56, 57, 6, 2, '#6B6490')
     + [0, 1, 2, 3].map(i => ico(i % 2 ? 'note' : 'heart', (128 + (i % 2) * 12) * 4, (40 - i * 5) * 4, 4, 'fl', i * .6)).join('');
-  else if (kind === 'club') bg = room('wb', 'fw', 46, '#6E3A22') + B(0, 6, 160, 1, '#5D5683') + [...Array(16)].map((_, i) => B(4 + i * 10, 7, 3, 3, ['#E0485B', '#F5C542', '#7CCFB0', '#6C7BF0'][i % 4], `class="tw1" style="animation-delay:${i * .15}s"`)).join('')
+  else if (kind === 'club') bg = room('wl', 'fw', 46, '#6E3A22') + B(0, 6, 160, 1, '#5D5683') + [...Array(16)].map((_, i) => B(4 + i * 10, 7, 3, 3, ['#E0485B', '#F5C542', '#7CCFB0', '#6C7BF0'][i % 4], `class="tw1" style="animation-delay:${i * .15}s"`)).join('')
     + B(54, 13, 52, 11, '#FFF6E0') + B(54, 13, 52, 1, '#E8B64C') + B(54, 23, 52, 1, '#E8B64C') + T(80, 20.4, '반가워, 동창들!', 16, '#8A3A22', 1)
     + table(60, 43, 40, '#7A4A2E') + [64, 72].map(x => B(x, 38, 5, 5, '#F5C542') + B(x, 37, 5, 1, '#fff') + B(x + 5, 39, 1, 3, '#F5C542')).join('') + B(84, 41, 12, 2, '#fff') + B(86, 39, 8, 2, '#C98F5E') + B(88, 38, 4, 1, '#E8A86B')
     + [[140, 14, '#F7B2C4'], [149, 19, '#9EDFC3'], [8, 16, '#FFE59A']].map(([x, y, c]) => B(x + 1, y, 4, 1, c) + B(x, y + 1, 6, 4, c) + B(x + 1, y + 5, 4, 1, c) + B(x + 1, y + 1, 1, 1, '#fff') + B(x + 3, y + 6, 1, 9, '#999')).join('');
   else if (kind === 'alba') {
     bg = room('wp', 'fk', 46, '#9AA8B8') + B(4, 2, 152, 12, '#1E6A48') + B(5, 3, 150, 10, '#2E8A60') + T(80, 10.4, '24시 편의점 · 시급 10,320원', 20, '#fff', 1)
       + B(4, 18, 60, 28, '#B8C4D0') + B(6, 20, 56, 24, '#E8EEF4') + [27, 35, 43].map((y, r) => [...Array(11)].map((_, i) => B(7 + i * 5, y - 6, 3, 6, SCOL[(i + r) % 7]) + B(7 + i * 5, y - 6, 3, 1, 'rgba(255,255,255,.5)')).join('') + B(6, y, 56, 1, '#8A9AAA')).join('');
-    fg = B(94, 47, 62, 14, '#C9D4E0') + B(94, 47, 62, 2, '#fff') + B(94, 60, 62, 1, '#8A9AAA') + B(98, 51, 30, 6, '#2E8A60') + T(113, 55.6, 'POS', 14, '#fff', 1) + B(140, 40, 12, 7, '#3B3560') + B(141, 41, 10, 3, '#9BE0A0');
+    fg = B(94, 47, 62, 14, '#C9D4E0') + B(94, 47, 62, 2, '#fff') + B(94, 60, 62, 1, '#8A9AAA') + B(98, 51, 30, 6, '#2E8A60') + T(113, 55.6, '계산', 14, '#fff', 1) + B(140, 40, 12, 7, '#3B3560') + B(141, 41, 10, 3, '#9BE0A0');
   }
   else if (kind === 'center') {
     bg = room('wp', 'fk', 46, '#5DBB8F') + B(8, 4, 66, 13, '#5DBB8F') + B(9, 5, 64, 11, '#fff') + T(41, 12.8, '☎ 1372 소비자상담센터', 17, '#2B2350', 1)
@@ -349,7 +349,7 @@ function scene(kind, me, other, mood) {
   }
   else if (kind === 'office') bg = room('wg', 'fc', 46, '#6E5EB0') + B(8, 5, 54, 34, '#2B2350') + B(9, 6, 52, 32, '#fff') + T(35, 12, '이달 그룹 실적', 13, '#2B2350', 1)
     + [10, 14, 9, 18, 22, 26].map((h, i) => B(14 + i * 7, 36 - h, 5, h, '#6C7BF0') + B(14 + i * 7, 36 - h, 5, 1, '#B5C0FF')).join('')
-    + B(108, 6, 46, 28, '#2B2350') + B(110, 8, 42, 24, '#6E7FD8') + [[112, 14, 8], [122, 10, 9], [133, 16, 7], [142, 12, 9]].map(([x, y, w]) => B(x, y, w, 32 - y, '#3B4590') + B(x + 2, y + 3, 1, 1, '#FFE59A') + B(x + 5, y + 7, 1, 1, '#FFE59A')).join('') + plant(142, 40);
+    + B(108, 6, 46, 28, '#2B2350') + B(110, 8, 42, 24, '#6E7FD8') + [[111, 20, 18], [131, 17, 20]].map(([x, y, w]) => B(x + 2, y, w - 4, 1, '#2C3560') + B(x + 1, y + 1, w - 2, 2, '#3B4590') + B(x, y + 3, w, 2, '#3B4590') + B(x + 2, y + 5, w - 4, 27 - y, '#D9C9A8') + B(x + 5, y + 7, 3, 3, '#FFE59A') + B(x + w - 8, y + 7, 3, 3, '#FFE59A')).join('') + plant(142, 40);
   else bg = room('wp', 'fk', 46);
   let ppl = '';
   if (other) ppl += bust(other.look, other.mood || 'n', 40, 34, .86, true);
@@ -368,8 +368,16 @@ function vnBg(W, H, bg) {
 function titleArt() {
   let s = `<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F4"/><stop offset="1" stop-color="#D8F0FF"/></linearGradient></defs><rect width="640" height="200" fill="url(#tsky)"/>`;
   s += [[60, 30, 26], [250, 18, 34], [470, 36, 22]].map(([x, y, r]) => `<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y}" r="${r * .6}"/><circle cx="${x + r * .7}" cy="${y + 4}" r="${r * .75}"/><circle cx="${x + r * 1.5}" cy="${y + 6}" r="${r * .55}"/><rect x="${x - r * .4}" y="${y + 4}" width="${r * 2.3}" height="${r * .5}" rx="${r * .25}"/></g>`).join('');
-  const bl = [[0, 70, 70, '#B7A8E8'], [62, 50, 56, '#F5B08A'], [112, 82, 64, '#9CD7B8'], [170, 40, 60, '#F2D27A'], [226, 66, 70, '#A9B8F0'], [290, 56, 52, '#F59AA8'], [336, 34, 66, '#9CD7B8'], [396, 72, 60, '#B7A8E8'], [450, 48, 58, '#F5B08A'], [502, 64, 70, '#A9B8F0'], [566, 44, 74, '#F2D27A']];
-  s += bl.map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${200 - y}" rx="6" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="8" rx="4" fill="${tint(c, .35)}"/>` + [...Array(Math.floor((150 - y) / 26))].map((_, r) => [0, 1].map(k => `<rect x="${x + 10 + k * (w - 30)}" y="${y + 18 + r * 26}" width="12" height="14" rx="3" fill="#FFF6D8" opacity=".85"/>`).join('')).join('')).join('');
+  /* 배경: 먼 산 + 한옥 마을(기와지붕·창호문·돌담) */
+  s += `<path d="M0 120 Q70 62 150 104 T310 92 T470 100 T640 78 V200 H0Z" fill="#A9D3C0"/><path d="M0 140 Q110 96 220 128 T440 122 T640 116 V200 H0Z" fill="#8CC2A2"/>`;
+  const hk = (x, y, w, wall) => { const m = x + w / 2, by = 170; let h = `<rect x="${x + 12}" y="${y + 26}" width="${w - 24}" height="${by - y - 26}" fill="${wall}"/><rect x="${x + 12}" y="${by - 10}" width="${w - 24}" height="10" fill="#B9AE9E"/>`;
+    const n = Math.max(2, Math.round((w - 36) / 30)), g = (w - 24) / n;
+    for (let i = 0; i < n; i++) { const dx = x + 12 + i * g + 5, dw = g - 10, dy = y + 40, dh = by - 14 - dy; h += `<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" fill="#FFF3D6" stroke="#7A4E30" stroke-width="3"/><path d="M${dx + dw / 2} ${dy}v${dh}M${dx} ${dy + dh * .34}h${dw}M${dx} ${dy + dh * .67}h${dw}" stroke="#7A4E30" stroke-width="1.6"/>`; }
+    for (let i = 0; i <= n; i++) h += `<rect x="${x + 10 + i * g}" y="${y + 26}" width="4" height="${by - y - 26}" fill="#7A4E30"/>`;
+    h += `<path d="M${x - 6} ${y + 24} Q${x + 14} ${y + 22} ${x + 26} ${y} H${x + w - 26} Q${x + w - 14} ${y + 22} ${x + w + 6} ${y + 24} Q${m} ${y + 36} ${x - 6} ${y + 24}Z" fill="#4C5763"/><path d="M${x + 24} ${y} H${x + w - 24}" stroke="#36404A" stroke-width="7" stroke-linecap="round"/>`;
+    for (let i = 1; i < w / 14; i++) { const a = x + i * 14, t = (a - x) / w; h += `<path d="M${x + 26 + (w - 52) * t} ${y + 4}L${a} ${y + 27}" stroke="#66727F" stroke-width="2"/>`; }
+    return h; };
+  s += hk(-20, 74, 150, '#F6EAD2') + hk(270, 66, 150, '#F6EAD2') + hk(520, 74, 150, '#F6EAD2') + hk(130, 92, 142, '#EFE0C4') + hk(414, 92, 116, '#EFE0C4');
   s += `<rect y="168" width="640" height="32" fill="#8BC97A"/><rect y="168" width="640" height="6" fill="#A6DB92"/>`;
   const L = ['office', 'home', 'student', 'senior'];
   return `<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="타이틀 그림">${s}${L.map((k, i) => bust(LOOK[k], i % 2 ? 'h' : 'n', 34 + i * 150, 4, .84, i < 2)).join('')}</svg>`;
@@ -407,7 +415,7 @@ const CONTACTS = [
   { n: '동창 철호', rel: '동창·구청 공무원', trust: 42, need: '돈', gov: true, look: lookFor(7, { hs: 'short', acc: ['tie'], cloth: '#334155', c2: '#93C5FD' }) },
   { n: '전 직장 팀장님', rel: '지인', trust: 35, need: '돈', look: lookFor(8, { hs: 'slick', hair: '#555', cloth: '#475569', acc: ['glasses'] }) }
 ];
-const NEWBIES = ['동창 지훈', '동창 미영', '동호회 형 성진', '동호회 언니 서현', '동창 은지', '동호회 정민', '학부모 모임 소연', '산악회 김 선생님', '동창 준호', '동호회 막내 도윤', '동창 하린', '동호회 누나 보라'];
+const NEWBIES = ['동창 지훈', '동창 미영', '동호회 형 성진', '동호회 언니 서현', '동창 은지', '동호회 정민', '학부모 모임 소연', '산악회 김 선생님', '동창 준호', '동호회 막내 민재', '동창 하린', '동호회 누나 보라'];
 const SNSN = ['SNS 이웃 하늘', 'SNS 이웃 다온', 'SNS 이웃 라희', 'SNS 이웃 건우', 'SNS 이웃 별이', 'SNS 이웃 모카', 'SNS 이웃 새봄', 'SNS 이웃 루다'];
 const NEEDS = ['건강', '미용', '생활', '돈'];
 const NPC = { upline: { n: '업라인 박 이사', look: LOOK.upline, mood: 's' }, coun: { n: '상담원 한 주무관', look: LOOK.coun, mood: 'h' }, boss: { n: '다른 회사 김 대표', look: LOOK.boss, mood: 's' }, insp: { n: '공정위 조사관', look: LOOK.inspector, mood: 'n' } };
@@ -480,7 +488,7 @@ const CAST = {
 const STORY = {
   office: { nm: '서준', age: '34세 · 중소기업 7년 차 대리', goal: 1000000, goalT: '부업으로 월 100만 원 더 벌기', hook: '오르는 대출 이자, 그대로인 월급', why: '전세 대출 이자는 두 배가 됐는데 월급은 3년째 그대로다.' },
   home: { nm: '지수', age: '38세 · 경력 단절 7년', goal: 500000, goalT: '아이 학원비 월 50만 원 벌기', hook: '내 이름으로 다시 인정받고 싶어서', why: '아이 학원비를 보태고 싶고, 무엇보다 다시 내 이름으로 일하고 싶다.' },
-  student: { nm: '민재', age: '22세 · 대학교 3학년', goal: 700000, goalT: '야간 알바 그만두고 월 70만 원', hook: '등록금과 학자금 대출, 끝없는 알바', why: '학자금 대출이 1,200만 원. 밤새 알바를 해도 등록금이 모자란다.' },
+  student: { nm: '도윤', age: '24세 · 대학교 3학년', goal: 700000, goalT: '야간 알바 그만두고 월 70만 원', hook: '등록금과 학자금 대출, 끝없는 알바', why: '학자금 대출이 1,200만 원. 밤새 알바를 해도 등록금이 모자란다.' },
   senior: { nm: '정호', age: '63세 · 퇴직 6개월', goal: 500000, goalT: '노후 용돈 월 50만 원 만들기', hook: '퇴직 후의 불안과 허전함', why: '자식에게 짐이 되기 싫다. 그리고 매일 갈 곳이 없다는 게 생각보다 힘들다.' }
 };
 const recOf = () => S.bg === 'office' ? { n: '대학 동기 민수', look: S.contacts[2].look } : S.bg === 'home' ? CAST.miran : S.bg === 'student' ? CAST.taesung : CAST.kim;
@@ -1162,7 +1170,7 @@ function render() {
   const bar = (l, v, max, c, show) => `<div class="row"><span>${l}</span><div class="pbar"><i style="width:${clamp(v / max * 100, 0, 100)}%;--c:${c}"></i></div><b>${show ?? Math.round(v)}</b></div>`;
   const slotHtml = [0, 1, 2].map(i => { const k = S.plan[i], a = k && ACTS[k]; const lock = S.lost && i === 0; return `<button class="slot ${k ? '' : 'empty'} ${selSlot === i && !S.running ? 'sel' : ''}" onclick="G.slot(${i})" ${lock || S.running ? 'disabled' : ''}><span class="k">${JUN[i]}</span>${a ? `<span class="e">${a.e}</span><span><b>${a.n}</b><small>${a.sub}</small></span>` : `<span class="e">＋</span><span>${lock ? '앓아누워 쉬는 중' : '할 일을 고르세요'}</span>`}</button>`; }).join('');
   const tipK = hoverAct || S.plan[selSlot];
-  $('#root').innerHTML = `<div class="wrap"><div class="bar1"><div class="logo">★ 드림라인 다이어리 <small>교육용</small></div>
+  $('#root').innerHTML = `<div class="wrap"><div class="bar1"><div class="logo">★ 꿈사다리 일기 <small>교육용</small></div>
     <div class="chips"><span class="chip">📅 <b>${Math.min(S.mon, MONTHS)}월</b> / 12월</span><span class="chip">💰 <b>${won(S.cash)}</b></span><span class="chip">🏅 ${RANKS[S.rank].n}</span><span class="chip">📘 ${Object.keys(S.laws).length}/${Object.keys(LAWS).length}</span></div></div>
     <div class="main"><div class="top2"><section class="win portrait"><div class="stage">${scene('room', LOOK[S.bg], null, moodOf())}</div>
       <div class="plate"><b>${esc(S.name)}</b><span class="rk">${RANKS[S.rank].n}</span><small>${B.n} · ${B.sub}</small></div><div class="mood">“${moodText()}”</div></section>
@@ -1181,7 +1189,7 @@ function render() {
 let pickBg = 'office';
 function renderTitle() {
   const sv = load();
-  $('#root').innerHTML = `<div class="title"><div class="hero"><div class="art">${titleArt()}</div><h1>드림라인 다이어리</h1><p>다단계판매원 1년 육성 시뮬레이션 · 방문판매법 교육용</p><span class="press">▼ 주인공을 고르고 모험을 시작하세요</span></div>
+  $('#root').innerHTML = `<div class="title"><div class="hero"><div class="art">${titleArt()}</div><h1>꿈사다리 일기</h1><p>다단계판매원 1년 키우기 체험 · 방문판매법 교육용</p><span class="press">▼ 주인공을 고르고 모험을 시작하세요</span></div>
   ${sv && !sv.over ? `<div class="win" style="margin-bottom:14px"><span class="wt">이어하기</span><p>${esc(sv.name)} · ${BGS[sv.bg].n} · ${sv.mon}월 · 현금 ${won(sv.cash)}</p><div class="row2"><button class="btn" onclick="G.resume()">이어서 하기</button></div></div>` : ''}
   <div class="win"><span class="wt">1. 누구의 이야기를 따라갈까요?</span><div class="bgs">${Object.entries(BGS).map(([k, b]) => `<button class="${k === pickBg ? 'on' : ''}" onclick="G.bg('${k}')" aria-pressed="${k === pickBg}"><div class="f">${svgA(LOOK[k], k === pickBg ? 'h' : 'n')}</div><b>${STORY[k].nm} · ${b.n}</b><small>${STORY[k].age}<br><span style="color:#FFC2D6">“${STORY[k].hook}”</span><br>${b.d}</small></button>`).join('')}</div>
   <span class="wt">2. 이름</span><input id="nm" class="txtin" maxlength="10" placeholder="비워 두면 기본 이름으로 시작합니다" style="margin-bottom:6px">
@@ -1234,6 +1242,6 @@ const dm = location.hash.match(/^#demo-(\w+)/);
 if (dm) demo(dm[1]); else { S = null; const sv = load(); render(); }
 </script>
 <script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="newGame:start,sell:found,bad:wrong,unlock:tada,witness:hint,startMonth:next"></script>
-<script src="../../common/site-nav.js?v=1" defer></script>
+<script src="../../common/site-nav.js?v=2" defer></script>
 </body>
 </html>
