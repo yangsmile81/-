@@ -135,8 +135,57 @@ function load(path){
   });
 }
 
+const CASES = {
+  A: [
+    { w: 390, h: 844, p: 'ecommerce/index.html' },
+    { w: 613, h: 844, p: 'ecommerce/index.html' },
+    { w: 390, h: 844, p: 'search.html' },
+    { w: 390, h: 660, p: 'search.html' },
+    { w: 390, h: 844, p: 'ecommerce/learn-1.html' },
+    { w: 390, h: 660, p: 'ecommerce/learn-1.html' },
+    { w: 390, h: 844, p: 'ecommerce/games.html' }
+  ],
+  B: [
+    { w: 390, h: 844, p: 'real-or-fake/index.html' },
+    { w: 390, h: 844, p: 'real-or-fake/mobile.html', cl: ['#startBtn'] },
+    { w: 390, h: 660, p: 'real-or-fake/mobile.html', cl: ['#startBtn'] },
+    { w: 390, h: 844, p: 'chat-defense/index.html' },
+    { w: 390, h: 844, p: 'chat-defense/mobile.html', cl: ['#startBtn', '#introGo'] },
+    { w: 390, h: 660, p: 'chat-defense/mobile.html', cl: ['#startBtn', '#introGo'] }
+  ],
+  C: [
+    { w: 390, h: 844, p: 'find-the-trap/index.html' },
+    { w: 390, h: 844, p: 'find-the-trap/mobile.html', cl: ['#startBtn', '#introGo'] },
+    { w: 390, h: 660, p: 'find-the-trap/mobile.html', cl: ['#startBtn', '#introGo'] },
+    { w: 390, h: 660, p: 'franchise/check/pc.html' },
+    { w: 390, h: 844, p: 'franchise/check/pc.html' },
+    { w: 613, h: 844, p: 'real-or-fake/mobile.html', cl: ['#startBtn'] }
+  ]
+};
 (async () => {
   try {
+    const ALLSET = Q.get('all');
+    if (ALLSET) {
+      const res = [];
+      for (const c of (CASES[ALLSET] || [])) {
+        f.width = c.w; f.height = c.h; f.style.width = c.w + 'px'; f.style.height = c.h + 'px';
+        await new Promise(r => { f.onload = () => setTimeout(r, 600); f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now(); });
+        const win = f.contentWindow, doc = f.contentDocument;
+        hideScrollbars(doc); await sleep(300);
+        const step = { path: c.p, w: c.w, h: c.h, s0: audit(win, doc, c.w, c.h) };
+        if (c.cl && c.cl.length) {
+          step.flow = [];
+          for (const sel of c.cl) {
+            const el = doc.querySelector(sel);
+            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(600); hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
+            else step.flow.push({ click: sel, missing: true });
+          }
+        }
+        res.push(step);
+      }
+      window.__R = res; out.textContent = 'READY ' + res.length; document.title = 'READY';
+      return;
+    }
     if (MODE === 'shot') {
       const p = PATHS[0];
       await load(p);
