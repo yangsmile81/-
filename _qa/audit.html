@@ -171,6 +171,16 @@ const CASES = {
 };
 (async () => {
   try {
+    if (MODE === 'popup') {
+      document.body.innerHTML = '<button id="go" style="font-size:40px;padding:24px 40px;margin:20px">OPEN ' + W + 'x' + H + '</button><p id="st"></p>';
+      document.getElementById('go').onclick = function () {
+        const w = window.open(PATHS[0], 'qa_' + Date.now(), 'width=' + W + ',height=' + H + ',left=20,top=20,resizable=yes');
+        document.getElementById('st').textContent = w ? 'OPENED' : 'BLOCKED';
+        document.title = w ? 'OPENED' : 'BLOCKED';
+      };
+      out.textContent = 'click OPEN';
+      return;
+    }
     const ALLSET = Q.get('all');
     if (ALLSET) {
       const res = [];
