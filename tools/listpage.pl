@@ -1,6 +1,6 @@
 # 안쪽 목록 페이지 틀 (A안) — gen-site.pl 이 require. 모양은 common/list.css 한 곳에서 관리
 use strict; use warnings;
-our $LISTV = "a3";                     # list.css 를 고치면 올림(캐시 갱신)
+our $LISTV = "a4";                     # list.css 를 고치면 올림(캐시 갱신)
 our $BRANDL = '저울<em>의</em> 품격';
 my @KINDS = (["learn", "과목 익히기"], ['webtoons', '웹툰'], ['cardnews', '카드뉴스'], ['games', '게임'], ['videos', '동영상'], ['news', '뉴스'],
              ['terms', '용어사전'], ['faq', '자주 묻는 질문'], ['kits', '실무자료'], ['practice', '작성 실습']);

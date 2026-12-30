@@ -177,3 +177,37 @@ a.item:hover h2,a.item:hover h3{text-decoration:underline;text-underline-offset:
 .resume button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
 .oxl button[aria-disabled="true"]{cursor:default}
 .ops button.shown{outline:2px solid var(--goldline);outline-offset:-2px}
+
+/* 표준 차시 본문: ① 공듀의 물음 → ② 백면·꼬리의 수법 → ③ 윤결의 조문 풀이 → ④ 현실 정보 상자 */
+.lstory{padding-top:32px}
+.lstd-kick{margin:0 0 6px;font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold);letter-spacing:.02em}
+.lstory>h2{font-family:'MaruBuri',serif;font-weight:700;font-size:clamp(26px,2.8vw,34px);line-height:1.35;margin:0 0 20px}
+.lparts{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.lpart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 32px 28px 84px}
+.lpart .pn{position:absolute;left:26px;top:26px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:'GmarketSans',sans-serif;font-size:17px;line-height:1;color:#fff;background:var(--jok)}
+.lpart.scene .pn{background:#6B4A8F}
+.lpart.trick .pn{background:var(--red)}
+.lpart h3{font-family:'MaruBuri',serif;font-weight:700;font-size:23px;line-height:1.35;margin:0 0 12px}
+.lstd-t p{margin:0 0 10px}
+.lstd-t p:last-child{margin-bottom:0}
+.lq{margin:16px 0 0;padding:14px 18px;border-left:3px solid #6B4A8F;border-radius:0 8px 8px 0;background:#F3EDF8;font-weight:700;font-size:19px;color:#3D2A55}
+.lstd-sub{margin:16px 0 6px;font-weight:700;font-size:16px;color:var(--red)}
+.lsigns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lsigns li{position:relative;padding-left:24px;font-size:17px}
+.lsigns li::before{content:"⚠";position:absolute;left:0;color:var(--red)}
+.lrule{margin:16px 0 0;border-top:2px solid var(--goldline)}
+.lrule>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lrule dt{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:16px;color:var(--gold)}
+.lrule dd{margin:0}
+.linfo{margin:24px 0 0;padding:28px 32px;background:#FFFDF5;border:2px solid var(--goldline);border-radius:12px}
+.linfo .lstd-kick{color:var(--jok)}
+.linfo h3{font-family:'MaruBuri',serif;font-weight:700;font-size:23px;line-height:1.35;margin:0 0 14px}
+.llaws,.lwins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.llaws li,.lwins li{font-size:16.5px;line-height:1.6}
+.llaws b{font-weight:700}
+.llaws a,.lwins a,.lstd-t a{color:var(--jok);text-decoration:underline;text-underline-offset:3px}
+.ldates{margin:14px 0 12px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--ink2)}
+.ldates b,.lnote b{color:var(--gold);margin-right:4px}
+.lnote{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px;color:var(--ink2)}
+.lscript .lsub{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+@media(max-width:680px){.lpart{padding:22px 18px}.lpart .pn{position:static;margin:0 0 10px}.lrule>div{grid-template-columns:1fr;gap:2px}.linfo{padding:22px 18px}.lq{font-size:18px}}

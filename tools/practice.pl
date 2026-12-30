@@ -92,6 +92,11 @@ OC
   my $pubTabs = $off ? "" : qq{  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
   <button type="button" data-t="rep">② 공정위 신고서</button>
   <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>};
+  my $sim = (!$off && $id eq 'ecommerce');
+  my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
+  my $simNote = $sim ? qq{  <p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
+  my $simFlag = $sim ? qq{  <p class="simflag">가상 자료 예시 · 실제 신고/제출 아님 — 연습용 모의 문서</p>\n} : '';
+  my $noteTxt = $sim ? qq{<b>가상 자료 예시로 만든 모의 문서예요 · 실제 신고/제출 아님.</b> 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.} : qq{교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.};
   my $html = <<"H";
 <!doctype html>
 <html lang="ko">
@@ -119,6 +124,9 @@ a{color:inherit}
 .top h1{font-family:'MaruBuri',serif;font-size:clamp(24px,3.4vw,36px);margin:6px 0 6px}
 .top p{margin:0;color:var(--sub);max-width:820px}
 .safe{display:inline-block;margin-top:10px;font-size:13px;color:#7ee2a8;border:1px solid rgba(126,226,168,.35);border-radius:8px;padding:4px 10px}
+.sim{display:inline-block;margin:10px 0 0 6px;font-size:13.5px;font-weight:700;color:#2b1a00;background:#ffd66b;border:1px solid #d99a00;border-radius:8px;padding:4px 12px}
+.simnote{max-width:860px;margin:10px 0 0;padding:10px 14px;font-size:14px;line-height:1.6;color:#ffe9b8;background:rgba(255,214,107,.12);border:1px solid rgba(255,214,107,.45);border-radius:10px}
+.simflag{margin:0 0 8px;padding:8px 12px;font-size:14px;font-weight:700;color:#2b1a00;background:#ffd66b;border-radius:8px;text-align:center}
 .tabs{max-width:1240px;margin:18px auto 0;padding:0 clamp(14px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px}
 .tabs button{font-family:'GmarketSans',sans-serif;font-size:15px;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;cursor:pointer}
 .tabs button small{font-family:"Malgun Gothic",sans-serif;font-size:11.5px;color:var(--gold);margin-left:4px}
@@ -166,6 +174,8 @@ $offCss</style>
   <h1>@{[ $off ? "지자체 담당자 · 서면자료요구서 작성 실습" : "$p->{nm} 신고서·분쟁조정 신청서 작성 실습" ]}</h1>
   <p>@{[ $off ? "위임사무를 맡은 지자체 담당자가 사업자에게 보낼 서면자료요구서를 직접 써 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 만들어져요. <!--" : "" ]}공정위 교육과정의 「대응 프로토콜」과 「신고서·분쟁조정 신청서 작성 요령」을 직접 해 보는 연습장이에요. 왼쪽 칸을 채우면 오른쪽에 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.@{[ $off ? "-->" : "" ]}</p>
   <span class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요.</span>
+$simBadge
+$simNote
 </header>
 <div class="tabs" id="tabs">
 $pubTabs
@@ -215,10 +225,10 @@ $pubTabs
   </fieldset>
 </form>
 <div class="paper-wrap">
-  <div class="tools"><button type="button" id="copy">글자 복사</button><button type="button" id="print" class="ghost">인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">예시로 되돌리기</button></div>
+$simFlag  <div class="tools"><button type="button" id="copy">글자 복사</button><button type="button" id="print" class="ghost">인쇄·PDF 저장</button><button type="button" id="reset" class="ghost">예시로 되돌리기</button></div>
   <article class="paper" id="paper"></article>
   <div class="where" id="where"></div>
-  <p class="note">교육용 연습 문서예요. 실제 제출은 각 기관의 정식 양식(온라인 민원)을 이용하고, 법률 판단이 필요하면 전문가와 상담하세요.</p>
+  <p class="note">$noteTxt</p>
 </div>
 </div>
 <footer style="display:flex;align-items:center;justify-content:center;gap:16px;padding:24px;color:#efeaf8;font-size:16px;font-weight:700;border-top:1px solid var(--line)"><img src="../common/ftc_logo.svg" alt="공정거래위원회" style="height:44px;width:auto;background:#fff;border-radius:8px;padding:6px 10px">조사교육담당관실<a href="../officials/" style="font-size:13px;font-weight:400;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px">공무원·지자체 담당자 과정</a></footer>
@@ -345,14 +355,20 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 .where{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;font-size:16px}
 .where b{display:block}
 .where a{display:inline-flex;align-items:center;min-height:32px;margin-right:12px;color:var(--jok);text-underline-offset:4px}
+.sim{display:inline-block;margin:10px 0 0 6px;font-size:14px;font-weight:700;color:#2b1a00;background:#ffd66b;border:1px solid #d99a00;border-radius:8px;padding:4px 12px}
+.simnote{margin:10px 0 0;padding:10px 14px;font-size:15px;line-height:1.6;color:#4a3400;background:#FFF5D6;border:1px solid #d99a00;border-radius:10px}
+.simflag{margin:0 0 8px;padding:8px 12px;font-size:15px;font-weight:700;color:#2b1a00;background:#ffd66b;border-radius:8px;text-align:center}
 @media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.toview{display:flex;position:sticky;bottom:12px}.f input,.f textarea,.cks input{scroll-margin-bottom:88px}}
 @media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
 @media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
 X
+  my $sim = $p->{id} eq 'ecommerce';
+  my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
+  my $simNote = $sim ? qq{<p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
   my $t = "$p->{nm} 신고서 작성 실습";
   my $ft = qq{  <footer class="foot">\n    <img src="../common/ftc_logo.svg" alt="공정거래위원회">\n    <b>조사교육담당관실</b>\n    <a href="../officials/" style="font-size:15px;color:inherit;text-underline-offset:4px">공무원·지자체 담당자 과정</a>\n  </footer>\n};
   shell(css => $css, title => $t, h1 => $t, desc => "$p->{nm} 피해를 입었을 때 쓰는 이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.",
     lead => '이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 써 보는 연습장이에요. 칸을 채우면 문서가 바로 만들어져요. 예시가 미리 들어 있으니 내 상황으로 바꿔 보세요.', crumb => [[$p->{nm}, './'], '작성 실습'], kinds => kinds($p->{id}, 'practice'),
     foot => $ft, js => $js,
-    body => qq{<section class="prac wrap">\n<p class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요. <b id="saved"></b></p>\n$tabs\n<div class="tip"><ol id="tip"></ol></div>\n$grid<p class="next"><a class="go sub" href="./#journey">$p->{nm} 과정으로 돌아가기</a></p>\n</section>});
+    body => qq{<section class="prac wrap">\n<p class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요. <b id="saved"></b></p>\n$simBadge\n$simNote\n$tabs\n<div class="tip"><ol id="tip"></ol></div>\n$grid<p class="next"><a class="go sub" href="./#journey">$p->{nm} 과정으로 돌아가기</a></p>\n</section>});
 }

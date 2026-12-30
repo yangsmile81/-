@@ -710,6 +710,7 @@ R
       push @tx, map { (split /\|/, $_, 3)[1] } @{ $x->{ox} || [] };
       push @tx, map { (split /\|/, $_, 3)[1] } @{ $x->{sit} || [] };
       push @tx, @{ $x->{seq} || [] };
+      push @tx, lesson_story_text($id, $n);   # 표준 차시 본문(전자상거래 8과목)도 검색에 포함
       push @idx, { k => $K_L, t => "${dn}" . $K_L . " \x{b7} " . $dec->($mod->{t}), c => $dec->($s->{nm}), u => "$id/learn-$n.html", d => $dec->($strip->(join(' ', grep { defined } @tx))) };
       $nL++;
     }

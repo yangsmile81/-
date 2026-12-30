@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F7F5F0">
 <title>다크패턴 신고서 작성 실습 — 저울의 품격</title>
 <meta name="description" content="다크패턴 피해를 입었을 때 쓰는 이의제기 서면, 공정위 신고서, 분쟁조정 신청서를 직접 써 보는 실습 도구예요.">
-<link rel="stylesheet" href="../common/list.css?v=a3">
+<link rel="stylesheet" href="../common/list.css?v=a4">
 <style>
 .prac{padding-top:32px}
 .safe{margin:0 0 20px;font-size:16px;color:var(--ink2)}.safe b{color:#1D6B3A}
@@ -45,6 +45,9 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 .where{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;font-size:16px}
 .where b{display:block}
 .where a{display:inline-flex;align-items:center;min-height:32px;margin-right:12px;color:var(--jok);text-underline-offset:4px}
+.sim{display:inline-block;margin:10px 0 0 6px;font-size:14px;font-weight:700;color:#2b1a00;background:#ffd66b;border:1px solid #d99a00;border-radius:8px;padding:4px 12px}
+.simnote{margin:10px 0 0;padding:10px 14px;font-size:15px;line-height:1.6;color:#4a3400;background:#FFF5D6;border:1px solid #d99a00;border-radius:10px}
+.simflag{margin:0 0 8px;padding:8px 12px;font-size:15px;font-weight:700;color:#2b1a00;background:#ffd66b;border-radius:8px;text-align:center}
 @media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.toview{display:flex;position:sticky;bottom:12px}.f input,.f textarea,.cks input{scroll-margin-bottom:88px}}
 @media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
 @media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
@@ -63,6 +66,8 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 </header>
 <section class="prac wrap">
 <p class="safe">입력한 내용은 이 기기 안에만 저장되고 어디에도 보내지 않아요. <b id="saved"></b></p>
+
+
 <div class="tabs" id="tabs">
   <button type="button" data-t="obj" class="on">서면 이의제기 <small>내용증명</small></button>
   <button type="button" data-t="rep">공정위 신고서</button>
