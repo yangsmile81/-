@@ -7,7 +7,7 @@
 |---|---|
 | `multilevel` | 다단계 판매 |
 | `franchise` | 가맹사업 |
-| `ecommerce` | 전자상거래 (안심쇼핑 탐정단 · 손으로 관리) |
+| `ecommerce` | 전자상거래 (공듀와 호위조사관 · 손으로 관리) |
 | `advertising` | 표시광고 |
 | `subcontract` | 하도급 |
 | `darkpattern` | 다크패턴 |
@@ -23,7 +23,7 @@
 
 ---
 
-## 전자상거래 · 안심쇼핑 탐정단
+## 전자상거래 · 공듀와 호위조사관
 
 전자상거래 허브(`ecommerce/index.html`)에서 **게임**(`ecommerce/games.html`)과 **웹툰**(`ecommerce/webtoons.html`) 목록으로 나뉩니다. 새 게임은 `games.html`, 새 웹툰 화는 `webtoons.html`에 카드를 추가하세요.
 
@@ -34,9 +34,9 @@
 | `real-or-fake` | 진짜일까? 가짜일까? (사기 구별 게임, 10문제) | [pc.html](https://yangsmile81.github.io/-/real-or-fake/pc.html) | [mobile.html](https://yangsmile81.github.io/-/real-or-fake/mobile.html) |
 | `find-the-trap` | 함정을 찾아라! (숨은 함정 찾기, 6스테이지·함정 25개) | [pc.html](https://yangsmile81.github.io/-/find-the-trap/pc.html) | [mobile.html](https://yangsmile81.github.io/-/find-the-trap/mobile.html) |
 | `chat-defense` | 사기 채팅을 막아라! (채팅 시뮬레이션, 대화 5개·사기 신호 15개) | [pc.html](https://yangsmile81.github.io/-/chat-defense/pc.html) | [mobile.html](https://yangsmile81.github.io/-/chat-defense/mobile.html) |
-| `webtoon` | 웹툰 · 안심쇼핑 탐정단 제1화 「30만 원의 유혹」 (중고거래 사기, 세로 스크롤 40컷) | [웹툰 보기](https://yangsmile81.github.io/-/webtoon/) | (같은 주소) |
+| `webtoon` | 웹툰 · 공듀와 호위조사관 제1화 「한 글자 다른 등불」 (한결국 만물장터 전자상거래, 세로 스크롤 40컷) | [웹툰 보기](https://yangsmile81.github.io/-/webtoon/) | (같은 주소) |
 
-※ `webtoon/`: 대사·말풍선 위치는 `script.js`, 그림은 `panels/p01.jpg`~`p40.jpg`(ChatGPT 이미지 생성), 표지는 `panels/cover.jpg`입니다. 글꼴은 `real-or-fake/fonts/`를 씁니다.
+※ `webtoon/`: 대사·말풍선 위치는 `script.js`, 그림은 `panels/p01.jpg`~`p40.jpg`(AI 이미지 생성 · v2), 표지는 `panels/cover.jpg`입니다. 글꼴은 `real-or-fake/fonts/`를 씁니다.
 
 ## 게임 폴더 구성 (real-or-fake 기준)
 - `pc.html` — PC·빔프로젝터용 (16:9 한 화면, 키보드 1·2·Enter)
