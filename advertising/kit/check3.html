@@ -66,10 +66,10 @@
 </header>
 <div class="kit wrap">
 <p class="for">점검표 · 판매자·대행사</p>
-<div class="prog"><div class="meter"><i id="bar"></i></div><b id="cnt">0/9</b></div>
+<div class="prog"><div class="meter"><i id="bar"></i></div><b id="cnt">0/10</b></div>
 <section class="grp"><h2>사실</h2><ul class="ck"><li><label><input type="checkbox" data-i="1"><span>광고 속 수치·성능·가격이 실제와 같아요.</span></label></li><li><label><input type="checkbox" data-i="2"><span>불리한 조건(추가 비용, 사용 제한)을 숨기지 않았어요.</span></label></li><li><label><input type="checkbox" data-i="3"><span>후기는 실제 구매자 후기이고, 불리한 후기를 지우거나 숨기지 않았어요.</span></label></li></ul></section>
-<section class="grp"><h2>근거</h2><ul class="ck"><li><label><input type="checkbox" data-i="4"><span>“1위·최고·유일” 표현의 근거 자료를 갖고 있어요.</span></label></li><li><label><input type="checkbox" data-i="5"><span>효능·성능 시험 자료를 보관하고 있어요.</span></label></li><li><label><input type="checkbox" data-i="6"><span>비교 광고는 같은 조건에서 비교했어요.</span></label></li></ul></section>
-<section class="grp"><h2>표시</h2><ul class="ck"><li><label><input type="checkbox" data-i="7"><span>협찬·광고 게시물에 “광고”, “협찬” 표시를 했어요.</span></label></li><li><label><input type="checkbox" data-i="8"><span>중요정보 고시에 따라 꼭 알려야 할 정보를 표시했어요.</span></label></li><li><label><input type="checkbox" data-i="9"><span>할인율의 기준 가격이 실제로 판매한 가격이에요.</span></label></li></ul></section>
+<section class="grp"><h2>근거</h2><ul class="ck"><li><label><input type="checkbox" data-i="4"><span>“1위·최고·유일” 표현의 근거 자료를 갖고 있어요.</span></label></li><li><label><input type="checkbox" data-i="5"><span>효능·성능 시험 자료를 보관하고 있어요.</span></label></li><li><label><input type="checkbox" data-i="6"><span>비교 광고는 같은 조건에서 비교했어요.</span></label></li><li><label><input type="checkbox" data-i="7"><span>과장·거짓 광고는 매출액의 2% 이하 과징금 대상이에요. 2026.7.1.부터 반복 위반 가중 한도가 100%로 올라요.</span></label></li></ul></section>
+<section class="grp"><h2>표시</h2><ul class="ck"><li><label><input type="checkbox" data-i="8"><span>협찬·광고 게시물에 “광고”, “협찬” 표시를 했어요.</span></label></li><li><label><input type="checkbox" data-i="9"><span>중요정보 고시에 따라 꼭 알려야 할 정보를 표시했어요.</span></label></li><li><label><input type="checkbox" data-i="10"><span>할인율의 기준 가격이 실제로 판매한 가격이에요.</span></label></li></ul></section>
   <p class="next acts"><a class="go sub" href="../kits.html">실무자료 목록</a><a class="go sub" href="../practice.html">신고서 작성 실습</a><a class="go sub" href="../cardnews.html">카드뉴스</a><a class="go sub" href="../faq.html">자주 묻는 질문</a></p>
 </div>
 </main>
@@ -97,7 +97,7 @@
       h+='<p>말로 들은 1년 수당: <b>'+w(pay)+'</b> → 차이 <span class="big2">'+(pay-out>=0?'+':'')+w(pay-out)+'</span></p>';
       h+='<p>판매원 열 명 중 여덟 명 이상(84.1%)은 수당이 0원이에요. 그 경우 1년 손익은 <b>-'+w(out)+'</b>이에요.</p>';
       if(out>50000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 판매원 등록·자격 유지 조건으로 1년에 5만 원을 넘는 부담을 지우는 것은 방문판매법 위반이에요.</p>';
-      if(pr>2000000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 200만 원을 넘으면 다단계로 팔 수 없어요.</p>';
+      if(pr>2000000)h+='<p class="warn"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.14em;flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg> 개별 상품 가격이 200만 원(부가가치세 포함)을 넘으면 다단계로 팔 수 없어요.</p>';
       r.innerHTML=h};
     [].forEach.call(document.querySelectorAll('.calc input'),function(i){i.oninput=calc});calc()}
 })();

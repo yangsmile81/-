@@ -117,7 +117,7 @@ const Q = [
     <div class="feed-body" style="text-align:center;padding-top:30px"><b>봄맞이 할인 쿠폰 받기</b><br>알림을 켜면 할인 소식을 알려 드려요</div>
     <div style="display:flex;gap:8px;margin:4px 16px 10px"><div class="cta good" style="flex:1;margin:0">알림 켜기</div><div class="cta good" style="flex:1;margin:0;background:#64748b">괜찮아요</div></div>
     <div class="good" style="margin:0 16px;font-size:13px;text-align:center">☐ 30일 동안 다시 보지 않기</div>`),
-  flags:['두 버튼의 크기와 모양이 같아 공정하게 고를 수 있어요.','‘30일 동안 다시 보지 않기’를 고를 수 있어요. 이렇게 일정 기간 묻지 않도록 한 경우는 반복 간섭의 예외예요.','그래도 알림 동의 내용은 꼼꼼히 읽고 고르세요.'],
+  flags:['두 버튼의 크기와 모양이 같아 공정하게 고를 수 있어요.','‘30일 동안 다시 보지 않기’를 고를 수 있어요. 이렇게 7일 이상 묻지 않도록 선택할 수 있게 한 경우는 반복 간섭의 예외예요(시행령 제27조의2).','그래도 알림 동의 내용은 꼼꼼히 읽고 고르세요.'],
   step:1
 },
 {
