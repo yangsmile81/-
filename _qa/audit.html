@@ -76,6 +76,12 @@ function audit(win, doc, W, H){
   }
   // broken images
   R.broken = [...doc.images].filter(i => i.complete && i.naturalWidth === 0).map(i => (i.getAttribute('src') || '').slice(-44)).slice(0, 5);
+  R.imgsN = doc.images.length;
+  R.assetImgs = [...doc.images].filter(i => /\/assets\//.test(i.src) && /(char|villain|guide|owl|danbi)/i.test(i.src)).map(i => {
+    const q = i.getBoundingClientRect(); const cs = getComputedStyle(i);
+    let hid = false, p = i; while (p && p !== doc.body) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden') { hid = true; break; } p = p.parentElement; }
+    return { src: i.src.split('/').pop(), nw: i.naturalWidth, ok: i.complete && i.naturalWidth > 0, r: [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)], vis: !hid && q.width > 1 && q.height > 1 && +cs.opacity > 0 };
+  }).slice(0, 12);
   // character images currently visible
   R.chars = [...doc.images].filter(i => /(char_|villain|guide|owl|danbi)/i.test(i.src)).map(i => {
     const q = i.getBoundingClientRect(); const cs = getComputedStyle(i);
@@ -169,21 +175,22 @@ const CASES = {
     if (ALLSET) {
       const res = [];
       f.setAttribute('aria-hidden', 'true');
-      async function waitDoc(c){
-        const marker = c.p.split('?')[0];
+      async function waitDoc(tok){
         const t0 = Date.now();
         while (Date.now() - t0 < 12000) {
           let d = null, w = null;
           try { d = f.contentDocument; w = f.contentWindow; } catch (e) {}
-          try { if (d && d.documentElement && d.body && w.location.href.indexOf(marker) >= 0) return { doc: d, win: w }; } catch (e) {}
-          await sleep(250);
+          try { if (d && d.documentElement && d.body && w.location.href.indexOf(tok) >= 0) return { doc: d, win: w }; } catch (e) {}
+          await sleep(200);
         }
         return { doc: f.contentDocument, win: f.contentWindow };
       }
+      let ci = 0;
       for (const c of (CASES[ALLSET] || [])) {
         f.width = c.w; f.height = c.h; f.style.width = c.w + 'px'; f.style.height = c.h + 'px';
-        f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
-        let { doc, win } = await waitDoc(c);
+        const tok = 'qa=' + Date.now() + '_' + (ci++);
+        f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + tok;
+        let { doc, win } = await waitDoc(tok);
         hideScrollbars(doc); await sleep(800);
         const step = { path: c.p, w: c.w, h: c.h, rs: doc.readyState, s0: audit(win, doc, c.w, c.h) };
         await sleep(1400);
@@ -193,7 +200,7 @@ const CASES = {
           for (const sel of c.cl) {
             doc = f.contentDocument; win = f.contentWindow;
             const el = doc && doc.querySelector(sel);
-            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(1300); doc = f.contentDocument; win = f.contentWindow; hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
+            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(2200); doc = f.contentDocument; win = f.contentWindow; hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
             else step.flow.push({ click: sel, missing: true });
           }
         }
