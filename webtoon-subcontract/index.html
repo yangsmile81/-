@@ -170,7 +170,7 @@ WEBTOON.panels.forEach((p, i) => {
     }
     return `<div class="${cls}" style="left:${b.x}%;${pos};width:${w}%${tail}">${body}</div>`;
   };
-  const up = (p.b || []).filter(top), rest = (p.b || []).filter(b => !top(b));
+  const up = (p.b || []).filter(top).sort((a, b) => a.y - b.y), rest = (p.b || []).filter(b => !top(b));
   const talk = up.length ? `<div class="talk">${up.map(draw).join('')}</div>` : '', bubbles = rest.map(draw).join('');
   strip.insertAdjacentHTML('beforeend',
     `<figure class="panel" id="c${no}" style="margin-left:0;margin-right:0">${talk}<div class="artbox">` +

@@ -111,6 +111,10 @@ body{font-family:var(--f-body);color:#1d2433}
 .btn.alt{background:var(--orange)}
 .credit{font-size:12px;color:#8a92a3;margin-top:22px;font-weight:700}
 @keyframes bob{50%{transform:translateY(5px)}}
+.talk{display:grid;grid-template-columns:1fr 1fr;gap:0 4%;align-items:end;padding:8px 3% 4.2cqw;background:#fff}
+.talk .bb{position:relative;left:auto!important;top:auto!important;width:auto!important;margin-top:6px}
+.talk .bb.r{grid-column:2}.talk .bb.l{grid-column:1}.talk .bb.wide{grid-column:1/3}
+.artbox{position:relative}
 @media (prefers-reduced-motion:reduce){.panel,.bb{transition:none!important;opacity:1!important;transform:none!important}}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../common/site-nav.css?v=2">
@@ -142,7 +146,7 @@ body{font-family:var(--f-body);color:#1d2433}
       <a class="btn" href="../ecommerce/webtoons.html#wt5">다섯 막 안내</a>
       <a class="btn" href="../ecommerce/">전자상거래 과정으로</a>
     </div>
-    <p class="credit">그림: AI 이미지 생성 · 대본·편집: 저울의 품격 제작팀 · 법 내용은 공정위 누리집·법령 원문 기준</p>
+    <p class="credit">그림: 인공지능 이미지 생성 · 대본·편집: 저울의 품격 제작팀 · 법 내용은 공정위 누리집·법령 원문 기준</p>
   </section>
 </div>
 <script src="script.js"></script>
@@ -165,8 +169,9 @@ WEBTOON.panels.forEach((p, i) => {
     strip.insertAdjacentHTML('beforeend', `<div class="part"><small>${esc(pn)}</small>${esc(pname)}${psub}</div>`);
   }
   const no = String(i + 1).padStart(2, '0');
-  const bubbles = (p.b || []).map(b => {
-    let cls = 'bb ' + b.type + (b.who ? ' who-' + b.who : ''), body = esc(b.t);
+  const top = b => b.y < 30 && b.type !== 'sfx';   // 위쪽 말풍선은 그림 밖 여백에 두어 얼굴을 가리지 않는다
+  const draw = b => {
+    let cls = 'bb ' + (top(b) ? (b.w > 60 ? 'wide ' : b.x > 40 ? 'r ' : 'l ') : '') + b.type + (b.who ? ' who-' + b.who : ''), body = esc(b.t);
     if (b.type === 'chat') {
       if (b.me) cls += ' me';
       if (!b.me && !b.from && b.t.startsWith('⚠')) cls += ' alert';
@@ -185,11 +190,13 @@ WEBTOON.panels.forEach((p, i) => {
       tail = `;--tl:${tl}%;--tl2:${tl + (tl > 50 ? 5 : -5)}%`;
     }
     return `<div class="${cls}" style="left:${b.x}%;${pos};width:${w}%${tail}">${body}</div>`;
-  }).join('');
+  };
+  const up = (p.b || []).filter(top).sort((a, b) => a.y - b.y), rest = (p.b || []).filter(b => !top(b));
+  const talk = up.length ? `<div class="talk">${up.map(draw).join('')}</div>` : '', bubbles = rest.map(draw).join('');
   strip.insertAdjacentHTML('beforeend',
-    `<figure class="panel" id="c${no}" style="margin-left:0;margin-right:0">` +
+    `<figure class="panel" id="c${no}" style="margin-left:0;margin-right:0">${talk}<div class="artbox">` +
     `<img class="art" src="panels/p${no}.jpg" alt="${esc(p.scene)}" loading="lazy" ` +
-    `onerror="this.outerHTML='<div class=ph>컷 ${i + 1}</div>'">${bubbles}</figure>`);
+    `onerror="this.outerHTML='<div class=ph>컷 ${i + 1}</div>'">${bubbles}</div></figure>`);
 });
 document.getElementById('rules').innerHTML = WEBTOON.rules.map((r, i) =>
   `<li><span class="no">${i + 1}</span><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div></li>`).join('');
