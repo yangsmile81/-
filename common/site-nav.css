@@ -19,7 +19,7 @@
 body:has(> .sitenav.sn-fixed){padding-top:80px !important}
 
 /* 모바일 게임(진짜일까? 가짜일까?·함정을 찾아라·사기 채팅 등): 화면 높이에서 내비 56px을 빼고, 음향 버튼은 내비 아래로 */
-body[data-mode="mobile"] > .sitenav ~ .screen{min-height:calc(100dvh - 56px)}
+body[data-mode="mobile"] > .sitenav ~ .screen{min-height:calc(100dvh - 56px);overflow-x:clip}
 body[data-mode="mobile"] > .sitenav ~ #title .layer{min-height:calc(100dvh - 56px)}
 body > .sitenav ~ .mute{top:calc(66px + env(safe-area-inset-top))}
 

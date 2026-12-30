@@ -280,7 +280,7 @@ html.pc .foot{font-size:13.5px}
 /* ============ 화면 모드 (PC / 모바일) ============ */
 // <html data-mode="pc|mobile">로 고정, 없으면 화면 폭 1024px 기준 자동
 const MODE=document.documentElement.dataset.mode||(matchMedia('(min-width:1024px)').matches?'pc':'mobile');
-const PC=MODE==='pc',APP=MODE==='app';document.documentElement.classList.toggle('pc',PC);document.documentElement.classList.toggle('app',APP);
+const PC=MODE==='pc'&&innerWidth>=900,APP=MODE==='app';document.documentElement.classList.toggle('pc',PC);document.documentElement.classList.toggle('app',APP);
 const FILE_PC='pc.html',FILE_MO='mobile.html';
 let BIG=false;try{BIG=localStorage.getItem('gmcheck_v1_big')==='1'}catch(e){};document.documentElement.classList.toggle('big',BIG);
 /* ============ 아이콘 ============ */

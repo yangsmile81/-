@@ -64,6 +64,7 @@ function audit(win, doc, W, H){
   R.cuts = [];
   R.lowCtrls = [];
   for (const el of ctrls) {
+    if (el.classList.contains('skip')) continue;
     const r = el.getBoundingClientRect();
     if (r.height < 30 && el.tagName === 'A' && el.closest('.sitenav') == null) { /* small text links noted separately */ }
     // fixed out of viewport / non-scrollable below fold
@@ -140,7 +141,8 @@ function audit(win, doc, W, H){
         // 1) start -> game screen
         const clickIf = (sel) => { const el = doc.querySelector(sel); if (el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0) { el.click(); return true; } return false; };
         const log = [];
-        if (clickIf('#startBtn') || clickIf('#go') || clickIf('#start') || clickIf('#introGo')) {
+        let started = clickIf('#startBtn') || clickIf('#go') || clickIf('#start') || clickIf('#introGo');
+        if (started) {
           log.push('clicked-start');
           await sleep(450);
           step.afterStart = audit(win, doc, W, H);
@@ -161,6 +163,7 @@ function audit(win, doc, W, H){
             }
           }
         }
+        if (!started && clickIf('#demo')) { log.push('demo'); await sleep(500); step.afterDemo = audit(win, doc, W, H); }
         step.log = log;
       }
       res.push({p, ...step});
