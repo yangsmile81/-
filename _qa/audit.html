@@ -23,6 +23,7 @@ function nm(el){
 }
 function audit(win, doc, W, H){
   const R = {};
+  if (!doc || !doc.documentElement || !doc.body) { R.err = 'noDoc'; try { R.href = win.location.href; } catch (e) {} return R; }
   const de = doc.documentElement, bd = doc.body;
   R.title = (doc.title || '').slice(0, 48);
   R.iw = win.innerWidth; R.ih = win.innerHeight;
@@ -168,20 +169,31 @@ const CASES = {
     if (ALLSET) {
       const res = [];
       if (Q.get('hide')) f.style.visibility = 'hidden';
+      async function waitDoc(c){
+        const marker = c.p.split('?')[0];
+        const t0 = Date.now();
+        while (Date.now() - t0 < 12000) {
+          let d = null, w = null;
+          try { d = f.contentDocument; w = f.contentWindow; } catch (e) {}
+          try { if (d && d.documentElement && d.body && w.location.href.indexOf(marker) >= 0) return { doc: d, win: w }; } catch (e) {}
+          await sleep(250);
+        }
+        return { doc: f.contentDocument, win: f.contentWindow };
+      }
       for (const c of (CASES[ALLSET] || [])) {
         f.width = c.w; f.height = c.h; f.style.width = c.w + 'px'; f.style.height = c.h + 'px';
         f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
-        await sleep(3500);
-        const win = f.contentWindow, doc = f.contentDocument;
-        hideScrollbars(doc); await sleep(500);
+        let { doc, win } = await waitDoc(c);
+        hideScrollbars(doc); await sleep(800);
         const step = { path: c.p, w: c.w, h: c.h, rs: doc.readyState, s0: audit(win, doc, c.w, c.h) };
-        await sleep(1500);
+        await sleep(1400);
         step.s1 = audit(win, doc, c.w, c.h);
         if (c.cl && c.cl.length) {
           step.flow = [];
           for (const sel of c.cl) {
-            const el = doc.querySelector(sel);
-            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(1200); hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
+            doc = f.contentDocument; win = f.contentWindow;
+            const el = doc && doc.querySelector(sel);
+            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(1300); doc = f.contentDocument; win = f.contentWindow; hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
             else step.flow.push({ click: sel, missing: true });
           }
         }
