@@ -28,18 +28,18 @@ function audit(win, doc, W, H){
   R.iw = win.innerWidth; R.ih = win.innerHeight;
   R.sw = de.scrollWidth; R.cw = de.clientWidth; R.sh = de.scrollHeight;
   R.ovx = Math.max(0, R.sw - R.iw);
-  if (R.ovx > 0) {
+  {
     const bad = [];
     for (const el of doc.querySelectorAll('body *')) {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && (r.right > R.iw + 0.5 || r.left < -0.5)) {
         const cs = getComputedStyle(el);
-        if (cs.position === 'fixed') continue;
-        bad.push({ r: Math.round(r.right), l: Math.round(r.left), n: nm(el).slice(0, 50) });
+        bad.push({ r: Math.round(r.right), l: Math.round(r.left), n: nm(el).slice(0, 46), pos: cs.position });
       }
     }
     bad.sort((a, b) => Math.max(b.r - R.iw, -b.l) - Math.max(a.r - R.iw, -a.l));
-    R.ovxEl = bad.slice(0, 4);
+    R.ovxEl = bad.slice(0, 5);
+    R.ovxAll = bad.length;
   }
   const csH = getComputedStyle(de), csB = getComputedStyle(bd);
   R.ovY = csH.overflowY + '/' + csB.overflowY;
@@ -173,6 +173,8 @@ const CASES = {
         const win = f.contentWindow, doc = f.contentDocument;
         hideScrollbars(doc); await sleep(300);
         const step = { path: c.p, w: c.w, h: c.h, s0: audit(win, doc, c.w, c.h) };
+        await sleep(1500);
+        step.s1 = audit(win, doc, c.w, c.h);
         if (c.cl && c.cl.length) {
           step.flow = [];
           for (const sel of c.cl) {
