@@ -189,6 +189,42 @@ const CASES = {
       window.__R = res; out.textContent = 'READY ' + res.length; document.title = 'READY';
       return;
     }
+    if (MODE === 'diag') {
+      await load(PATHS[0]);
+      const win = f.contentWindow, doc = f.contentDocument; hideScrollbars(doc);
+      await sleep(1200);
+      const de = doc.documentElement, bd = doc.body, iw = win.innerWidth;
+      const D = { iw, ih: win.innerHeight, de_sw: de.scrollWidth, de_cw: de.clientWidth, bd_sw: bd.scrollWidth, bd_cw: bd.clientWidth,
+        de_rect: de.getBoundingClientRect().width, bd_rect: bd.getBoundingClientRect().width,
+        fonts: doc.fonts ? doc.fonts.status : 'n/a', fontcheck: doc.fonts ? doc.fonts.check('16px MaruBuri') : null,
+        htmlMinW: getComputedStyle(de).minWidth, bodyMinW: getComputedStyle(bd).minWidth, bodyW: getComputedStyle(bd).width };
+      D.scrollers = [];
+      for (const el of doc.querySelectorAll('body *')) {
+        if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) {
+          const c = getComputedStyle(el);
+          D.scrollers.push({ n: nm(el).slice(0,44), cw: el.clientWidth, sw: el.scrollWidth, ox: c.overflowX });
+        }
+      }
+      D.scrollers = D.scrollers.slice(0, 12);
+      D.rects = [];
+      for (const el of doc.querySelectorAll('body, body *')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && (r.right > iw + 0.5 || r.left < -0.5 || r.width > iw + 1)) D.rects.push({ n: nm(el).slice(0,44), l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), pos: getComputedStyle(el).position });
+      }
+      D.rects = D.rects.slice(0, 12);
+      // overflow text nodes
+      D.texts = [];
+      const tw = doc.createTreeWalker(bd, NodeFilter.SHOW_TEXT);
+      let tn; while ((tn = tw.nextNode())) {
+        if (!tn.nodeValue.trim()) continue;
+        const rg = doc.createRange(); rg.selectNodeContents(tn);
+        const rr = rg.getBoundingClientRect();
+        if (rr.width > 0 && (rr.right > iw + 0.5 || rr.left < -0.5)) D.texts.push({ t: tn.nodeValue.trim().slice(0, 24), r: Math.round(rr.right), l: Math.round(rr.left), p: tn.parentElement ? nm(tn.parentElement).slice(0, 40) : '' });
+      }
+      D.texts = D.texts.slice(0, 12);
+      window.__R = D; out.textContent = 'READY diag'; document.title = 'READY';
+      return;
+    }
     if (MODE === 'shot') {
       const p = PATHS[0];
       await load(p);
