@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>mobile audit</title>
+<style>html,body{margin:0;background:#fff}iframe{border:0;display:block;background:#fff}pre{font-size:11px;white-space:pre-wrap;margin:4px;max-height:60px;overflow:hidden}</style>
+</head><body>
+<iframe id="f"></iframe>
+<pre id="out">loading</pre>
+<script>
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 390), H = +(Q.get('h') || 844);
+const MODE = Q.get('m') || 'measure';
+const PATHS = (Q.get('paths') || Q.get('p') || '').split(',').filter(Boolean);
+const CLICKS = (Q.get('clicks') || '').split(',').filter(Boolean);
+const f = document.getElementById('f'), out = document.getElementById('out');
+f.width = W; f.height = H; f.style.width = W + 'px'; f.style.height = H + 'px';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = location.href.replace(/_qa\/audit\.html.*$/, '');
+window.__R = null;
+
+function nm(el){
+  let c = (typeof el.className === 'string') ? el.className.split(/\s+/).slice(0,2).join('.') : '';
+  let t = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().replace(/\s+/g,' ').slice(0,18);
+  return el.tagName.toLowerCase() + (el.id ? '#'+el.id : '') + (c ? '.'+c : '') + ' "'+t+'"';
+}
+function audit(win, doc, W, H){
+  const R = {};
+  const de = doc.documentElement, bd = doc.body;
+  R.title = (doc.title || '').slice(0, 48);
+  R.iw = win.innerWidth; R.ih = win.innerHeight;
+  R.sw = de.scrollWidth; R.cw = de.clientWidth; R.sh = de.scrollHeight;
+  R.ovx = Math.max(0, R.sw - R.iw);
+  if (R.ovx > 0) {
+    const bad = [];
+    for (const el of doc.querySelectorAll('body *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && (r.right > R.iw + 0.5 || r.left < -0.5)) {
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed') continue;
+        bad.push({ r: Math.round(r.right), l: Math.round(r.left), n: nm(el).slice(0, 50) });
+      }
+    }
+    bad.sort((a, b) => Math.max(b.r - R.iw, -b.l) - Math.max(a.r - R.iw, -a.l));
+    R.ovxEl = bad.slice(0, 4);
+  }
+  const csH = getComputedStyle(de), csB = getComputedStyle(bd);
+  R.ovY = csH.overflowY + '/' + csB.overflowY;
+  R.scrollable = !(csH.overflowY === 'hidden' || csB.overflowY === 'hidden');
+  // common site nav
+  const sn = doc.querySelector('.sitenav');
+  if (sn) {
+    const r = sn.getBoundingClientRect();
+    R.nav = { pos: getComputedStyle(sn).position, rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+      btns: [...sn.querySelectorAll('.sn-btn')].map(b => { const q = b.getBoundingClientRect(); return { t: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height), out: (q.right > R.iw + 0.5 || q.left < -0.5), href: b.getAttribute('href') }; }) };
+    // nav overlap with fixed/absolute top layers
+    R.navOver = [];
+    for (const el of doc.querySelectorAll('body *')) {
+      if (el === sn || sn.contains(el) || el.contains(sn)) continue;
+      const c = getComputedStyle(el);
+      if (c.position !== 'fixed' && c.position !== 'absolute') continue;
+      if (!(c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0)) continue;
+      const q = el.getBoundingClientRect();
+      if (q.width < 2 || q.height < 2) continue;
+      if (q.top < r.bottom - 2 && q.bottom > r.top + 2 && q.left < r.right && q.right > r.left) {
+        if (q.width > R.iw * 0.9 && q.height > R.ih * 0.5) continue;
+        R.navOver.push(nm(el).slice(0, 44));
+      }
+    }
+    R.navOver = [...new Set(R.navOver)].slice(0, 5);
+  } else R.nav = null;
+  // sticky main menu bar (generated list pages)
+  const bar = doc.querySelector('nav.bar[aria-label="주 메뉴"]');
+  if (bar) {
+    const r = bar.getBoundingClientRect();
+    R.bar = { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], h: Math.round(r.height),
+      kids: [...bar.children].map(k => { const q = k.getBoundingClientRect(); const c = getComputedStyle(k); return { n: (k.className || k.tagName).slice(0, 16), l: Math.round(q.left), t: Math.round(q.top), w: Math.round(q.width), h: Math.round(q.height), out: (q.right > R.iw + 0.5 || q.left < -0.5), disp: c.display }; }) };
+  }
+  // broken images
+  R.broken = [...doc.images].filter(i => i.complete && i.naturalWidth === 0).map(i => (i.getAttribute('src') || '').slice(-44)).slice(0, 5);
+  // character images currently visible
+  R.chars = [...doc.images].filter(i => /(char_|villain|guide|owl|danbi)/i.test(i.src)).map(i => {
+    const q = i.getBoundingClientRect(); const cs = getComputedStyle(i);
+    let hidden = false, p = i;
+    while (p && p !== doc.body) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) { hidden = true; break; } p = p.parentElement; }
+    return { src: i.src.split('/').pop(), ok: i.complete && i.naturalWidth > 0, nw: i.naturalWidth, rect: [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)], vis: !hidden && q.width > 1 && q.height > 1 };
+  }).filter(c => c.vis);
+  // active screen
+  R.screen = [...doc.querySelectorAll('.screen.on, .scr.on')].map(s => s.id || s.className).slice(0, 3);
+  // key controls
+  R.keys = {};
+  for (const sel of ['#startBtn', '#introGo', '#btnSafe', '#btnDanger', '#nextBtn', '.answers', '#choices', '#tabbar', 'h1']) {
+    const el = doc.querySelector(sel); if (!el) continue;
+    const q = el.getBoundingClientRect(); const c = getComputedStyle(el);
+    let hidden = (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0);
+    let p = el.parentElement; while (!hidden && p && p !== doc.documentElement) { const pc = getComputedStyle(p); if (pc.display === 'none' || pc.visibility === 'hidden') hidden = true; p = p.parentElement; }
+    if (hidden || q.width < 1 || q.height < 1) continue;
+    R.keys[sel] = { t: Math.round(q.top), b: Math.round(q.bottom), l: Math.round(q.left), r: Math.round(q.right), h: Math.round(q.height), cut: (q.bottom > R.ih + 0.5 || q.top < -0.5 || q.right > R.iw + 0.5 || q.left < -0.5) };
+  }
+  // cut controls: fixed outside viewport, clipped by overflow ancestor, below fold without scroll
+  R.cuts = [];
+  const vis = el => { const c = getComputedStyle(el); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  for (const el of doc.querySelectorAll('a,button,input,select,textarea,summary,[role="button"]')) {
+    if (!vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    let fixed = false, p = el;
+    while (p && p !== de) { const c = getComputedStyle(p); if (c.position === 'fixed') { fixed = true; break; } p = p.parentElement; }
+    if (fixed) { if (r.bottom > R.ih + 1 || r.top < -1 || r.right > R.iw + 1 || r.left < -1) R.cuts.push({ n: nm(el).slice(0, 40), why: 'fixed-out', rect: [Math.round(r.top), Math.round(r.bottom), Math.round(r.left), Math.round(r.right)] }); }
+    else if (!R.scrollable && (r.bottom > R.ih + 1 || r.top < -1)) R.cuts.push({ n: nm(el).slice(0, 40), why: 'no-scroll-out', rect: [Math.round(r.top), Math.round(r.bottom)] });
+    let a = el.parentElement;
+    while (a && a !== de) {
+      const c = getComputedStyle(a); const ox = c.overflowX, oy = c.overflowY;
+      if (ox !== 'visible' || oy !== 'visible') {
+        const ar = a.getBoundingClientRect();
+        const hx = (ox === 'hidden' || ox === 'clip') && (r.right > ar.right + 2 || r.left < ar.left - 2);
+        const hy = (oy === 'hidden' || oy === 'clip') && (r.bottom > ar.bottom + 2 || r.top < ar.top - 2);
+        if (hx || hy) { R.cuts.push({ n: nm(el).slice(0, 40), why: 'clip', anc: nm(a).slice(0, 30), rect: [Math.round(r.top), Math.round(r.bottom)] }); break; }
+      }
+      a = a.parentElement;
+    }
+  }
+  R.cuts = R.cuts.slice(0, 6);
+  return R;
+}
+
+function hideScrollbars(doc){
+  try {
+    const s = doc.createElement('style'); s.id = '__qa_sb';
+    s.textContent = 'html{scrollbar-width:none !important} ::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}';
+    (doc.head || doc.documentElement).appendChild(s);
+  } catch (e) {}
+}
+
+function load(path){
+  return new Promise(res => {
+    f.onload = () => setTimeout(res, 650);
+    f.src = ROOT + path.replace(/^\//, '') + (path.includes('?') ? '&' : '?') + 'qa=' + Date.now();
+  });
+}
+
+(async () => {
+  try {
+    if (MODE === 'shot') {
+      const p = PATHS[0];
+      await load(p);
+      const doc = f.contentDocument; hideScrollbars(doc);
+      for (const sel of CLICKS) {
+        const el = doc.querySelector(sel);
+        if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(700); }
+      }
+      await sleep(500);
+      window.__R = { shot: p, iw: f.contentWindow.innerWidth, ih: f.contentWindow.innerHeight, sw: doc.documentElement.scrollWidth };
+      out.textContent = 'READY shot ' + p;
+      document.title = 'READY';
+      return;
+    }
+    const res = [];
+    for (const p of PATHS) {
+      await load(p);
+      let doc = f.contentDocument, win = f.contentWindow;
+      hideScrollbars(doc);
+      await sleep(350);
+      const step = { path: p };
+      step.s0 = audit(win, doc, W, H);
+      // click-through (game pages): start -> intro -> game
+      const nClicks = +(Q.get('clicks') || 0);
+      const CL = (Q.get('cl') || '').split(',').filter(Boolean);
+      if (CL.length) {
+        step.flow = [];
+        for (const sel of CL) {
+          const el = doc.querySelector(sel);
+          if (el && el.getBoundingClientRect().width > 0) {
+            el.click(); await sleep(650); hideScrollbars(doc);
+            step.flow.push({ click: sel, s: audit(win, doc, W, H) });
+          } else step.flow.push({ click: sel, missing: true });
+        }
+      }
+      res.push(step);
+    }
+    window.__R = res;
+    out.textContent = 'READY ' + res.length;
+    document.title = 'READY';
+  } catch (e) {
+    window.__R = { error: String(e && e.stack || e) };
+    out.textContent = 'ERROR ' + e;
+    document.title = 'READY';
+  }
+})();
+</script>
+</body></html>
