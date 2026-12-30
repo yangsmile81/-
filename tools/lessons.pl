@@ -53,6 +53,7 @@ sub lesson_story { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return '';
   my $laws = join '', map { '<li><b>' . $_->[0] . ' ' . $_->[1] . '</b> <a href="' . $_->[2] . '" target="_blank" rel="noopener">원문 보기 ↗</a></li>' } @{ $in->{laws} || [] };
   my $wins = join '', map { my ($nm, $u, $tx) = @$_; my $ext = $u =~ /^https?:/ ? ' target="_blank" rel="noopener"' : '';
     "<li><b>$nm</b> <a href=\"$u\"$ext>$tx ↗</a></li>" } @{ $in->{windows} || [] };
+  my $pts = $in->{points} ? qq{    <p class="ldates"><b>전자상거래 등에서의 소비자보호 지침(2026.12.31. 시행)</b></p>\n    <dl class="lrule" style="margin-bottom:14px">} . join('', map { $rdiv->($_) } @{ $in->{points} }) . qq{</dl>\n} : '';
   my ($artf, $artalt) = $st->{art} ? @{ $st->{art} } : ();
   my $art = $artf ? qq{  <figure class="lart"><img src="$artf" width="1280" height="720" alt="$artalt" loading="lazy"></figure>\n} : '';
   return <<"S";
@@ -85,7 +86,7 @@ $rules2    </li>
     <h3 id="h-info">근거 법령과 확인 창구</h3>
     <ul class="llaws">$laws</ul>
     <p class="ldates"><b>공포·시행</b> $in->{dates}</p>
-    <ul class="lwins">$wins</ul>
+$pts    <ul class="lwins">$wins</ul>
     <p class="lnote"><b>검토일</b> $chk · $in->{note}</p>
   </aside>
 $pledge</section>
@@ -99,7 +100,7 @@ sub lesson_story_text { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return 
   push @o, map { $strip->($_) } @{ $st->{acts} || [] }; push @o, $strip->($st->{pledge}) if $st->{pledge};
   push @o, map { $strip->($_) } @{ $st->{law}{p} }; push @o, map { $strip->($_->[0]) . ' ' . $strip->($_->[1]) } @{ $st->{law}{rules} };
   push @o, map { $_->[0] . ' ' . $_->[1] . ' 국가법령정보센터' } @{ $st->{info}{laws} };
-  push @o, $st->{info}{dates}; push @o, map { $_->[0] } @{ $st->{info}{windows} }; push @o, $st->{info}{note};
+  push @o, $st->{info}{dates}; push @o, '전자상거래 등에서의 소비자보호 지침(2026.12.31. 시행)', map { $_->[0] . ' ' . $_->[1] } @{ $st->{info}{points} } if $st->{info}{points}; push @o, map { $_->[0] } @{ $st->{info}{windows} }; push @o, $st->{info}{note};
   return @o; }
 sub lesson_nums { sort { $a <=> $b } grep { $_ != 6 } keys %{ $LS{$_[0]}{s} } }   # 옛 6과목(법적 대응) 제외 — 5단계 흐름
 # 주소 번호(learn-N.html) ↔ 표시 번호: 1~5는 같고, 옛 7번부터는 표시 번호를 하나 당김(주소는 유지)
