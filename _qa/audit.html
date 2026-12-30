@@ -170,17 +170,18 @@ const CASES = {
       if (Q.get('hide')) f.style.visibility = 'hidden';
       for (const c of (CASES[ALLSET] || [])) {
         f.width = c.w; f.height = c.h; f.style.width = c.w + 'px'; f.style.height = c.h + 'px';
-        await new Promise(r => { f.onload = () => setTimeout(r, 600); f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now(); });
+        f.src = ROOT + c.p + (c.p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
+        await sleep(3500);
         const win = f.contentWindow, doc = f.contentDocument;
-        hideScrollbars(doc); await sleep(300);
-        const step = { path: c.p, w: c.w, h: c.h, s0: audit(win, doc, c.w, c.h) };
+        hideScrollbars(doc); await sleep(500);
+        const step = { path: c.p, w: c.w, h: c.h, rs: doc.readyState, s0: audit(win, doc, c.w, c.h) };
         await sleep(1500);
         step.s1 = audit(win, doc, c.w, c.h);
         if (c.cl && c.cl.length) {
           step.flow = [];
           for (const sel of c.cl) {
             const el = doc.querySelector(sel);
-            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(600); hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
+            if (el && el.getBoundingClientRect().width > 0) { el.click(); await sleep(1200); hideScrollbars(doc); step.flow.push({ click: sel, s: audit(win, doc, c.w, c.h) }); }
             else step.flow.push({ click: sel, missing: true });
           }
         }
