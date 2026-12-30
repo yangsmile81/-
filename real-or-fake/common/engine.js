@@ -1,15 +1,12 @@
 /* 게임 엔진 — PC·모바일 공통 (화면 배치만 각 HTML/CSS가 다름)
-   body[data-mode="pc" | "mobile"] 로 버전을 구분합니다. */
+   body[data-mode="pc" | "mobile"] 로 버전을 구분합니다.
+   평가 없음: 점수·등급·배지·정오 판정을 두지 않고, 화면을 살펴본 뒤 위험 신호와 안내를 보여 주는 체험만 해요. */
 const MODE = document.body.dataset.mode || 'pc';
 /* 다른 분야 게임이 이 엔진을 함께 쓰도록 문구·경로를 바꿀 수 있게 함: data.js 에서 const GAME = { base:'../real-or-fake/', ... } */
 const G = Object.assign({
   base: '',
-  okDanger: '정답! 사기를 정확히 잡아냈어요!', okSafe: '정답! 안전한 거래를 잘 구별했어요!',
-  badDanger: '앗, 이건 사기였어요! 빨간 표시를 확인해 봐요.', badSafe: '이건 안전한 경우였어요. 초록 표시를 봐요.',
   stepLine: n => `안심쇼핑 5단계 중 <b>‘${n}’</b>를 기억하세요!`,
-  ranks: [[9, 'badge_gold', '안심쇼핑 마스터', '사기꾼도 도망갈 실력이에요! 주변 사람들에게도 오늘 배운 방법을 알려 주세요.'],
-          [6, 'badge_silver', '똑똑한 소비자', '잘했어요! 틀린 문제의 위험 신호를 한 번 더 확인하면 완벽해요.'],
-          [0, 'badge_bronze', '새내기 탐정', '괜찮아요, 지금부터 시작이에요! 아래 안심쇼핑 5단계를 꼭 기억해 주세요.']]
+  outro: '모든 화면을 살펴봤어요. 아래 다섯 단계를 기억해 두세요.'
 }, typeof GAME === 'object' ? GAME : {});
 
 /* ============ asset loader: assets/<name>.webp → .png → placeholder ============ */
@@ -75,8 +72,9 @@ function sfx(name, {delay = 0, maxMs = 0} = {}){
 function setMute(m){ muted = m; localStorage.setItem('sfxMuted', m ? '1' : '0'); $('muteBtn').textContent = m ? '🔇' : '🔊'; $('muteBtn').title = m ? '효과음 켜기' : '효과음 끄기'; }
 function buzz(pattern){ if (MODE === 'mobile' && !muted && navigator.vibrate) navigator.vibrate(pattern); }
 
-/* ============ game logic ============ */
-let idx = 0, score = 0, answered = false;
+/* ============ game logic (점수·등급 없음) ============ */
+let idx = 0, answered = false;
+const scoreEl = $('score'); if (scoreEl) scoreEl.hidden = true;   // 옛 화면 호환: 점수 자리 숨김
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
@@ -84,7 +82,7 @@ function show(id){
   window.scrollTo(0,0);
 }
 function setSlot(slotId, name, cls, label, round=false){
-  const slot = $(slotId); slot.innerHTML = ''; slot.appendChild(assetEl(name, cls, label, round));
+  const slot = $(slotId); if (!slot) return; slot.innerHTML = ''; slot.appendChild(assetEl(name, cls, label, round));
 }
 
 function render(){
@@ -92,14 +90,13 @@ function render(){
   $('game').classList.remove('answered');
   $('qno').textContent = `${idx+1} / ${Q.length}`;
   $('bar').style.width = `${(idx)/Q.length*100}%`;
-  $('score').textContent = `점수 ${score}`;
   $('qcat').textContent = d.cat;
   $('qtext').textContent = d.q;
   $('mock').innerHTML = d.mock;
   $('mock').classList.remove('reveal');
   $('bubble').textContent = d.hint;
   setSlot('guideSlot', 'char_guide_thinking', '', '안내 캐릭터 (생각)');
-  $('villainSlot').innerHTML = '';
+  const vs = $('villainSlot'); if (vs) vs.innerHTML = '';
   ['btnSafe','btnDanger'].forEach(b => { $(b).disabled = false; $(b).classList.remove('picked'); });
   $('feedback').className = 'feedback';
   sfx('question', {delay: 380});
@@ -107,38 +104,33 @@ function render(){
 
 function pick(choice){
   if (answered) return; answered = true;
-  const d = Q[idx]; const ok = choice === d.answer;
-  if (ok) score++;
-  $('score').textContent = `점수 ${score}`;
+  const d = Q[idx]; const isDanger = d.answer === 'danger';
   $('btnSafe').disabled = $('btnDanger').disabled = true;
   $(choice === 'safe' ? 'btnSafe' : 'btnDanger').classList.add('picked');
   $('mock').classList.add('reveal');
   $('game').classList.add('answered');
 
-  const isDanger = d.answer === 'danger';
-  sfx(ok ? 'correct' : 'wrong');
-  buzz(ok ? 40 : [90, 60, 90]);
-  if (isDanger) sfx(ok ? 'villainCaught' : 'villainLaugh', {delay: 550});
-  setSlot('guideSlot', ok ? 'char_guide_happy' : 'char_guide_warning', '', ok ? '안내 캐릭터 (기쁨)' : '안내 캐릭터 (경고)');
-  $('bubble').textContent = ok ? (isDanger ? G.okDanger : G.okSafe)
-                               : (isDanger ? G.badDanger : G.badSafe);
+  sfx(isDanger ? 'villainCaught' : 'click');
+  buzz(30);
+  setSlot('guideSlot', isDanger ? 'char_guide_warning' : 'char_guide_happy', '', isDanger ? '안내 캐릭터 (주의)' : '안내 캐릭터 (기쁨)');
+  $('bubble').textContent = d.hint;
   if (isDanger){
     const v = $('villainSlot'); v.innerHTML = '';
-    const el = assetEl(ok ? 'char_villain_caught' : 'char_villain_default', 'villain', ok ? '사기꾼 (들킴)' : '사기꾼 (기본)');
+    const el = assetEl('char_villain_default', 'villain', '수법을 보여 주는 가면');
     el.style.display = 'block'; v.appendChild(el);
   }
   const tag = isDanger ? `<span class="tag" style="background:var(--bad)">위험</span>` : `<span class="tag" style="background:var(--ok)">안전</span>`;
-  $('fbHead').innerHTML = `<span>${ok ? '정답이에요!' : '아쉬워요!'}</span> ${tag}`;
-  $('fbHead').prepend(assetEl(ok ? 'char_owl_happy' : 'char_owl_alert', 'fb-owl', ok ? '부엉이 (기쁨)' : '부엉이 (놀람)'));
+  $('fbHead').innerHTML = `<span>이 화면은 ${isDanger ? '위험이에요' : '안전해요'}</span> ${tag}`;
+  $('fbHead').prepend(assetEl(isDanger ? 'char_owl_alert' : 'char_owl_happy', 'fb-owl', isDanger ? '부엉이 (알림)' : '부엉이 (기쁨)'));
   $('fbList').className = 'fb-list' + (isDanger ? '' : ' good');
   $('fbList').innerHTML = d.flags.map(f => `<li>${f}</li>`).join('');
   const st = STEPS[d.step];
   $('fbStep').innerHTML = '';
   $('fbStep').appendChild(assetEl(st.icon, '', st.name, true));
   $('fbStep').insertAdjacentHTML('beforeend', `<span>${G.stepLine(st.name)}</span>`);
-  $('feedback').className = 'feedback on ' + (ok ? 'right' : 'wrong');
+  $('feedback').className = 'feedback on';
   $('feedback').scrollTop = 0;
-  $('nextBtn').innerHTML = (idx === Q.length - 1 ? '결과 보기' : '다음 문제') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
+  $('nextBtn').innerHTML = (idx === Q.length - 1 ? '정리 보기' : '다음 화면') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
 }
 
 function next(){
@@ -148,12 +140,10 @@ function next(){
 
 function finish(){
   $('bar').style.width = '100%'; sfxCancel();
-  let badge, name, msg;
-  [, badge, name, msg] = G.ranks.find(r => score >= r[0]);
-  setSlot('badgeSlot', badge, 'badge', '결과 배지', true);
-  $('rankName').textContent = name;
-  $('finalScore').textContent = `${score} / ${Q.length}`;
-  $('rankMsg').textContent = msg;
+  setSlot('badgeSlot', 'char_guide_happy', 'badge', '안내 캐릭터', true);
+  $('rankName').textContent = '체험을 마쳤어요';
+  const fsc = $('finalScore'); if (fsc) fsc.hidden = true;
+  $('rankMsg').textContent = G.outro;
   const steps = $('steps'); steps.innerHTML = '';
   STEPS.forEach((s, i) => {
     const d = document.createElement('div');
@@ -162,12 +152,10 @@ function finish(){
     steps.appendChild(d);
   });
   show('result');
-  if (score >= 9){ sfx('tada'); sfx('cheer', {delay: 700, maxMs: 4500}); buzz([60,40,60,40,120]); }
-  else if (score >= 6) sfx('tada');
-  else sfx('tryAgain');
+  sfx('tada');
 }
 
-function start(){ idx = 0; score = 0; sfx('start'); render(); show('game'); }
+function start(){ idx = 0; sfx('start'); render(); show('game'); }
 $('startBtn').onclick = start;
 $('retryBtn').onclick = start;
 $('homeBtn').onclick = () => { sfxCancel(); sfx('click'); show('title'); };

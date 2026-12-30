@@ -16,7 +16,13 @@
 html{background:var(--paper);scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic",sans-serif;font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--jok);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .15s}
+.skip:focus{top:8px}
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px;padding:14px 20px;background:var(--card);border:1px solid var(--jok);border-radius:12px;font-size:16px}
+.resume strong{color:var(--jok)}
+.resume a{display:inline-flex;align-items:center;min-height:44px;color:var(--jok);font-weight:700;text-underline-offset:4px}
+.resume button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
 section[id]{scroll-margin-top:80px}
 .cnt{font-variant-numeric:tabular-nums;opacity:.75;margin-left:2px}
 
@@ -152,13 +158,14 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
+<a class="skip" href="#main">본문 바로가기</a>
 <nav class="bar" aria-label="주 메뉴">
   <a class="brand" href="../">저울<em>의</em> 품격</a>
-  <div class="links"><a href="#overview">1분 개요</a><a href="#journey">공통 과목</a><a href="#target">대상별 과목</a></div>
-  <a class="call" href="tel:1372">1372 상담</a>
+  <div class="links"><a href="#overview">1분 개요</a><a href="#journey">만물장터 과목</a><a href="#target">대상별 과목</a><a href="../search.html">비춤경 찾기(통합검색)</a></div>
+  <a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a>
 </nav>
-<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">교육과정</a></li><li aria-current="page">전자상거래</li></ol></nav>
-<main>
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><a href="../#cast">만물장터(교육과정)</a></li><li aria-current="page">전자상거래</li></ol></nav>
+<main id="main">
 <header class="hero wrap">
   <div class="copy">
     <h1>전자상거래,<br>처음이세요?</h1>
@@ -169,6 +176,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   <figure class="art"><img src="../world/art/poster_ecommerce.jpg?v=p2" alt="전자상거래 과정의 주인공 단비"><figcaption><q>싸다고 바로 사면 안 돼요. 먼저 확인!</q><b>단비</b> 17세 · 장터 소녀 탐정 · 부엉이 ‘부엉’과 함께</figcaption></figure>
 </header>
 
+<div class="wrap"><div class="resume" id="resumeSlot" data-root="../" hidden></div></div>
 <section class="sec wrap" id="overview">
   <div class="sh"><h2>1분 개요</h2><p>전자상거래의 큰 그림부터 잡아요. 단계마다 내 권리가 있어요.</p></div>
   <ol class="flow"><li><span class="n">1</span><b>고르기</b><small>상품과 판매자 정보 확인</small></li><li><span class="n">2</span><b>결제</b><small>안전한 결제 수단 선택</small></li><li><span class="n">3</span><b>받기</b><small>배송과 상품 상태 확인</small></li><li><span class="n">4</span><b>문제가 생기면</b><small>청약철회·환불 요청</small></li></ol>
@@ -188,7 +196,7 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
 </div></div>
 
 <section class="sec wrap" id="journey">
-  <div class="sh"><h2>누구나 알아야 할 공통 과목</h2><p>개론부터 사례, 위반 유형, 대응, 신고 실습, 법적 대응까지 여섯 과목이에요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
+  <div class="sh"><h2>누구나 알아야 할 공통 과목</h2><p>개론부터 사례, 위반 유형, 대응, 신고·조정 실습까지 다섯 과목이에요. 온라인 과정이라 순서와 속도는 자유예요.</p></div>
   <ol class="journey">
       <li class="step" id="s1" data-trk="공통">
         <p class="no"><b>01</b>강의</p>
@@ -225,36 +233,29 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
         <ul class="pts"><li>먼저 1372 소비자상담센터에서 상담하고, 해결이 안 되면 한국소비자원 피해구제를 신청해요.</li><li>전자거래 분쟁은 전자문서·전자거래분쟁조정위원회에도 조정을 신청할 수 있어요.</li><li>법 위반 행위는 공정위에 신고하고, 사기는 경찰(사이버범죄 신고)에 신고해요.</li></ul>
         <div class="acts"><a class="go" href="learn-5.html">과목 익히기</a><a class="go sub" href="practice.html">작성 실습 시작</a><a class="go sub" href="kit/withdraw.html">청약철회 요청서 양식</a><a class="go sub" href="../shorts/c-ecommerce-practice.mp4" data-video="../shorts/c-ecommerce-practice.mp4" data-poster="../shorts/c-ecommerce-practice.jpg">26초 쇼츠</a></div>
       </li>
-      <li class="step" id="s6" data-trk="공통">
-        <p class="no"><b>06</b>강의</p>
-        <h3>법적 대응 절차</h3>
-        <p class="aim">조정이 안 될 때 쓸 수 있는 법원 절차를 알아 둬요.</p>
-        <ul class="pts"><li>3,000만 원 이하 금전 청구는 소액사건심판으로 비교적 빠르게 다툴 수 있어요.</li><li>상대가 다투지 않을 것 같으면 지급명령 신청이 간편해요.</li><li>같은 피해자가 많으면 한국소비자원의 집단분쟁조정을 이용할 수 있어요.</li></ul>
-        <div class="acts"><a class="go" href="learn-6.html">과목 익히기</a><a class="go sub" href="terms.html">용어사전</a><a class="go sub" href="../shorts/c-ecommerce-legal.mp4" data-video="../shorts/c-ecommerce-legal.mp4" data-poster="../shorts/c-ecommerce-legal.jpg">26초 쇼츠</a></div>
-      </li>
   </ol>
 </section>
 
 <section class="sec wrap" id="target">
   <div class="sh"><h2>나에게 필요한 대상별 과목</h2><p>공통 과목에 이어 배우는 3과목이에요. 내 상황에 맞는 대상을 골라 보세요.</p></div>
   <div class="tf" id="tf" role="group" aria-label="대상별 과목 보기"><button type="button" data-t="" aria-pressed="true">전체 <span class="cnt">3</span></button><button type="button" data-t="고령층" aria-pressed="false">고령층 <span class="cnt">1</span></button><button type="button" data-t="청소년" aria-pressed="false">청소년 <span class="cnt">1</span></button><button type="button" data-t="온라인 판매자" aria-pressed="false">온라인 판매자 <span class="cnt">1</span></button></div>
-  <ol class="journey" start="7">
-      <li class="step" id="s7" data-trk="고령층">
-        <p class="no"><b>07</b>체험</p>
+  <ol class="journey" start="6">
+      <li class="step" id="s6" data-trk="고령층">
+        <p class="no"><b>06</b>체험</p>
         <h3>광고·문자 사기 막기</h3>
         <p class="for">고령층</p><p class="aim">사칭몰·택배 문자처럼 고령층이 많이 겪는 사기를 큰 글씨로 연습해요.</p>
         <ul class="pts"><li>문자 속 링크는 누르지 않고, 택배·카드사는 공식 앱이나 카드 뒷면 번호로 직접 확인해요.</li><li>SNS 광고 속 “공식몰 90% 할인”은 주소창 도메인과 사업자 정보부터 확인해요.</li><li>결제 전에 가족에게 한 번 물어보는 습관을 들여요. 피해가 의심되면 1372·112·118.</li></ul>
         <div class="acts"><a class="go" href="learn-7.html">과목 익히기</a><a class="go sub" href="kit/smishing.html">큰글씨 판별 카드</a><a class="go sub" href="../chat-defense/">사기 채팅 막기 체험</a><a class="go sub" href="../shorts/c-ecommerce-senior.mp4" data-video="../shorts/c-ecommerce-senior.mp4" data-poster="../shorts/c-ecommerce-senior.jpg">26초 쇼츠</a><a class="go sub" href="../cardnews/ecommerce-s7/">카드뉴스</a></div>
       </li>
-      <li class="step" id="s8" data-trk="청소년">
-        <p class="no"><b>08</b>게임</p>
+      <li class="step" id="s7" data-trk="청소년">
+        <p class="no"><b>07</b>게임</p>
         <h3>안전한 중고·굿즈 거래</h3>
         <p class="for">청소년</p><p class="aim">중고·굿즈·티켓 거래에서 자주 쓰는 사기 수법을 게임으로 가려내요.</p>
         <ul class="pts"><li>판매자가 보낸 “안전결제 링크”는 가짜일 수 있어요. 플랫폼 안에서만 결제해요.</li><li>계좌·명의를 빌려주면 나도 범죄에 휘말릴 수 있어요.</li><li>개인 간 거래는 청약철회가 안 되니, 사기 피해가 생기면 경찰에 신고하고 거래 플랫폼에도 분쟁 해결 협조(판매자 신원정보·거래내역 제공)를 요청해요(전자상거래법 제20조의4).</li></ul>
         <div class="acts"><a class="go" href="learn-8.html">과목 익히기</a><a class="go sub" href="../real-or-fake/">진짜일까 가짜일까</a><a class="go sub" href="../find-the-trap/">함정을 찾아라</a><a class="go sub" href="../shorts/c-ecommerce-teen.mp4" data-video="../shorts/c-ecommerce-teen.mp4" data-poster="../shorts/c-ecommerce-teen.jpg">26초 쇼츠</a><a class="go sub" href="../cardnews/ecommerce-s8/">카드뉴스</a></div>
       </li>
-      <li class="step" id="s9" data-trk="온라인 판매자">
-        <p class="no"><b>09</b>점검</p>
+      <li class="step" id="s8" data-trk="온라인 판매자">
+        <p class="no"><b>08</b>점검</p>
         <h3>온라인 판매자 의무</h3>
         <p class="for">온라인 판매자</p><p class="aim">신원·거래조건 표시, 청약철회 보장, 다크패턴 금지를 점검해요.</p>
         <ul class="pts"><li>상호·대표자·주소·전화·전자우편·사업자등록번호(제10조①)·통신판매업 신고번호(제13조①)를 표시해요.</li><li>반품을 받은 날부터 3영업일 안에 환급하고(용역·디지털콘텐츠·미공급은 철회한 날부터), 법보다 불리한 반품 조건을 내걸지 않아요.</li><li>유료 전환·금액 인상 전 30일 이내 소비자 동의·고지, 총가격 표시, 쉬운 해지 등 다크패턴 금지 규정을 지켜요.</li></ul>
@@ -293,5 +294,6 @@ h1{font-size:clamp(34px,4vw,48px);line-height:1.3;margin:0 0 20px}
   each('[data-pick]',function(a){a.addEventListener('click',function(){pick(a.dataset.pick)})});
 })();
 </script>
+<script src="../common/resume.js?v=1" defer></script>
 </body>
 </html>

@@ -128,14 +128,18 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:3cqw 0 0;line-he
 .c8 .end{display:none}
 .c8 .calls a{font-size:4.2cqw;padding:2.6cqw 3.4cqw}
 .c8 .calls a b{font-size:7cqw;min-width:2.4em}
+.skip{position:absolute;left:8px;top:-80px;z-index:99;background:#fff;color:#1F3864;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+.skip:focus{top:8px}
+.card:focus-visible,.nav:focus-visible{outline:3px solid #005FCC;outline-offset:3px}
 </style>
 <style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
 <body>
+<a class="skip" href="#track">본문 바로가기</a>
 <div class="top"><a href="../../installment/cardnews.html">← 카드뉴스 목록</a><span>공듀 카드뉴스 · 할부거래 #1</span></div>
 
 <div class="viewer">
   <button class="nav prev" aria-label="이전 카드">‹</button>
-  <div class="track" id="track">
+  <main class="track" id="track">
 
     <section class="card cv" style="background:radial-gradient(circle at 70% 80%,#eab308 0,#854d0e 50%,#141a3d 90%)">
       <div class="hd"><b>공듀 카드뉴스 · 할부거래</b><span>1 / 7</span></div>
@@ -200,7 +204,7 @@ h2,.big{font-family:'Yangjin',sans-serif;font-weight:400;margin:3cqw 0 0;line-he
       <p class="end">공정위 교육 · 공듀<br>공정거래위원회 조사교육담당관실</p>
     </section>
 
-  </div>
+  </main>
   <button class="nav next" aria-label="다음 카드">›</button>
 </div>
 <div class="dots" id="dots"></div>

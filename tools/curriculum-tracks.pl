@@ -1,5 +1,5 @@
 # 교육과정 확장 — 분야별 「수요자별 트랙 × 교과목 × 콘텐츠」를 curriculum.pl 기본 과목에 합침
-#   기본 과목(개론→사례→위반 유형→대응→신고 실습→법적 대응)은 대상 '공통'(수급사업자는 '수급사업자')
+#   기본 과목(개론→사례→위반 유형→대응→신고 실습)은 대상 '공통'(수급사업자는 '수급사업자')
 #   add: 기본 과목 번호(0부터) => 덧붙일 콘텐츠 [[버튼, 링크], ...]
 #   tracks: 대상별 과목 { t, trk 대상, m 방식, d, p [...], a [[버튼, 링크]...] } — 링크 kit/*.html 은 tools/kits.pl 실무자료
 #   온라인 교육이므로 시간 배분은 두지 않음. 과목마다 그 과목에 맞는 콘텐츠 종류로 연결.
@@ -58,8 +58,7 @@ my %X = (
  franchise => { base => '공통',
   add => { 0 => [['공정위 강의 영상', 'video'], ['계약 전 7대 확인 사항', 'kit/seven.html']], 1 => [['심결·조정 사례집', 'kit/cases.html']],
            3 => [['서면 이의제기서 양식', 'kit/formkit.html'], ['대응 미션 게임', '../protocol-franchise/']],
-           4 => [['가맹금 반환 요구서', 'kit/refund.html']], 6 => [['가맹점 손익계산기', 'calculator/'], ['순이익 타이쿤 게임', 'tycoon/']] },
-  trk6 => '가맹희망자',
+           4 => [['가맹금 반환 요구서', 'kit/refund.html']], 5 => [['가맹점 손익계산기', 'calculator/'], ['순이익 타이쿤 게임', 'tycoon/']] },
   tracks => [
    { t => '정보공개서 실물 읽기', trk => '가맹희망자', m => '실습', d => '가맹사업거래 누리집에서 정보공개서를 열어 놓고 항목을 하나씩 확인해요.',
      p => ['재무 상황, 가맹점 수 변화(개점·해지), 평균 매출, 필수품목과 차액가맹금을 확인해요.',
@@ -164,7 +163,6 @@ sub cu_tracks {
   for my $id (keys %X) {
     my $x = $X{$id}; my $cu = $CU->{$id} or next; my $mods = $cu->{mods};
     for my $i (0 .. $#$mods) { $mods->[$i]{trk} //= $x->{base}; }
-    $mods->[6]{trk} = $x->{trk6} if $x->{trk6} && $mods->[6];
     for my $i (keys %{ $x->{add} }) { push @{ $mods->[$i]{a} }, @{ $x->{add}{$i} } if $mods->[$i]; }
     push @$mods, @{ $x->{tracks} };
     my %seen; $cu->{tracks} = [ grep { !$seen{$_}++ } map { $_->{trk} } @$mods ];

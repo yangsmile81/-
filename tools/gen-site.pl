@@ -38,11 +38,6 @@ my @CTERMS = (
  ['내용증명', '어떤 내용의 편지를 언제 누구에게 보냈는지 우체국이 공식으로 증명해 주는 우편이에요. 서면 이의제기를 할 때 많이 써요.', '보내기 전에 같은 내용을 3부 준비해요. 한 부는 내가, 한 부는 우체국이 보관해요.'],
  ['서면 이의제기', '상대방의 요구나 조치에 동의하지 않는다는 뜻과 내가 원하는 것을 글로 남겨 보내는 거예요.', '말로 한 항의는 나중에 증명하기 어려워요. 날짜가 남는 문자·이메일·내용증명으로!'],
  ['분쟁조정', '재판 대신 조정 기관이 양쪽 이야기를 듣고 합의안을 내서 다툼을 끝내는 제도예요. 비용이 들지 않고 빨라요.', '조정이 성립하면 재판상 화해와 같은 효력이 있어요.'],
- ['손해배상 소송', '위반 행위로 입은 손해를 돈으로 물어내라고 법원에 청구하는 거예요. 가맹·하도급 등 일부 위반은 손해의 몇 배까지 청구할 수 있어요.', '손해를 증명할 자료(계약서·매출·대금 내역)를 미리 모아 두세요.'],
- ['가처분', '재판 결과가 나오기 전에 급한 피해를 막으려고 법원에 임시 조치를 요청하는 거예요. 예: 부당한 계약 해지의 효력을 잠시 멈추게 함.', '시간이 생명이에요. 피해가 커지기 전에 전문가와 상담하세요.'],
- ['집행정지', '행정기관의 처분을 다투는 동안 그 처분의 효력을 잠시 멈춰 달라고 법원에 신청하는 거예요.', '공정위 처분을 받은 사업자가 행정소송과 함께 신청하는 경우가 많아요.'],
- ['소액사건심판', '3,000만 원 이하의 돈을 청구하는 사건을 간단하고 빠르게 처리하는 재판 절차예요.', '전자소송 누리집에서 혼자서도 신청할 수 있어요.'],
- ['지급명령', '상대가 다투지 않을 것 같은 돈 청구를 재판 없이 서류만으로 법원이 지급을 명령하는 절차예요.', '상대가 이의하면 일반 재판으로 넘어가요.'],
  ['심사관', '공정위 사무처에서 사건을 조사하고 심사보고서를 써서 위원회에 올리는 사람이에요.', '조사하는 심사관과 판단하는 위원회는 서로 나뉘어 있어요.'],
  ['동의의결', '조사받는 사업자가 스스로 위반 상태를 고치고 피해구제 방안을 내면, 공정위가 이를 받아들여 사건을 끝내는 제도예요.', '피해자가 비교적 빨리 구제받을 수 있는 길이에요.'],
 );
@@ -51,7 +46,7 @@ my %FAQ   = -e 'tools/faq.pl' ? %{ do './tools/faq.pl' or die "faq.pl: $@ $!" } 
 # 교육과정 공통 FAQ (사건처리 절차·피해 회복)
 my @CFAQ = (
  ['공정위에 신고하면 제 돈도 돌려받을 수 있나요?',
-  "공정위의 <b>시정조치·과징금</b>은 위반 행위를 바로잡고 제재하는 것이고, 과징금은 국고로 들어가요. 내 손해를 직접 돌려주지는 않아요.\n\n피해를 회복하려면 <b>분쟁조정</b>(한국공정거래조정원·한국소비자원 등)을 신청하거나 <b>손해배상 소송</b>을 따로 진행해요. 이 사이트 각 과정의 <b>작성 실습</b>에서 분쟁조정 신청서를 연습해 볼 수 있어요.",
+  "공정위의 <b>시정조치·과징금</b>은 위반 행위를 바로잡고 제재하는 것이고, 과징금은 국고로 들어가요. 내 손해를 직접 돌려주지는 않아요.\n\n피해를 회복하려면 <b>분쟁조정</b>(한국공정거래조정원·한국소비자원 등)이나 <b>피해구제</b>를 신청해요. 이 사이트 각 과정의 <b>작성 실습</b>에서 분쟁조정 신청서를 연습해 볼 수 있어요.",
   '공정거래위원회 누리집|https://www.ftc.go.kr'],
  ['신고한 뒤에는 어떤 절차로 처리되나요?',
   "신고가 들어오면 <b>사전 검토</b>를 거쳐 사무처 <b>심사관</b>이 조사(현장·서면·진술조사)하고, 위반이 의심되면 <b>심사보고서</b>를 위원회에 올려요. 위원회(전원회의·소회의)가 심의해 <b>시정조치·과징금·고발, 경고, 무혐의</b> 등으로 의결해요.\n\n자세한 흐름은 <b>공정위 기본 과정</b> 페이지에서 볼 수 있어요.",
@@ -111,7 +106,7 @@ my %SHORT = (
  "darkpattern-2" => ['몰래 결제됐다면 캡처 후 해지', '결제·해지 화면을 증거로 남기고 해지·신고하는 흐름을 26초로 보여 줘요.'],
  "installment-2" => ['철회는 내용증명으로!', '7일 안에 서면(내용증명)으로 청약철회하는 흐름을 26초로 보여 줘요.'],
 );
-my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과 해결 기준을 26초로 짚어 줘요.'], types=>['주요 법위반 유형', '꼭 기억할 법위반 유형을 26초로 정리해 줘요.'], legal=>['법적 대응', '손해배상·조정 같은 법적 대응 방법을 26초로 알려 줘요.'], startup=>['창업 실무', '사업자등록·근로계약·손익 계산 등 개업 전 할 일을 26초로 보여 줘요.'], counsel=>['분쟁 상담', '상담 현장에서 먼저 짚을 점과 조정 연계를 26초로 보여 줘요.'], leader=>['리더 판매원의 책임', '리더 판매원이 하면 안 되는 금지행위를 26초로 알려 줘요.'], design=>['공정한 화면 설계', '해지·선택 화면을 공정하게 만드는 원칙을 26초로 보여 줘요.'], practice=>['신고서·신청서 작성', '어디에 먼저 상담하고 무엇을 신청하는지 26초로 알려 줘요.'],
+my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과 해결 기준을 26초로 짚어 줘요.'], types=>['주요 법위반 유형', '꼭 기억할 법위반 유형을 26초로 정리해 줘요.'], startup=>['창업 실무', '사업자등록·근로계약·손익 계산 등 개업 전 할 일을 26초로 보여 줘요.'], counsel=>['분쟁 상담', '상담 현장에서 먼저 짚을 점과 조정 연계를 26초로 보여 줘요.'], leader=>['리더 판매원의 책임', '리더 판매원이 하면 안 되는 금지행위를 26초로 알려 줘요.'], design=>['공정한 화면 설계', '해지·선택 화면을 공정하게 만드는 원칙을 26초로 보여 줘요.'], practice=>['신고서·신청서 작성', '어디에 먼저 상담하고 무엇을 신청하는지 26초로 알려 줘요.'],
  senior=>['광고·문자 사기 막기', '택배 문자 속 링크 대신 카드 뒷면 번호로 확인하는 습관을 26초로 보여 줘요.'], teen=>['안전한 중고·굿즈 거래', '따로 보낸 안전결제 링크를 의심하는 법을 26초로 보여 줘요.'], seller=>['온라인 판매자 의무', '반품 환급 기한과 판매자 정보 표시를 26초로 알려 줘요.'],
  numbers=>['가입 전 숫자로 판단하기', '말보다 공개된 숫자로 판단하는 법을 26초로 보여 줘요.'], refuse=>['권유 거절과 피해 구제', '거절하는 말과 14일 청약철회를 26초로 보여 줘요.'], detect=>['신종 수법 판별', '등록 조회와 돈의 흐름으로 가려내는 법을 26초로 보여 줘요.'], comply=>['준법 실무', '업체 실무자가 꼭 지킬 기준을 26초로 알려 줘요.'],
  disclosure=>['정보공개서 실물 읽기', '가맹점 수 변화와 평균 매출부터 보는 법을 26초로 알려 줘요.'], hq=>['가맹본부 준법 실무', '판촉비 동의와 정보공개서 변경 등록을 26초로 알려 줘요.'],
@@ -119,7 +114,7 @@ my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과
  first=>['하도급 거래 첫걸음', '작업 전 계약서와 대금 60일 기한을 26초로 알려 줘요.'], prime=>['하도급 준법 실무', '기술자료를 요구할 때 필요한 서면을 26초로 알려 줘요.'], selfcheck=>['다크패턴 자율 점검', '총가격 표시와 유료 전환 안내를 26초로 점검해요.'],
  mysangjo=>['내 상조 지키기', '「내 상조 찾아줘」로 가입 내역을 확인하는 법을 26초로 보여 줘요.'], compare=>['가입 전 비교 요령', '결합상품 계약서를 따로 확인하는 법을 26초로 보여 줘요.'], rights=>['할부 권리 행사', '판매점과 카드사 양쪽에 철회를 알리는 법을 26초로 보여 줘요.']);
 
-sub shortblk { my $b = shift; my @c = map { "c-$b-$_" } grep { -e "shorts/c-$b-$_.mp4" } qw(case types practice legal startup senior teen seller numbers refuse leader comply detect disclosure hq shop creator agency watch first prime selfcheck mysangjo compare rights counsel design);
+sub shortblk { my $b = shift; my @c = map { "c-$b-$_" } grep { -e "shorts/c-$b-$_.mp4" } qw(case types practice startup senior teen seller numbers refuse leader comply detect disclosure hq shop creator agency watch first prime selfcheck mysangjo compare rights counsel design);
   for (@c) { my ($k) = /-(\w+)$/; $SHORT{$_} //= $CSUF{$k} }
   join '', map { short1($_) } ($b, "$b-2", @c) }
 sub short1 { my $id = shift; my $t = $SHORT{$id}; $t && -e "shorts/$id.mp4" ? shortitem($id, $t) : '' }
@@ -205,7 +200,7 @@ my @S = (
    sh=>'서면 발급, 대금 지급, 기술 유용 예방', chips=>['#서면발급','#하도급대금','#부당감액','#기술유용'],
    bub=>'약속한 대금, 꼭 받아야죠!',
    c=>{
-     toon=>[ toonitem('subcontract', '수급사업자 편 · 계약서는 나중에?', '계약서 없이 시작한 큰 주문, 납품 뒤 단가를 깎자고 한다면? 위탁 내용 확인 요청, 서면 이의제기, 분쟁조정과 손해배상까지. (24컷)'),
+     toon=>[ toonitem('subcontract', '수급사업자 편 · 계약서는 나중에?', '계약서 없이 시작한 큰 주문, 납품 뒤 단가를 깎자고 한다면? 위탁 내용 확인 요청, 서면 이의제기, 분쟁조정까지. (24컷)'),
        toonitem('subcontract', '수급사업자 편 2화 · 이번엔 내가 맡길 차례', '일을 맡기는 쪽이 된 무쇠. 작업 전 서면, 10일 안 검사, 60일 안 대금까지 좋은 거래의 순서를 배워요. (8컷 · 세로 스크롤)', 'subcontract-2') ], game=>[ game('🏗️', '#5eead4,#115e59', 'c_06.png', '진짜일까? 가짜일까? — 수급사업자 편',
                   '계약서 없는 주문, 늦은 대금, 기술자료 요구… 부품 회사 사장님이 되어 하도급 거래 10개를 판단해 봐요.',
                   '🖥️ PC용', '../quiz-subcontract/pc.html', 0, '📱 모바일용', '../quiz-subcontract/mobile.html', 1) ], card=>[ cnitem({c1=>'#115e59',c2=>'#14b8a6',cimg=>'c_06.png'}, '#1 수급사업자 권리 지키기', '약속한 대금,<br>제때 받고 있나요?', '계약 서면, 60일 내 대금 지급, 부당 감액 금지, 기술자료 보호까지 (카드 7장)', '../cardnews/subcontract/') ],
@@ -259,8 +254,8 @@ our %CN2 = (
    ['<b>공제번호</b> 문자 보관', '물건은 <b>뜯지 말고</b> 보관', '철회는 <b>내용증명</b>으로', '<b>등록 회사</b>인지 공정위에서 조회', '안 되면 <b>공제조합</b> 보상 신청'], [$C1372, ['조합', '직접판매공제조합<br>보상 신청 ↗', 'https://www.macco.or.kr'], $CFTC]],
  franchise => ['정보공개서·계약서 원본, <b>예상매출액 산정서</b>, 본부 공지·발주 화면, 담당자 문자·녹음을 모아요.',
    '부당한 요구에는 <b>동의하지 않는다</b>는 뜻과 요구사항을 서면으로 보내요. 신고를 이유로 한 <b>보복도 위반</b>이에요.',
-   '한국공정거래조정원 <b>가맹 분쟁조정</b>(비용 없음), 법 위반은 <b>공정위 신고</b>, 손해는 <b>최대 3배</b> 배상 청구도 돼요.', '조정원<br>분쟁조정',
-   ['본부 연락은 <b>문자·이메일</b>로', '예상 매출은 <b>서면</b>으로 받기', '부당 요구엔 <b>서면 이의제기</b>', '조정원 <b>분쟁조정</b> 신청', '급하면 <b>가처분</b>도 상담'], [$CKOF, ['가맹', '가맹사업거래 누리집<br>정보공개서 조회 ↗', 'https://franchise.ftc.go.kr'], $CFTC]],
+   '한국공정거래조정원 <b>가맹 분쟁조정</b>(비용 없음), 법 위반은 <b>공정위 신고</b>로 이어 가요.', '조정원<br>분쟁조정',
+   ['본부 연락은 <b>문자·이메일</b>로', '예상 매출은 <b>서면</b>으로 받기', '부당 요구엔 <b>서면 이의제기</b>', '조정원 <b>분쟁조정</b> 신청', '신고를 이유로 한 <b>보복조치</b>도 신고'], [$CKOF, ['가맹', '가맹사업거래 누리집<br>정보공개서 조회 ↗', 'https://franchise.ftc.go.kr'], $CFTC]],
  advertising => ['광고는 금방 지워져요. <b>화면 녹화</b>·캡처에 <b>주소와 날짜</b>, 협찬 표시 위치까지 남겨요.',
    '판매자에게 광고 내용의 <b>근거</b>와 환불을 서면으로 요청해요.',
    '부당 광고는 <b>공정위 신고</b>, 환불은 1372·<b>한국소비자원 피해구제</b>로. 사업자는 고의·과실이 없어도 배상 책임이 있어요.', '소비자원<br>피해구제',
@@ -268,7 +263,7 @@ our %CN2 = (
  subcontract => ['발주 문자·이메일, 견적서, <b>납품 확인서</b>, 세금계산서, 단가 인하 요청 기록을 모아요.',
    '계약서가 없으면 위탁 내용 <b>확인 요청</b>을 서면으로! <b>15일</b> 안에 답이 없으면 그대로 위탁한 것으로 추정돼요.',
    '한국공정거래조정원 <b>하도급 분쟁조정</b>, 법 위반은 <b>공정위 신고</b>. 신고를 이유로 거래를 끊으면 <b>보복조치</b>예요.', '조정원<br>분쟁조정',
-   ['구두 지시는 <b>문자·메일로 확인</b>', '<b>위탁 내용 확인 요청</b> 보내기', '감액엔 <b>서면 이의제기</b>', '조정원 <b>분쟁조정</b> 신청', '손해는 <b>최대 3~5배</b> 배상 청구'], [$CKOF, $CFTC]],
+   ['구두 지시는 <b>문자·메일로 확인</b>', '<b>위탁 내용 확인 요청</b> 보내기', '감액엔 <b>서면 이의제기</b>', '조정원 <b>분쟁조정</b> 신청', '<b>보복조치</b>도 위반이에요'], [$CKOF, $CFTC]],
  darkpattern => ['결제·구독 내역, 가입·해지 과정 <b>화면 녹화</b>, 받지 못한 알림, 고객센터 상담 기록을 남겨요.',
    '앱 안 해지 메뉴와 고객센터에 <b>해지·환불</b>을 글로 요청하고 <b>해지 완료 화면</b>도 캡처해요.',
    '환불은 1372·<b>한국소비자원 피해구제</b>, 다크패턴은 <b>공정위 신고</b>. 앱 마켓 환불 절차도 함께 써요.', '소비자원<br>피해구제',
@@ -325,17 +320,19 @@ sub ownbody {
   if ($c->{k} eq 'dict') {
     my @t = @{ $TERMS{$s->{id}} // [] }; return '' unless @t;
     my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="용어나 뜻으로 찾기 (예: 청약철회)" aria-label="용어 검색"><span class="cnt" id="cnt"></span><div class="idx" id="idx" aria-label="첫 글자로 찾기"></div></div>\n  <div class="terms">\n};
-    for (sort { $a->[0] cmp $b->[0] } @t) { my ($w, $d, $tip) = @$_;
-      $h .= qq{    <article class="term" data-k="@{[ esc("$w $d") ]}"><h2>$w</h2><p>$d</p>@{[ $tip ? qq{<p class="tip"><b>공듀 한마디</b>$tip</p>} : '' ]}</article>\n} }
+    my $ti = 0;
+    for (sort { $a->[0] cmp $b->[0] } @t) { my ($w, $d, $tip) = @$_; $ti++;
+      $h .= qq{    <article class="term" id="t-$ti" data-k="@{[ esc("$w $d") ]}"><h2>$w</h2><p>$d</p>@{[ $tip ? qq{<p class="tip"><b>공듀 한마디</b>$tip</p>} : '' ]}</article>\n} }
     return $h . qq{  </div>\n  <p class="none" id="none">찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">용어 풀이는 이해를 돕기 위해 쉬운 말로 줄여 쓴 것이에요. 정확한 내용은 법령(국가법령정보센터)과 공정거래위원회 누리집을 확인하세요.</p>\n};
   }
   my @f = @{ $FAQ{$s->{id}} // [] }; return '' unless @f;
   my $h = qq{  <div class="tool"><input id="q" type="search" placeholder="궁금한 내용으로 찾기 (예: 환불)" aria-label="질문 검색"><span class="cnt" id="cnt"></span><button type="button" class="go sub" id="all">모두 펼치기</button></div>\n  <div class="qas">\n};
-  for (@f) { my ($q, $a, @src) = @$_;
+  my $qi = 0;
+  for (@f) { my ($q, $a, @src) = @$_; $qi++;
     my $ap = join '', map { "<p>$_</p>" } split /\n\n/, $a;
     my $sl = join ' · ', map { my ($n, $u) = split /\|/, $_, 2; qq{<a href="$u" target="_blank" rel="noopener">$n ↗</a>} } @src;
     (my $plain = "$q $a") =~ s/<[^>]+>//g;
-    $h .= qq{    <details class="qa" data-k="@{[ esc($plain) ]}"><summary>$q</summary><div class="ans">$ap<p class="src">출처: $sl</p></div></details>\n} }
+    $h .= qq{    <details class="qa" id="q-$qi" data-k="@{[ esc($plain) ]}"><summary>$q</summary><div class="ans">$ap<p class="src">출처: $sl</p></div></details>\n} }
   return $h . qq{  </div>\n  <p class="none" id="none">찾는 질문이 없어요. 다른 말로 검색해 보세요.</p>\n  <p class="note">답변은 공정거래위원회와 정부·공공기관 누리집 자료를 바탕으로 정리했어요. 법령과 제도는 바뀔 수 있으니 출처 링크에서 최신 내용을 꼭 확인하세요. 개별 사건은 1372 소비자상담센터나 공정위에 문의하세요.</p>\n};
 }
 
@@ -494,6 +491,7 @@ C
 
   spit("$id/learn.html", lesson_index($s, fill($FOOT, "../")));
   spit("$id/learn-$_.html", lesson_page($s, $_, \%TERMS, \%FAQ, fill($FOOT, "../"))) for lesson_nums($id);
+  spit("$id/learn-6.html", lesson_retired($s, fill($FOOT, "../")));   # 옛 6과목(법적 대응) 주소 → ⑤ 신고·조정 실습으로 안내
 
   # ---- 목록 페이지 ----
   listpage($s, $_, $chips) for @CAT;
@@ -537,6 +535,9 @@ $CSS .= <<'X';
 .c8 .end{display:none}
 .c8 .calls a{font-size:4.2cqw;padding:2.6cqw 3.4cqw}
 .c8 .calls a b{font-size:7cqw;min-width:2.4em}
+.skip{position:absolute;left:8px;top:-80px;z-index:99;background:#fff;color:#1F3864;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+.skip:focus{top:8px}
+.card:focus-visible,.nav:focus-visible{outline:3px solid #005FCC;outline-offset:3px}
 X
 $CSS =~ s{url\(\.\./\.\./real-or-fake/assets/bg_title\.webp\)}{url(../../real-or-fake/assets/bg_title.webp)};
 
@@ -589,7 +590,7 @@ my %CN = (
 );
 
 for my $s (@S) { my $d = $CN{$s->{id}} or next; cnpage($s, $d, "cardnews/$s->{id}", 1) }
-for my $s (@S) { for my $n (lesson_nums($s->{id})) { my $d = lesson_card($s, $n, $CN2{$s->{id}}[5]) or next; cnpage($s, $d, "cardnews/$s->{id}-s$n", "${n}과목") } }
+for my $s (@S) { for my $n (lesson_nums($s->{id})) { my $d = lesson_card($s, $n, $CN2{$s->{id}}[5]) or next; cnpage($s, $d, "cardnews/$s->{id}-s$n", lesson_disp($n) . '과목') } }
 for my $s (@S) { my $d = cn2($s) or next; cnpage($s, $d, "cardnews/$s->{id}-2", 2) }
 
 # 카드뉴스 #2 — 교육과정 4~6과목(대응 프로토콜 → 신고·분쟁조정 → 법적 대응)을 7장으로
@@ -602,7 +603,7 @@ sub cn2 {
             ['증거 모으기', '서면 이의제기', '신고', '분쟁조정'], 'c_main.png'],
     pts => [ ['1단계 · 증거', '사라지기 전에<br>모아 두기', [['📸','화면<br>캡처'],['🧾','계약서<br>영수증'],['💬','대화<br>기록']], $ev, 'c_02.png'],
              ['2단계 · 서면', '말 대신<br>날짜 남는 글로', [['✍️','요구사항<br>적기'],['➜',''],['📮','내용증명<br>보내기']], $obj, 'c_03.png'],
-             ['3단계 · 신고·조정', '혼자 말고<br>기관과 함께', [['⚖️','공정위<br>신고'],['🤝',$med],['🏛️','소송<br>소액심판']], $rep, 'c_01.png'] ],
+             ['3단계 · 신고·조정', '혼자 말고<br>기관과 함께', [['⚖️','공정위<br>신고'],['🤝',$med],['📞','1372<br>상담']], $rep, 'c_01.png'] ],
     chk => $chk,
     calls => [ @$calls, ['실습', '신고서·조정 신청서<br>직접 써 보기', "../../$s->{id}/practice.html"] ] };
 }
@@ -640,14 +641,15 @@ sub cnpage {
 :root{--c1:$s->{c1};--c2:$s->{c2}}$CSS</style>
 </head>
 <body>
+<a class="skip" href="#track">본문 바로가기</a>
 <div class="top"><a href="../../$s->{id}/cardnews.html">← 카드뉴스 목록</a><span>공듀 카드뉴스 · $s->{nm} @{[ $no =~ m{과목} ? $no : "#$no" ]}</span></div>
 
 <div class="viewer">
   <button class="nav prev" aria-label="이전 카드">‹</button>
-  <div class="track" id="track">
+  <main class="track" id="track">
 
 $cards
-  </div>
+  </main>
   <button class="nav next" aria-label="다음 카드">›</button>
 </div>
 <div class="dots" id="dots"></div>
@@ -658,4 +660,178 @@ $JS
 </body>
 </html>
 H
+}
+
+# 옛 6과목(법적 대응) 페이지 자리 — ⑤ 신고·조정 실습(learn-5.html)으로 자연스럽게 안내
+sub lesson_retired { my ($s, $foot) = @_; my $id = $s->{id}; my $nm = $s->{nm};
+  return <<"R";
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=learn-5.html">
+<link rel="canonical" href="learn-5.html">
+<title>과목 안내가 바뀌었어요 — $nm · 저울의 품격</title>
+<style>
+body{margin:0;background:#F7F5F0;color:#172333;font-family:"Malgun Gothic",sans-serif;line-height:1.7;display:grid;place-items:center;min-height:100vh;padding:24px}
+main{max-width:560px;background:#fff;border:1px solid #D8D2C7;border-radius:12px;padding:28px}
+h1{font-size:22px;margin:0 0 8px;color:#1F3864}
+a{color:#1F3864;font-weight:700}
+a:focus-visible{outline:2px solid #005FCC;outline-offset:3px}
+</style>
+</head>
+<body>
+<main id="main">
+<h1>$nm 과정은 다섯 단계 흐름으로 바뀌었어요</h1>
+<p>이 과목(법적 대응)은 교육과정에서 빠졌어요. 이어서 <b>⑤ 신고·조정 실습</b> 과목으로 안내할게요.</p>
+<p><a href="learn-5.html">⑤ 신고·조정 실습으로 바로 가기 →</a></p>
+</main>
+<script>location.replace('learn-5.html');</script>
+</body>
+</html>
+R
+}
+
+# ================= 정적 통합검색 (비춤경 찾기) — search-index.json + search.html =================
+{
+  require JSON::PP; require Encode;
+  my $dec = sub { my $x = shift; return '' unless defined $x; return $x if utf8::is_utf8($x); return Encode::decode('UTF-8', $x) };
+  my $strip = sub { my $t = shift // ''; $t =~ s{https?://\S+}{ }g; $t =~ s/ \| / /g; $t =~ s/<br\s*\/?>|\n/ /g; $t =~ s/<[^>]+>//g; $t =~ s/&nbsp;/ /g; $t =~ s/&amp;/&/g; $t =~ s/&lt;/</g; $t =~ s/&gt;/>/g; $t =~ s/&quot;/"/g; $t =~ s/\s+/ /g; $t =~ s/^\s+|\s+$//g; return $t };
+  my %CU = %{ do './tools/curriculum.pl' or die "curriculum: $@ $!" };
+  my @idx;
+  my ($nL, $nT, $nF) = (0, 0, 0);
+  my $K_L = "\x{acfc}\x{baa9}"; my $K_T = "\x{c6a9}\x{c5b4}"; my $K_F = 'FAQ';
+  my $LBL_L = "\x{acfc}\x{baa9}";
+  for my $s (@S) { my $id = $s->{id};
+    for my $n (lesson_nums($id)) { my $mod = lesson_mod($id, $n); my $x = $LS{$id}{s}{$n} or next; my $dn = lesson_disp($n);
+      my @tx = ($mod->{d}, @{ $mod->{p} || [] }, @{ $x->{t} || [] });
+      push @tx, map { (split /\|/, $_, 3)[1] } @{ $x->{ox} || [] };
+      push @tx, map { (split /\|/, $_, 3)[1] } @{ $x->{sit} || [] };
+      push @tx, @{ $x->{seq} || [] };
+      push @idx, { k => $K_L, t => "${dn}" . $K_L . " \x{b7} " . $dec->($mod->{t}), c => $dec->($s->{nm}), u => "$id/learn-$n.html", d => $dec->($strip->(join(' ', grep { defined } @tx))) };
+      $nL++;
+    }
+    my @tt = sort { $a->[0] cmp $b->[0] } @{ $TERMS{$id} // [] }; my $ti = 0;
+    for my $e (@tt) { $ti++;
+      push @idx, { k => $K_T, t => $dec->($e->[0]), c => $dec->($s->{nm}), u => "$id/terms.html#t-$ti", d => $dec->($strip->("$e->[1] $e->[2]")) };
+      $nT++;
+    }
+    my @ff = @{ $FAQ{$id} // [] }; my $qi = 0;
+    for my $e (@ff) { $qi++;
+      push @idx, { k => $K_F, t => $dec->($strip->($e->[0])), c => $dec->($s->{nm}), u => "$id/faq.html#q-$qi", d => $dec->($strip->(join(' ', @{$e}[1 .. $#$e]))) };
+      $nF++;
+    }
+  }
+  open my $jh, '>:raw', 'search-index.json' or die "search-index.json: $!";
+  print $jh JSON::PP->new->utf8->canonical->encode({ v => 1, n => scalar(@idx), counts => { $K_L => $nL, $K_T => $nT, $K_F => $nF }, items => \@idx });
+  close $jh; print "wrote search-index.json ($nL lessons, $nT terms, $nF faq)\n";
+  open my $sh, '>:raw', 'search.html' or die "search.html: $!";
+  print $sh search_html(); close $sh; print "wrote search.html\n";
+}
+sub search_html {
+  my $SH = <<'HTML';
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F5F0">
+<title>비춤경 찾기(통합검색) — 저울의 품격</title>
+<meta name="description" content="저울의 품격 통합검색. 61개 과목과 용어사전, 자주 묻는 질문을 상황 문장으로 찾아보세요.">
+<link rel="stylesheet" href="common/list.css?v=@@LISTV@@">
+<style>
+.srch-hero{padding-top:32px}
+.srch-hero h1{font-size:clamp(30px,4vw,44px)}
+.srch-hero p{color:var(--ink2);max-width:760px}
+.box{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.box label{display:block;font-weight:700;margin-bottom:8px}
+.box input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--jok);border-radius:10px;background:#fff;color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--jok);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--jok);color:#fff;border-color:var(--jok)}
+.cnt{margin-top:10px;color:var(--ink2);font-size:15px}
+.hits{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.hits li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.hits .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink2)}
+.hits .kind{background:var(--jok);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}
+.hits a{font-family:'MaruBuri',serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;display:inline-block;margin:6px 0}
+.hits a:hover{text-decoration:underline;text-underline-offset:4px}
+.hits p{margin:0;color:var(--ink2);font-size:16px}
+.hits mark{background:#FFE9A8;color:inherit;padding:0 1px}
+.empty{color:var(--ink2);margin-top:20px}
+.note{margin-top:28px;color:var(--ink2);font-size:15px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<nav class="bar" aria-label="주 메뉴"><a class="brand" href="./">저울<em>의</em> 품격</a><a class="srch" href="index.html#cast">만물장터(교육과정)</a><a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a></nav>
+<nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="./">홈</a></li><li aria-current="page">비춤경 찾기</li></ol></nav>
+<main id="main">
+<header class="head wrap srch-hero">
+  <h1>비춤경 찾기 <small style="font-size:.55em;font-weight:400;color:var(--jok)">(통합검색)</small></h1>
+  <p>61개 과목과 용어사전, 자주 묻는 질문(FAQ)을 한 번에 찾아요. 상황 문장으로 검색하거나, 세계관 이름(만물장터·일삼칠이 신문고·비춤경)과 현실 용어(교육과정·1372 상담·환불) 모두로 찾을 수 있어요.</p>
+</header>
+<section class="wrap list" style="padding-bottom:56px">
+  <div class="box">
+    <label for="q">찾고 싶은 말이나 상황을 적어 보세요</label>
+    <input id="q" type="search" placeholder="예: 환불 거절, 가맹 계약 전 서류, 포장 뜯었는데 반품" autocomplete="off">
+    <div class="filters" id="filters" role="group" aria-label="자료 종류 고르기">
+      <button type="button" data-k="" aria-pressed="true">전체 <span id="cAll"></span></button>
+      <button type="button" data-k="과목" aria-pressed="false">과목 <span id="cL"></span></button>
+      <button type="button" data-k="용어" aria-pressed="false">용어사전 <span id="cT"></span></button>
+      <button type="button" data-k="FAQ" aria-pressed="false">FAQ <span id="cF"></span></button>
+    </div>
+    <div class="cnt" id="cnt" role="status" aria-live="polite">색인을 불러오는 중이에요…</div>
+  </div>
+  <ul class="hits" id="hits"></ul>
+  <p class="empty" id="empty" hidden>찾는 내용이 없어요. 다른 말로 다시 찾아보거나, 아래 교육과정에서 골라 보세요.</p>
+  <p class="note">검색 결과는 이 사이트에 실린 과목·용어·질문만 대상으로 해요. 자세한 법령은 국가법령정보센터와 공정거래위원회 누리집에서 확인하세요.</p>
+  <p class="next"><a class="go sub" href="index.html#cast">만물장터 교육과정으로 돌아가기</a></p>
+</section>
+</main>
+<footer class="foot">
+  <img src="common/ftc_logo.svg" alt="공정거래위원회" onerror="this.remove()">
+  <b>조사교육담당관실</b>
+</footer>
+<script>
+(function(){
+  var idx=null, items=[], kind='', q='', E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var inp=document.getElementById('q'), hits=document.getElementById('hits'), cnt=document.getElementById('cnt'), empty=document.getElementById('empty'), fb=document.getElementById('filters');
+  var norm=function(s){return String(s).toLowerCase().replace(/\s+/g,'')};
+  var hay=function(it){return norm(it.k+' '+it.t+' '+it.c+' '+it.d)};
+  function mark(text,toks){ var out=E(text); if(!toks.length) return out;
+    toks.forEach(function(t){ if(!t) return; out=out.split(E(t)).join('<mark>'+E(t)+'</mark>'); });
+    return out; }
+  function run(){
+    q=(inp.value||'').trim(); var qq=q; [['만물장터','교육과정'],['일삼칠이 신문고','1372 상담'],['일삼칠이신문고','1372'],['비춤경','통합검색'],['장터 규약','법령'],['공정청','공정위']].forEach(function(p){ qq=qq.split(p[0]).join(p[1]); }); var toks=qq?qq.split(/\s+/).filter(Boolean):[]; var nt=toks.map(norm);
+    var list=items.filter(function(it){ if(kind&&it.k!==kind) return false; if(!nt.length) return false; var h=hay(it); return nt.every(function(t){return h.indexOf(t)>=0}); });
+    list=list.slice(0,80);
+    hits.innerHTML=list.map(function(it){
+      var d=it.d.length>150?it.d.slice(0,150)+'…':it.d;
+      return '<li><div class="meta"><span class="kind">'+E(it.k)+'</span><span>'+E(it.c)+'</span></div><a href="'+E(it.u)+'">'+mark(it.t,toks)+'</a><p>'+mark(d,toks)+'</p></li>';
+    }).join('');
+    if(!q){ cnt.textContent='과목 '+idx.counts['과목']+'개 · 용어 '+idx.counts['용어']+'개 · FAQ '+idx.counts['FAQ']+'개를 찾아볼 수 있어요. 검색어를 입력해 보세요.'; empty.hidden=true; return; }
+    cnt.textContent=(kind?kind+' 안에서 ':'')+'“'+q+'” 검색 결과 '+list.length+'건'+(list.length>=80?' (앞 80건만 보여요)':'');
+    empty.hidden=list.length>0;
+  }
+  function load(){
+    fetch('search-index.json').then(function(r){return r.json()}).then(function(d){ idx=d; items=d.items||[];
+      document.getElementById('cAll').textContent=d.counts['과목']+d.counts['용어']+d.counts['FAQ'];
+      document.getElementById('cL').textContent=d.counts['과목']; document.getElementById('cT').textContent=d.counts['용어']; document.getElementById('cF').textContent=d.counts['FAQ'];
+      var m=location.search.match(/[?&]q=([^&]*)/); if(m){ inp.value=decodeURIComponent(m[1].replace(/\+/g,' ')); }
+      run();
+    }).catch(function(){ cnt.textContent='색인을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'; });
+  }
+  for(var i=0;i<fb.children.length;i++){ fb.children[i].onclick=function(){ kind=this.dataset.k; for(var j=0;j<fb.children.length;j++) fb.children[j].setAttribute('aria-pressed',String(fb.children[j]===this)); run(); }; }
+  inp.addEventListener('input',run);
+  load();
+})();
+</script>
+</body>
+</html>
+HTML
+  my $lv = $main::LISTV || "a3"; $SH =~ s/\@\@LISTV\@\@/$lv/;
+  return $SH;
 }

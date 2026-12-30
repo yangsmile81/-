@@ -164,3 +164,16 @@ a.item:hover h2,a.item:hover h3{text-decoration:underline;text-underline-offset:
 .lnext{display:flex;flex-wrap:wrap;gap:8px;padding-top:32px}
 @media(max-width:860px){.lidx{grid-template-columns:1fr}.ltop{grid-template-columns:1fr;gap:32px}.lvw{max-width:320px;width:100%;margin:0 auto}}
 @media(max-width:680px){.lbox{padding:20px;margin:32px 0}.seq{grid-template-columns:1fr}.lidx a{padding:16px}.oxl li{grid-template-columns:1fr}.oxb button{width:72px}.oxl .ex{padding-left:0}.list>h2.gap{margin-top:48px}}
+
+/* 접근성 기본: 본문 바로가기 · 초점 표시 보강 · 이어 보기 책갈피(점수 없음) */
+.skip{position:absolute;left:8px;top:-64px;z-index:99;background:var(--jok);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .15s}
+.skip:focus{top:8px}
+.srch{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-size:14px;color:var(--jok);border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;white-space:nowrap}
+.srch+.call{margin-left:0}
+@media(max-width:560px){.bar{gap:8px}.srch{font-size:13px;padding:0 8px}.call{font-size:13px;padding:0 8px}}
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 0;padding:14px 20px;background:var(--card);border:1px solid var(--jok);border-radius:12px;font-size:16px}
+.resume strong{color:var(--jok)}
+.resume a{display:inline-flex;align-items:center;min-height:44px;color:var(--jok);font-weight:700;text-underline-offset:4px}
+.resume button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.oxl button[aria-disabled="true"]{cursor:default}
+.ops button.shown{outline:2px solid var(--goldline);outline-offset:-2px}

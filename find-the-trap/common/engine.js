@@ -103,10 +103,9 @@ function setBgmOff(off){
 
 function buzz(pattern){ if (MODE === 'mobile' && !muted && navigator.vibrate) navigator.vibrate(pattern); }
 
-/* ============ 게임 상태 ============ */
-const TOTAL = STAGES.reduce((n, s) => n + s.traps.length, 0);
-const HINTS = 3, PENALTY = 3;
-let si = 0, totalFound = 0, hintsLeft = HINTS, found = new Set(), foundLog = new Set();
+/* ============ 게임 상태 (점수·등급 없음: 화면마다 숨은 함정을 찾아 해설을 보는 체험) ============ */
+const HINTS = 3;
+let si = 0, hintsLeft = HINTS, found = new Set(), foundLog = new Set();
 let playing = false, endAt = 0, timerId = 0, tickAudio = null, fakeTimerId = 0;
 
 function show(id){
@@ -129,7 +128,6 @@ function updateHud(){
   const st = STAGES[si], n = st.traps.length;
   $('stageNo').textContent = `${si + 1} / ${STAGES.length}`;
   $('foundCount').textContent = `${found.size} / ${n}`;
-  $('score').textContent = `찾은 함정 ${totalFound}`;
   $('hintBtn').querySelector('b').textContent = hintsLeft;
   $('hintBtn').disabled = !playing || hintsLeft <= 0;
   const dots = $('dots'); dots.innerHTML = '';
@@ -190,16 +188,14 @@ function startFakeTimer(){ // 문제 화면 속 가짜 마감 타이머: 0이 �
 }
 
 function markMiss(e, msg){
-  endAt -= PENALTY * 1000;
   sfx('miss'); buzz([70, 50, 70]);
   const wrap = $('mockWrap'), r = wrap.getBoundingClientRect(), k = r.width / wrap.offsetWidth || 1;
   const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
   const m = document.createElement('div'); m.className = 'miss-x';
   m.style.left = x + 'px'; m.style.top = y + 'px';
-  m.innerHTML = `<b>✕</b><span>-${PENALTY}초</span>`;
+  m.innerHTML = `<b>✕</b>`;
   wrap.appendChild(m); setTimeout(() => m.remove(), 900);
   toast(msg, 'miss');
-  updateTimer();
 }
 
 function onMockTap(e){
@@ -216,7 +212,7 @@ function onMockTap(e){
 }
 
 function foundTrap(i){
-  found.add(i); totalFound++; foundLog.add(si + '-' + i);
+  found.add(i); foundLog.add(si + '-' + i);
   const tr = stageTraps()[i];
   trapEls(i).forEach(el => { el.classList.remove('hinted'); el.classList.add('found'); });
   sfx('found'); buzz(35);
@@ -259,17 +255,16 @@ function endStage(all){
   $('game').classList.add('over');
   const traps = stageTraps();
   traps.forEach((_, i) => { if (!found.has(i)) trapEls(i).forEach(el => el.classList.add('missed')); });
-  const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
-  if (all){ sfx(left >= 20 ? 'perfect' : 'clear'); buzz([50, 40, 90]); }
-  else { sfx('timeup', {maxMs: 1400}); sfx('villainLaugh', {delay: 1100}); buzz([200]); }
+  if (all){ sfx('clear'); buzz([50, 40, 90]); }
+  else { sfx('timeup', {maxMs: 1400}); buzz([200]); }
   // 정리 카드
   $('sumHead').innerHTML = all
-    ? `<span class="sum-title ok">완벽해요!</span><span class="sum-sub">함정 ${traps.length}개를 모두 찾았어요 · 남은 시간 ${left}초</span>`
-    : `<span class="sum-title bad">시간 종료!</span><span class="sum-sub">${traps.length}개 중 ${found.size}개를 찾았어요. 놓친 함정은 점선으로 보여요.</span>`;
-  setSlot('sumChar', all ? 'char_guide_happy' : 'char_villain_trap|char_villain_default', 'sum-char', all ? '안내 캐릭터 (기쁨)' : '사기꾼 고양이');
+    ? `<span class="sum-title ok">모두 찾았어요</span><span class="sum-sub">이 화면의 함정 ${traps.length}개를 모두 찾았어요.</span>`
+    : `<span class="sum-title">이 화면 정리</span><span class="sum-sub">찾은 함정 ${found.size}개와 남은 함정을 함께 살펴봐요. 점선은 찾지 못한 함정이에요.</span>`;
+  setSlot('sumChar', all ? 'char_guide_happy' : 'char_guide_point|char_guide_thinking', 'sum-char', '안내 캐릭터');
   const list = $('sumList'); list.innerHTML = '';
   traps.forEach((_, i) => list.appendChild(addCard(i, found.has(i), false)));
-  $('nextBtn').innerHTML = (si === STAGES.length - 1 ? '결과 보기' : '다음 스테이지') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
+  $('nextBtn').innerHTML = (si === STAGES.length - 1 ? '정리 보기' : '다음 스테이지') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
   say(all ? '이 화면의 함정은 모두 잡았어요!' : '놓친 함정을 같이 확인해 봐요.', all ? 'char_guide_happy' : 'char_guide_warning');
   setTimeout(() => { $('summary').classList.add('on'); $('summary').scrollTop = 0; }, all ? 300 : 900);
 }
@@ -293,15 +288,10 @@ function toast(html, kind){
 /* ============ 결과 ============ */
 function finish(){
   sfxStopAll(); clearInterval(fakeTimerId);
-  const ratio = totalFound / TOTAL;
-  let badge, name, msg;
-  if (ratio >= .88){ badge = 'badge_gold'; name = '함정 사냥 마스터'; msg = '숨은 함정을 거의 다 찾아냈어요! 이제 어떤 쇼핑 화면도 꼼꼼히 볼 수 있겠죠? 가족과 친구에게도 알려 주세요.'; }
-  else if (ratio >= .6){ badge = 'badge_silver'; name = '눈썰미 탐정'; msg = '잘했어요! 놓친 함정 유형을 한 번 더 확인하면 완벽해요.'; }
-  else { badge = 'badge_bronze'; name = '견습 탐정'; msg = '함정은 눈에 잘 안 띄게 숨어 있어요. 아래 수칙을 기억하고 다시 도전해 봐요!'; }
-  setSlot('badgeSlot', badge, 'badge', '결과 배지', true);
-  $('rankName').textContent = name;
-  $('finalScore').innerHTML = `${totalFound}<small> / ${TOTAL}</small>`;
-  $('rankMsg').textContent = msg;
+  setSlot('badgeSlot', 'char_guide_happy', 'badge', '안내 캐릭터', true);
+  $('rankName').textContent = '체험을 마쳤어요';
+  const fsEl = $('finalScore'); if (fsEl) fsEl.hidden = true;
+  $('rankMsg').textContent = '여섯 화면의 숨은 함정을 직접 찾아봤어요. 아래 수칙과 함정 목록을 기억해 두세요.';
   const rules = $('rules'); rules.innerHTML = '';
   RULES.forEach(r => {
     const d = document.createElement('div');
@@ -310,17 +300,15 @@ function finish(){
     rules.appendChild(d);
   });
   const dex = $('dex'); if (dex){ dex.innerHTML = '';
-    STAGES.forEach((st, s) => st.traps.forEach((t, i) => dex.insertAdjacentHTML('beforeend', `<span class="${foundLog.has(s + '-' + i) ? 'on' : ''}">${t.name}</span>`)));
+    STAGES.forEach((st, s) => st.traps.forEach((t, i) => dex.insertAdjacentHTML('beforeend', `<span class="on">${t.name}</span>`)));
   }
   show('result');
-  bgm(null); setTimeout(() => { if ($('result').classList.contains('on')) bgm('title'); }, ratio >= .88 ? 5200 : 2600);
-  if (ratio >= .88){ sfx('tada'); sfx('cheer', {delay: 700, maxMs: 4500}); buzz([60, 40, 60, 40, 120]); }
-  else if (ratio >= .6) sfx('tada');
-  else sfx('tryAgain');
+  bgm(null); setTimeout(() => { if ($('result').classList.contains('on')) bgm('title'); }, 2600);
+  sfx('tada'); buzz([60, 40, 60, 40, 120]);
 }
 
 function start(){
-  si = 0; totalFound = 0; hintsLeft = HINTS; foundLog = new Set();
+  si = 0; hintsLeft = HINTS; foundLog = new Set();
   sfx('start'); show('game'); renderStage(); bgm('game');
 }
 function home(){ sfxStopAll(); playing = false; clearInterval(timerId); clearInterval(fakeTimerId); sfx('click'); show('title'); bgm('title'); }
@@ -335,6 +323,7 @@ $('nextBtn').onclick = nextStage;
 $('mock').addEventListener('click', onMockTap);
 $('muteBtn').onclick = () => { setMute(!muted); sfx('click'); };
 setMute(muted);
+const scoreEl = $('score'); if (scoreEl) scoreEl.hidden = true;   // 점수 자리 숨김
 if ($('bgmBtn')) $('bgmBtn').onclick = () => { setBgmOff(!bgmOff); sfx('click'); };
 setBgmOff(bgmOff); bgm('title');
 document.body.dataset.screen = 'title';

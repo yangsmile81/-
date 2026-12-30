@@ -1,6 +1,6 @@
 # 안쪽 목록 페이지 틀 (A안) — gen-site.pl 이 require. 모양은 common/list.css 한 곳에서 관리
 use strict; use warnings;
-our $LISTV = "a2";                     # list.css 를 고치면 올림(캐시 갱신)
+our $LISTV = "a3";                     # list.css 를 고치면 올림(캐시 갱신)
 our $BRANDL = '저울<em>의</em> 품격';
 my @KINDS = (["learn", "과목 익히기"], ['webtoons', '웹툰'], ['cardnews', '카드뉴스'], ['games', '게임'], ['videos', '동영상'], ['news', '뉴스'],
              ['terms', '용어사전'], ['faq', '자주 묻는 질문'], ['kits', '실무자료'], ['practice', '작성 실습']);
@@ -25,11 +25,11 @@ sub vid  { my ($id, $date, $len, $tag, $tc, $title, $desc) = @_; ytcard($id, "$t
 sub news { my ($id, $ch, $date, $title, $desc) = @_; ytcard($id, "$ch · $date", '', $title, $desc) }
 
 my %GM = (rpg => '육성 게임', guide => '교육 도구', tycoon => '경영 게임', check => '점검 도구', calculator => '계산 도구',
-          'real-or-fake' => '판단 게임 · 문제 10개', 'find-the-trap' => '찾기 게임 · 함정 25개', 'chat-defense' => '대화 게임 · 대화 5개');
+          'real-or-fake' => '상황 체험 · 10개', 'find-the-trap' => '찾기 체험 · 함정 25개', 'chat-defense' => '대화 체험 · 대화 5개');
 sub game { my ($emo, $g, $img, $title, $desc, @l) = @_; my @a;
   while (my ($t, $h) = splice @l, 0, 3) { $t =~ s/^.*?(?=PC|모바일|게임|계산)//; push @a, $t, $h }
   my ($k) = $a[1] =~ m{^(?:\.\./)?([\w-]+)/} or die "game $title"; die "shot $k" unless -e "common/shots/$k.jpg";
-  my $m = $GM{$k} // ($k =~ /^quiz/ ? '판단 게임 · 문제 10개' : '대응 연습 게임');
+  my $m = $GM{$k} // ($k =~ /^quiz/ ? '상황 체험 · 10개' : '대응 연습 게임');
   qq{    <article class="item"><span class="pic"><img src="../common/shots/$k.jpg" alt="$title 시작 화면" loading="lazy"></span><div class="tx"><p class="kind">$m</p><h2>$title</h2><p class="d">$desc</p><div class="acts">@{[ acts(@a) ]}</div></div></article>\n} }
 
 sub cover { my ($src, $alt, $kind, $title, $desc, $lab, $href) = @_;
@@ -53,7 +53,7 @@ sub kinds { my ($id, $cur, $up) = @_; $up //= '';
 my $KJS = q{<script>(function(){var a=document.querySelector('.kinds a[aria-current]'),u=a&&a.closest('ul');if(u)u.scrollLeft=a.offsetLeft-u.offsetLeft-(u.clientWidth-a.offsetWidth)/2})();</script>};
 sub shell { my %a = @_; my $r = $a{root} // '../'; my $css = $a{css} ? "<style>\n$a{css}</style>\n" : '';
   my @c = @{ $a{crumb} }; my $last = pop @c;
-  my $crumb = join '', (map { qq{<li><a href="$_->[1]">$_->[0]</a></li>} } ['홈', $r], ['교육과정', "$r#cast"], @c), qq{<li aria-current="page">$last</li>};
+  my $crumb = join '', (map { qq{<li><a href="$_->[1]">$_->[0]</a></li>} } ['홈', $r], ['만물장터(교육과정)', "$r#cast"], @c), qq{<li aria-current="page">$last</li>};
   return <<"H" }
 <!doctype html>
 <html lang="ko">
@@ -66,9 +66,11 @@ sub shell { my %a = @_; my $r = $a{root} // '../'; my $css = $a{css} ? "<style>\
 <link rel="stylesheet" href="${r}common/list.css?v=$LISTV">
 $css</head>
 <body>
-<nav class="bar" aria-label="주 메뉴"><a class="brand" href="$r">$BRANDL</a><a class="call" href="tel:1372">1372 상담</a></nav>
+<a class="skip" href="#main">본문 바로가기</a>
+<nav class="bar" aria-label="주 메뉴"><a class="brand" href="$r">$BRANDL</a><a class="srch" href="${r}search.html">비춤경 찾기(통합검색)</a><a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a></nav>
 <nav class="crumb wrap" aria-label="현재 위치"><ol>$crumb</ol></nav>
-<main>
+<div class="wrap"><div class="resume" id="resumeSlot" data-root="$r" hidden></div></div>
+<main id="main">
 <header class="head wrap">
   <h1>$a{h1}</h1>
   <p>$a{lead}</p>
@@ -76,7 +78,7 @@ $css</head>
 </header>
 $a{body}
 </main>
-$a{foot}$KJS
+$a{foot}$KJS<script src="${r}common/resume.js?v=1" defer></script>
 $a{js}</body>
 </html>
 H

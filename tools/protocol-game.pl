@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 # 「대응 미션」 게임 생성기 — 교육과정 4과목(대응 프로토콜)·5과목(신고·분쟁조정)을 게임으로
 #   만드는 파일: protocol-<분야>/index.html(버전 선택), pc.html(1600×900 무대), mobile.html
-#   1단계 증거 고르기(8장 중 4장) → 2단계 서면 대응 퀴즈 → 3단계 도움 기관 연결 → 등급
+#   1단계 증거 고르기(8장 중 4장) → 2단계 서면 대응 → 3단계 도움 기관 연결 → 대응 3단계 정리 (점수·등급 없음)
 #   폰트·효과음은 real-or-fake/ 것을 함께 씀.  실행: perl tools/protocol-game.pl
 use strict; use warnings; use utf8;
 binmode STDOUT, ':utf8';
@@ -45,7 +45,7 @@ my %G = (
    bad=>['전화 지시만 따르기','견적서 버리기','"알겠습니다" 구두 동의','메신저 대화 삭제'],
    qs=>[['계약서를 안 줘요. 먼저 할 일은?',['위탁 내용 확인 요청을 서면으로','그냥 일 시작','전화로 부탁'],0,'확인 요청에 15일 안에 답이 없으면 요청한 내용대로 위탁한 것으로 추정돼요.'],
         ['하도급 대금은 물건을 받은 날부터 며칠 안에?',['30일','60일','90일'],1,'목적물을 받은 날부터 60일 안에 지급해야 하고, 늦으면 지연이자가 붙어요.'],
-        ['원사업자와 다툼, 소송 전에 어디서 조정받을까요?',['한국공정거래조정원 하도급 분쟁조정','법원 등기소','상공회의소'],0,'한국공정거래조정원 하도급 분쟁조정을 신청할 수 있어요.'],
+        ['원사업자와 다툼, 어디서 조정받을까요?',['한국공정거래조정원 하도급 분쟁조정','동네 은행','상공회의소'],0,'한국공정거래조정원 하도급 분쟁조정을 신청할 수 있어요.'],
         ['신고했다고 거래를 끊겠다고 해요.',['보복조치로 공정위 신고','합의서에 서명','거래처 바꾸기'],0,'신고를 이유로 한 거래 정지·물량 축소는 보복조치예요. 손해는 최대 3배까지 배상 청구할 수 있어요.']] },
  darkpattern => { nm=>'다크패턴', c1=>'#312e81', c2=>'#6366f1', img=>'c_02.png',
    story=>'"첫 달 무료" 구독, 해지 버튼은 꼭꼭 숨어 있고 어느새 유료 결제가 됐어요.',
@@ -100,7 +100,9 @@ button,.btn,.tag,.opt,.card{font-family:'GmarketSans','Malgun Gothic',sans-serif
 .fb{display:none;margin-top:1em;border-radius:.9em;padding:.9em 1em;background:#f1f5ff;line-height:1.55}
 .fb.on{display:block}.fb strong{font-family:'GmarketSans',sans-serif}
 .ch{position:absolute;pointer-events:none;filter:drop-shadow(0 .4em .6em rgba(0,0,0,.3))}
-.grade{font-size:4em;color:var(--c1);line-height:1}
+.skip{position:absolute;left:8px;top:-80px;z-index:99;background:#fff;color:var(--c1);padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 .sfx{position:fixed;right:12px;top:12px;z-index:9;border:0;border-radius:50%;width:40px;height:40px;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer}
 C
 
@@ -162,6 +164,7 @@ sub page {
 $CSS@{[ $pc ? $PCCSS : $MOCSS ]}</style>
 </head>
 <body class="@{[ $pc ? 'pc' : 'mo' ]}">
+<a class="skip" href="#stage">본문 바로가기</a>
 <button class="sfx" id="sfx" aria-label="효과음 끄기">🔊</button>
 @{[ $pc ? '<button class="fs" id="fs">⛶ 전체화면</button>' : '' ]}
 <div class="@{[ $pc ? 'stage' : 'wrap' ]}" id="stage">
@@ -191,9 +194,8 @@ $CSS@{[ $pc ? $PCCSS : $MOCSS ]}</style>
 
 <section class="scr" id="s3" style="justify-content:center;align-items:center">
   <div class="panel res">
-    <span class="tag">미션 결과</span>
-    <div class="grade" id="grade" style="margin:.2em 0">A</div>
-    <h2 id="gname" style="color:var(--c1)"></h2>
+    <span class="tag">대응 3단계 정리</span>
+    <h2 id="gname" style="color:var(--c1);margin:.5em 0 .2em"></h2>
     <p id="gmsg" style="margin:.6em 0 1em;line-height:1.6"></p>
     <p style="margin-bottom:1em"><b>대응 3단계</b> 증거 모으기 → 서면(내용증명)으로 알리기 → 신고·분쟁조정</p>
     <div style="display:flex;gap:.6em;justify-content:center;flex-wrap:wrap">
@@ -220,8 +222,8 @@ if(PC){const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);\$('stag
   \$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
 function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-let score=0, picked=new Set(), stage1Done=false, qi=0, answered=false;
-function start(){score=0;qi=0;picked.clear();stage1Done=false;snd('start');
+let picked=new Set(), stage1Done=false, qi=0, answered=false;
+function start(){qi=0;picked.clear();stage1Done=false;snd('start');
   const items=shuf(GOOD.map(t=>({t,g:1})).concat(BAD.map(t=>({t,g:0}))));
   \$('cards').innerHTML=items.map((it,i)=>'<button class="card" data-g="'+it.g+'" data-i="'+i+'">'+it.t+'</button>').join('');
   \$('cards').querySelectorAll('.card').forEach(c=>c.onclick=()=>pick(c));
@@ -229,11 +231,11 @@ function start(){score=0;qi=0;picked.clear();stage1Done=false;snd('start');
 function pick(c){if(stage1Done)return;snd('click');const i=c.dataset.i;
   if(picked.has(i)){picked.delete(i);c.classList.remove('sel')}else if(picked.size<4){picked.add(i);c.classList.add('sel')}
   \$('ok1').textContent='선택 완료 ('+picked.size+'/4)';\$('ok1').disabled=picked.size<4;\$('pb1').style.width=(picked.size*25)+'%'}
-function judge1(){if(!stage1Done){stage1Done=true;let hit=0;
+function judge1(){if(!stage1Done){stage1Done=true;
   \$('cards').querySelectorAll('.card').forEach(c=>{const g=c.dataset.g==='1',s=c.classList.contains('sel');c.classList.remove('sel');
-    if(s&&g){c.classList.add('ok');hit++}else if(s&&!g){c.classList.add('no')}else if(g){c.classList.add('miss')}});
-  score+=hit*10;snd(hit>=3?'correct':'wrong');buzz(hit>=3?40:[60,40,60]);
-  \$('fb1').innerHTML='<strong>'+hit+' / 4 정답!</strong> 증거는 <b>날짜가 보이게</b>, <b>지우지 말고</b>, <b>글로 남는 것</b>이 힘이 세요. 초록 점선은 놓친 증거예요.';
+    if(g){c.classList.add('ok')}else if(s){c.classList.add('no')}});
+  snd('next');buzz(30);
+  \$('fb1').innerHTML='<strong>챙겨 둘 증거</strong> 증거는 <b>날짜가 보이게</b>, <b>지우지 말고</b>, <b>글로 남는 것</b>이 힘이 세요. 초록 테두리는 꼭 챙길 증거, 빨간 테두리는 힘이 약한 선택이었어요.';
   \$('fb1').classList.add('on');\$('ok1').textContent='2단계로 →';\$('ok1').disabled=false;return}
   snd('next');qi=0;ask()}
 function ask(){answered=false;const q=QS[qi];
@@ -242,13 +244,13 @@ function ask(){answered=false;const q=QS[qi];
   \$('opts').innerHTML=q.o.map((o,i)=>'<button class="opt" data-i="'+i+'"><b>'+(i+1)+'</b>'+o+'</button>').join('');
   \$('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   \$('fb2').classList.remove('on');\$('ok2').disabled=true;\$('ok2').textContent=qi<QS.length-1?'다음 →':'결과 보기 →';show(2)}
-function answer(i){if(answered)return;answered=true;const q=QS[qi],ok=i===q.a;
+function answer(i){if(answered)return;answered=true;const q=QS[qi];
   \$('opts').querySelectorAll('.opt').forEach((b,j)=>{if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('no')});
-  if(ok)score+=15;snd(ok?'correct':'wrong');buzz(ok?40:[60,40,60]);
-  \$('fb2').innerHTML='<strong>'+(ok?'⭕ 정답!':'❌ 아쉬워요')+'</strong> '+q.e;\$('fb2').classList.add('on');\$('ok2').disabled=false}
+  snd('click');buzz(30);
+  \$('fb2').innerHTML='<strong>'+(i===q.a?'추천 답':'함께 살펴볼 답')+'</strong> '+q.e;\$('fb2').classList.add('on');\$('ok2').disabled=false}
 function next2(){if(!answered)return;qi++;if(qi<QS.length){snd('next');ask()}else result()}
-function result(){\$('pb2').style.width='100%';const g=score>=90?['S','권리 지킴이 마스터','증거·서면·기관까지 완벽해요! 이제 실제 신고서도 써 볼까요?','tada']:score>=70?['A','든든한 대응러','거의 다 맞혔어요. 놓친 부분만 카드뉴스로 다시 확인해요.','cheer']:score>=50?['B','대응 새싹','기본은 알아요! 기한과 기관을 한 번 더 익혀 봐요.','cheer']:['C','다시 도전!','괜찮아요. 카드뉴스로 대응 3단계를 보고 다시 해 봐요.','tryAgain'];
-  \$('grade').textContent=g[0];\$('gname').textContent=g[1]+' · '+score+'점';\$('gmsg').textContent=g[2];snd(g[3]);show(3)}
+function result(){\$('pb2').style.width='100%';
+  \$('gname').textContent='대응 3단계를 모두 살펴봤어요';\$('gmsg').textContent='증거 모으기 → 서면(내용증명)으로 알리기 → 신고·분쟁조정. 이제 아래에서 신고서·조정 신청서도 직접 써 보세요.';snd('tada');show(3)}
 \$('go').onclick=start;\$('again').onclick=start;\$('ok1').onclick=judge1;\$('ok2').onclick=next2;
 addEventListener('keydown',e=>{const on=document.querySelector('.scr.on').id;
   if(on==='s2'&&/^[1-3]\$/.test(e.key))answer(+e.key-1);
@@ -270,8 +272,8 @@ sub index_page {
 <style>:root{--c1:$g->{c1};--c2:$g->{c2}}$CSS
 body{display:grid;place-items:center;padding:24px;color:#fff;text-align:center}
 h1{font-size:clamp(40px,8vw,80px);text-shadow:0 5px 0 rgba(0,0,0,.25)}p{margin:14px 0 26px;line-height:1.6}
-.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.pick .btn{font-size:20px}</style></head>
-<body><main>
+.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.pick .btn{font-size:20px}.skip{position:absolute;left:8px;top:-70px;z-index:99;background:#fff;color:var(--c1);padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}.skip:focus{top:8px}</style></head>
+<body><a class="skip" href="#main">본문 바로가기</a><main id="main">
 <img src="../common/gongdu/$g->{img}" alt="공듀" style="height:220px">
 <h1>대응 미션<br>$g->{nm} 편</h1>
 <p>증거 고르기 → 서면 대응 → 도움 기관 연결<br>어떤 화면으로 할까요?</p>

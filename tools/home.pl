@@ -106,7 +106,13 @@ ${FONTS}\@font-face{font-family:'East Sea Dokdo';src:url('fonts/EastSeaDokdo-Reg
 html{scroll-behavior:smooth;background:var(--paper)}
 body{margin:0;color:var(--ink);font-family:"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6;overflow-x:hidden;background:var(--paper)}
 a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:8px;top:-64px;z-index:99;background:var(--jok);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .15s}
+.skip:focus{top:8px}
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 20px;background:var(--card);border:1px solid var(--jok);border-radius:12px;font-size:16px}
+.resume strong{color:var(--jok)}
+.resume a{display:inline-flex;align-items:center;min-height:44px;color:var(--jok);font-weight:700;text-underline-offset:4px}
+.resume button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
 $a{shortsCss}
 /* 상단 바 */
 .nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;height:64px;padding:0 clamp(16px,4vw,48px);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
@@ -184,7 +190,7 @@ section[id],header[id]{scroll-margin-top:80px}
 .hero-card .go{margin-top:auto;font-family:'GmarketSans',sans-serif;font-size:16px;color:var(--jok)}
 .hero-card:hover .go{text-decoration:underline;text-underline-offset:4px}
 /* 배우는 방법 */
-.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:h}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:h}
 .how li{position:relative;counter-increment:h;border-radius:12px;padding:24px 20px 20px;background:var(--card);border:1px solid var(--line)}
 .how li::before{content:counter(h);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--jok);color:var(--jok);font-size:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
 .how b{display:block;font-family:'GmarketSans',sans-serif;font-weight:500;font-size:18px;color:var(--ink)}
@@ -255,9 +261,10 @@ section[id],header[id]{scroll-margin-top:80px}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">본문 바로가기</a>
 <nav class="nav" id="nav">
-  <div class="links"><a href="#cast">교육과정</a><a href="#how">교육 흐름</a><a href="#why">왜 배워야 할까</a><a href="characters/">등장인물</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
-  <a class="call" href="tel:1372">1372 상담</a>
+  <div class="links"><a href="#cast">만물장터(교육과정)</a><a href="#how">교육 흐름</a><a href="#why">왜 배워야 할까</a><a href="characters/">등장인물</a><a href="search.html">비춤경 찾기(통합검색)</a>@{[ $a{nshort} ? '<a href="#shorts">쇼츠</a>' : '' ]}</div>
+  <a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a>
 </nav>
 
 <header class="hero" id="top">
@@ -276,7 +283,8 @@ section[id],header[id]{scroll-margin-top:80px}
   <span class="scroll">아래로 내려 보기</span>
 </header>
 $trSec
-<main>
+<main id="main">
+  <div class="resume" id="resumeSlot" data-root="" hidden style="max-width:1224px;margin:80px auto 0"></div>
   <section class="band-sec" id="cast" style="padding-top:clamp(32px,5vw,88px)">
     <div class="sec-head rv"><span class="kicker">일곱 과정</span><h2>일곱 개의 교육과정</h2><p>나와 가장 가까운 분야부터 골라 보세요. 과정마다 1분 개요와 함께 개론부터 신고 실습까지 이어지는 교육과정이 준비되어 있어요.</p></div>
     <div class="aud-filter" role="group" aria-label="대상별 과정 보기">@{[ join q{}, map { my ($k,$l)=@$_; my $c = $k eq q{all} ? scalar(@EP) : scalar(grep { (q{ }.$AUD{$_}.q{ }) =~ / $k / } @EP); qq{<button type="button" data-f="$k" aria-pressed="} . ($k eq q{all} ? q{true} : q{false}) . qq{">$l <span class="cnt">$c</span></button>} } ([q{all},q{전체}],[q{consumer},q{소비자}],[q{starter},q{창업 준비자}],[q{business},q{사업자}]) ]}</div>
@@ -292,7 +300,6 @@ $cast    </div>
       <li><b>법위반 유형</b><span>게임</span><small>실제 같은 상황에서 위반인지 직접 판단하기</small></li>
       <li><b>대응 프로토콜</b><span>체크리스트 · FAQ</span><small>서면 이의제기와 증거 수집·보존 방법</small></li>
       <li><b>신고·조정 실습</b><span>작성 실습</span><small>내용증명·신고서·분쟁조정 신청서 직접 써 보기</small></li>
-      <li><b>법적 대응</b><span>용어사전</span><small>손해배상·가처분·소액심판 등 마지막 수단</small></li>
     </ol>
   </section>
 
@@ -330,6 +337,7 @@ $a{feedHtml}<script>
   var t=document.getElementById('playTrailer'),f=document.querySelector('.sc');if(t&&f)t.addEventListener('click',function(){f.click()});
 })();
 </script>
+<script src="common/resume.js?v=1" defer></script>
 </body>
 </html>
 H

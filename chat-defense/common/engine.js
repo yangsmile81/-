@@ -97,10 +97,8 @@ function setBgmOff(off){
 }
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, bgmSync, {once: true, capture: true}));
 
-/* ============ 게임 상태 ============ */
-const TOTAL = EPISODES.reduce((n, e) => n + e.steps.length, 0);
-const SHIELDS = 3;
-let ei = 0, sti = 0, prevOk = true, okCount = 0, epBad = 0, epLog = [], allLog = new Map();
+/* ============ 게임 상태 (점수·방어막·등급 없음: 선택에 따라 이야기가 갈리고 이유를 듣는 체험) ============ */
+let ei = 0, sti = 0, prevOk = true, epLog = [], allLog = new Map();
 let phase = 'idle';      // idle | playing | choose | feedback | summary
 let run = 0;             // 진행 번호: 처음으로/다시 시작하면 늘려서 남은 예약 작업을 무시
 let fast = false;        // 채팅 화면을 누르면 남은 메시지를 빨리 보여줌
@@ -166,7 +164,7 @@ async function playThem(list){
 function renderEpisode(){
   const ep = EPISODES[ei];
   run++; fast = false; setPhase('idle');
-  sti = 0; prevOk = true; epBad = 0; epLog = []; lastSide = '';
+  sti = 0; prevOk = true; epLog = []; lastSide = '';
   $('epNo').textContent = `${ei + 1} / ${EPISODES.length}`;
   $('epName').textContent = ep.name;
   $('appName').textContent = ep.app;
@@ -189,9 +187,6 @@ function renderEpisode(){
   $('intro').classList.add('on');
 }
 function updateHud(){
-  const sh = $('shield'); sh.innerHTML = '';
-  for (let i = 0; i < SHIELDS; i++){ const el = document.createElement('i'); if (i < epBad) el.className = 'broken'; sh.appendChild(el); }
-  $('score').textContent = `막은 사기 ${okCount}`;
   if ($('stepNo')) $('stepNo').textContent = `${Math.min(sti + 1, EPISODES[ei].steps.length)} / ${EPISODES[ei].steps.length}`;
 }
 function beginEpisode(){
@@ -232,10 +227,8 @@ async function choose(i){
   addMe(c, c.ok); sfx(c.act ? 'click' : 'msgOut'); scrollChat();
   const step = EPISODES[ei].steps[sti];
   epLog.push(c.ok); allLog.set(`${ei}-${sti}`, c.ok);
-  if (c.ok){ okCount++; sfx('ok', {delay: 250}); buzz(30); }
-  else { epBad++; sfx('bad', {delay: 250}); buzz([70, 50, 70]); }
+  sfx(c.ok ? 'ok' : 'bad', {delay: 250}); buzz(c.ok ? 30 : [70, 50, 70]);
   updateHud();
-  if (!c.ok){ const s = $('shield').children[epBad - 1]; if (s) s.classList.add('hit'); }
   const my = run;
   await wait(500); if (my !== run) return;
   if (c.r && c.r.length){ const done = await playThem(c.r); if (!done) return; }
@@ -244,9 +237,9 @@ async function choose(i){
 function showFeedback(step, c){
   const fb = $('fb'); const okC = step.choices.find(x => x.ok);
   const last = sti === EPISODES[ei].steps.length - 1;
-  fb.className = 'fb ' + (c.ok ? 'good' : 'bad');
+  fb.className = 'fb';
   $('fbChar').innerHTML = ''; $('fbChar').appendChild(assetEl(c.ok ? 'char_guide_point|char_guide_happy' : 'char_guide_warning', 'fb-char', '안내 캐릭터'));
-  $('fbTitle').textContent = c.ok ? '안전하게 막았어요!' : '위험해요!';
+  $('fbTitle').textContent = c.ok ? '이렇게 답하면 안전해요' : '이 답은 사기 신호를 놓쳐요';
   $('fbCoach').textContent = c.c;
   $('fbFlag').textContent = '🚩 사기 신호: ' + step.flag;
   $('fbWhy').textContent = step.why;
@@ -254,7 +247,7 @@ function showFeedback(step, c){
   if (!c.ok) $('fbSafe').innerHTML = `<b>안전한 답</b> · ${esc(okC.act || okC.say)}`;
   $('fbBtn').innerHTML = (last ? '대화 정리 보기' : '다음 메시지 보기') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
   fb.hidden = false; setPhase('feedback');
-  say(c.ok ? '좋아요! 이렇게 막는 거예요.' : '괜찮아요, 어떤 신호였는지 같이 볼까요?', c.ok ? 'char_guide_point|char_guide_happy' : 'char_guide_warning');
+  say(c.ok ? '이렇게 답하면 사기 신호를 막을 수 있어요.' : '어떤 신호였는지 함께 살펴봐요.', c.ok ? 'char_guide_point|char_guide_happy' : 'char_guide_warning');
   if (MODE === 'mobile'){ fb.scrollTop = 0; }
 }
 function fbNext(){
@@ -268,19 +261,15 @@ function fbNext(){
 function endEpisode(){
   setPhase('summary'); document.body.classList.add('ep-over');
   const ep = EPISODES[ei];
-  let head;
-  if (epBad === 0){ head = `<span class="sum-title ok">사기 차단 성공!</span><span class="sum-sub">사기 신호 ${ep.steps.length}개를 모두 알아채고 막았어요.</span>`; sfx('perfect'); }
-  else if (epBad === 1){ head = `<span class="sum-title mid">아슬아슬 방어!</span><span class="sum-sub">${ep.steps.length}번 중 ${ep.steps.length - 1}번 막았어요. 놓친 신호를 확인해요.</span>`; sfx('clear'); }
-  else { head = `<span class="sum-title bad">사기 피해 발생!</span><span class="sum-sub">${ep.steps.length}번 중 ${ep.steps.length - epBad}번 막았어요. 아래 신호를 꼭 기억해요.</span>`; sfx('villainLaugh', {delay: 200}); }
-  $('sumHead').innerHTML = head;
-  setSlot('sumChar', epBad === 0 ? 'char_guide_happy' : epBad === 1 ? 'char_guide_warning' : 'char_villain_trap|char_villain_default', 'sum-char', epBad >= 2 ? '사기꾼 고양이' : '안내 캐릭터');
+  $('sumHead').innerHTML = `<span class="sum-title">이 대화에서 기억할 사기 신호</span><span class="sum-sub">사기 신호 ${ep.steps.length}개의 설명을 함께 살펴봐요.</span>`;
+  sfx('clear');
+  setSlot('sumChar', 'char_guide_point|char_guide_happy', 'sum-char', '안내 캐릭터');
   const list = $('sumList'); list.innerHTML = '';
   ep.steps.forEach((st, i) => {
-    const ok = epLog[i];
-    list.insertAdjacentHTML('beforeend', `<li class="tcard${ok ? '' : ' missed'}"><span class="no">${ok ? '✓' : '!'}</span><div><b>${esc(st.flag)}<em>${ok ? '막음' : '놓침'}</em></b><p>${esc(st.why)}</p></div></li>`);
+    list.insertAdjacentHTML('beforeend', `<li class="tcard"><span class="no">${i + 1}</span><div><b>${esc(st.flag)}</b><p>${esc(st.why)}</p></div></li>`);
   });
-  $('nextBtn').innerHTML = (ei === EPISODES.length - 1 ? '결과 보기' : '다음 대화') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
-  say(epBad === 0 ? '완벽해요! 다음 대화도 이렇게!' : '놓친 신호를 같이 정리해 봐요.', epBad === 0 ? 'char_guide_happy' : 'char_guide_warning');
+  $('nextBtn').innerHTML = (ei === EPISODES.length - 1 ? '정리 보기' : '다음 대화') + (MODE === 'pc' ? ' <kbd>Enter</kbd>' : '');
+  say('사기 신호를 함께 정리해 봐요.', 'char_guide_point|char_guide_happy');
   setTimeout(() => { if (phase === 'summary'){ $('summary').classList.add('on'); $('summary').scrollTop = 0; } }, 700);
 }
 function nextEpisode(){
@@ -292,15 +281,10 @@ function nextEpisode(){
 /* ============ 결과 ============ */
 function finish(){
   run++; sfxStopAll(); setPhase('idle');
-  const ratio = okCount / TOTAL;
-  let badge, name, msg;
-  if (ratio >= .87){ badge = 'badge_gold'; name = '사기 채팅 철벽 수비수'; msg = '거의 모든 사기 신호를 알아챘어요! 어떤 메시지가 와도 침착하게 막을 수 있겠죠? 가족과 친구에게도 알려 주세요.'; }
-  else if (ratio >= .6){ badge = 'badge_silver'; name = '든든한 방어 탐정'; msg = '잘했어요! 놓친 사기 신호만 한 번 더 기억하면 완벽해요.'; }
-  else { badge = 'badge_bronze'; name = '수습 방어 탐정'; msg = '사기꾼은 친절하고 급하게 다가와요. 아래 습관을 기억하고 다시 도전해 봐요!'; }
-  setSlot('badgeSlot', badge, 'badge', '결과 배지', true);
-  $('rankName').textContent = name;
-  $('finalScore').innerHTML = `${okCount}<small> / ${TOTAL}</small>`;
-  $('rankMsg').textContent = msg;
+  setSlot('badgeSlot', 'char_guide_happy', 'badge', '안내 캐릭터', true);
+  $('rankName').textContent = '체험을 마쳤어요';
+  const fsEl = $('finalScore'); if (fsEl) fsEl.hidden = true;
+  $('rankMsg').textContent = '사기 대화 다섯 개를 끝까지 따라왔어요. 아래 습관과 사기 신호를 기억해 두세요.';
   const rules = $('rules'); rules.innerHTML = '';
   RULES.forEach(r => {
     const d = document.createElement('div');
@@ -308,17 +292,16 @@ function finish(){
     d.insertAdjacentHTML('beforeend', `<b>${esc(r.t)}</b><span>${esc(r.d)}</span>`);
     rules.appendChild(d);
   });
-  const dex = $('dex'); dex.innerHTML = '';
-  EPISODES.forEach((ep, e) => ep.steps.forEach((st, s) => dex.insertAdjacentHTML('beforeend', `<span class="${allLog.get(e + '-' + s) ? 'on' : ''}">${esc(st.flag)}</span>`)));
+  const dex = $('dex'); if (dex){ dex.innerHTML = '';
+    EPISODES.forEach((ep, e) => ep.steps.forEach((st, s) => dex.insertAdjacentHTML('beforeend', `<span class="on">${esc(st.flag)}</span>`)));
+  }
   show('result');
-  bgm(null); setTimeout(() => { if ($('result').classList.contains('on')) bgm('title'); }, ratio >= .87 ? 5200 : 2600);
-  if (ratio >= .87){ sfx('tada'); sfx('cheer', {delay: 700, maxMs: 4500}); buzz([60, 40, 60, 40, 120]); }
-  else if (ratio >= .6) sfx('tada');
-  else sfx('tryAgain');
+  bgm(null); setTimeout(() => { if ($('result').classList.contains('on')) bgm('title'); }, 2600);
+  sfx('tada'); buzz([60, 40, 60, 40, 120]);
 }
 
 function start(){
-  ei = 0; okCount = 0; allLog = new Map();
+  ei = 0; allLog = new Map();
   sfx('start'); show('game'); renderEpisode(); bgm('game');
 }
 function home(){ run++; sfxStopAll(); setPhase('idle'); sfx('click'); show('title'); bgm('title'); }
@@ -333,6 +316,8 @@ $('nextBtn').onclick = nextEpisode;
 $('chat').addEventListener('click', () => { if (phase === 'playing') fast = true; });
 $('muteBtn').onclick = () => { setMute(!muted); sfx('click'); };
 setMute(muted);
+const scEl = $('score'); if (scEl) scEl.hidden = true;   // 점수 자리 숨김
+const shEl = $('shield'); if (shEl) shEl.hidden = true;   // 방어막(점수) 자리 숨김
 if ($('bgmBtn')) $('bgmBtn').onclick = () => { setBgmOff(!bgmOff); sfx('click'); };
 setBgmOff(bgmOff); bgm('title');
 document.body.dataset.screen = 'title';

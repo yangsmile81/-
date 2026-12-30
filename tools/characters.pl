@@ -157,6 +157,7 @@ footer b{font-size:16px;color:var(--ink)}
 </style>
 </head>
 <body>
+<a class="skip" href="#intent" style="position:absolute;left:8px;top:-70px;z-index:99;background:#1F3864;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700" onfocus="this.style.top='8px'" onblur="this.style.top='-70px'">본문 바로가기</a>
 <nav class="top" aria-label="이동"><a class="home" href="../">← 저울의 품격 홈</a><span class="links"><a href="#intent">기획의도</a><a href="#synopsis">시놉시스</a><a href="#world">세계관</a><a href="#map">인물관계도</a><a href="#leads">등장인물</a></span></nav>
 <div class="wrap">
 <header class="head">
