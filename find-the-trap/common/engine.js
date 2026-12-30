@@ -161,7 +161,7 @@ function renderStage(){
   updateTimer(); updateHud();
   say('어디에 함정이 숨어 있을까? 수상한 곳을 콕 눌러 봐요!', 'char_guide_thinking');
   // 스테이지 소개 카드
-  $('introNo').textContent = `STAGE ${si + 1}`;
+  $('introNo').textContent = `${si + 1}번째 장면`;
   $('introName').textContent = st.name;
   $('introMission').textContent = st.mission;
   setSlot('introIcon', `${st.icon}|icon_step2_check`, 'intro-icon', st.name, true);
