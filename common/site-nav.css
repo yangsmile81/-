@@ -16,7 +16,7 @@
 
 /* 게임 버전 선택 화면(가운데 정렬 flex/grid 본문) — 내비를 상단에 고정하고 본문이 내비를 피하게 */
 .sitenav.sn-fixed{position:fixed;top:0;left:0;right:0;z-index:150;height:56px}
-body:has(> .sitenav.sn-fixed){padding-top:80px !important}
+body:has(> .sitenav.sn-fixed){height:auto !important;padding-top:80px !important}
 
 /* 모바일 게임(진짜일까? 가짜일까?·함정을 찾아라·사기 채팅 등): 화면 높이에서 내비 56px을 빼고, 음향 버튼은 내비 아래로 */
 body[data-mode="mobile"] > .sitenav ~ .screen{min-height:calc(100dvh - 56px);overflow-x:clip}
