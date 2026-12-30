@@ -129,7 +129,8 @@ function audit(win, doc, W, H){
     const slice = pages.slice(START, START + COUNT);
     const res = [];
     for (const p of slice) {
-      const url = p + (p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
+      const ROOT = location.pathname.replace(/\/_qa\/audit\.html$/, '/');
+      const url = ROOT + p.replace(/^\//, '') + (p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
       const step = {};
       await new Promise(res => { f.onload = () => setTimeout(res, 500); f.src = url; });
       await sleep(300);
