@@ -287,7 +287,7 @@ for my $s (@S) {
 for my $s (@S) {   # 과목별 카드뉴스 목록
   for my $n (grep { lesson_has_card($s->{id}, $_) } lesson_nums($s->{id})) { my $c = $LS{$s->{id}}{s}{$n}{card};
     (my $d = "$c->{sub}") =~ s{<br>}{ }g;
-    push @{ $s->{c}{card} }, cnitem({}, "#$n $c->{t}", "", $d, "../cardnews/$s->{id}-s$n/") }
+    push @{ $s->{c}{card} }, cnitem({}, '#' . lesson_disp($n) . " $c->{t}", "", $d, "../cardnews/$s->{id}-s$n/") }
 }
 for my $s (@S) {
   $s->{cnt} //= { map { $_->{k} => scalar(@{ $s->{c}{$_->{k}} // [] }) } @CAT };

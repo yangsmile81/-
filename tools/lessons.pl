@@ -42,7 +42,13 @@ sub lesson_story { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return '';
   my $P = sub { join '', map { "<p>$_</p>" } @{ $_[0] || [] } };
   my $sc = $st->{scene}; my $tr = $st->{trick}; my $lw = $st->{law}; my $in = $st->{info};
   my $signs = join '', map { "<li>$_</li>" } @{ $tr->{signs} || [] };
-  my $rules = join '', map { '<div><dt>' . $_->[0] . '</dt><dd>' . $_->[1] . '</dd></div>' } @{ $lw->{rules} || [] };
+  my @rl = @{ $lw->{rules} || [] };
+  my $rdiv = sub { '<div><dt>' . $_[0][0] . '</dt><dd>' . $_[0][1] . '</dd></div>' };
+  my $rule1 = @rl ? '<dl class="lrule">' . $rdiv->($rl[0]) . '</dl>' : '';
+  my @rl2 = @rl > 1 ? @rl[1 .. $#rl] : ();
+  my $rules2 = @rl2 ? qq{      <details class="lpdetail"><summary>조문 자세히 보기 · 나머지 @{[ scalar @rl2 ]}가지</summary><dl class="lrule">} . join('', map { $rdiv->($_) } @rl2) . qq{</dl></details>\n} : '';
+  my $acts = $st->{acts} ? qq{  <aside class="lacts">\n    <p class="lstd-kick">오늘 익힐 행동 3가지</p>\n    <ol>} . join('', map { "<li>$_</li>" } @{ $st->{acts} }) . qq{</ol>\n  </aside>\n} : '';
+  my $pledge = $st->{pledge} ? qq{  <p class="lpledge"><span class="lstd-kick">공듀의 오늘 꼭 할 행동 한 가지</span><b>“$st->{pledge}”</b></p>\n} : '';
   my $laws = join '', map { '<li><b>' . $_->[0] . ' ' . $_->[1] . '</b> <a href="' . $_->[2] . '" target="_blank" rel="noopener">원문 보기 ↗</a></li>' } @{ $in->{laws} || [] };
   my $wins = join '', map { my ($nm, $u, $tx) = @$_; my $ext = $u =~ /^https?:/ ? ' target="_blank" rel="noopener"' : '';
     "<li><b>$nm</b> <a href=\"$u\"$ext>$tx ↗</a></li>" } @{ $in->{windows} || [] };
@@ -52,7 +58,7 @@ sub lesson_story { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return '';
 <section class="lstory wrap" aria-labelledby="h-story">
   <p class="lstd-kick">표준 차시 · $st->{kicker}</p>
   <h2 id="h-story">$st->{title}</h2>
-$art  <ol class="lparts">
+$art$acts  <ol class="lparts">
     <li class="lpart scene">
       <span class="pn" aria-hidden="true">1</span>
       <h3>공듀의 물음</h3>
@@ -70,8 +76,8 @@ $art  <ol class="lparts">
       <span class="pn" aria-hidden="true">3</span>
       <h3>윤결의 조문 풀이</h3>
       <div class="lstd-t">@{[ $P->($lw->{p}) ]}</div>
-      <dl class="lrule">$rules</dl>
-    </li>
+      $rule1
+$rules2    </li>
   </ol>
   <aside class="linfo" aria-labelledby="h-info">
     <p class="lstd-kick">④ 현실 정보 상자</p>
@@ -81,7 +87,7 @@ $art  <ol class="lparts">
     <ul class="lwins">$wins</ul>
     <p class="lnote"><b>검토일</b> $STD_CHECKED · $in->{note}</p>
   </aside>
-</section>
+$pledge</section>
 S
 }
 sub lesson_story_text { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return ();
@@ -89,6 +95,7 @@ sub lesson_story_text { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return 
   my @o = ($st->{title}, $st->{kicker});
   push @o, map { $strip->($_) } @{ $st->{scene}{p} }; push @o, $strip->($st->{scene}{q});
   push @o, map { $strip->($_) } @{ $st->{trick}{p} }; push @o, map { $strip->($_) } @{ $st->{trick}{signs} };
+  push @o, map { $strip->($_) } @{ $st->{acts} || [] }; push @o, $strip->($st->{pledge}) if $st->{pledge};
   push @o, map { $strip->($_) } @{ $st->{law}{p} }; push @o, map { $strip->($_->[0]) . ' ' . $strip->($_->[1]) } @{ $st->{law}{rules} };
   push @o, map { $_->[0] . ' ' . $_->[1] . ' 국가법령정보센터' } @{ $st->{info}{laws} };
   push @o, $st->{info}{dates}; push @o, map { $_->[0] } @{ $st->{info}{windows} }; push @o, $st->{info}{note};
