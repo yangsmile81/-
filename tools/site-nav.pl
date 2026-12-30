@@ -32,6 +32,7 @@ sub inject_one {
   my $rel = rel_clean($file);
   return 0 if $rel eq 'index.html';            # 홈 페이지는 그대로
   return 0 if $rel =~ m{^edu/};                 # 신규자교육 설치형 앱(별도 화면)
+  return 0 if $rel =~ m{^_qa/};                  # 내부 점검 도구(배포 전 제거)
   open my $fh, '<:raw', $file or return 0;
   local $/; my $raw = <$fh>; close $fh;
   return 0 if $raw =~ /http-equiv\s*=\s*["']?refresh/i;   # 자동 이동 안내 페이지(옛 주소·옛 과목)
