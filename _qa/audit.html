@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>QA audit</title>
+<style>html,body{margin:0;background:#fff}iframe{border:0;display:block;background:#fff}pre{font-size:11px;white-space:pre-wrap;margin:4px;max-height:60px;overflow:hidden}</style>
+</head><body>
+<iframe id="f"></iframe>
+<pre id="out">loading</pre>
+<script>
+const Q = new URLSearchParams(location.search);
+const LIST = Q.get('list') || 'games';
+const START = +(Q.get('start') || 0);
+const COUNT = +(Q.get('count') || 8);
+const W = +(Q.get('w') || 390), H = +(Q.get('h') || 844);
+const MODE = Q.get('mode') || 'basic';
+const f = document.getElementById('f'), out = document.getElementById('out');
+f.width = W; f.height = H;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+window.__R = null;
+
+function nm(el){
+  let c = (typeof el.className === 'string') ? el.className.split(/\s+/).slice(0,2).join('.') : '';
+  let t = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().replace(/\s+/g,' ').slice(0,16);
+  return el.tagName.toLowerCase() + (el.id ? '#'+el.id : '') + (c ? '.'+c : '') + ' "'+t+'"';
+}
+function audit(win, doc, W, H){
+  const R = {};
+  const de = doc.documentElement, bd = doc.body;
+  R.iw = win.innerWidth; R.ih = win.innerHeight;
+  R.sw = de.scrollWidth; R.sh = de.scrollHeight;
+  R.ovx = Math.max(0, R.sw - R.iw);
+  if (R.ovx > 0) {
+    let best = null;
+    for (const el of doc.querySelectorAll('body *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > R.iw + 1) {
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed') continue;
+        if (!best || r.right > best.r) best = {r: r.right, n: nm(el)};
+      }
+    }
+    R.ovxEl = best ? {n: best.n, right: Math.round(best.r)} : null;
+  }
+  const csH = getComputedStyle(de), csB = getComputedStyle(bd);
+  R.ovY = csH.overflowY + '/' + csB.overflowY;
+  R.docScroll = !(csH.overflowY === 'hidden' || csB.overflowY === 'hidden');
+  R.cutY = (R.sh > R.ih + 2) && !R.docScroll;
+  // site nav
+  const sn = doc.querySelector('.sitenav');
+  R.nav = !!sn;
+  if (sn) {
+    const r = sn.getBoundingClientRect();
+    R.navRect = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+    R.navBtns = [...sn.querySelectorAll('.sn-btn')].map(b => { const q = b.getBoundingClientRect(); return b.textContent.trim()+' '+Math.round(q.width)+'x'+Math.round(q.height)+(q.right>R.iw+1||q.left<0?' OUT':''); });
+    const pos = getComputedStyle(sn).position;
+    R.navPos = pos;
+  }
+  function vis(el){
+    const c = getComputedStyle(el);
+    if (c.display === 'none' || c.visibility === 'hidden' || c.opacity === '0') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }
+  const ctrls = [...doc.querySelectorAll('a,button,input,select,textarea,summary,[role="button"]')].filter(vis);
+  R.ctrls = ctrls.length;
+  R.cuts = [];
+  R.lowCtrls = [];
+  for (const el of ctrls) {
+    const r = el.getBoundingClientRect();
+    if (r.height < 30 && el.tagName === 'A' && el.closest('.sitenav') == null) { /* small text links noted separately */ }
+    // fixed out of viewport / non-scrollable below fold
+    let fixed = false, p = el;
+    while (p && p !== de) { const c = getComputedStyle(p); if (c.position === 'fixed') { fixed = true; break; } p = p.parentElement; }
+    if (fixed) {
+      if (r.bottom > R.ih + 1 || r.top < -1) R.cuts.push({n: nm(el), why: 'fixed-out', rect: [Math.round(r.top), Math.round(r.bottom)]});
+    } else if (!R.docScroll && (r.bottom > R.ih + 1 || r.top < -1)) {
+      R.cuts.push({n: nm(el), why: 'no-scroll-out', rect: [Math.round(r.top), Math.round(r.bottom)]});
+    }
+    // clipped by overflow hidden/clip ancestor
+    let a = el.parentElement;
+    while (a && a !== de) {
+      const c = getComputedStyle(a);
+      const ox = c.overflowX, oy = c.overflowY;
+      if (ox !== 'visible' || oy !== 'visible') {
+        const ar = a.getBoundingClientRect();
+        const hx = (ox === 'hidden' || ox === 'clip') && (r.right > ar.right + 2 || r.left < ar.left - 2);
+        const hy = (oy === 'hidden' || oy === 'clip') && (r.bottom > ar.bottom + 2 || r.top < ar.top - 2);
+        if (hx || hy) { R.cuts.push({n: nm(el), why: 'clip', anc: nm(a).slice(0,34), rect: [Math.round(r.top), Math.round(r.bottom)], ancRect: [Math.round(ar.top), Math.round(ar.bottom)]}); break; }
+      }
+      a = a.parentElement;
+    }
+  }
+  // below-fold visible primary buttons in active view
+  R.below = [];
+  for (const el of doc.querySelectorAll('button, a.btn, a.go, a.card, .opt, .card, .ans')) {
+    if (!vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top >= -1 && r.top < R.ih && r.bottom > R.ih + 1) R.below.push({n: nm(el).slice(0,40), bottom: Math.round(r.bottom)});
+  }
+  // nav overlap: does any visible fixed/absolute top element sit over nav area when nav at top?
+  if (sn) {
+    const nr = sn.getBoundingClientRect();
+    R.navOverlaps = [];
+    for (const el of doc.querySelectorAll('body *')) {
+      if (el === sn || sn.contains(el)) continue;
+      if (!vis(el)) continue;
+      const c = getComputedStyle(el);
+      if (c.position !== 'fixed' && c.position !== 'absolute') continue;
+      if (el.closest('.sitenav')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < nr.bottom - 2 && r.bottom > nr.top + 2 && r.left < nr.right && r.right > nr.left) {
+        // ignore full-screen background layers
+        if (r.width > R.iw * 0.9 && r.height > R.ih * 0.5) continue;
+        R.navOverlaps.push(nm(el).slice(0,40));
+      }
+    }
+    R.navOverlaps = [...new Set(R.navOverlaps)].slice(0,5);
+  }
+  // broken images
+  R.broken = [...doc.images].filter(i => i.complete && i.naturalWidth === 0).map(i => (i.getAttribute('src')||'').slice(0,60)).slice(0,5);
+  // visible screens/scr
+  R.screens = [...doc.querySelectorAll('.screen.on, .scr.on')].map(s => s.id || s.className).slice(0,4);
+  // doc title
+  R.title = (doc.title||'').slice(0,40);
+  return R;
+}
+
+(async () => {
+  try {
+    const pages = (await (await fetch('pages.json?x='+Date.now())).json())[LIST] || [];
+    const slice = pages.slice(START, START + COUNT);
+    const res = [];
+    for (const p of slice) {
+      const url = p + (p.includes('?') ? '&' : '?') + 'qa=' + Date.now();
+      const step = {};
+      await new Promise(res => { f.onload = () => setTimeout(res, 500); f.src = url; });
+      await sleep(300);
+      const win = f.contentWindow, doc = f.contentDocument;
+      step.title = audit(win, doc, W, H);
+      if (MODE === 'game') {
+        // 1) start -> game screen
+        const clickIf = (sel) => { const el = doc.querySelector(sel); if (el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0) { el.click(); return true; } return false; };
+        const log = [];
+        if (clickIf('#startBtn') || clickIf('#go') || clickIf('#start') || clickIf('#introGo')) {
+          log.push('clicked-start');
+          await sleep(450);
+          step.afterStart = audit(win, doc, W, H);
+          // quiz/real-or-fake: answer a question
+          if (clickIf('#btnSafe')) {
+            log.push('answer-safe'); await sleep(450);
+            step.afterAnswer = audit(win, doc, W, H);
+            if (clickIf('#nextBtn')) { log.push('next'); await sleep(350); step.afterNext = audit(win, doc, W, H); }
+          } else if (clickIf('#introGo')) {
+            log.push('introGo'); await sleep(450); step.afterIntro = audit(win, doc, W, H);
+          } else if (clickIf('.protocol-noop')) {}
+          // protocol: pick 4 cards then ok
+          const cards = [...doc.querySelectorAll('.screen.on .card, .scr.on .card')].filter(c => c.getBoundingClientRect().width > 0);
+          if (cards.length >= 4) {
+            cards.slice(0,4).forEach(c => c.click()); await sleep(200);
+            if (clickIf('#ok1')) { log.push('ok1'); await sleep(400); step.afterPick = audit(win, doc, W, H);
+              const opt = doc.querySelector('.scr.on .opt'); if (opt) { opt.click(); await sleep(250); if (clickIf('#ok2')) { log.push('ok2'); await sleep(400); step.afterOpt = audit(win, doc, W, H); } }
+            }
+          }
+        }
+        step.log = log;
+      }
+      res.push({p, ...step});
+    }
+    window.__R = res;
+    out.textContent = 'READY ' + res.length;
+    document.title = 'READY';
+  } catch (e) {
+    window.__R = {error: String(e && e.stack || e)};
+    out.textContent = 'ERROR ' + e;
+    document.title = 'READY';
+  }
+})();
+</script>
+</body></html>

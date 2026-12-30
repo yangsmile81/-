@@ -29,8 +29,11 @@
 .empty{color:var(--ink2);margin-top:20px}
 .note{margin-top:28px;color:var(--ink2);font-size:15px}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="./common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="./">← 뒤로가기</a><a class="sn-btn sn-home" href="./">⌂ 홈으로</a></nav>
+
 <a class="skip" href="#main">본문 바로가기</a>
 <nav class="bar" aria-label="주 메뉴"><a class="brand" href="./">저울<em>의</em> 품격</a><a class="srch" href="index.html#cast">만물장터(교육과정)</a><a class="call" href="tel:1372">일삼칠이 신문고 · 1372 상담</a></nav>
 <nav class="crumb wrap" aria-label="현재 위치"><ol><li><a href="./">홈</a></li><li aria-current="page">비춤경 찾기</li></ol></nav>
@@ -95,5 +98,6 @@
   load();
 })();
 </script>
+<script src="./common/site-nav.js?v=1" defer></script>
 </body>
 </html>

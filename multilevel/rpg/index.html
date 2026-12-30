@@ -213,8 +213,11 @@ tr.sum td{font-weight:700;border-top:2px solid rgba(255,255,255,.4)}
 .credit{font-size:11px;color:var(--ink2);text-align:center;margin-top:14px;opacity:.8}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style></head>
+<style id="keep-phrases">h1,h2,h3,.kicker{text-wrap:balance}p,li,dd,td,figcaption,small{text-wrap:pretty}body{word-break:keep-all;overflow-wrap:break-word}</style><link rel="stylesheet" href="../../common/site-nav.css?v=1">
+</head>
 <body>
+<nav class="sitenav" aria-label="페이지 이동"><a class="sn-btn sn-back" href="../">← 뒤로가기</a><a class="sn-btn sn-home" href="../../">⌂ 홈으로</a></nav>
+
 <div id="root"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox win"></div></div>
 <div id="toast" aria-live="polite"></div>
@@ -1231,5 +1234,6 @@ const dm = location.hash.match(/^#demo-(\w+)/);
 if (dm) demo(dm[1]); else { S = null; const sv = load(); render(); }
 </script>
 <script src="../../common/fx/gongdu-fx.js" data-back="../games.html" data-hooks="newGame:start,sell:found,bad:wrong,unlock:tada,witness:hint,startMonth:next"></script>
+<script src="../../common/site-nav.js?v=1" defer></script>
 </body>
 </html>
