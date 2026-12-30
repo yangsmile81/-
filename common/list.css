@@ -211,3 +211,23 @@ a.item:hover h2,a.item:hover h3{text-decoration:underline;text-underline-offset:
 .lnote{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px;color:var(--ink2)}
 .lscript .lsub{margin:10px 0 0;font-size:15px;color:var(--ink2)}
 @media(max-width:680px){.lpart{padding:22px 18px}.lpart .pn{position:static;margin:0 0 10px}.lrule>div{grid-template-columns:1fr;gap:2px}.linfo{padding:22px 18px}.lq{font-size:18px}}
+
+/* 과목 대표 장면 삽화 · 웹툰 다섯 막 안내 */
+.lart{margin:0 0 24px}
+.lart img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#ECE7DD}
+.wt5{margin:32px 0 0;padding:28px 32px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.wt5 .wtk{margin:0 0 4px;font-family:'GmarketSans',sans-serif;font-size:15px;color:var(--gold)}
+.wt5 h2{font-family:'MaruBuri',serif;font-size:clamp(22px,2.2vw,28px);line-height:1.35;margin:0 0 10px}
+.wt5>p{color:var(--ink2);margin:0 0 16px}
+.wt5l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.wt5l li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.wt5l b{display:block;font-family:'GmarketSans',sans-serif;color:var(--jok);margin-bottom:4px}
+.wt5l span{display:block;font-size:15.5px;color:var(--ink2);line-height:1.55}
+.wt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.wt2 article{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.wt2 h3{margin:0 0 6px;font-size:18px}
+.wt2 p{margin:0;font-size:15.5px;color:var(--ink2);line-height:1.65}
+.wt2 b{color:var(--jok)}
+.wtseq{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media(max-width:860px){.wt5l{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.wt5{padding:20px}.wt5l,.wt2{grid-template-columns:1fr}}

@@ -37,7 +37,7 @@ sub hub_html {
     my $acts = '';
     for my $x (@{ $m->{a} }) {
       my ($lab, $k) = @$x; my ($kk, $hash) = split /#/, $k, 2; my $href = $LK{$kk} // $k; $href .= "#$hash" if $hash;
-      my $vattr = $kk eq 'short' && $hasShort ? qq{ data-video="../shorts/$id.mp4" data-poster="../shorts/$id.jpg"} : '';
+      my $vattr = $kk eq 'short' && $hasShort ? qq{ data-video="../shorts/$id.mp4" data-poster="../shorts/$id.jpg"} . (-e "$id/captions/$id.vtt" ? qq{ data-caption="captions/$id.vtt"} : '') : '';
       my $cls = $acts ? 'go sub' : 'go';
       $acts .= qq{<a class="$cls" href="$href"$vattr>$lab</a>};
     }
@@ -45,7 +45,8 @@ sub hub_html {
     my $sf = $n == 1 ? "" : lesson_short($id, $un);
     if ($sf && -e "shorts/$sf.mp4" && !grep { $_->[1] eq 'short' } @{ $m->{a} }) {
       my $cls = $acts ? 'go sub' : 'go';
-      $acts .= qq{<a class="$cls" href="../shorts/$sf.mp4" data-video="../shorts/$sf.mp4" data-poster="../shorts/$sf.jpg">26초 쇼츠</a>};
+      my $cf = -e "$id/captions/$sf.vtt" ? qq{ data-caption="captions/$sf.vtt"} : '';
+      $acts .= qq{<a class="$cls" href="../shorts/$sf.mp4" data-video="../shorts/$sf.mp4" data-poster="../shorts/$sf.jpg"$cf>26초 쇼츠</a>};
     }
     $acts .= qq{<a class="go sub" href="../cardnews/$id-s$un/">카드뉴스</a>} if lesson_has_card($id, $un) && $acts !~ />카드뉴스</;
     $acts = qq{<a class="go" href="@{[ hub_learn_url($n) ]}">과목 익히기</a>} . ($acts =~ s{class="go"}{class="go sub"}r);
@@ -70,7 +71,7 @@ J
   my $pick = join '', map { qq{<a href="#target" data-pick="$_">$_</a>} } @trk;
 
   my $more = '';
-  for (['kit', '실무자료', 'kits.html', '과목별 점검표·서식 키트·사례집·연습 카드'], ['video', '공정위 영상', 'videos.html', '공정거래위원회 TV의 교육·홍보 영상'], ['news', '뉴스로 보는 실제 사례', 'news.html', '방송 뉴스로 보도된 제재 사례와 피해 주의보']) {
+  for (['toon', '웹툰', 'webtoons.html', '이야기로 보는 웹툰 — 유혹·위기·규약·반격·에필로그 다섯 막'], ['kit', '실무자료', 'kits.html', '과목별 점검표·서식 키트·사례집·연습 카드'], ['video', '공정위 영상', 'videos.html', '공정거래위원회 TV의 교육·홍보 영상'], ['news', '뉴스로 보는 실제 사례', 'news.html', '방송 뉴스로 보도된 제재 사례와 피해 주의보']) {
     my ($k, $t, $u, $d) = @$_; my $n = $c->{$k} // 0; next unless $n;
     $more .= qq{<a class="more" href="$u"><b>$t <span class="cnt">$n</span></b><small>$d</small></a>};
   }
@@ -303,7 +304,10 @@ $a{foot}
   x.onclick=closeV;vb.onclick=function(e){if(e.target===vb)closeV()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
   each('.go[data-video]',function(a){a.addEventListener('click',function(e){
-    e.preventDefault();from=a;vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';vb.classList.add('on');x.focus();vv.play().catch(function(){})})});
+    e.preventDefault();from=a;vv.src=a.dataset.video;vv.poster=a.dataset.poster||'';
+    [].slice.call(vv.querySelectorAll('track')).forEach(function(t){t.remove()});
+    if(a.dataset.caption){var tr=document.createElement('track');tr.kind='captions';tr.srclang='ko';tr.label='한국어';tr.src=a.dataset.caption;vv.appendChild(tr)}
+    vb.classList.add('on');x.focus();vv.play().catch(function(){})})});
   function pick(t){
     each('#tf button',function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t))});
     each('#target .step',function(s){s.hidden=!!t&&s.dataset.trk!==t})}

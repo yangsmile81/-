@@ -46,11 +46,13 @@ sub lesson_story { my ($id, $n) = @_; my $st = $LS{$id}{std}{$n} or return '';
   my $laws = join '', map { '<li><b>' . $_->[0] . ' ' . $_->[1] . '</b> <a href="' . $_->[2] . '" target="_blank" rel="noopener">원문 보기 ↗</a></li>' } @{ $in->{laws} || [] };
   my $wins = join '', map { my ($nm, $u, $tx) = @$_; my $ext = $u =~ /^https?:/ ? ' target="_blank" rel="noopener"' : '';
     "<li><b>$nm</b> <a href=\"$u\"$ext>$tx ↗</a></li>" } @{ $in->{windows} || [] };
+  my ($artf, $artalt) = $st->{art} ? @{ $st->{art} } : ();
+  my $art = $artf ? qq{  <figure class="lart"><img src="$artf" width="1280" height="720" alt="$artalt" loading="lazy"></figure>\n} : '';
   return <<"S";
 <section class="lstory wrap" aria-labelledby="h-story">
   <p class="lstd-kick">표준 차시 · $st->{kicker}</p>
   <h2 id="h-story">$st->{title}</h2>
-  <ol class="lparts">
+$art  <ol class="lparts">
     <li class="lpart scene">
       <span class="pn" aria-hidden="true">1</span>
       <h3>공듀의 물음</h3>
@@ -135,7 +137,8 @@ sub lesson_page { my ($s, $n, $T, $F, $foot) = @_; my $id = $s->{id}; my $x = $L
   my ($sit, @op) = @{ $x->{sit} }; my $ops = join '', map { my ($a, $q, $e) = split /\|/, $_, 3;
     qq{<li><button type="button" data-v="$a">$q</button><p class="ex" hidden>$e</p></li>} } @op;
   my $sh = lesson_short($id, $n); my $len = $sh =~ /^c-|-2$/ ? 26 : 25;
-  my $video = $sh ? qq{  <div class="lvw"><video class="lv" src="../shorts/$sh.mp4" poster="../shorts/$sh.jpg" controls playsinline preload="none" aria-label="$m->{t} $len초 쇼츠"></video>} . lesson_script($sh, $id) . "</div>\n" : '';
+  my $trk = $sh && -e "$id/captions/$sh.vtt" ? qq{<track kind="captions" srclang="ko" label="한국어" src="captions/$sh.vtt">} : '';
+  my $video = $sh ? qq{  <div class="lvw"><video class="lv" src="../shorts/$sh.mp4" poster="../shorts/$sh.jpg" controls playsinline preload="none" aria-label="$m->{t} $len초 쇼츠">$trk</video>} . lesson_script($sh, $id) . "</div>\n" : '';
   my $story = lesson_story($id, $n); my $termh = $story ? '꼭 알아 둘 말' : '먼저 알아 둘 말';
   my @nx; my @all = lesson_nums($id);
   my $prev = $n == 7 ? 5 : $n - 1; my $next = $n == 5 ? 7 : $n + 1;

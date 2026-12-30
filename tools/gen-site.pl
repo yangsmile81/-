@@ -116,8 +116,8 @@ my %CSUF = (case=>['주요 분쟁 사례', '실제로 많이 생기는 분쟁과
 
 sub shortblk { my $b = shift; my @c = map { "c-$b-$_" } grep { -e "shorts/c-$b-$_.mp4" } qw(case types practice startup senior teen seller numbers refuse leader comply detect disclosure hq shop creator agency watch first prime selfcheck mysangjo compare rights counsel design);
   for (@c) { my ($k) = /-(\w+)$/; $SHORT{$_} //= $CSUF{$k} }
-  join '', map { short1($_) } ($b, "$b-2", @c) }
-sub short1 { my $id = shift; my $t = $SHORT{$id}; $t && -e "shorts/$id.mp4" ? shortitem($id, $t) : '' }
+  join '', map { short1($_, $b) } ($b, "$b-2", @c) }
+sub short1 { my ($id, $fld) = @_; my $t = $SHORT{$id}; $t && -e "shorts/$id.mp4" ? shortitem($id, $t, $fld) : '' }
 
 my $T1 = '#7B3FC4'; my $T2 = '#1d9a8a'; my $T3 = '#ED7D31';
 my @S = (
@@ -501,6 +501,7 @@ sub listpage {
   my ($s, $c) = @_; my $k = $c->{k};
   my $items = ($k eq 'kit' ? $KITS->{$s->{id}} : $s->{c}{$k}) // [];
   spit("$s->{id}/$c->{f}.html", list_html(s => $s, f => $c->{f}, items => $items, shorts => $k eq 'video' ? shortblk($s->{id}) : '',
+    extra => ($k eq 'toon' && $s->{id} eq 'ecommerce') ? ecom_toon_extra() : '',
     foot => fill($FOOT, '../'), $c->{own} ? (own => ownbody($s, $c), js => $OWNJS) : ()));
 }
 
