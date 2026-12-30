@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>안심쇼핑 탐정단 제1화 · 30만 원의 유혹</title>
+<title>공듀와 호위조사관 제1화 · 한 글자 다른 등불</title>
+<meta name="description" content="한결국 만물장터 등불 골목에서 벌어진 가짜 가게와 가짜 안전결제 링크. 공듀·단비·부엉·윤결이 전자상거래 장터 규약으로 해결하는 세로 웹툰 제1화 「한 글자 다른 등불」 (40컷).">
 <style>
 @font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Bd.ttf) format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'NanumSquareNeo';src:url(../real-or-fake/fonts/NanumSquareNeo-Eb.ttf) format('truetype');font-weight:800 900;font-display:swap}
@@ -19,11 +20,11 @@ body{font-family:var(--f-body);color:#1d2433}
 .wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh}
 
 /* 표지 */
-.cover{position:relative;padding:7% 24px 0;text-align:center;color:#fff;overflow:hidden;aspect-ratio:2/3;
-  background:linear-gradient(180deg,rgba(20,18,60,.55),rgba(20,18,60,0) 38%),url(panels/cover.jpg) center/cover,linear-gradient(160deg,#2a2f6b,#5b3c8f 55%,#f08a24)}
-.cover .start{position:absolute;left:0;right:0;bottom:16px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.cover .tag{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px}
-.cover h1{position:relative;font-family:var(--f-display);font-weight:400;margin:10px 0 12px;line-height:.98;font-size:clamp(54px,14.5vw,104px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
+.cover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 46px;text-align:center;color:#fff;overflow:hidden;aspect-ratio:2/3;
+  background:linear-gradient(180deg,rgba(12,10,34,0) 38%,rgba(12,10,34,.50) 66%,rgba(12,10,34,.86) 86%,rgba(12,10,34,.95) 100%),url(panels/cover.jpg) center/cover,linear-gradient(160deg,#2a2f6b,#5b3c8f 55%,#f08a24)}
+.cover .start{position:absolute;left:0;right:0;bottom:14px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.cover .tag{display:inline-block;align-self:center;font-weight:800;font-size:clamp(11px,2.6vw,13px);letter-spacing:1px;background:rgba(20,16,56,.58);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 14px}
+.cover h1{position:relative;font-family:var(--f-display);font-weight:400;margin:10px 0 12px;line-height:.98;font-size:clamp(38px,10.5vw,86px);transform:rotate(-4deg);animation:logoIn .9s cubic-bezier(.3,1.5,.5,1) both}
 .logo span{display:block;padding:.12em .06em;margin:-.12em 0;background-clip:text;-webkit-background-clip:text;color:transparent;
   filter:drop-shadow(.035em 0 0 #1b1446) drop-shadow(-.035em 0 0 #1b1446) drop-shadow(0 .035em 0 #1b1446) drop-shadow(0 -.035em 0 #1b1446) drop-shadow(0 .09em 0 #6d28d9) drop-shadow(0 .14em .12em rgba(0,0,0,.45))}
 .logo .l1{font-size:.72em;letter-spacing:.04em;background-image:linear-gradient(180deg,#fff 30%,#d9ccff 70%,#a78bfa)}
@@ -35,10 +36,11 @@ body{font-family:var(--f-body);color:#1d2433}
 @keyframes logoIn{from{opacity:0;transform:rotate(-4deg) scale(.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @keyframes epIn{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
 @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
-.cover .ep{display:inline-flex;align-items:center;gap:.5em;font-family:var(--f-display);font-size:clamp(20px,5vw,34px);background:rgba(20,16,56,.72);border:2px solid #ffd34d;border-radius:99px;padding:.25em .9em .25em .35em;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cover .ep{display:inline-flex;align-items:center;align-self:center;gap:.5em;font-family:var(--f-display);font-size:clamp(16px,4.2vw,30px);background:rgba(20,16,56,.72);border:2px solid #ffd34d;border-radius:99px;padding:.25em .9em .25em .35em;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .cover .ep b{font-weight:400;font-size:.62em;background:#f08a24;color:#fff;border-radius:99px;padding:.3em .7em}
-.cover p{margin:0;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 2px #000}
+.cover p{margin:0;font-weight:800;font-size:clamp(13px,2.8vw,17px);text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 2px #000}
 .cover .start{margin-top:18px;font-weight:800;font-size:14px;opacity:.85;animation:bob 1.4s ease-in-out infinite}
+@media(max-width:420px){.cover{padding:0 16px 40px}.cover h1{font-size:34px;margin:8px 0 10px}.cover .ep{font-size:15px;padding:.22em .8em .22em .3em;margin-bottom:8px}.cover p{font-size:12.5px}}
 
 /* 컷 */
 .strip{padding:28px 0 10px}
@@ -48,6 +50,7 @@ body{font-family:var(--f-body);color:#1d2433}
 .panel .ph{aspect-ratio:3/2;background:repeating-linear-gradient(45deg,#f3f5f9 0 14px,#e9edf4 14px 28px);display:flex;align-items:center;justify-content:center;color:#8a92a3;font-weight:800;font-size:5cqw}
 .part{font-family:var(--f-display);color:var(--navy);text-align:center;font-size:22px;margin:18px 0 22px;letter-spacing:1px}
 .part small{display:block;font-family:var(--f-body);font-weight:800;font-size:12px;color:var(--orange);letter-spacing:3px;margin-bottom:4px}
+.part span{display:block;font-family:var(--f-body);font-weight:800;font-size:14px;color:#4a5163;letter-spacing:0;margin-top:6px}
 
 /* 말풍선 */
 .bb{position:absolute;font-weight:800;line-height:1.38;letter-spacing:-.02em;font-size:max(12px,3.05cqw);word-break:keep-all;white-space:pre-line;
@@ -79,10 +82,19 @@ body{font-family:var(--f-body);color:#1d2433}
 .chat b{display:block;font-size:.78em;color:#8a92a3;margin-bottom:.15em}
 .chat.me{background:#ffe08a;border-color:#f3cc5c}
 .chat.alert{background:#fff1f1;border:max(2px,.45cqw) solid var(--bad);color:var(--bad);font-size:max(14px,4.2cqw);font-weight:800;text-align:center}
-.who-cat.say,.who-cat.shout{background:#efe6ff}
-.who-cat.say::after{background:#efe6ff}
-.who-ansim.say{background:#eaf7ff}.who-ansim.say::after{background:#eaf7ff}
-.who-boogi.say{background:#fff3e6}.who-boogi.say::after{background:#fff3e6}
+/* 화자별 말풍선 색 — 공듀 연보라 · 단비 청록 · 부엉 크림 · 윤결 남색 · 백면 회보라 · 꼬리 자보라 */
+.who-gongdu.say,.who-gongdu.shout,.who-gongdu.think{background:#f6eeff}
+.who-gongdu.say::after,.who-gongdu.think::before,.who-gongdu.think::after{background:#f6eeff}
+.who-danbi.say,.who-danbi.shout,.who-danbi.think{background:#e4f5ee;border-color:#1d5c4c}
+.who-danbi.say::after,.who-danbi.think::before,.who-danbi.think::after{background:#e4f5ee;border-color:#1d5c4c}
+.who-bueong.say,.who-bueong.shout,.who-bueong.think{background:#fff3e0}
+.who-bueong.say::after,.who-bueong.think::before,.who-bueong.think::after{background:#fff3e0}
+.who-yungyeol.say,.who-yungyeol.shout,.who-yungyeol.think{background:#e8eef9;border-color:#1F3864}
+.who-yungyeol.say::after,.who-yungyeol.think::before,.who-yungyeol.think::after{background:#e8eef9;border-color:#1F3864}
+.who-baekmyeon.say,.who-baekmyeon.shout,.who-baekmyeon.think{background:#ecebf2;border-color:#3a3350}
+.who-baekmyeon.say::after,.who-baekmyeon.think::before,.who-baekmyeon.think::after{background:#ecebf2;border-color:#3a3350}
+.who-kkori.say,.who-kkori.shout,.who-kkori.think{background:#f3e6ff;border-color:#5b21b6}
+.who-kkori.say::after,.who-kkori.think::before,.who-kkori.think::after{background:#f3e6ff;border-color:#5b21b6}
 
 /* 마무리 */
 .end{padding:34px 22px 40px;background:#f4f6fb;text-align:center}
@@ -95,7 +107,7 @@ body{font-family:var(--f-body);color:#1d2433}
 .rules span{display:block;font-weight:700;color:#4a5163;margin-top:3px;line-height:1.5}
 .calls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
 .calls a{flex:1;min-width:140px;text-decoration:none;background:#fff;border-radius:14px;padding:12px;border:2px solid #d6dcea;color:var(--navy)}
-.calls a b{display:block;font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--bad)}
+.calls a b{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(20px,4.8vw,26px);color:var(--bad);white-space:nowrap}
 .calls a span{font-weight:700;font-size:13px;color:#4a5163}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:99px;padding:13px 22px;background:var(--navy);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
@@ -110,20 +122,20 @@ body{font-family:var(--f-body);color:#1d2433}
 <a class="backbtn" href="../ecommerce/webtoons.html" aria-label="웹툰 목록으로 돌아가기"><b>‹</b> 목록</a>
 <div class="wrap">
   <header class="cover">
-    <span class="tag">온라인 쇼핑 사기 수사 웹툰</span>
-    <h1 class="logo"><span class="l1">안심쇼핑</span><span class="l2">탐정단</span></h1>
-    <div class="ep"><b>제1화</b>30만 원의 유혹</div>
-    <p>품절된 게임기를 반값에 판다는 글이 올라왔다!</p>
+    <span class="tag">공듀와 호위조사관 · 한결국 만물장터 웹툰</span>
+    <h1 class="logo"><span class="l1">한 글자</span><span class="l2">다른 등불</span></h1>
+    <div class="ep"><b>제1화</b>전자상거래 편</div>
+    <p>오늘만 반값? 가짜 가게와 가짜 안전결제 링크</p>
     <div class="start">▼ 아래로 내려서 보기</div>
   </header>
   <main class="strip" id="strip"></main>
   <section class="end">
-    <h2>중고거래 안전 수칙 3</h2>
-    <p class="lead">도윤이처럼 속을 뻔했다면, 이것만 기억해요!</p>
+    <h2>만물장터 세 가지 약속</h2>
+    <p class="lead">공듀처럼 속을 뻔했다면, 이것만 기억해요!</p>
     <ol class="rules" id="rules"></ol>
     <div class="calls">
-      <a href="tel:112"><b>112</b><span>경찰 신고 (사기 피해)</span></a>
-      <a href="tel:1372"><b>1372</b><span>소비자 상담센터</span></a>
+      <a href="tel:1372"><b>1372</b><span>소비자상담센터 · 일삼칠이 신문고</span></a>
+      <a href="https://www.consumer.go.kr" target="_blank" rel="noopener"><b>소비자24</b><span>피해구제·분쟁조정 안내 ↗</span></a>
     </div>
     <div class="btns">
       <a class="btn alt" href="../chat-defense/">게임으로 연습하기 ▶</a>
@@ -131,18 +143,28 @@ body{font-family:var(--f-body);color:#1d2433}
       <a class="btn" href="../ecommerce/webtoons.html#wt5">다섯 막 안내</a>
       <a class="btn" href="../ecommerce/">전자상거래 과정으로</a>
     </div>
-    <p class="credit">그림: ChatGPT 이미지 생성 · 대본·편집: 안심쇼핑 탐정단</p>
+    <p class="credit">그림: AI 이미지 생성 · 대본·편집: 저울의 품격 제작팀 · 법 내용은 공정위 누리집·법령 원문 기준</p>
   </section>
 </div>
 <script src="script.js"></script>
 <script>
-const PARTS = {0:'1부 · 품절', 5:'2부 · 친절한 판매자', 11:'3부 · 안전결제 링크', 16:'4부 · 탐정의 돋보기',
-  24:'5부 · 반격', 32:'6부 · 사기냥의 몰락', 36:'7부 · 해피 엔딩'};
+const PARTS = {
+  0: {label:'1막 · 유혹', title:'오늘만 반값, 은은 등불 상회'},
+  8: {label:'2막 · 위기', title:'가짜 안전결제 링크와 봉인 스티커'},
+  18: {label:'3막 · 규약', title:'윤결의 조문 풀이'},
+  27: {label:'4막 · 반격', title:'기록·철회·일삼칠이 신문고'},
+  35: {label:'5막 · 에필로그', title:'세 가지 약속, 그리고 그림자'}
+};
 const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const strip = document.getElementById('strip');
 WEBTOON.panels.forEach((p, i) => {
-  if (PARTS[i]) { const [n, t] = PARTS[i].split(' · ');
-    strip.insertAdjacentHTML('beforeend', `<div class="part"><small>${n}</small>${t}</div>`); }
+  if (PARTS[i]) {
+    const pt = PARTS[i];
+    let pn, pname, psub = '';
+    if (typeof pt === 'string') { [pn, pname] = pt.split(' · '); }
+    else { [pn, pname] = pt.label.split(' · '); psub = pt.title ? `<span>${esc(pt.title)}</span>` : ''; }
+    strip.insertAdjacentHTML('beforeend', `<div class="part"><small>${esc(pn)}</small>${esc(pname)}${psub}</div>`);
+  }
   const no = String(i + 1).padStart(2, '0');
   const bubbles = (p.b || []).map(b => {
     let cls = 'bb ' + b.type + (b.who ? ' who-' + b.who : ''), body = esc(b.t);

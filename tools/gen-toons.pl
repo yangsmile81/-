@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # 웹툰 「저울의 품격」 분야별 회차 페이지 만들기
-#   webtoon/index.html(안심쇼핑 탐정단)의 화면·말풍선 엔진을 그대로 쓰고, 글자만 바꿔 webtoon-<분야>/index.html 생성
+#   webtoon/index.html(한 글자 다른 등불)의 화면·말풍선 엔진을 그대로 쓰고, 글자만 바꿔 webtoon-<분야>/index.html 생성
 #   대본은 webtoon-<분야>/script.js (WEBTOON 객체), 그림은 webtoon-<분야>/panels/cover.jpg, p01.jpg ~
 #   실행: github 폴더에서  perl tools/gen-toons.pl
 use strict; use warnings; use utf8;
@@ -47,13 +47,13 @@ for my $e (@EP) {
   $t =~ s{<h1 class="logo">.*?</h1>}{<h1 class="logo"><span class="l1">저울의</span><span class="l2">품격</span></h1>}s;
   $t =~ s{<div class="ep"><b>.*?</b>.*?</div>}{<div class="ep"><b>$e->{nm} 편</b>$e->{ep}</div>};
   $t =~ s{(<div class="ep">.*?</div>\s*)<p>.*?</p>}{$1<p>$e->{p}</p>}s;
-  $t =~ s{<h2>중고거래 안전 수칙 3</h2>}{<h2>$e->{nm} 핵심 수칙 3</h2>};
+  $t =~ s{<h2>[^<]*만물장터[^<]*약속</h2>}{<h2>$e->{nm} 핵심 수칙 3</h2>};
   $t =~ s{<p class="lead">.*?</p>}{<p class="lead">공듀처럼 당황하지 않도록, 이것만 기억해요!</p>};
   $t =~ s{<div class="calls">.*?</div>}{<div class="calls">
       <a href="tel:1372"><b>1372</b><span>소비자상담센터</span></a>
       <a href="https://www.ftc.go.kr" target="_blank" rel="noopener"><b>공정위</b><span>누리집 신고·정보공개 ↗</span></a>
     </div>}s;
-  my $prevbtn = ($id eq 'ecommerce' && $dir eq 'ecommerce-2') ? qq{\n      <a class="btn" href="../webtoon/">← 이전 화 · 30만 원의 유혹</a>} : '';
+  my $prevbtn = ($id eq 'ecommerce' && $dir eq 'ecommerce-2') ? qq{\n      <a class="btn" href="../webtoon/">← 이전 화 · 한 글자 다른 등불</a>} : '';
   $t =~ s{<div class="btns">.*?</div>}{<div class="btns">$prevbtn
       <a class="btn alt" href="../$id/games.html">게임으로 연습하기 ▶</a>
       <a class="btn" href="../$id/">$e->{nm} 처음으로</a>
