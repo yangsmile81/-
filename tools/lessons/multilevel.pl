@@ -1,5 +1,6 @@
 # 과목별 보강 자료 — 다단계 판매
 {
+std => do './tools/lessons/multilevel-story.pl',
 terms => [
  ['방문판매', '판매자가 집이나 일터처럼 가게가 아닌 곳으로 찾아와 물건을 파는 방식이에요. 14일 안에 청약철회할 수 있어요.', '“홍보관”이나 “체험관”에서 산 물건도 사정에 따라 방문판매로 볼 수 있어요.'],
  ['계속거래', '1개월 이상 계속하고 중간에 해지하면 환급 제한이나 위약금 약정이 있는 거래예요. 헬스장, 결혼중개가 대표적이에요.', '소비자는 계약 기간 중 언제든 해지할 수 있어요.'],
@@ -41,7 +42,46 @@ s => {
 5 => { t=>['공제조합','소비자피해보상보험','미등록 다단계'], f=>['다단계 피해를 입었어요','신고한 뒤에는'],
  ox=>['O|회사가 환불을 안 해 주면 공제조합에 보상을 신청할 수 있다.|회사가 가입한 조합을 먼저 확인해요.','X|미등록 다단계는 신고할 곳이 없다.|시·도와 공정위에 신고할 수 있어요.','O|투자금을 돌려막는 조직은 사기로 경찰에 신고할 수 있다.|사기에 해당할 수 있어요.','X|보상 신청에는 계약서가 필요 없다.|계약서, 구매 영수증, 공제번호를 함께 준비해요.','O|신고서에는 날짜별로 있었던 일을 적는다.|언제, 누가, 무엇을 말했는지 순서대로 써요.'],
  seq=>['보상을 신청하는 순서예요.','회사에 철회·환급 요구하기','가입한 공제조합 확인하기','보상 신청서 쓰기','계약서와 영수증 붙이기'],
- sit=>['등록된 회사인데 3주째 환급을 미뤄요.','O|공제조합에 소비자피해보상을 신청한다|맞아요. 철회 통지서와 영수증을 함께 내요.','X|다른 사람에게 물건을 팔아 돈을 메운다|피해가 다른 사람에게 옮겨 가요.','X|회사가 연락할 때까지 기다린다|신청 기한을 놓칠 수 있어요.'] },
+ sit=>['등록된 회사인데 3주째 환급을 미뤄요.','O|공제조합에 소비자피해보상을 신청한다|맞아요. 철회 통지서와 영수증을 함께 내요.','X|다른 사람에게 물건을 팔아 돈을 메운다|피해가 다른 사람에게 옮겨 가요.','X|회사가 연락할 때까지 기다린다|신청 기한을 놓칠 수 있어요.'],
+  extra=> <<'H',
+  <section class="lbox lmemo" id="memo" aria-labelledby="h-memo">
+    <h2 id="h-memo">직접 적어 보기 — 도윤의 피해보상 신청 메모</h2>
+    <p class="lead">아래 상황을 읽고, 상담이나 피해보상 신청 때 알릴 핵심 내용을 직접 적어 보세요. 점수는 없고, 적은 내용은 어디에도 보내지 않아요.</p>
+    <div class="msrc">
+      <b>도윤이 겪은 일</b>
+      <p>2026년 10월 20일, 도윤은 친구의 권유로 판매원으로 등록하면서 “세트를 사야 등록된다”는 말에 150만 원짜리 화장품 세트를 샀어요. 제품은 뜯지 않고 그대로 보관 중이에요. 11월 2일 회사에 재고 철회를 서면으로 요청했지만 답이 없어요. 계약서와 구매 영수증, 공제번호가 적힌 문자, 친구와 주고받은 메시지가 있어요.</p>
+    </div>
+    <div class="mform">
+      <label for="m-date">거래처·계약일</label>
+      <input id="m-date" type="text" autocomplete="off" placeholder="예: ○○다단계 · 2026년 10월 20일">
+      <label for="m-what">문제가 된 점·날짜</label>
+      <input id="m-what" type="text" autocomplete="off" placeholder="예: 등록 조건으로 150만 원어치 구매, 11월 2일 철회 요청에 답 없음">
+      <label for="m-why">근거와 사실관계</label>
+      <textarea id="m-why" rows="3" placeholder="계약서를 언제 받았나요? 등록 조건으로 얼마를 내라고 했나요? 물건은 뜯지 않았나요? 어떤 기록이 있나요?"></textarea>
+      <label for="m-ask">원하는 것</label>
+      <input id="m-ask" type="text" autocomplete="off" placeholder="예: 청약철회를 받아들이고 1,500,000원 환급">
+      <label class="mcheck"><input type="checkbox" id="m-ok"> 거래처·날짜·문제·근거·원하는 것을 모두 적었어요.</label>
+    </div>
+    <div class="mtools">
+      <button type="button" class="go sub" id="m-ex">예시 답안 보기</button>
+      <button type="button" class="go sub" id="m-clr">내 메모 지우기</button>
+    </div>
+    <p class="mnote">적은 내용은 이 기기(브라우저)에만 임시로 남아요. 어디에도 제출하지 않고, ‘내 메모 지우기’를 누르면 바로 지워져요.</p>
+  </section>
+  <script>
+  (function(){
+    var K='jeoul-multilevel5-memo', ids=['m-date','m-what','m-why','m-ask'];
+    var g=function(i){return document.getElementById(i)};
+    var d={}; try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+    ids.forEach(function(i){ if(d[i]) g(i).value=d[i]; });
+    function save(){ var o={}; ids.forEach(function(i){o[i]=g(i).value}); try{localStorage.setItem(K,JSON.stringify(o))}catch(e){} }
+    ids.forEach(function(i){ g(i).addEventListener('input', save); });
+    g('m-ex').onclick=function(){ g('m-date').value='○○다단계 · 2026년 10월 20일'; g('m-what').value='판매원 등록 조건으로 150만 원어치 화장품 세트를 사게 함. 11월 2일 서면으로 재고 철회를 요청했으나 3주째 답이 없음.'; g('m-why').value='등록·자격 유지 조건으로 연 5만 원을 넘는 부담을 지우는 것은 금지행위(방문판매법 제22조제1항). 판매원은 계약한 날부터 3개월 안에 철회 가능(제17조제2항). 상품은 뜯지 않았고 계약서·영수증·공제번호 문자·메시지가 있음.'; g('m-ask').value='청약철회를 받아들이고 1,500,000원을 환급'; save(); };
+    g('m-clr').onclick=function(){ ids.forEach(function(i){ g(i).value='' }); g('m-ok').checked=false; try{localStorage.removeItem(K)}catch(e){}; };
+  })();
+  </script>
+H
+ },
 7 => { t=>['후원수당 분포','판매원 등록 비용','다단계판매사업자 정보공개'], f=>['한 달에 수백만','제품을 꼭 사야'],
  card=>{ t=>'가입 전 숫자로 판단하기', big=>'말보다<br><span>숫자부터!</span>', sub=>'가입을 권유받았다면<br>공개된 숫자로 확인해요', def=>['공개된 숫자','수당을 받은 판매원은<br>열 명 중 두 명이 안 돼요','2025년 등록 판매원 가운데 후원수당을 받은 사람은 <em>15.9%</em>였어요.',['15.9%만 수당','연 5만 원 한도','3개월 재고 철회','35% 수당 총액']],
   p=>[['숫자 ① 15.9%','나머지 84.1%는<br>수당이 0원','👥판매원<br>100명 → 💵수당 받은<br>약 16명','공정위가 해마다 <b>회사별 수당 분포</b>를 공개해요.'],['숫자 ② 연 5만 원','가입하려고<br>큰돈을 내지 않아요','📄가입비 1만 원<br>이하 + 🧾모두 합쳐<br>연 5만 원','등록·자격 유지 조건으로 <b>연 5만 원</b>을 넘으면 위반이에요.'],['숫자 ③ 3개월','쌓인 재고도<br>돌려줄 수 있어요','📦재고 → ✉️3개월 안에<br>철회','판매원은 <b>계약한 날부터 3개월</b> 안에 철회할 수 있어요.']],
