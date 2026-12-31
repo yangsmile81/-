@@ -1,5 +1,6 @@
 # 과목별 보강 자료 — 할부거래
 {
+std => do './tools/lessons/installment-story.pl',
 terms => [
  ['신용제공자', '할부로 산 물건값을 판매자에게 먼저 내주는 회사예요. 신용카드사가 대표적이에요.', '항변권은 신용제공자에게 알려야 결제를 멈출 수 있어요.'],
  ['결합상품(상조)', '상조에 가전제품이나 여행 상품을 묶어 파는 상품이에요. 계약이 두 개일 수 있어요.', '서류가 몇 장인지, 돈이 몇 군데로 나가는지 세어 봐요.'],
@@ -40,7 +41,46 @@ s => {
 5 => { t=>['소비자피해보상금','내상조 그대로','내 상조 찾아줘'], f=>['폐업했어요','어느 상조에 가입','신고한 뒤에는'],
  ox=>['O|상조 가입 내역은 “내상조 찾아줘”에서 조회할 수 있다.|선수금이 보전되고 있는지도 확인해요.','X|상조 보상금은 가만히 있어도 통장으로 들어온다.|신청 방법과 기한을 확인해 직접 신청해요.','O|환급금을 적게 주면 공정위나 시·도에 신고할 수 있다.|예상 환급금을 계산한 자료를 붙여요.','X|항변권 통지서에는 이유를 적지 않아도 된다.|배송이 안 됐다는 등 사유를 분명히 적어요.','O|보상금 대신 내상조 그대로를 이용할 수도 있다.|참여 회사와 조건을 비교해요.'],
  seq=>['항변권 통지서를 쓰는 순서예요.','할부 계약 내용 적기','문제가 된 사실과 날짜 적기','남은 할부금을 거절한다고 쓰기','카드사에 보내고 사본 보관하기'],
- sit=>['가입한 상조회사 이름이 바뀐 것 같아요.','O|“내상조 찾아줘”에서 이름으로 조회하고 보전 기관에 묻는다|맞아요. 이름이 바뀌어도 내역을 확인해요.','X|납입을 말없이 멈춘다|계약이 해지될 수 있으니 먼저 확인해요.','X|예전 영업사원 말만 믿는다|공식 기록으로 확인해요.'] },
+ sit=>['가입한 상조회사 이름이 바뀐 것 같아요.','O|“내상조 찾아줘”에서 이름으로 조회하고 보전 기관에 묻는다|맞아요. 이름이 바뀌어도 내역을 확인해요.','X|납입을 말없이 멈춘다|계약이 해지될 수 있으니 먼저 확인해요.','X|예전 영업사원 말만 믿는다|공식 기록으로 확인해요.'] ,
+  extra=> <<'H',
+  <section class="lbox lmemo" id="memo" aria-labelledby="h-memo">
+    <h2 id="h-memo">직접 적어 보기 — 복순 할매의 피해구제 신청 메모</h2>
+    <p class="lead">아래 상황을 읽고, 상담이나 피해구제 신청 때 알릴 핵심 내용을 직접 적어 보세요. 점수는 없고, 적은 내용은 어디에도 보내지 않아요.</p>
+    <div class="msrc">
+      <b>복순 할매가 겪은 일</b>
+      <p>2026년 11월 20일, 복순 할매는 동네 체험 행사장에서 안마의자를 12개월 할부(3,600,000원, 신용카드)로 계약했어요. 판매원은 “계약서는 본사에서 우편으로 보낸다”며 종이 계약서를 주지 않았고, 11월 24일 “설치하면 철회할 수 없다”며 전화로 철회를 거절했어요. 물건은 아직 설치하지 않았어요. 카드 매출전표와 통화 기록이 있어요.</p>
+    </div>
+    <div class="mform">
+      <label for="m-date">거래처·계약일</label>
+      <input id="m-date" type="text" autocomplete="off" placeholder="예: ○○체험판매 · 2026년 11월 20일">
+      <label for="m-what">문제가 된 점·날짜</label>
+      <input id="m-what" type="text" autocomplete="off" placeholder="예: 계약서를 받지 못함, 11월 24일 철회를 거절당함">
+      <label for="m-why">사실과 다른 점·근거</label>
+      <textarea id="m-why" rows="3" placeholder="계약서를 언제 받았나요? 판매원은 뭐라고 했나요? 설치 전인가요? 어떤 기록이 있나요?"></textarea>
+      <label for="m-ask">원하는 것</label>
+      <input id="m-ask" type="text" autocomplete="off" placeholder="예: 청약철회를 인정하고 카드 결제 3,600,000원 취소">
+      <label class="mcheck"><input type="checkbox" id="m-ok"> 거래처·날짜·문제·다른 점·원하는 것을 모두 적었어요.</label>
+    </div>
+    <div class="mtools">
+      <button type="button" class="go sub" id="m-ex">예시 답안 보기</button>
+      <button type="button" class="go sub" id="m-clr">내 메모 지우기</button>
+    </div>
+    <p class="mnote">적은 내용은 이 기기(브라우저)에만 임시로 남아요. 어디에도 제출하지 않고, ‘내 메모 지우기’를 누르면 바로 지워져요.</p>
+  </section>
+  <script>
+  (function(){
+    var K='jeoul-installment5-memo', ids=['m-date','m-what','m-why','m-ask'];
+    var g=function(i){return document.getElementById(i)};
+    var d={}; try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+    ids.forEach(function(i){ if(d[i]) g(i).value=d[i]; });
+    function save(){ var o={}; ids.forEach(function(i){o[i]=g(i).value}); try{localStorage.setItem(K,JSON.stringify(o))}catch(e){} }
+    ids.forEach(function(i){ g(i).addEventListener('input', save); });
+    g('m-ex').onclick=function(){ g('m-date').value='○○체험판매 · 2026년 11월 20일'; g('m-what').value='계약서를 받지 못한 채 서명함. 11월 24일 전화로 철회했으나 “설치하면 철회 불가”라며 거절당함. 물건은 아직 설치 전임.'; g('m-why').value='계약서를 받은 날이 없어 계약일부터 7일이 지났다고 보기 어렵고, 판매원이 서면 계약서를 주지 않았음. 카드 매출전표와 통화 기록이 있음.'; g('m-ask').value='청약철회를 받아들이고 카드 결제 3,600,000원을 취소'; save(); };
+    g('m-clr').onclick=function(){ ids.forEach(function(i){ g(i).value='' }); g('m-ok').checked=false; try{localStorage.removeItem(K)}catch(e){}; };
+  })();
+  </script>
+H
+ },
 7 => { t=>['내 상조 찾아줘','선수금','내상조 그대로'], f=>['어느 상조에 가입','폐업했어요','얼마를 돌려받나요'],
  card=>{ t=>'내 상조 지키는 세 가지', big=>'내 상조,<br><span>잘 있나요?</span>', sub=>'일 년에 두 번만<br>확인해도 든든해요', def=>['상조 점검','회사, 낸 돈,<br>연락처를 확인해요','「내상조 찾아줘」에서 <em>한 번에</em> 볼 수 있어요.',['회사 이름','낸 돈','보전 기관','가족에게 알리기']],
   p=>[['점검 ① 조회','내 이름으로<br>찾아봐요','🔎내상조<br>찾아줘 → 📄납입 금액','종이에 적힌 금액과 <b>같은지</b> 비교해요.'],['점검 ② 보전','낸 돈을<br>누가 지키나요?','🏦은행 + 🤝공제조합','선수금의 <b>50%</b>가 보전되는지 확인해요.'],['점검 ③ 가족','가족도<br>알고 있나요?','📁증서 둔 곳 + 📞연락처','급한 날에는 <b>가족이 대신</b> 연락해야 할 수 있어요.']],
