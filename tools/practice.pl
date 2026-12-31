@@ -92,7 +92,7 @@ OC
   my $pubTabs = $off ? "" : qq{  <button type="button" data-t="obj" class="on">① 서면 이의제기 <small>내용증명</small></button>
   <button type="button" data-t="rep">② 공정위 신고서</button>
   <button type="button" data-t="med">③ 분쟁조정·피해구제 신청서</button>};
-  my $sim = (!$off && ($id eq 'ecommerce' || $id eq 'darkpattern' || $id eq 'advertising' || $id eq 'franchise'));
+  my $sim = (!$off && ($id eq 'ecommerce' || $id eq 'darkpattern' || $id eq 'advertising' || $id eq 'franchise' || $id eq 'installment'));
   my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
   my $simNote = $sim ? qq{  <p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
   my $simFlag = $sim ? qq{  <p class="simflag">가상 자료 예시 · 실제 신고/제출 아님 — 연습용 모의 문서</p>\n} : '';
@@ -362,7 +362,7 @@ legend{padding:0;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:
 @media(max-width:680px){form{padding:20px}.tabs button{font-size:15px;padding:8px 6px}.tabs small{display:block}.tools .go{flex:1 1 100%}}
 @media print{body{background:#fff}.bar,.crumb,.head,.safe,.tabs,.tip,form,.tools,.where,.note,.next,.foot{display:none!important}.prac{padding:0}.work{display:block;margin:0}.paper{border:0;box-shadow:none;min-height:0;padding:0}}
 X
-  my $sim = ($p->{id} eq 'ecommerce' || $p->{id} eq 'darkpattern' || $p->{id} eq 'advertising' || $p->{id} eq 'franchise');
+  my $sim = ($p->{id} eq 'ecommerce' || $p->{id} eq 'darkpattern' || $p->{id} eq 'advertising' || $p->{id} eq 'franchise' || $p->{id} eq 'installment');
   my $simBadge = $sim ? qq{<span class="sim">가상 자료 예시 · 실제 신고/제출 아님</span>} : '';
   my $simNote = $sim ? qq{<p class="simnote"><b>가상 자료 예시 · 실제 신고/제출 아님.</b> 왼쪽 칸의 이름·거래 내용·금액은 모두 교육용으로 지어낸 예시예요. 여기에 적은 내용은 이 기기(브라우저)에만 남고 어디에도 전송되지 않으며, 실제 신고·조정 신청 문서가 아니에요.</p>\n} : '';
   my $t = "$p->{nm} 신고서 작성 실습";
